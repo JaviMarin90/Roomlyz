@@ -46,19 +46,19 @@
             <h2>{{ __('admin.quick_actions') }}</h2>
         </div>
         <div class="quick-actions">
-            <a href="#" class="quick-action" aria-disabled="true">
+            <a href="{{ route('admin.hotels.create') }}" class="quick-action">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                     <path d="M12 5v14M5 12h14"/>
                 </svg>
                 {{ __('admin.quick_add_hotel') }}
             </a>
-            <a href="#" class="quick-action" aria-disabled="true">
+            <a href="{{ route('admin.hotels.index') }}" class="quick-action">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                     <path d="M3 21V8l9-5 9 5v13"/><path d="M9 21V12h6v9"/>
                 </svg>
                 {{ __('admin.quick_view_hotels') }}
             </a>
-            <a href="#" class="quick-action" aria-disabled="true">
+            <a href="#" class="quick-action" aria-disabled="true" style="opacity:0.5;cursor:not-allowed">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                     <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
                 </svg>

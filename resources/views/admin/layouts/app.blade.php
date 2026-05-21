@@ -42,7 +42,8 @@
                     </svg>
                     {{ __('admin.nav_dashboard') }}
                 </a>
-                <a href="#" class="sidebar__link" style="opacity:0.5;cursor:not-allowed" aria-disabled="true">
+                <a href="{{ route('admin.hotels.index') }}"
+                   class="sidebar__link {{ ($currentRoute ?? '') === 'hotels' ? 'is-active' : '' }}">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                         <path d="M3 21V8l9-5 9 5v13"/><path d="M9 21V12h6v9"/>
                     </svg>

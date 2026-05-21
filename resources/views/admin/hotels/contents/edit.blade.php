@@ -1,0 +1,325 @@
+@extends('admin.layouts.app', [
+    'title' => __('admin.content_edit_title', [
+        'plan' => config('roomlyz.plans.'.$plan.'.name'),
+        'locale' => $locales[$idioma]['native'],
+    ]),
+    'currentRoute' => 'hotels',
+])
+
+@php
+    $maxImages = (int) (config('roomlyz.plans.'.$plan.'.limits.images') ?? 50);
+    $maxUploadMb = (int) config('roomlyz.max_upload_mb', 5);
+    $gallery = $content->galeria_fotos ?? [];
+    $servicios = (array) ($content->servicios ?? []);
+@endphp
+
+@section('topbar')
+    <div class="topbar__row">
+        <div>
+            <a href="{{ route('admin.hotels.contents.index', $hotel) }}" class="topbar__back">← {{ $hotel->nombre }} · {{ __('admin.content_btn_back') }}</a>
+            <h1>{{ __('admin.content_edit_h1', [
+                'plan' => config('roomlyz.plans.'.$plan.'.name'),
+                'locale' => $locales[$idioma]['native'],
+            ]) }}</h1>
+            <p class="topbar__sub">{{ __('admin.content_edit_sub') }}</p>
+        </div>
+        <div class="topbar__actions">
+            @if($content->exists)
+                <span class="badge badge--{{ $content->publicado ? 'activo' : 'demo' }}">
+                    {{ $content->publicado ? __('admin.contents_matrix_status_published') : __('admin.contents_matrix_status_draft') }}
+                </span>
+            @endif
+        </div>
+    </div>
+@endsection
+
+@section('content')
+    @if(session('flash_success'))
+        <div class="flash flash--success">{{ session('flash_success') }}</div>
+    @endif
+
+    {{-- ===== Formulario principal ===== --}}
+    <form method="POST" action="{{ route('admin.hotels.contents.update', [$hotel, $plan, $idioma]) }}" class="form" novalidate>
+        @csrf
+        @method('PUT')
+
+        {{-- Hero --}}
+        <div class="form-section">
+            <h2 class="form-section__title">{{ __('admin.content_section_hero') }}</h2>
+            <div class="form-grid">
+                <div class="field field--col-2">
+                    <label for="hero_titulo">{{ __('admin.content_f_hero_titulo') }} <span class="req">*</span></label>
+                    <input id="hero_titulo" name="hero_titulo" type="text" required maxlength="200"
+                           value="{{ old('hero_titulo', $content->hero_titulo) }}">
+                    @error('hero_titulo')<span class="field__error">{{ $message }}</span>@enderror
+                </div>
+                <div class="field field--col-2">
+                    <label for="hero_subtitulo">{{ __('admin.content_f_hero_subtitulo') }}</label>
+                    <input id="hero_subtitulo" name="hero_subtitulo" type="text" maxlength="300"
+                           value="{{ old('hero_subtitulo', $content->hero_subtitulo) }}">
+                    @error('hero_subtitulo')<span class="field__error">{{ $message }}</span>@enderror
+                </div>
+            </div>
+        </div>
+
+        {{-- Descripción --}}
+        <div class="form-section">
+            <h2 class="form-section__title">{{ __('admin.content_section_description') }}</h2>
+            <div class="field">
+                <label for="descripcion">{{ __('admin.content_f_descripcion') }}</label>
+                <textarea id="descripcion" name="descripcion" rows="8" maxlength="5000">{{ old('descripcion', $content->descripcion) }}</textarea>
+                <span class="field__hint">{{ __('admin.content_f_descripcion_hint') }}</span>
+                @error('descripcion')<span class="field__error">{{ $message }}</span>@enderror
+            </div>
+        </div>
+
+        {{-- Booking --}}
+        <div class="form-section">
+            <h2 class="form-section__title">{{ __('admin.content_section_booking') }}</h2>
+            <div class="field">
+                <label for="booking_url">{{ __('admin.content_f_booking_url') }}</label>
+                <input id="booking_url" name="booking_url" type="url" maxlength="500"
+                       placeholder="https://www.booking.com/hotel/..."
+                       value="{{ old('booking_url', $content->booking_url) }}">
+                <span class="field__hint">{{ __('admin.content_f_booking_url_hint') }}</span>
+                @error('booking_url')<span class="field__error">{{ $message }}</span>@enderror
+            </div>
+        </div>
+
+        {{-- Servicios --}}
+        <div class="form-section">
+            <h2 class="form-section__title">{{ __('admin.content_section_services') }}</h2>
+            <div class="services" id="services-list">
+                @forelse(old('servicios', $servicios) as $i => $servicio)
+                    <div class="services__row">
+                        <input type="text" name="servicios[]" value="{{ $servicio }}"
+                               placeholder="{{ __('admin.content_services_placeholder') }}" maxlength="80">
+                        <button type="button" class="services__remove" aria-label="quitar">×</button>
+                    </div>
+                @empty
+                    <div class="services__row">
+                        <input type="text" name="servicios[]" value=""
+                               placeholder="{{ __('admin.content_services_placeholder') }}" maxlength="80">
+                        <button type="button" class="services__remove" aria-label="quitar">×</button>
+                    </div>
+                @endforelse
+            </div>
+            <button type="button" class="btn btn--ghost" id="services-add">+ {{ __('admin.content_services_add') }}</button>
+            @error('servicios.*')<span class="field__error">{{ $message }}</span>@enderror
+        </div>
+
+        {{-- SEO --}}
+        <div class="form-section">
+            <h2 class="form-section__title">{{ __('admin.content_section_seo') }}</h2>
+            <div class="form-grid">
+                <div class="field field--col-2">
+                    <label for="meta_title">{{ __('admin.content_f_meta_title') }}</label>
+                    <input id="meta_title" name="meta_title" type="text" maxlength="70"
+                           value="{{ old('meta_title', $content->meta_title) }}">
+                    <span class="field__hint">{{ __('admin.content_f_meta_title_hint') }}</span>
+                    @error('meta_title')<span class="field__error">{{ $message }}</span>@enderror
+                </div>
+                <div class="field field--col-2">
+                    <label for="meta_description">{{ __('admin.content_f_meta_description') }}</label>
+                    <textarea id="meta_description" name="meta_description" rows="3" maxlength="160">{{ old('meta_description', $content->meta_description) }}</textarea>
+                    <span class="field__hint">{{ __('admin.content_f_meta_description_hint') }}</span>
+                    @error('meta_description')<span class="field__error">{{ $message }}</span>@enderror
+                </div>
+            </div>
+        </div>
+
+        {{-- Ubicación --}}
+        <div class="form-section">
+            <h2 class="form-section__title">{{ __('admin.content_section_location') }}</h2>
+            <div class="form-grid">
+                <div class="field field--col-2">
+                    <label for="direccion">{{ __('admin.content_f_direccion') }}</label>
+                    <input id="direccion" name="direccion" type="text" maxlength="255"
+                           value="{{ old('direccion', $content->direccion) }}">
+                    @error('direccion')<span class="field__error">{{ $message }}</span>@enderror
+                </div>
+                <div class="field">
+                    <label for="ciudad">{{ __('admin.content_f_ciudad') }}</label>
+                    <input id="ciudad" name="ciudad" type="text" maxlength="100"
+                           value="{{ old('ciudad', $content->ciudad) }}">
+                    @error('ciudad')<span class="field__error">{{ $message }}</span>@enderror
+                </div>
+                <div class="field">
+                    <label for="codigo_postal">{{ __('admin.content_f_cp') }}</label>
+                    <input id="codigo_postal" name="codigo_postal" type="text" maxlength="20"
+                           value="{{ old('codigo_postal', $content->codigo_postal) }}">
+                    @error('codigo_postal')<span class="field__error">{{ $message }}</span>@enderror
+                </div>
+                <div class="field">
+                    <label for="latitud">{{ __('admin.content_f_lat') }}</label>
+                    <input id="latitud" name="latitud" type="number" step="0.0000001" min="-90" max="90"
+                           value="{{ old('latitud', $content->latitud) }}">
+                    @error('latitud')<span class="field__error">{{ $message }}</span>@enderror
+                </div>
+                <div class="field">
+                    <label for="longitud">{{ __('admin.content_f_lng') }}</label>
+                    <input id="longitud" name="longitud" type="number" step="0.0000001" min="-180" max="180"
+                           value="{{ old('longitud', $content->longitud) }}">
+                    @error('longitud')<span class="field__error">{{ $message }}</span>@enderror
+                </div>
+            </div>
+        </div>
+
+        {{-- Colores --}}
+        <div class="form-section">
+            <h2 class="form-section__title">{{ __('admin.content_section_colors') }}</h2>
+            <div class="form-grid">
+                <div class="field">
+                    <label for="color_primario">{{ __('admin.content_f_color_primario') }}</label>
+                    <div class="color-row">
+                        <input id="color_primario" name="color_primario" type="color"
+                               value="{{ old('color_primario', $content->color_primario ?: '#1a3c5e') }}">
+                        <input type="text" name="color_primario_text"
+                               value="{{ old('color_primario', $content->color_primario ?: '#1a3c5e') }}"
+                               data-mirror="color_primario" maxlength="7">
+                    </div>
+                    @error('color_primario')<span class="field__error">{{ $message }}</span>@enderror
+                </div>
+                <div class="field">
+                    <label for="color_acento">{{ __('admin.content_f_color_acento') }}</label>
+                    <div class="color-row">
+                        <input id="color_acento" name="color_acento" type="color"
+                               value="{{ old('color_acento', $content->color_acento ?: '#c9a84c') }}">
+                        <input type="text" name="color_acento_text"
+                               value="{{ old('color_acento', $content->color_acento ?: '#c9a84c') }}"
+                               data-mirror="color_acento" maxlength="7">
+                    </div>
+                    @error('color_acento')<span class="field__error">{{ $message }}</span>@enderror
+                </div>
+            </div>
+        </div>
+
+        {{-- Publicar --}}
+        <div class="form-section">
+            <h2 class="form-section__title">{{ __('admin.content_section_publish') }}</h2>
+            <label class="check">
+                <input type="checkbox" name="publicado" value="1"
+                       @checked(old('publicado', $content->publicado))>
+                <span>{{ __('admin.content_f_publicado') }}</span>
+            </label>
+            <p class="field__hint" style="margin-top:0.5rem">{{ __('admin.content_f_publicado_hint') }}</p>
+        </div>
+
+        <div class="form-footer">
+            <a href="{{ route('admin.hotels.contents.index', $hotel) }}" class="btn btn--ghost">
+                {{ __('admin.hotel_btn_cancel') }}
+            </a>
+            <button type="submit" class="btn btn--primary">
+                {{ __('admin.content_btn_save') }}
+            </button>
+        </div>
+    </form>
+
+    {{-- ===== Galería (form separado para subir / borrar imágenes) ===== --}}
+    <div class="form-section">
+        <h2 class="form-section__title">{{ __('admin.content_section_gallery') }}</h2>
+        <p class="field__hint" style="margin-bottom:1rem">
+            {{ __('admin.content_gallery_hint', ['max' => $maxUploadMb, 'limit' => $maxImages]) }}
+            · {{ count($gallery) }}/{{ $maxImages }}
+        </p>
+
+        <form method="POST" action="{{ route('admin.hotels.contents.images.upload', [$hotel, $plan, $idioma]) }}"
+              enctype="multipart/form-data" class="gallery-upload">
+            @csrf
+            <label class="gallery-upload__drop">
+                <input type="file" name="files[]" multiple accept="image/jpeg,image/png,image/webp" required>
+                <span>📷 {{ __('admin.content_gallery_upload') }}</span>
+            </label>
+            <button type="submit" class="btn btn--secondary">{{ __('admin.content_gallery_upload') }}</button>
+            @error('file')<span class="field__error">{{ $message }}</span>@enderror
+            @error('files')<span class="field__error">{{ $message }}</span>@enderror
+            @error('files.*')<span class="field__error">{{ $message }}</span>@enderror
+        </form>
+
+        @if(count($gallery) === 0)
+            <p class="gallery__empty">{{ __('admin.content_gallery_empty') }}</p>
+        @else
+            <div class="gallery">
+                @foreach($gallery as $item)
+                    @php
+                        $path = is_array($item) ? ($item['path'] ?? null) : $item;
+                    @endphp
+                    @if($path)
+                        <div class="gallery__tile">
+                            <img src="{{ $content->imageUrl($path) }}" alt="" loading="lazy">
+                            <form method="POST" action="{{ route('admin.hotels.contents.images.delete', [$hotel, $plan, $idioma]) }}"
+                                  onsubmit="return confirm('¿Eliminar imagen?');">
+                                @csrf
+                                @method('DELETE')
+                                <input type="hidden" name="path" value="{{ $path }}">
+                                <button type="submit" class="gallery__remove" aria-label="eliminar">×</button>
+                            </form>
+                        </div>
+                    @endif
+                @endforeach
+            </div>
+        @endif
+    </div>
+
+    {{-- ===== Duplicar a otros idiomas ===== --}}
+    @if($content->exists)
+        <div class="form-section">
+            <h2 class="form-section__title">{{ __('admin.content_section_duplicate') }}</h2>
+            <p class="field__hint" style="margin-bottom:1rem">{{ __('admin.content_duplicate_hint') }}</p>
+            <form method="POST" action="{{ route('admin.hotels.contents.duplicate', [$hotel, $plan, $idioma]) }}"
+                  class="duplicate">
+                @csrf
+                <div class="duplicate__targets">
+                    @foreach($locales as $code => $locale)
+                        @if($code !== $idioma)
+                            <label class="check">
+                                <input type="checkbox" name="destinos[]" value="{{ $code }}">
+                                <span>{{ $locale['native'] }} ({{ strtoupper($code) }})</span>
+                            </label>
+                        @endif
+                    @endforeach
+                </div>
+                <button type="submit" class="btn btn--secondary">{{ __('admin.content_duplicate_submit') }}</button>
+            </form>
+        </div>
+    @endif
+
+    <script>
+        // Servicios: añadir/quitar filas dinámicas
+        (function () {
+            const list = document.getElementById('services-list');
+            const addBtn = document.getElementById('services-add');
+            if (!list || !addBtn) return;
+
+            addBtn.addEventListener('click', () => {
+                const row = document.createElement('div');
+                row.className = 'services__row';
+                row.innerHTML = '<input type="text" name="servicios[]" placeholder="{{ __('admin.content_services_placeholder') }}" maxlength="80"><button type="button" class="services__remove" aria-label="quitar">×</button>';
+                list.appendChild(row);
+                row.querySelector('input').focus();
+            });
+
+            list.addEventListener('click', (e) => {
+                if (e.target.matches('.services__remove')) {
+                    const row = e.target.closest('.services__row');
+                    if (list.querySelectorAll('.services__row').length > 1) {
+                        row.remove();
+                    } else {
+                        row.querySelector('input').value = '';
+                    }
+                }
+            });
+        })();
+
+        // Color pickers: espejo entre color y texto hex
+        document.querySelectorAll('input[type="color"]').forEach((color) => {
+            const text = document.querySelector('input[data-mirror="' + color.name + '"]');
+            if (!text) return;
+            color.addEventListener('input', () => { text.value = color.value; });
+            text.addEventListener('input', () => {
+                if (/^#[0-9a-fA-F]{6}$/.test(text.value)) color.value = text.value;
+            });
+            text.addEventListener('blur', () => { text.value = color.value; });
+        });
+    </script>
+@endsection
