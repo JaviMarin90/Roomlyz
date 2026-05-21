@@ -10,8 +10,11 @@ use Symfony\Component\HttpFoundation\Response;
 class SuperAdminMiddleware
 {
     /**
-     * Garantiza que el usuario está autenticado en el guard "admin" y que tiene 2FA activo.
-     * Sin IP whitelist (Javi prefiere 2FA obligatorio en su lugar).
+     * Garantiza que:
+     *   - El usuario está autenticado en el guard "admin"
+     *   - Está activo
+     *   - Tiene 2FA activada
+     *   - Ha pasado el challenge 2FA en esta sesión (flag admin.two_factor_passed)
      */
     public function handle(Request $request, Closure $next): Response
     {
@@ -25,17 +28,17 @@ class SuperAdminMiddleware
             Auth::guard('admin')->logout();
 
             return redirect()->route('admin.login')
-                ->withErrors(['email' => __('roomlyz.account_disabled')]);
+                ->withErrors(['email' => __('admin.login_error_disabled')]);
         }
 
-        // 2FA OBLIGATORIO para el superadmin
-        if (! $admin->two_factor_enabled) {
-            return redirect()->route('admin.two_factor.setup');
+        // 2FA OBLIGATORIO
+        if (! $admin->two_factor_enabled || ! $admin->two_factor_secret) {
+            return redirect()->route('admin.2fa.setup');
         }
 
-        // Si la sesión no ha completado el challenge 2FA en este login, exigirlo
+        // Si esta sesión aún no ha pasado el challenge 2FA, exigirlo
         if (! $request->session()->get('admin.two_factor_passed')) {
-            return redirect()->route('admin.two_factor.challenge');
+            return redirect()->route('admin.2fa.challenge');
         }
 
         return $next($request);

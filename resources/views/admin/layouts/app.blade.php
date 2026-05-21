@@ -1,0 +1,101 @@
+@php
+    $admin = auth('admin')->user();
+    $initial = $admin ? strtoupper(mb_substr($admin->nombre, 0, 1)) : 'R';
+@endphp
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>{{ $title ?? 'Panel · Roomlyz' }}</title>
+
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+    <link rel="apple-touch-icon" href="{{ asset('img/icono.png') }}">
+    <meta name="theme-color" content="#061829">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500;600;700;900&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
+</head>
+<body>
+    <div class="app">
+
+        {{-- ============ SIDEBAR ============ --}}
+        <aside class="sidebar">
+            <div class="sidebar__brand">
+                <a href="{{ route('admin.dashboard') }}">
+                    <img src="{{ asset('img/logo.png') }}" alt="Roomlyz">
+                </a>
+            </div>
+
+            <nav class="sidebar__nav" aria-label="Panel">
+                <a href="{{ route('admin.dashboard') }}"
+                   class="sidebar__link {{ ($currentRoute ?? '') === 'dashboard' ? 'is-active' : '' }}">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <rect x="3" y="3" width="7" height="9" rx="1"/>
+                        <rect x="14" y="3" width="7" height="5" rx="1"/>
+                        <rect x="14" y="12" width="7" height="9" rx="1"/>
+                        <rect x="3" y="16" width="7" height="5" rx="1"/>
+                    </svg>
+                    {{ __('admin.nav_dashboard') }}
+                </a>
+                <a href="#" class="sidebar__link" style="opacity:0.5;cursor:not-allowed" aria-disabled="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M3 21V8l9-5 9 5v13"/><path d="M9 21V12h6v9"/>
+                    </svg>
+                    {{ __('admin.nav_hotels') }}
+                </a>
+                <a href="#" class="sidebar__link" style="opacity:0.5;cursor:not-allowed" aria-disabled="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>
+                    </svg>
+                    {{ __('admin.nav_subscriptions') }}
+                </a>
+                <a href="#" class="sidebar__link" style="opacity:0.5;cursor:not-allowed" aria-disabled="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+                    </svg>
+                    {{ __('admin.nav_audit') }}
+                </a>
+            </nav>
+
+            <div class="sidebar__foot">
+                <div class="sidebar__user">
+                    <div class="sidebar__user-avatar">{{ $initial }}</div>
+                    <div class="sidebar__user-info">
+                        <span class="sidebar__user-name">{{ $admin?->nombre ?? '—' }}</span>
+                        <span class="sidebar__user-email">{{ $admin?->email ?? '' }}</span>
+                    </div>
+                </div>
+                <form method="POST" action="{{ route('admin.logout') }}">
+                    @csrf
+                    <button type="submit" class="sidebar__logout">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <path d="M16 17l5-5-5-5"/><path d="M21 12H9"/>
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                        </svg>
+                        {{ __('admin.nav_logout') }}
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        {{-- ============ CONTENT ============ --}}
+        <main class="content">
+            @hasSection('topbar')
+                <header class="topbar">
+                    @yield('topbar')
+                </header>
+            @endif
+
+            <div class="content-body">
+                @yield('content')
+            </div>
+        </main>
+
+    </div>
+</body>
+</html>
