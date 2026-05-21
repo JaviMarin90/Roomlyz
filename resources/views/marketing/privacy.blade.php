@@ -1,33 +1,29 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <title>Política de privacidad · Roomlyz</title>
-    <link rel="stylesheet" href="{{ asset('css/base.css') }}">
-</head>
-<body style="font-family:var(--font-sans);max-width:760px;margin:4rem auto;padding:0 2rem;color:#222;line-height:1.7">
-    <h1>Política de privacidad</h1>
-    <p><strong>Última actualización:</strong> {{ date('Y-m-d') }}</p>
-    <p>Roomlyz es un servicio operado por Javier Marín. Tratamos los datos de hoteles clientes y usuarios finales conforme al RGPD.</p>
-
-    <h2>Datos que recogemos</h2>
-    <ul>
-        <li>Datos de contacto del hotel (nombre, email, teléfono, dirección).</li>
-        <li>Datos de uso de la web pública (analítica anónima).</li>
-        <li>Datos de pago procesados por Stripe (no almacenamos tarjetas).</li>
-    </ul>
-
-    <h2>Tus derechos</h2>
-    <p>Acceso, rectificación, supresión, portabilidad, oposición y limitación. Para ejercerlos: <a href="mailto:javier@roomlyz.com">javier@roomlyz.com</a>.</p>
-
-    <h2>Encargados</h2>
-    <ul>
-        <li>Stripe (pagos)</li>
-        <li>Brevo (email transaccional)</li>
-        <li>Cloudflare (DNS / CDN)</li>
-        <li>Hetzner (alojamiento UE)</li>
-    </ul>
-
-    <p style="margin-top:3rem"><a href="/">← Volver</a></p>
-</body>
-</html>
+@extends('marketing.layouts.app', [
+    'title' => __('roomlyz.privacy_policy').' · Roomlyz',
+    'description' => __('marketing.default_description'),
+])
+@section('content')
+    <section class="section">
+        <div class="container" style="max-width:760px">
+            <h1 style="font-size:clamp(2rem,4vw,2.8rem);margin-bottom:1rem">{{ __('roomlyz.privacy_policy') }}</h1>
+            <p style="color:var(--color-mute);font-size:0.92rem">{{ date('Y-m-d') }}</p>
+            <article style="margin-top:2rem;color:var(--color-mute);line-height:1.75">
+                <p>Roomlyz es un servicio operado por Javier Marín. Tratamos los datos de hoteles clientes y usuarios finales conforme al RGPD.</p>
+                <h2 style="color:var(--color-ink);margin-top:2rem">Datos que recogemos</h2>
+                <ul>
+                    <li>Datos de contacto del hotel (nombre, email, teléfono, dirección).</li>
+                    <li>Datos de uso de la web pública (analítica anónima).</li>
+                    <li>Datos de pago procesados por Stripe (no almacenamos tarjetas).</li>
+                </ul>
+                <h2 style="color:var(--color-ink);margin-top:2rem">Tus derechos</h2>
+                <p>Acceso, rectificación, supresión, portabilidad, oposición y limitación. Para ejercerlos: <a href="mailto:{{ config('roomlyz.superadmin_email') }}" style="color:var(--color-brand)">{{ config('roomlyz.superadmin_email') }}</a>.</p>
+                <h2 style="color:var(--color-ink);margin-top:2rem">Encargados de tratamiento</h2>
+                <ul>
+                    <li>Stripe (pagos)</li>
+                    <li>Brevo (email transaccional)</li>
+                    <li>Hetzner (alojamiento en la UE)</li>
+                </ul>
+            </article>
+        </div>
+    </section>
+@endsection

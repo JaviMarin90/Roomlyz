@@ -212,7 +212,7 @@
             <div class="col">
                 <h4>Languages</h4>
                 @foreach($availableLocales as $loc)
-                    <a href="?lang={{ $loc }}">{{ config('roomlyz.locales.'.$loc) }}</a>
+                    <a href="?lang={{ $loc }}">{{ config('roomlyz.locales.'.$loc.'.native', strtoupper($loc)) }}</a>
                 @endforeach
             </div>
             <div class="copyright">
@@ -232,6 +232,20 @@
             window.addEventListener('scroll', onScroll, { passive: true });
             onScroll();
         }
+        // Lang switch toggle
+        document.addEventListener('click', (e) => {
+            const t = document.querySelector('[data-lang-trigger]');
+            const m = document.querySelector('[data-lang-menu]');
+            if (!t || !m) return;
+            if (t.contains(e.target)) {
+                const open = t.getAttribute('aria-expanded') === 'true';
+                t.setAttribute('aria-expanded', !open);
+                m.hidden = open;
+            } else if (!m.contains(e.target)) {
+                t.setAttribute('aria-expanded', 'false');
+                m.hidden = true;
+            }
+        });
     </script>
 
 </body>

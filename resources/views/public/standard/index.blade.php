@@ -10,7 +10,7 @@
             <a href="#contact">{{ __('roomlyz.location') }}</a>
         </div>
         <div class="nav-actions">
-            @include('public.components.lang-switch')
+            @include('public.components.lang-switch', ['variant' => 'light'])
             @if($content->booking_url)
                 <a href="{{ $content->booking_url }}" target="_blank" rel="noopener" class="btn btn-primary">
                     {{ __('roomlyz.book_now') }}
@@ -182,5 +182,20 @@
         </div>
     </footer>
 
+    <script @nonce>
+        document.addEventListener('click', (e) => {
+            const t = document.querySelector('[data-lang-trigger]');
+            const m = document.querySelector('[data-lang-menu]');
+            if (!t || !m) return;
+            if (t.contains(e.target)) {
+                const open = t.getAttribute('aria-expanded') === 'true';
+                t.setAttribute('aria-expanded', !open);
+                m.hidden = open;
+            } else if (!m.contains(e.target)) {
+                t.setAttribute('aria-expanded', 'false');
+                m.hidden = true;
+            }
+        });
+    </script>
 </body>
 </html>

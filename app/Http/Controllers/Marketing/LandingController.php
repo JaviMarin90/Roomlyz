@@ -3,23 +3,16 @@
 namespace App\Http\Controllers\Marketing;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
 
 class LandingController extends Controller
 {
-    public function index()
+    public function home(Request $request)
     {
-        return view('marketing.landing', [
+        return view('marketing.home', [
             'plans' => config('roomlyz.plans'),
+            'currentRoute' => 'home',
+            'currentLocale' => $request->attributes->get('locale', app()->getLocale()),
         ]);
-    }
-
-    public function privacy()
-    {
-        return view('marketing.privacy');
-    }
-
-    public function terms()
-    {
-        return view('marketing.terms');
     }
 }

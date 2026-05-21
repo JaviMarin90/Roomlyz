@@ -68,13 +68,16 @@ return [
         ],
     ],
 
-    // Idiomas soportados (it = prioritario; en = fallback)
+    // Idiomas soportados. El primero es el default. 'en' es fallback universal.
     'locales' => [
-        'it' => 'Italiano',
-        'en' => 'English',
-        'es' => 'Español',
-        'fr' => 'Français',
+        'es' => ['name' => 'Español',   'native' => 'Español',   'iso' => 'es-ES'],
+        'it' => ['name' => 'Italiano',  'native' => 'Italiano',  'iso' => 'it-IT'],
+        'fr' => ['name' => 'Francés',   'native' => 'Français',  'iso' => 'fr-FR'],
+        'de' => ['name' => 'Alemán',    'native' => 'Deutsch',   'iso' => 'de-DE'],
+        'en' => ['name' => 'Inglés',    'native' => 'English',   'iso' => 'en-GB'],
     ],
+
+    'default_locale' => 'es',
 
     // Dominio del hotel demo de la Fase 1
     'demo_hotel_domain' => env('ROOMLYZ_DEMO_HOTEL_DOMAIN', 'acquazzurraholidays.com'),

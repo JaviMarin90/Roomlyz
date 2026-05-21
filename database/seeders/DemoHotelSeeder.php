@@ -92,6 +92,14 @@ class DemoHotelSeeder extends Seeder
                 ['nombre' => 'Petit-déjeuner maison', 'descripcion' => 'Pâtisseries préparées chaque matin par Fabiola.'],
                 ['nombre' => 'Accueil familial', 'descripcion' => 'Fabiola et Adriano disponibles 7/7 pour vous conseiller.'],
             ],
+            'de' => [
+                ['nombre' => 'Strände in 5 Minuten', 'descripcion' => 'Riva di Ponente, Porto Frailis und San Gemiliano zu Fuß erreichbar.'],
+                ['nombre' => 'Klimaanlage', 'descripcion' => 'In allen fünf Zimmern, auch im Sommer.'],
+                ['nombre' => 'Kostenloses WLAN', 'descripcion' => 'Schnelle Verbindung im gesamten Haus.'],
+                ['nombre' => 'Parkplatz vor Ort', 'descripcion' => 'Kostenlose Stellplätze direkt vor dem B&B.'],
+                ['nombre' => 'Hausgemachtes Frühstück', 'descripcion' => 'Gebäck täglich frisch von Fabiola zubereitet.'],
+                ['nombre' => 'Familiäre Atmosphäre', 'descripcion' => 'Fabiola und Adriano stehen 7/7 mit Tipps zur Verfügung.'],
+            ],
         ];
 
         $textos = [
@@ -123,11 +131,18 @@ class DemoHotelSeeder extends Seeder
                 'meta_title' => 'Acquazzurra Guest House · B&B à Tortolì, Sardaigne',
                 'meta_description' => 'B&B familial à Tortolì, cinq chambres à 5 minutes à pied des plages d\'Arbatax. Petit-déjeuner maison, parking et Wi-Fi gratuit.',
             ],
+            'de' => [
+                'hero_titulo' => 'Ein Haus direkt am sardischen Meer',
+                'hero_subtitulo' => 'Ein kleines B&B mit fünf Zimmern in der Viale Europa, Tortolì. Die Strände von Arbatax und der Ogliastra in Gehweite.',
+                'descripcion' => "Acquazzurra ist das kleine B&B von Fabiola und Adriano, mitten im Herzen von Tortolì. Fünf gepflegte Zimmer, hausgemachtes Frühstück jeden Morgen und die Atmosphäre eines echten Urlaubs in der Ogliastra.\n\nDie Lage könnte nicht besser sein: in wenigen Gehminuten erreichen Sie Riva di Ponente, Porto Frailis und San Gemiliano, die bekanntesten Strände von Arbatax. Parkplatz direkt vor dem Haus, schnelles WLAN und eine familiäre Gastfreundschaft mit Liebe zum Detail.",
+                'meta_title' => 'Acquazzurra Guest House · B&B in Tortolì, Sardinien',
+                'meta_description' => 'Familiengeführtes B&B in Tortolì, fünf Zimmer in 5 Gehminuten zu den Stränden von Arbatax. Hausgemachtes Frühstück, Parkplatz und gratis WLAN.',
+            ],
         ];
 
-        // 3 planes × 4 idiomas = 12 entradas
+        // 3 planes × 5 idiomas = 15 entradas
         foreach (['basic', 'standard', 'premium'] as $plan) {
-            foreach (['it', 'en', 'es', 'fr'] as $idioma) {
+            foreach (['es', 'it', 'fr', 'de', 'en'] as $idioma) {
                 HotelContent::updateOrCreate(
                     [
                         'hotel_id' => $hotel->id,

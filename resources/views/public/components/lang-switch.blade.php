@@ -1,9 +1,30 @@
+@php
+    $localeMeta = config('roomlyz.locales');
+    $variant = $variant ?? 'dark';
+@endphp
 @if(count($availableLocales) > 1)
-    <div class="lang-switch" role="navigation" aria-label="{{ __('roomlyz.change_language') }}">
-        @foreach($availableLocales as $loc)
-            <a href="?lang={{ $loc }}" class="{{ $loc === $currentLocale ? 'active' : '' }}">
-                {{ strtoupper($loc) }}
-            </a>
-        @endforeach
+    <div class="lang-switch {{ $variant === 'light' ? 'lang-switch--light' : '' }}"
+         role="navigation" aria-label="{{ __('roomlyz.change_language') }}">
+        <button type="button" class="lang-switch__current"
+                aria-expanded="false" aria-haspopup="listbox" data-lang-trigger>
+            <img class="lang-switch__flag" src="/img/flags/{{ $currentLocale }}.svg"
+                 width="22" height="15" alt=""/>
+            <span>{{ strtoupper($currentLocale) }}</span>
+            <svg class="lang-switch__chevron" width="10" height="6" viewBox="0 0 10 6" fill="none" aria-hidden="true">
+                <path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </button>
+        <ul class="lang-switch__menu" role="listbox" data-lang-menu hidden>
+            @foreach($availableLocales as $loc)
+                <li role="option" aria-selected="{{ $loc === $currentLocale ? 'true' : 'false' }}">
+                    <a href="?lang={{ $loc }}"
+                       class="lang-switch__item {{ $loc === $currentLocale ? 'is-active' : '' }}"
+                       lang="{{ $loc }}" hreflang="{{ $loc }}">
+                        <img class="lang-switch__flag" src="/img/flags/{{ $loc }}.svg" width="22" height="15" alt=""/>
+                        <span>{{ $localeMeta[$loc]['native'] ?? strtoupper($loc) }}</span>
+                    </a>
+                </li>
+            @endforeach
+        </ul>
     </div>
 @endif
