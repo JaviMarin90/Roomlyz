@@ -107,18 +107,20 @@ return [
     'plan_subtitle_premium' => 'Reservas directas. CRM y calendario propios.',
 
     // Plan features
+    'plan_feature_custom_domain' => 'Tu dominio propio',
     'plan_feature_one_page' => 'Web de una sola página',
     'plan_feature_multi_page' => 'Web con varias páginas',
+    'plan_feature_multilanguage' => 'Cinco idiomas incluidos',
     'plan_feature_gallery_basic' => 'Galería de 10 fotos',
     'plan_feature_gallery_full' => 'Galería ilimitada',
-    'plan_feature_booking_button' => 'Botón de reserva integrado',
+    'plan_feature_booking_button' => 'Botón "reservar en Booking"',
     'plan_feature_contact_info' => 'Datos de contacto',
     'plan_feature_map' => 'Mapa y ubicación',
     'plan_feature_contact_form' => 'Formulario de contacto',
-    'plan_feature_multilanguage' => 'Cinco idiomas incluidos',
-    'plan_feature_custom_domain' => 'Tu dominio propio',
     'plan_feature_seo_advanced' => 'SEO avanzado para Google',
-    'plan_feature_schema_markup' => 'Datos estructurados',
+    'plan_feature_schema_markup' => 'Datos estructurados Google',
+    'plan_feature_booking_engine' => 'Motor de reservas propio',
+    'plan_feature_crm_calendar' => 'CRM con calendario y habitaciones',
 
     // ===== FAQ (BOFU — resuelve objeciones) =====
     'faq_eyebrow' => 'Preguntas frecuentes',

@@ -85,7 +85,7 @@
     <header class="nav">
         <div class="nav__inner">
             <a href="{{ LocalizedUrl::to('home', $currentLocale) }}" class="nav__brand" aria-label="Roomlyz">
-                <img src="{{ asset('img/logo.png') }}" alt="Roomlyz" width="105" height="28">
+                <img src="{{ asset('img/logo.png') }}" alt="Roomlyz" width="195" height="52">
             </a>
             <nav class="nav__links" aria-label="Principal">
                 <a href="{{ LocalizedUrl::to('for_hotels', $currentLocale) }}"

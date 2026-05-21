@@ -59,6 +59,9 @@
                     <img src="https://images.unsplash.com/photo-1611892440504-42a792e24d32?w=1200&q=85&auto=format"
                          alt="{{ __('marketing.hero_image_alt') }}" width="600" height="800"
                          loading="eager" fetchpriority="high">
+                    <span class="hero__media-tag">
+                        Demo en vivo <strong>→ standard.acquazzurraholidays.com</strong>
+                    </span>
                 </figure>
             </div>
 
@@ -105,8 +108,9 @@
                         </div>
                     </div>
                 </div>
-                <div class="cost__display">
+                <div class="cost__display" data-badge="Dato del sector">
                     <div class="cost__amount">{{ __('marketing.audience_amount') }}</div>
+                    <div class="cost__amount-bar" aria-hidden="true"></div>
                     <span class="cost__amount-label">{{ __('marketing.audience_amount_label') }}</span>
                     <span class="cost__amount-note">{{ __('marketing.audience_amount_note') }}</span>
                 </div>
@@ -123,17 +127,20 @@
             </div>
             <div class="how__steps">
                 <article class="how__step">
-                    <span class="how__step-n">{{ __('marketing.how_step_1_n') }}</span>
+                    <span class="how__step-n">01</span>
+                    <span class="how__step-tag">{{ __('marketing.how_step_1_n') }}</span>
                     <h3 class="how__step-title">{{ __('marketing.how_step_1_title') }}</h3>
                     <p class="how__step-text">{{ __('marketing.how_step_1_text') }}</p>
                 </article>
                 <article class="how__step">
-                    <span class="how__step-n">{{ __('marketing.how_step_2_n') }}</span>
+                    <span class="how__step-n">02</span>
+                    <span class="how__step-tag">{{ __('marketing.how_step_2_n') }}</span>
                     <h3 class="how__step-title">{{ __('marketing.how_step_2_title') }}</h3>
                     <p class="how__step-text">{{ __('marketing.how_step_2_text') }}</p>
                 </article>
                 <article class="how__step">
-                    <span class="how__step-n">{{ __('marketing.how_step_3_n') }}</span>
+                    <span class="how__step-n">03</span>
+                    <span class="how__step-tag">{{ __('marketing.how_step_3_n') }}</span>
                     <h3 class="how__step-title">{{ __('marketing.how_step_3_title') }}</h3>
                     <p class="how__step-text">{{ __('marketing.how_step_3_text') }}</p>
                 </article>
@@ -192,6 +199,22 @@
                 <div>
                     <span class="eyebrow">{{ __('marketing.case_eyebrow') }}</span>
                     <h2 class="case__h2">{{ __('marketing.case_h2') }}</h2>
+
+                    <div class="case__stats">
+                        <div class="case__stat">
+                            <span class="case__stat-value">8.8<span class="star"> ★</span></span>
+                            <span class="case__stat-label">Valoración Booking</span>
+                        </div>
+                        <div class="case__stat">
+                            <span class="case__stat-value">5</span>
+                            <span class="case__stat-label">Habitaciones</span>
+                        </div>
+                        <div class="case__stat">
+                            <span class="case__stat-value">93</span>
+                            <span class="case__stat-label">Reseñas verificadas</span>
+                        </div>
+                    </div>
+
                     <p class="case__intro">{{ __('marketing.case_intro') }}</p>
 
                     <blockquote class="case__quote">{{ __('marketing.case_quote') }}</blockquote>
