@@ -8,6 +8,7 @@ use App\Http\Middleware\TenantMiddleware;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -16,9 +17,8 @@ return Application::configure(basePath: dirname(__DIR__))
         api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
-        // Las rutas públicas multi-tenant se cargan condicionalmente
-        // dependiendo del subdominio en SubdomainServiceProvider
         then: function () {
+            // Webs públicas de hoteles (dominios externos)
             Route::middleware('web')
                 ->group(base_path('routes/tenant.php'));
 
@@ -39,14 +39,30 @@ return Application::configure(basePath: dirname(__DIR__))
             'hotel.auth' => HotelAuthMiddleware::class,
         ]);
 
-        // Rate limiting estricto en login (5 intentos / 15 min)
+        // Redirección por defecto cuando un guest entra en una ruta protegida.
+        // El middleware `auth` de Laravel usa esto en lugar de route('login') (que no existe en este proyecto).
+        $middleware->redirectGuestsTo(function (Request $request) {
+            $host = $request->getHost();
+            $scheme = $request->getScheme();
+
+            if (str_starts_with($host, 'app.')) {
+                return $scheme.'://'.$host.'/login';
+            }
+            if (str_starts_with($host, 'panel.')) {
+                // hotel.login no existe aún (Fase 3) — caemos al login admin de momento
+                return $scheme.'://app.'.config('roomlyz.base_domain').'/login';
+            }
+
+            return '/';
+        });
+
+        // Rate limiting básico
         $middleware->throttleApi();
 
         // Cookies cifradas y firmadas
         $middleware->encryptCookies(except: []);
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        // No filtrar información sensible en producción
         $exceptions->dontReport([
             //
         ]);
