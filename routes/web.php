@@ -27,6 +27,9 @@ Route::domain($wwwDomain)->group(function () use ($locales, $i18n, $defaultLocal
     Route::get('/', fn () => redirect('/'.$defaultLocale.'/', 301));
     Route::get('/health', fn () => response()->json(['status' => 'ok']));
 
+    // Envío del formulario de contacto (no localizado, redirige al contacto del locale)
+    Route::post('contact/send', [PageController::class, 'sendContact'])->name('contact.send');
+
     // Home (5 idiomas en una sola ruta)
     Route::get('{locale}', [LandingController::class, 'home'])
         ->where('locale', $localesRegex)

@@ -61,7 +61,7 @@
                 'sameAs' => [],
                 'contactPoint' => [
                     '@type' => 'ContactPoint',
-                    'email' => config('roomlyz.superadmin_email'),
+                    'url' => \App\Support\LocalizedUrl::url('contact', $currentLocale),
                     'contactType' => 'customer support',
                     'availableLanguage' => ['Spanish', 'Italian', 'French', 'German', 'English'],
                 ],

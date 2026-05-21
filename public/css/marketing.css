@@ -847,9 +847,13 @@ em { font-style: italic; }
   border-color: var(--line-strong);
   color: var(--ink);
 }
-.final--light .contact-form__or { color: var(--ink-soft); }
-.final--light .contact-form__direct { color: var(--terracotta); border-bottom-color: var(--terracotta); }
-.final--light .contact-form__direct:hover { color: var(--terracotta-deep); border-bottom-color: var(--terracotta-deep); }
+.final--light .contact-form__gdpr { color: var(--ink-soft); }
+.final--light .contact-form__gdpr input[type="checkbox"] { border-color: var(--line-strong); }
+.final--light .contact-form__gdpr input[type="checkbox"]:checked { background: var(--terracotta); border-color: var(--terracotta); }
+.final--light .contact-form__gdpr input[type="checkbox"]:checked::after { border-color: var(--bg); }
+.final--light .contact-form__gdpr a { color: var(--terracotta); border-bottom-color: var(--terracotta); }
+.final--light .contact-form__email { color: var(--ink); border-color: var(--line-strong); }
+.final--light .contact-form__email:hover { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 .final::before {
   content: '';
   position: absolute;
@@ -940,30 +944,109 @@ em { font-style: italic; }
   border-color: var(--ochre);
   background: rgba(255,255,255,0.07);
 }
-.contact-form__submit {
-  margin-top: 0.5rem;
+/* Checkbox RGPD */
+.contact-form__gdpr {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 0.4rem 0;
+  font-size: 0.84rem;
+  color: rgba(250,246,238,0.72);
+  line-height: 1.5;
+  cursor: pointer;
+}
+.contact-form__gdpr input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 18px; height: 18px;
+  border: 1px solid rgba(250,246,238,0.4);
+  border-radius: 3px;
+  background: transparent;
+  cursor: pointer;
+  flex-shrink: 0;
+  margin-top: 0.15rem;
+  position: relative;
+  transition: background 180ms ease, border-color 180ms ease;
+}
+.contact-form__gdpr input[type="checkbox"]:checked {
+  background: var(--ochre);
+  border-color: var(--ochre);
+}
+.contact-form__gdpr input[type="checkbox"]:checked::after {
+  content: '';
+  position: absolute;
+  left: 5px; top: 1px;
+  width: 5px; height: 10px;
+  border: solid var(--navy-deep);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.contact-form__gdpr a {
+  color: var(--ochre);
+  border-bottom: 1px solid var(--ochre);
+}
+.contact-form__gdpr a:hover { color: var(--bg); border-bottom-color: var(--bg); }
+
+/* Botón "Enviar por email" (primero, encima del WhatsApp) */
+.contact-form__email {
+  margin-top: 0.3rem;
   justify-content: center;
-  background: #25D366;     /* verde WhatsApp */
+  background: transparent;
+  color: var(--bg);
+  border: 1px solid rgba(250,246,238,0.4);
+  font-weight: 600;
+  padding: 1rem 1.5rem;
+}
+.contact-form__email:hover {
+  background: var(--bg);
+  color: var(--navy-deep);
+  border-color: var(--bg);
+}
+.contact-form__email svg { flex-shrink: 0; }
+
+/* Botón "Enviar por WhatsApp" (segundo) */
+.contact-form__submit {
+  justify-content: center;
+  background: #25D366;
   color: #fff;
   font-weight: 700;
-  padding: 1.05rem 1.5rem;
+  padding: 1rem 1.5rem;
+  border: 1px solid #25D366;
 }
-.contact-form__submit:hover { background: #1ebe5b; }
+.contact-form__submit:hover { background: #1ebe5b; border-color: #1ebe5b; }
 .contact-form__submit svg { flex-shrink: 0; }
-.contact-form__or {
+
+/* ----- Thank-you state después del POST ----- */
+.thanks {
+  max-width: 640px;
+  margin: 0 auto;
   text-align: center;
-  font-size: 0.86rem;
-  color: rgba(250,246,238,0.55);
-  margin: 0;
+  padding: clamp(2rem, 5vw, 4rem) 0;
+  color: var(--bg-warm);
 }
-.contact-form__direct {
-  color: var(--ochre);
-  font-weight: 600;
-  border-bottom: 1px solid var(--ochre);
-  padding-bottom: 1px;
-  transition: color 180ms ease, border-color 180ms ease;
+.thanks__icon { color: var(--ochre); margin: 0 auto 1.5rem; }
+.thanks__title {
+  color: var(--bg);
+  font-size: clamp(1.7rem, 3vw, 2.2rem);
+  font-weight: 700;
+  letter-spacing: -0.028em;
+  margin-bottom: 1rem;
 }
-.contact-form__direct:hover { color: var(--bg); border-bottom-color: var(--bg); }
+.thanks__text {
+  color: rgba(250,246,238,0.72);
+  font-size: 1rem;
+  line-height: 1.65;
+  max-width: 44ch;
+  margin: 0 auto 2rem;
+}
+.thanks__cta { background: #25D366; border-color: #25D366; color: #fff; }
+.thanks__cta:hover { background: #1ebe5b; border-color: #1ebe5b; }
+
+/* Variante light del thank-you */
+.final--light .thanks { color: var(--ink); }
+.final--light .thanks__title { color: var(--ink); }
+.final--light .thanks__text { color: var(--ink-soft); }
+.final--light .thanks__icon { color: var(--terracotta); }
 
 /* ===== PAGE HERO (landings secundarias: for-hotels, advantages, etc.) ===== */
 .page-hero {

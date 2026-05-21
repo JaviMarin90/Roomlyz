@@ -26,7 +26,7 @@
         </div>
         <div class="footer__bottom">
             <span>© {{ date('Y') }} Roomlyz. {{ __('roomlyz.all_rights_reserved') }}.</span>
-            <span>{{ config('roomlyz.superadmin_email') }}</span>
+            <a href="{{ LocalizedUrl::to('contact', $currentLocale) }}">{{ __('marketing.nav_contact') }} →</a>
         </div>
     </div>
 </footer>

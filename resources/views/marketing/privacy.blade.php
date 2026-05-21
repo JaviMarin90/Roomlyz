@@ -18,7 +18,7 @@
                     <li>Datos de pago procesados por Stripe (no almacenamos tarjetas).</li>
                 </ul>
                 <h2>Tus derechos</h2>
-                <p>Acceso, rectificación, supresión, portabilidad, oposición y limitación. Para ejercerlos: <a href="mailto:{{ config('roomlyz.superadmin_email') }}">{{ config('roomlyz.superadmin_email') }}</a>.</p>
+                <p>Acceso, rectificación, supresión, portabilidad, oposición y limitación. Para ejercerlos, contáctanos desde la <a href="{{ \App\Support\LocalizedUrl::to('contact', $currentLocale) }}">página de contacto</a>.</p>
                 <h2>Encargados de tratamiento</h2>
                 <ul>
                     <li>Stripe (pagos)</li>

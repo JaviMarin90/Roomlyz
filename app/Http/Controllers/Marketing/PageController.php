@@ -3,7 +3,10 @@
 namespace App\Http\Controllers\Marketing;
 
 use App\Http\Controllers\Controller;
+use App\Support\LocalizedUrl;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 
 class PageController extends Controller
 {
@@ -47,6 +50,67 @@ class PageController extends Controller
     public function terms(Request $request)
     {
         return $this->render($request, 'marketing.terms', 'terms');
+    }
+
+    /**
+     * Procesa el formulario de contacto:
+     *  - Valida campos + checkbox GDPR
+     *  - Loguea siempre la solicitud (storage/logs/security-YYYY-MM-DD.log)
+     *  - Si SMTP está configurado, envía email al superadmin
+     *  - Redirige al /contacto/ del locale del usuario con ?ok=1
+     */
+    public function sendContact(Request $request)
+    {
+        $data = $request->validate([
+            'nombre' => 'required|string|max:120',
+            'hotel' => 'required|string|max:120',
+            'email' => 'required|email:rfc|max:191',
+            'mensaje' => 'nullable|string|max:2000',
+            'gdpr' => 'accepted',
+            'locale' => 'nullable|string|in:'.implode(',', array_keys(config('roomlyz.locales'))),
+        ]);
+
+        $locale = $data['locale'] ?? $request->attributes->get('locale', config('roomlyz.default_locale', 'es'));
+
+        // Log SIEMPRE (no se pierde el contacto aunque el email falle)
+        Log::channel('security')->info('contact.form.received', [
+            'nombre' => $data['nombre'],
+            'hotel' => $data['hotel'],
+            'email' => $data['email'],
+            'mensaje' => $data['mensaje'] ?? null,
+            'ip' => $request->ip(),
+            'ua' => substr((string) $request->userAgent(), 0, 256),
+            'locale' => $locale,
+        ]);
+
+        // Envío SMTP si está configurado
+        if (config('mail.mailers.smtp.host') && config('mail.mailers.smtp.username')) {
+            try {
+                $body = "Nuevo contacto desde www.roomlyz.com ({$locale})\n\n"
+                    ."Nombre: {$data['nombre']}\n"
+                    ."Hotel:  {$data['hotel']}\n"
+                    ."Email:  {$data['email']}\n\n"
+                    ."Mensaje:\n".($data['mensaje'] ?? '—');
+
+                $email = $data['email'];
+                $hotel = $data['hotel'];
+
+                Mail::raw($body, function ($m) use ($email, $hotel) {
+                    $m->to(config('roomlyz.superadmin_email'))
+                      ->subject('[Roomlyz] Nuevo contacto · '.$hotel)
+                      ->replyTo($email);
+                });
+            } catch (\Throwable $e) {
+                Log::channel('security')->warning('contact.form.mail_failed', [
+                    'error' => $e->getMessage(),
+                ]);
+            }
+        }
+
+        // Redirect al /contacto/ del locale con flag de éxito
+        $url = LocalizedUrl::to('contact', $locale).'?ok=1#contact-thanks';
+
+        return redirect($url);
     }
 
     private function render(Request $request, string $view, string $routeName, array $extra = [])
