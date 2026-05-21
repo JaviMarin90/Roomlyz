@@ -1,0 +1,62 @@
+<?php
+
+namespace App\Http\Controllers\Public;
+
+use App\Http\Controllers\Controller;
+use App\Models\Hotel;
+use App\Models\HotelContent;
+use Illuminate\Http\Request;
+
+class PublicSiteController extends Controller
+{
+    public function index(Request $request)
+    {
+        /** @var Hotel $hotel */
+        $hotel = $request->attributes->get('hotel');
+        $plan = $request->attributes->get('plan');
+        $locale = app()->getLocale();
+
+        // Buscar contenido en el idioma actual; si no existe, fallback al idioma default del hotel
+        $content = $hotel->content($plan, $locale)
+            ?? $hotel->content($plan, $hotel->idioma_default)
+            ?? $hotel->content($plan, 'en');
+
+        if (! $content || ! $content->publicado) {
+            return $this->placeholderResponse($hotel, $plan);
+        }
+
+        return view("public.{$plan}.index", [
+            'hotel' => $hotel,
+            'content' => $content,
+            'plan' => $plan,
+            'currentLocale' => $locale,
+            'availableLocales' => $this->availableLocalesForHotel($hotel, $plan),
+        ]);
+    }
+
+    private function availableLocalesForHotel(Hotel $hotel, string $plan): array
+    {
+        $configured = array_keys(config('roomlyz.locales'));
+
+        $existing = HotelContent::query()
+            ->where('hotel_id', $hotel->id)
+            ->where('plan', $plan)
+            ->where('publicado', true)
+            ->pluck('idioma')
+            ->toArray();
+
+        return array_values(array_intersect($configured, $existing));
+    }
+
+    /**
+     * Página por defecto cuando el contenido aún no está publicado.
+     * Útil para hoteles recién creados sin contenido.
+     */
+    private function placeholderResponse(Hotel $hotel, string $plan)
+    {
+        return response()->view('public.placeholder', [
+            'hotel' => $hotel,
+            'plan' => $plan,
+        ], 200);
+    }
+}

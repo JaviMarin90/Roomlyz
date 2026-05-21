@@ -1,0 +1,104 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
+
+class Hotel extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'uuid',
+        'slug',
+        'nombre',
+        'email_contacto',
+        'telefono',
+        'dominio_original',
+        'dominio_demo',
+        'dominio_custom',
+        'plan_activo',
+        'estado',
+        'stripe_customer_id',
+        'notas_internas',
+        'idioma_default',
+        'pais',
+        'demo_expires_at',
+        'gdpr_consent_at',
+        'gdpr_consent_ip',
+    ];
+
+    protected $casts = [
+        'email_contacto' => 'encrypted',
+        'telefono' => 'encrypted',
+        'demo_expires_at' => 'datetime',
+        'gdpr_consent_at' => 'datetime',
+    ];
+
+    protected $hidden = [
+        'stripe_customer_id',
+        'notas_internas',
+    ];
+
+    protected static function booted(): void
+    {
+        static::creating(function (Hotel $hotel) {
+            if (empty($hotel->uuid)) {
+                $hotel->uuid = (string) Str::uuid();
+            }
+        });
+    }
+
+    public function getRouteKeyName(): string
+    {
+        return 'uuid';
+    }
+
+    public function contents(): HasMany
+    {
+        return $this->hasMany(HotelContent::class);
+    }
+
+    public function users(): HasMany
+    {
+        return $this->hasMany(User::class);
+    }
+
+    public function subscriptions(): HasMany
+    {
+        return $this->hasMany(Subscription::class);
+    }
+
+    public function activeSubscription()
+    {
+        return $this->hasOne(Subscription::class)
+            ->whereIn('estado', ['active', 'trialing']);
+    }
+
+    public function content(string $plan, string $idioma): ?HotelContent
+    {
+        return $this->contents()
+            ->where('plan', $plan)
+            ->where('idioma', $idioma)
+            ->first();
+    }
+
+    public function isDemo(): bool
+    {
+        return $this->estado === 'demo';
+    }
+
+    public function isActive(): bool
+    {
+        return $this->estado === 'activo';
+    }
+
+    public function demoIsExpired(): bool
+    {
+        return $this->demo_expires_at !== null && $this->demo_expires_at->isPast();
+    }
+}
