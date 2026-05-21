@@ -26,11 +26,18 @@ class LocaleMiddleware
         $locale = null;
 
         // 1. Locale en la ruta (roomlyz.com con prefijo /es/, /it/, etc.)
+        //    Detectamos por (a) parámetro de ruta {locale} o (b) primer segmento del path.
         $route = $request->route();
         if ($route && $route->hasParameter('locale')) {
             $param = $route->parameter('locale');
             if (in_array($param, $available, true)) {
                 $locale = $param;
+            }
+        }
+        if (! $locale) {
+            $firstSegment = $request->segment(1);
+            if ($firstSegment && in_array($firstSegment, $available, true)) {
+                $locale = $firstSegment;
             }
         }
 
