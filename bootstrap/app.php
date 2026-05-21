@@ -18,13 +18,16 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
         then: function () {
-            // Webs públicas de hoteles (dominios externos)
-            Route::middleware('web')
-                ->group(base_path('routes/tenant.php'));
+            // IMPORTANTE: admin.php ANTES que tenant.php — tenant captura cualquier
+            // dominio con Route::get('/') y se comía las URLs del subdominio admin.
 
             // Panel superadmin (app.roomlyz.com)
             Route::middleware('web')
                 ->group(base_path('routes/admin.php'));
+
+            // Webs públicas de hoteles (dominios externos)
+            Route::middleware('web')
+                ->group(base_path('routes/tenant.php'));
         },
     )
     ->withMiddleware(function (Middleware $middleware) {
