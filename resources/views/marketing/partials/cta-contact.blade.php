@@ -49,7 +49,7 @@
 
                 <form class="contact-form"
                       method="POST"
-                      action="{{ url('/contact/send/') }}"
+                      action="{{ url('/contact/send') }}"
                       data-whatsapp-number="{{ $whatsapp }}"
                       autocomplete="off">
                     @csrf
