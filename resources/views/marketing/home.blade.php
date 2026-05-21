@@ -296,20 +296,6 @@
     </section>
 
     {{-- ============ FINAL CTA (BOFU — cierre) ============ --}}
-    <section class="final">
-        <div class="container">
-            <div class="final__grid">
-                <div>
-                    <span class="eyebrow">{{ __('marketing.final_eyebrow') }}</span>
-                    <h2 class="final__h2">{{ __('marketing.final_h2') }}</h2>
-                    <p class="final__sub">{{ __('marketing.final_sub') }}</p>
-                </div>
-                <a href="mailto:{{ __('marketing.final_email') }}?subject=Roomlyz · Demo gratuita"
-                   class="final__email">
-                    {{ __('marketing.final_email') }}
-                </a>
-            </div>
-        </div>
-    </section>
+    @include('marketing.partials.cta-contact', ['variant' => 'dark'])
 
 @endsection

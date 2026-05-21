@@ -8,6 +8,9 @@ return [
     // Email del superadmin (Javier)
     'superadmin_email' => env('ROOMLYZ_SUPERADMIN_EMAIL', 'javier@roomlyz.com'),
 
+    // WhatsApp de Javier en formato internacional sin "+" (ej: 34666555444)
+    'whatsapp' => env('ROOMLYZ_WHATSAPP_NUMBER'),
+
     // Días de validez de una demo sin contratar plan
     'demo_expiry_days' => (int) env('ROOMLYZ_DEMO_EXPIRY_DAYS', 15),
 

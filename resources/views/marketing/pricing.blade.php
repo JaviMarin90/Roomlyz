@@ -5,38 +5,43 @@
 
 @section('content')
 
-    <section class="hero" style="padding-block: clamp(3rem,7vh,5rem)">
+    <section class="page-hero">
         <div class="container">
             <span class="eyebrow">{{ __('marketing.pricing_eyebrow') }}</span>
-            <h1>{{ __('marketing.pricing_h2') }}</h1>
-            <p class="sub">{{ __('marketing.pricing_sub') }}</p>
+            <h1 class="page-hero__h1">{{ __('marketing.pricing_h2') }}</h1>
+            <p class="page-hero__sub">{{ __('marketing.pricing_sub') }}</p>
         </div>
     </section>
 
-    <section class="section" style="padding-top:0">
+    <section class="pricing">
         <div class="container">
-            <div class="pricing-grid">
+            <div class="pricing__grid">
                 @foreach($plans as $key => $plan)
-                    <div class="price-card {{ $key === 'standard' ? 'is-featured' : '' }}"
-                         @if($key === 'standard') data-tag="{{ __('marketing.pricing_recommended') }}" @endif>
-                        <h3>{{ $plan['name'] }}</h3>
-                        <div class="amount">
-                            <strong>{{ $plan['price'] }}€</strong>
-                            <span>/{{ __('marketing.pricing_per_month') }}</span>
+                    <article class="plan {{ $key === 'standard' ? 'plan--featured' : '' }}"
+                             @if($key === 'standard') data-tag="{{ __('marketing.pricing_recommended') }}" @endif>
+                        <div class="plan__top">
+                            <span class="plan__name">{{ $plan['name'] }}</span>
+                            <p class="plan__subtitle">{{ __('marketing.plan_subtitle_'.$key) }}</p>
+                            <div class="plan__price">
+                                <strong>{{ $plan['price'] }}€</strong>
+                                <span>{{ __('marketing.pricing_per_month') }}</span>
+                            </div>
+                            <ul class="plan__features">
+                                @foreach($plan['features'] as $feature)
+                                    <li>{{ __('marketing.plan_feature_'.$feature) }}</li>
+                                @endforeach
+                            </ul>
                         </div>
-                        <ul>
-                            @foreach($plan['features'] as $feature)
-                                <li>{{ __('marketing.plan_feature_'.$feature) }}</li>
-                            @endforeach
-                        </ul>
                         <a href="{{ \App\Support\LocalizedUrl::to('contact', $currentLocale) }}"
-                           class="btn {{ $key === 'standard' ? 'btn-accent' : 'btn-primary' }}">
+                           class="btn {{ $key === 'standard' ? 'btn--primary' : 'btn--secondary' }} plan__cta">
                             {{ __('marketing.pricing_choose') }}
                         </a>
-                    </div>
+                    </article>
                 @endforeach
             </div>
         </div>
     </section>
+
+    @include('marketing.partials.cta-contact', ['variant' => 'dark'])
 
 @endsection

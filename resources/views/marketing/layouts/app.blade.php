@@ -92,6 +92,10 @@
                    class="{{ $currentRoute === 'for_hotels' ? 'is-active' : '' }}">
                     {{ __('marketing.nav_hotels') }}
                 </a>
+                <a href="{{ LocalizedUrl::to('for_bnb', $currentLocale) }}"
+                   class="{{ $currentRoute === 'for_bnb' ? 'is-active' : '' }}">
+                    {{ __('marketing.nav_bnb') }}
+                </a>
                 <a href="{{ LocalizedUrl::to('pricing', $currentLocale) }}"
                    class="{{ $currentRoute === 'pricing' ? 'is-active' : '' }}">
                     {{ __('marketing.nav_pricing') }}
@@ -100,13 +104,13 @@
                    class="{{ $currentRoute === 'advantages' ? 'is-active' : '' }}">
                     {{ __('marketing.nav_advantages') }}
                 </a>
-                <a href="{{ LocalizedUrl::to('contact', $currentLocale) }}"
-                   class="{{ $currentRoute === 'contact' ? 'is-active' : '' }}">
-                    {{ __('marketing.nav_contact') }}
-                </a>
             </nav>
             <div class="nav__actions">
                 @include('marketing.partials.lang-switch')
+                <a href="{{ LocalizedUrl::to('contact', $currentLocale) }}"
+                   class="btn btn--primary nav__cta">
+                    {{ __('marketing.nav_contact') }}
+                </a>
             </div>
         </div>
     </header>
