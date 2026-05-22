@@ -24,8 +24,18 @@ class HotelAuthMiddleware
                 ->withErrors(['email' => __('roomlyz.account_disabled')]);
         }
 
+        // El usuario debe tener un hotel asociado. Si no lo tiene (BD inconsistente),
+        // cerramos sesión y mandamos a login con error claro.
+        $hotel = $user->hotel;
+        if (! $hotel) {
+            Auth::guard('hotel')->logout();
+
+            return redirect()->route('hotel.login')
+                ->withErrors(['email' => 'Tu cuenta no tiene hotel asociado. Contacta con el administrador.']);
+        }
+
         // Forzar acceso solo al hotel del usuario logueado
-        $request->attributes->set('hotel', $user->hotel);
+        $request->attributes->set('hotel', $hotel);
 
         return $next($request);
     }

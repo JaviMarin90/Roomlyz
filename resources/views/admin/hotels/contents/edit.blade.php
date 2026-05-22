@@ -10,7 +10,23 @@
     $maxImages = (int) (config('roomlyz.plans.'.$plan.'.limits.images') ?? 50);
     $maxUploadMb = (int) config('roomlyz.max_upload_mb', 5);
     $gallery = $content->galeria_fotos ?? [];
-    $servicios = (array) ($content->servicios ?? []);
+    // Servicios: estructura canónica = [{nombre, descripcion}]. Compatibilidad con
+    // datos antiguos guardados como strings sueltos.
+    $serviciosRaw = (array) ($content->servicios ?? []);
+    $servicios = [];
+    foreach ($serviciosRaw as $s) {
+        if (is_string($s)) {
+            $servicios[] = ['nombre' => $s, 'descripcion' => ''];
+        } elseif (is_array($s)) {
+            $servicios[] = [
+                'nombre' => $s['nombre'] ?? '',
+                'descripcion' => $s['descripcion'] ?? '',
+            ];
+        }
+    }
+    if (empty($servicios)) {
+        $servicios = [['nombre' => '', 'descripcion' => '']];
+    }
 @endphp
 
 @section('topbar')
@@ -90,22 +106,24 @@
         <div class="form-section">
             <h2 class="form-section__title">{{ __('admin.content_section_services') }}</h2>
             <div class="services" id="services-list">
-                @forelse(old('servicios', $servicios) as $i => $servicio)
+                @foreach(old('servicios', $servicios) as $i => $servicio)
+                    @php
+                        $nombre = is_array($servicio) ? ($servicio['nombre'] ?? '') : (string) $servicio;
+                        $descripcion = is_array($servicio) ? ($servicio['descripcion'] ?? '') : '';
+                    @endphp
                     <div class="services__row">
-                        <input type="text" name="servicios[]" value="{{ $servicio }}"
+                        <input type="text" name="servicios[{{ $i }}][nombre]" value="{{ $nombre }}"
                                placeholder="{{ __('admin.content_services_placeholder') }}" maxlength="80">
+                        <input type="text" name="servicios[{{ $i }}][descripcion]" value="{{ $descripcion }}"
+                               placeholder="{{ __('admin.content_services_desc_placeholder') }}" maxlength="300">
                         <button type="button" class="services__remove" aria-label="quitar">×</button>
                     </div>
-                @empty
-                    <div class="services__row">
-                        <input type="text" name="servicios[]" value=""
-                               placeholder="{{ __('admin.content_services_placeholder') }}" maxlength="80">
-                        <button type="button" class="services__remove" aria-label="quitar">×</button>
-                    </div>
-                @endforelse
+                @endforeach
             </div>
             <button type="button" class="btn btn--ghost" id="services-add">+ {{ __('admin.content_services_add') }}</button>
-            @error('servicios.*')<span class="field__error">{{ $message }}</span>@enderror
+            @error('servicios')<span class="field__error">{{ $message }}</span>@enderror
+            @error('servicios.*.nombre')<span class="field__error">{{ $message }}</span>@enderror
+            @error('servicios.*.descripcion')<span class="field__error">{{ $message }}</span>@enderror
         </div>
 
         {{-- SEO --}}
@@ -285,16 +303,28 @@
     @endif
 
     <script>
-        // Servicios: añadir/quitar filas dinámicas
+        // Servicios: añadir/quitar filas dinámicas (nombre + descripción)
         (function () {
             const list = document.getElementById('services-list');
             const addBtn = document.getElementById('services-add');
             if (!list || !addBtn) return;
 
-            addBtn.addEventListener('click', () => {
+            const placeholderNombre = @json(__('admin.content_services_placeholder'));
+            const placeholderDesc = @json(__('admin.content_services_desc_placeholder'));
+
+            const buildRow = (idx) => {
                 const row = document.createElement('div');
                 row.className = 'services__row';
-                row.innerHTML = '<input type="text" name="servicios[]" placeholder="{{ __('admin.content_services_placeholder') }}" maxlength="80"><button type="button" class="services__remove" aria-label="quitar">×</button>';
+                row.innerHTML =
+                    '<input type="text" name="servicios[' + idx + '][nombre]" placeholder="' + placeholderNombre + '" maxlength="80">' +
+                    '<input type="text" name="servicios[' + idx + '][descripcion]" placeholder="' + placeholderDesc + '" maxlength="300">' +
+                    '<button type="button" class="services__remove" aria-label="quitar">×</button>';
+                return row;
+            };
+
+            addBtn.addEventListener('click', () => {
+                const idx = list.querySelectorAll('.services__row').length;
+                const row = buildRow(idx);
                 list.appendChild(row);
                 row.querySelector('input').focus();
             });
@@ -305,7 +335,7 @@
                     if (list.querySelectorAll('.services__row').length > 1) {
                         row.remove();
                     } else {
-                        row.querySelector('input').value = '';
+                        row.querySelectorAll('input').forEach((i) => i.value = '');
                     }
                 }
             });

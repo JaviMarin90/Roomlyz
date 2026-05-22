@@ -79,7 +79,7 @@
                 <option value="none" @selected(old('plan_activo', $hotel->plan_activo) === 'none')>
                     {{ __('admin.plan_none') }}
                 </option>
-                @foreach(['basic','standard','premium'] as $plan)
+                @foreach(['basic','standard'] as $plan)
                     <option value="{{ $plan }}" @selected(old('plan_activo', $hotel->plan_activo) === $plan)>
                         {{ config('roomlyz.plans.'.$plan.'.name') }} · {{ config('roomlyz.plans.'.$plan.'.price') }}€/mes
                     </option>

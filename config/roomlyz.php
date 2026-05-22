@@ -18,10 +18,14 @@ return [
     'max_upload_mb' => (int) env('ROOMLYZ_MAX_UPLOAD_MB', 5),
 
     // Planes disponibles
+    // Nota: La estrategia es web + Booking como motor de reservas (sin motor propio).
+    // El plan "premium" (motor de reservas, CRM, calendario, pricing por temporada)
+    // queda fuera de scope por ahora — es un producto en sí mismo. La BD mantiene
+    // 'premium' como valor enum permitido por compatibilidad futura.
     'plans' => [
         'basic' => [
             'name' => 'Basic',
-            'price' => (int) env('ROOMLYZ_PLAN_BASIC_PRICE', 39),
+            'price' => (int) env('ROOMLYZ_PLAN_BASIC_PRICE', 49),
             'currency' => 'EUR',
             'features' => [
                 'custom_domain',
@@ -32,7 +36,7 @@ return [
                 'contact_info',
             ],
             'limits' => [
-                'images' => 10,
+                'images' => 15,
                 'languages' => 5,
             ],
         ],
@@ -49,28 +53,10 @@ return [
                 'contact_form',
                 'booking_button',
                 'seo_advanced',
-            ],
-            'limits' => [
-                'images' => 50,
-                'languages' => 5,
-            ],
-        ],
-        'premium' => [
-            'name' => 'Premium',
-            'price' => (int) env('ROOMLYZ_PLAN_PREMIUM_PRICE', 199),
-            'currency' => 'EUR',
-            'features' => [
-                'custom_domain',
-                'multi_page',
-                'multilanguage',
-                'gallery_full',
-                'booking_engine',
-                'crm_calendar',
-                'seo_advanced',
                 'schema_markup',
             ],
             'limits' => [
-                'images' => 200,
+                'images' => 60,
                 'languages' => 5,
             ],
         ],

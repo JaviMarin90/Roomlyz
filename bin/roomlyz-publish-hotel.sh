@@ -108,7 +108,7 @@ systemctl reload nginx
 log "Nginx recargado con config pre-SSL"
 
 # === Paso 2: emitir certificado SSL ===
-DOMAINS_ARGS=(-d "basic.${DOMAIN}" -d "standard.${DOMAIN}" -d "premium.${DOMAIN}")
+DOMAINS_ARGS=(-d "basic.${DOMAIN}" -d "standard.${DOMAIN}")
 
 set +e
 certbot certonly \
@@ -141,5 +141,5 @@ fi
 systemctl reload nginx
 log "Hotel '$SLUG' publicado correctamente en https://*.${DOMAIN}"
 
-echo "OK · Hotel publicado en https://basic.${DOMAIN}, https://standard.${DOMAIN}, https://premium.${DOMAIN}"
+echo "OK · Hotel publicado en https://basic.${DOMAIN} y https://standard.${DOMAIN}"
 exit 0

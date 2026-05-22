@@ -10,7 +10,7 @@
 server {
     listen 80;
     listen [::]:80;
-    server_name basic.{{ $domain }} standard.{{ $domain }} premium.{{ $domain }};
+    server_name basic.{{ $domain }} standard.{{ $domain }};
 
     location /.well-known/acme-challenge/ {
         root /var/www/letsencrypt;
@@ -21,7 +21,7 @@ server {
     }
 }
 
-@foreach(['basic', 'standard', 'premium'] as $plan)
+@foreach(['basic', 'standard'] as $plan)
 server {
     listen 443 ssl http2;
     listen [::]:443 ssl http2;

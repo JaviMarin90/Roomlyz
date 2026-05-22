@@ -18,12 +18,16 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
         then: function () {
-            // IMPORTANTE: admin.php ANTES que tenant.php — tenant captura cualquier
-            // dominio con Route::get('/') y se comía las URLs del subdominio admin.
+            // IMPORTANTE: admin.php y panel.php ANTES que tenant.php — tenant captura
+            // cualquier dominio con Route::get('/') y se comería las URLs del subdominio admin/panel.
 
             // Panel superadmin (app.roomlyz.com)
             Route::middleware('web')
                 ->group(base_path('routes/admin.php'));
+
+            // Portal cliente (panel.roomlyz.com)
+            Route::middleware('web')
+                ->group(base_path('routes/panel.php'));
 
             // Webs públicas de hoteles (dominios externos)
             Route::middleware('web')
@@ -52,8 +56,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 return $scheme.'://'.$host.'/login';
             }
             if (str_starts_with($host, 'panel.')) {
-                // hotel.login no existe aún (Fase 3) — caemos al login admin de momento
-                return $scheme.'://app.'.config('roomlyz.base_domain').'/login';
+                return $scheme.'://'.$host.'/login';
             }
 
             return '/';
@@ -64,6 +67,11 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Cookies cifradas y firmadas
         $middleware->encryptCookies(except: []);
+
+        // Excepciones de CSRF: el webhook de Stripe se valida por firma HMAC, no por CSRF token.
+        $middleware->validateCsrfTokens(except: [
+            'webhooks/stripe',
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         $exceptions->dontReport([

@@ -10,7 +10,7 @@
 server {
     listen 80;
     listen [::]:80;
-    server_name basic.{{ $domain }} standard.{{ $domain }} premium.{{ $domain }};
+    server_name basic.{{ $domain }} standard.{{ $domain }};
 
     location /.well-known/acme-challenge/ {
         root /var/www/letsencrypt;

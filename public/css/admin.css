@@ -675,6 +675,38 @@ strong { font-weight: 700; }
   padding-top: 1.2rem;
 }
 
+/* ============ AUDIT DETAILS ============ */
+.audit-details summary {
+  cursor: pointer;
+  color: var(--terracotta);
+  font-size: 0.82rem;
+  font-weight: 600;
+  list-style: none;
+}
+.audit-details summary::-webkit-details-marker { display: none; }
+.audit-details[open] summary { color: var(--ink); }
+.audit-details__label {
+  display: block;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mute);
+  margin: 0.65rem 0 0.25rem;
+}
+.audit-details pre {
+  background: var(--bg-warm);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 0.7rem 0.85rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-width: 540px;
+}
+.audit-empty-cell { color: var(--mute); }
+
 /* ============ PUBLISH ZONE ============ */
 .publish-zone {
   background: rgba(45,106,63,0.04);
@@ -880,7 +912,7 @@ strong { font-weight: 700; }
 .services { display: grid; gap: 0.55rem; margin-bottom: 0.85rem; }
 .services__row {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto;
   gap: 0.5rem;
 }
 .services__row input {

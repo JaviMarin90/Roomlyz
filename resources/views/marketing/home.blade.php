@@ -14,9 +14,9 @@
     'offers' => [
         '@type' => 'AggregateOffer',
         'lowPrice' => config('roomlyz.plans.basic.price'),
-        'highPrice' => config('roomlyz.plans.premium.price'),
+        'highPrice' => config('roomlyz.plans.standard.price'),
         'priceCurrency' => 'EUR',
-        'offerCount' => 3,
+        'offerCount' => 2,
     ],
 ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
 </script>
@@ -228,10 +228,6 @@
                         <a href="https://standard.acquazzurraholidays.com" target="_blank" rel="noopener" class="case__url">
                             <strong>{{ __('marketing.case_url_standard_label') }}</strong>
                             <span class="case__url-link">{{ __('marketing.case_url_standard_domain') }} →</span>
-                        </a>
-                        <a href="https://premium.acquazzurraholidays.com" target="_blank" rel="noopener" class="case__url">
-                            <strong>{{ __('marketing.case_url_premium_label') }}</strong>
-                            <span class="case__url-link">{{ __('marketing.case_url_premium_domain') }} →</span>
                         </a>
                     </div>
                 </div>

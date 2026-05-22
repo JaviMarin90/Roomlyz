@@ -12,7 +12,6 @@ return [
         'prices' => [
             'basic' => env('STRIPE_PRICE_BASIC'),
             'standard' => env('STRIPE_PRICE_STANDARD'),
-            'premium' => env('STRIPE_PRICE_PREMIUM'),
         ],
     ],
 

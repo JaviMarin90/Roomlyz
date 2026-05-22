@@ -29,7 +29,7 @@ class StoreHotelRequest extends FormRequest
             'dominio_original' => ['nullable', 'string', 'max:255', 'regex:/^[a-z0-9.-]+\.[a-z]{2,}$/i'],
             'dominio_demo' => ['nullable', 'string', 'max:255', 'regex:/^[a-z0-9.-]+\.[a-z]{2,}$/i', 'unique:hotels,dominio_demo'],
             'dominio_custom' => ['nullable', 'string', 'max:255', 'regex:/^[a-z0-9.-]+\.[a-z]{2,}$/i', 'unique:hotels,dominio_custom'],
-            'plan_activo' => ['required', Rule::in(['none', 'basic', 'standard', 'premium'])],
+            'plan_activo' => ['required', Rule::in(['none', 'basic', 'standard'])],
             'estado' => ['required', Rule::in(['demo', 'activo', 'suspendido', 'inactivo'])],
             'idioma_default' => ['required', Rule::in($locales)],
             'pais' => ['required', 'string', 'size:2'],

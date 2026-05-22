@@ -58,7 +58,7 @@
                 </svg>
                 {{ __('admin.quick_view_hotels') }}
             </a>
-            <a href="#" class="quick-action" aria-disabled="true" style="opacity:0.5;cursor:not-allowed">
+            <a href="{{ route('admin.audit.index') }}" class="quick-action">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                     <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
                 </svg>

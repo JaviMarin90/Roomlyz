@@ -16,9 +16,6 @@
                 <a href="https://standard.acquazzurraholidays.com" target="_blank" rel="noopener" class="case-mini__url">
                     standard.acquazzurraholidays.com →
                 </a>
-                <a href="https://premium.acquazzurraholidays.com" target="_blank" rel="noopener" class="case-mini__url">
-                    premium.acquazzurraholidays.com →
-                </a>
             </div>
         </div>
     </div>

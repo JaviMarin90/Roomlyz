@@ -1,11 +1,14 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminUserController;
+use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\Auth\LoginController;
 use App\Http\Controllers\Admin\Auth\TwoFactorController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\HotelContentController;
 use App\Http\Controllers\Admin\HotelController;
 use App\Http\Controllers\Admin\HotelPublishController;
+use App\Http\Controllers\StripeWebhookController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -17,6 +20,9 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::domain('app.'.config('roomlyz.base_domain'))->group(function () {
+
+    // Stripe webhook (público, validado por firma HMAC; sin CSRF — excluido en bootstrap/app.php)
+    Route::post('/webhooks/stripe', StripeWebhookController::class)->name('webhooks.stripe');
 
     // Auth (sin middleware admin)
     Route::get('/login', [LoginController::class, 'show'])->name('admin.login');
@@ -60,5 +66,17 @@ Route::domain('app.'.config('roomlyz.base_domain'))->group(function () {
         // Publicación (Nginx + Certbot)
         Route::post('/hoteles/{hotel}/publicar', [HotelPublishController::class, 'publish'])
             ->name('admin.hotels.publish');
+
+        // Audit log
+        Route::get('/auditoria', [AuditLogController::class, 'index'])->name('admin.audit.index');
+
+        // Gestión de admins
+        Route::get('/admins', [AdminUserController::class, 'index'])->name('admin.users.index');
+        Route::get('/admins/nuevo', [AdminUserController::class, 'create'])->name('admin.users.create');
+        Route::post('/admins', [AdminUserController::class, 'store'])->name('admin.users.store');
+        Route::get('/admins/{admin}', [AdminUserController::class, 'edit'])->name('admin.users.edit');
+        Route::put('/admins/{admin}', [AdminUserController::class, 'update'])->name('admin.users.update');
+        Route::post('/admins/{admin}/reset-2fa', [AdminUserController::class, 'reset2fa'])->name('admin.users.reset2fa');
+        Route::delete('/admins/{admin}', [AdminUserController::class, 'destroy'])->name('admin.users.destroy');
     });
 });

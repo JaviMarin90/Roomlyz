@@ -29,7 +29,8 @@ class UpdateHotelContentRequest extends FormRequest
             'longitud' => ['nullable', 'numeric', 'between:-180,180'],
 
             'servicios' => ['nullable', 'array', 'max:30'],
-            'servicios.*' => ['string', 'max:80'],
+            'servicios.*.nombre' => ['required_with:servicios', 'string', 'max:80'],
+            'servicios.*.descripcion' => ['nullable', 'string', 'max:300'],
 
             'color_primario' => ['required', 'string', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'color_acento' => ['required', 'string', 'regex:/^#[0-9a-fA-F]{6}$/'],
@@ -49,19 +50,37 @@ class UpdateHotelContentRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        // Limpia espacios y filtra servicios vacíos antes de validar
+        // Servicios llegan como array de [nombre, descripcion]. Limpiamos espacios
+        // y descartamos filas sin nombre.
         $servicios = $this->input('servicios', []);
-        if (is_array($servicios)) {
-            $servicios = array_values(array_filter(array_map(
-                fn ($s) => is_string($s) ? trim($s) : null,
-                $servicios
-            ), fn ($s) => $s !== null && $s !== ''));
-        } else {
+        if (! is_array($servicios)) {
             $servicios = [];
         }
 
+        $clean = [];
+        foreach ($servicios as $s) {
+            // Compat: si llega un string suelto (datos antiguos), lo tratamos como nombre.
+            if (is_string($s)) {
+                $nombre = trim($s);
+                if ($nombre !== '') {
+                    $clean[] = ['nombre' => $nombre, 'descripcion' => null];
+                }
+                continue;
+            }
+            if (is_array($s)) {
+                $nombre = isset($s['nombre']) ? trim((string) $s['nombre']) : '';
+                $descripcion = isset($s['descripcion']) ? trim((string) $s['descripcion']) : '';
+                if ($nombre !== '') {
+                    $clean[] = [
+                        'nombre' => $nombre,
+                        'descripcion' => $descripcion === '' ? null : $descripcion,
+                    ];
+                }
+            }
+        }
+
         $this->merge([
-            'servicios' => $servicios,
+            'servicios' => $clean,
             'publicado' => $this->boolean('publicado'),
         ]);
     }

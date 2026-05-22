@@ -140,8 +140,8 @@ class DemoHotelSeeder extends Seeder
             ],
         ];
 
-        // 3 planes × 5 idiomas = 15 entradas
-        foreach (['basic', 'standard', 'premium'] as $plan) {
+        // 2 planes × 5 idiomas = 10 entradas
+        foreach (['basic', 'standard'] as $plan) {
             foreach (['es', 'it', 'fr', 'de', 'en'] as $idioma) {
                 HotelContent::updateOrCreate(
                     [
@@ -159,6 +159,5 @@ class DemoHotelSeeder extends Seeder
         $this->command->info('  Hotel demo: '.$hotel->nombre.'  ('.$hotel->dominio_demo.')');
         $this->command->info("  → https://basic.{$hotel->dominio_demo}");
         $this->command->info("  → https://standard.{$hotel->dominio_demo}");
-        $this->command->info("  → https://premium.{$hotel->dominio_demo}");
     }
 }

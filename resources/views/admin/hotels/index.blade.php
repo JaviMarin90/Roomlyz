@@ -44,7 +44,7 @@
             <select name="plan" id="f-plan">
                 <option value="">{{ __('admin.hotels_filter_all') }}</option>
                 <option value="none" @selected($filters['plan'] === 'none')>{{ __('admin.plan_none') }}</option>
-                @foreach(['basic','standard','premium'] as $plan)
+                @foreach(['basic','standard'] as $plan)
                     <option value="{{ $plan }}" @selected($filters['plan'] === $plan)>
                         {{ config('roomlyz.plans.'.$plan.'.name') }}
                     </option>

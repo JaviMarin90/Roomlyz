@@ -31,7 +31,7 @@ class TenantMiddleware
         $plan = $request->server('HOTEL_PLAN') ?: $this->extractPlanFromHost($host);
         $hotelDomain = $request->server('HOTEL_DOMAIN') ?: $this->extractHotelDomainFromHost($host);
 
-        if (! $plan || ! in_array($plan, ['basic', 'standard', 'premium'], true)) {
+        if (! $plan || ! in_array($plan, ['basic', 'standard'], true)) {
             abort(404, 'Plan no válido');
         }
 
@@ -60,7 +60,7 @@ class TenantMiddleware
     {
         $first = strstr($host, '.', true);
 
-        return in_array($first, ['basic', 'standard', 'premium'], true) ? $first : null;
+        return in_array($first, ['basic', 'standard'], true) ? $first : null;
     }
 
     /**

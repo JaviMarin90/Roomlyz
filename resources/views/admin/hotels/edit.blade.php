@@ -63,7 +63,6 @@
                 <ul>
                     <li>https://basic.{{ $publishDomain }}</li>
                     <li>https://standard.{{ $publishDomain }}</li>
-                    <li>https://premium.{{ $publishDomain }}</li>
                 </ul>
             </div>
 
@@ -73,7 +72,6 @@
                     <li>{{ __('admin.publish_pre_1', [
                         'sub1' => 'basic.'.$publishDomain,
                         'sub2' => 'standard.'.$publishDomain,
-                        'sub3' => 'premium.'.$publishDomain,
                     ]) }}</li>
                     <li>{{ __('admin.publish_pre_2') }}</li>
                     <li>{{ __('admin.publish_pre_3') }}</li>

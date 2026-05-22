@@ -1,0 +1,131 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Hotel;
+use Stripe\BillingPortal\Session as PortalSession;
+use Stripe\Checkout\Session as CheckoutSession;
+use Stripe\Customer;
+use Stripe\StripeClient;
+use Stripe\Webhook;
+
+/**
+ * Wrapper sobre el SDK oficial de Stripe.
+ *
+ * Requiere:
+ *   composer require stripe/stripe-php:^14.0
+ *
+ * Variables de entorno necesarias:
+ *   STRIPE_SECRET=sk_live_...
+ *   STRIPE_WEBHOOK_SECRET=whsec_...
+ *   STRIPE_PRICE_BASIC=price_...
+ *   STRIPE_PRICE_STANDARD=price_...
+ */
+class StripeService
+{
+    private StripeClient $client;
+
+    public function __construct()
+    {
+        $secret = (string) config('services.stripe.secret');
+        if ($secret === '') {
+            throw new \RuntimeException('STRIPE_SECRET no está configurado.');
+        }
+        $this->client = new StripeClient([
+            'api_key' => $secret,
+            'stripe_version' => '2024-09-30.acacia',
+        ]);
+    }
+
+    /**
+     * Asegura que el hotel tiene un Customer de Stripe (lo crea si no).
+     */
+    public function ensureCustomer(Hotel $hotel): string
+    {
+        if ($hotel->stripe_customer_id) {
+            return $hotel->stripe_customer_id;
+        }
+
+        $customer = $this->client->customers->create([
+            'name' => $hotel->nombre,
+            'email' => $hotel->email_contacto,
+            'metadata' => [
+                'hotel_id' => (string) $hotel->id,
+                'hotel_uuid' => (string) $hotel->uuid,
+                'hotel_slug' => (string) $hotel->slug,
+            ],
+        ]);
+
+        $hotel->forceFill(['stripe_customer_id' => $customer->id])->save();
+
+        return $customer->id;
+    }
+
+    /**
+     * Crea una sesión de Checkout para suscribir al hotel a un plan.
+     */
+    public function createCheckoutSession(Hotel $hotel, string $plan, string $successUrl, string $cancelUrl): CheckoutSession
+    {
+        $priceId = (string) config('services.stripe.prices.'.$plan);
+        if ($priceId === '') {
+            throw new \InvalidArgumentException('No hay price ID configurado para el plan: '.$plan);
+        }
+
+        $customerId = $this->ensureCustomer($hotel);
+
+        return $this->client->checkout->sessions->create([
+            'customer' => $customerId,
+            'mode' => 'subscription',
+            'line_items' => [[
+                'price' => $priceId,
+                'quantity' => 1,
+            ]],
+            'success_url' => $successUrl,
+            'cancel_url' => $cancelUrl,
+            'allow_promotion_codes' => true,
+            'billing_address_collection' => 'required',
+            'metadata' => [
+                'hotel_id' => (string) $hotel->id,
+                'plan' => $plan,
+            ],
+            'subscription_data' => [
+                'metadata' => [
+                    'hotel_id' => (string) $hotel->id,
+                    'plan' => $plan,
+                ],
+            ],
+        ]);
+    }
+
+    /**
+     * Genera una URL del portal de facturación de Stripe (donde el cliente cambia tarjeta,
+     * descarga facturas o cancela).
+     */
+    public function createBillingPortalSession(Hotel $hotel, string $returnUrl): PortalSession
+    {
+        if (! $hotel->stripe_customer_id) {
+            throw new \RuntimeException('El hotel no tiene customer de Stripe (no ha completado nunca checkout).');
+        }
+
+        return $this->client->billingPortal->sessions->create([
+            'customer' => $hotel->stripe_customer_id,
+            'return_url' => $returnUrl,
+        ]);
+    }
+
+    /**
+     * Valida la firma del webhook y devuelve el evento.
+     */
+    public function constructEvent(string $payload, string $sigHeader): \Stripe\Event
+    {
+        $secret = (string) config('services.stripe.webhook.secret');
+        $tolerance = (int) (config('services.stripe.webhook.tolerance') ?? 300);
+
+        return Webhook::constructEvent($payload, $sigHeader, $secret, $tolerance);
+    }
+
+    public function client(): StripeClient
+    {
+        return $this->client;
+    }
+}

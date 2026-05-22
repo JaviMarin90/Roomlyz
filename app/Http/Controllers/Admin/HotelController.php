@@ -21,7 +21,7 @@ class HotelController extends Controller
         $request->validate([
             'q' => ['nullable', 'string', 'max:80'],
             'estado' => ['nullable', Rule::in(['demo', 'activo', 'suspendido', 'inactivo'])],
-            'plan' => ['nullable', Rule::in(['none', 'basic', 'standard', 'premium'])],
+            'plan' => ['nullable', Rule::in(['none', 'basic', 'standard'])],
         ]);
 
         $query = Hotel::query()
