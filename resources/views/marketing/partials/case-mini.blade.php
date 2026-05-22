@@ -10,11 +10,8 @@
             <blockquote class="case-mini__quote">{{ __('marketing.case_quote') }}</blockquote>
             <div class="case-mini__attribution">{{ __('marketing.case_attribution') }}</div>
             <div class="case-mini__urls">
-                <a href="https://basic.acquazzurraholidays.com" target="_blank" rel="noopener" class="case-mini__url">
-                    basic.acquazzurraholidays.com →
-                </a>
-                <a href="https://standard.acquazzurraholidays.com" target="_blank" rel="noopener" class="case-mini__url">
-                    standard.acquazzurraholidays.com →
+                <a href="https://acquazzurraholidays.com" target="_blank" rel="noopener" class="case-mini__url">
+                    acquazzurraholidays.com →
                 </a>
             </div>
         </div>

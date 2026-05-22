@@ -34,7 +34,7 @@ class BillingController extends Controller
     public function checkout(Request $request)
     {
         $data = $request->validate([
-            'plan' => ['required', Rule::in(['basic', 'standard'])],
+            'plan' => ['required', Rule::in(['basic', 'premium'])],
         ]);
 
         $hotel = $request->attributes->get('hotel');

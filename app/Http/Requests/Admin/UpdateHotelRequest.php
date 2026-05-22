@@ -35,12 +35,13 @@ class UpdateHotelRequest extends FormRequest
                 'nullable', 'string', 'max:255', 'regex:/^[a-z0-9.-]+\.[a-z]{2,}$/i',
                 Rule::unique('hotels', 'dominio_custom')->ignore($hotelId),
             ],
-            'plan_activo' => ['required', Rule::in(['none', 'basic', 'standard'])],
+            'plan_activo' => ['required', Rule::in(['none', 'basic', 'premium'])],
             'estado' => ['required', Rule::in(['demo', 'activo', 'suspendido', 'inactivo'])],
             'idioma_default' => ['required', Rule::in($locales)],
             'pais' => ['required', 'string', 'size:2'],
             'demo_expires_at' => ['nullable', 'date'],
             'notas_internas' => ['nullable', 'string', 'max:2000'],
+            'recovery_offer_enabled' => ['nullable', 'boolean'],
         ];
     }
 
@@ -62,6 +63,7 @@ class UpdateHotelRequest extends FormRequest
             'dominio_demo' => $this->normalizeDomain($this->input('dominio_demo')),
             'dominio_custom' => $this->normalizeDomain($this->input('dominio_custom')),
             'pais' => strtoupper(trim((string) $this->input('pais', 'IT'))),
+            'recovery_offer_enabled' => $this->boolean('recovery_offer_enabled'),
         ]);
     }
 

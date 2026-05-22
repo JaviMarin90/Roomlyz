@@ -1,5 +1,6 @@
 {{-- Nginx vhost PRE-SSL: solo HTTP. Se usa para que Certbot pueda hacer el reto HTTP-01.
-     Tras emitir el cert, se sustituye por hotel-vhost.blade.php (con bloques 443 ssl). --}}
+     Tras emitir el cert, se sustituye por hotel-vhost.blade.php (con bloques 443 ssl).
+     Sirve el dominio raíz (tudominio.com) y www. --}}
 
 # ============================================================
 # Roomlyz · Hotel "{{ $hotel->slug }}" (pre-SSL)
@@ -10,7 +11,7 @@
 server {
     listen 80;
     listen [::]:80;
-    server_name basic.{{ $domain }} standard.{{ $domain }};
+    server_name {{ $domain }} www.{{ $domain }};
 
     location /.well-known/acme-challenge/ {
         root /var/www/letsencrypt;

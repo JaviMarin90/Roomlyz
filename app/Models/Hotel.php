@@ -26,17 +26,35 @@ class Hotel extends Model
         'stripe_customer_id',
         'notas_internas',
         'idioma_default',
+        'languages_enabled',
         'pais',
         'demo_expires_at',
         'gdpr_consent_at',
         'gdpr_consent_ip',
+        'recovery_offer_enabled',
+        'recovery_offer_paid_at',
+        'billing_name',
+        'billing_address',
+        'billing_city',
+        'billing_postal_code',
+        'billing_country',
+        'billing_vat',
+        'billing_vat_vies_valid',
+        'billing_vat_checked_at',
     ];
 
     protected $casts = [
         'email_contacto' => 'encrypted',
         'telefono' => 'encrypted',
+        'billing_name' => 'encrypted',
+        'billing_address' => 'encrypted',
         'demo_expires_at' => 'datetime',
         'gdpr_consent_at' => 'datetime',
+        'recovery_offer_enabled' => 'boolean',
+        'recovery_offer_paid_at' => 'datetime',
+        'billing_vat_vies_valid' => 'boolean',
+        'billing_vat_checked_at' => 'datetime',
+        'languages_enabled' => 'array',
     ];
 
     protected $hidden = [

@@ -47,8 +47,7 @@ class HotelPublishController extends Controller
         );
 
         return back()->with('flash_success',
-            'Hotel publicado correctamente en https://basic.'.$result->domain
-            .' y https://standard.'.$result->domain.'.'
+            'Hotel publicado correctamente en https://'.$result->domain.'.'
         );
     }
 }

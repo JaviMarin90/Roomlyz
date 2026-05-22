@@ -1,10 +1,12 @@
 @extends('hotel.layouts.app', [
-    'title' => $hotel->nombre.' · '.config('roomlyz.plans.'.$plan.'.name').' · '.$locales[$idioma]['native'],
+    'title' => $hotel->nombre.' · '.$locales[$idioma]['native'],
     'currentRoute' => 'contents',
 ])
 
 @php
-    $maxImages = (int) (config('roomlyz.plans.'.$plan.'.limits.images') ?? 50);
+    $maxImagesRaw = (int) (config('roomlyz.plans.'.$plan.'.limits.images') ?? 50);
+    $maxImages = $maxImagesRaw === 0 ? PHP_INT_MAX : $maxImagesRaw;
+    $maxImagesDisplay = $maxImagesRaw === 0 ? '∞' : (string) $maxImagesRaw;
     $maxUploadMb = (int) config('roomlyz.max_upload_mb', 5);
     $gallery = $content->galeria_fotos ?? [];
     $serviciosRaw = (array) ($content->servicios ?? []);
@@ -27,8 +29,8 @@
 @section('topbar')
     <div class="topbar__row">
         <div>
-            <a href="{{ route('hotel.contents.index') }}" class="topbar__back">← Volver a contenidos</a>
-            <h1>{{ config('roomlyz.plans.'.$plan.'.name') }} · {{ $locales[$idioma]['native'] }}</h1>
+            <a href="{{ route('hotel.contents.index') }}" class="topbar__back">← Volver a idiomas</a>
+            <h1>Tu web en {{ $locales[$idioma]['native'] }}</h1>
             <p class="topbar__sub">Edita los textos, las fotos y los datos de esta versión.</p>
         </div>
         <div class="topbar__actions">
@@ -46,7 +48,7 @@
         <div class="flash flash--success">{{ session('flash_success') }}</div>
     @endif
 
-    <form method="POST" action="{{ route('hotel.contents.update', [$plan, $idioma]) }}" class="form" novalidate>
+    <form method="POST" action="{{ route('hotel.contents.update', $idioma) }}" class="form" novalidate>
         @csrf
         @method('PUT')
 
@@ -202,11 +204,11 @@
     <div class="form-section">
         <h2 class="form-section__title">Galería de fotos</h2>
         <p class="field__hint" style="margin-bottom:1rem">
-            JPG, PNG o WebP. Máximo {{ $maxUploadMb }} MB por imagen. Hasta {{ $maxImages }} fotos en este plan.
-            · {{ count($gallery) }}/{{ $maxImages }}
+            JPG, PNG o WebP. Máximo {{ $maxUploadMb }} MB por imagen. Hasta {{ $maxImagesDisplay }} fotos en este plan.
+            · {{ count($gallery) }}/{{ $maxImagesDisplay }}
         </p>
 
-        <form method="POST" action="{{ route('hotel.contents.images.upload', [$plan, $idioma]) }}"
+        <form method="POST" action="{{ route('hotel.contents.images.upload', $idioma) }}"
               enctype="multipart/form-data" class="gallery-upload">
             @csrf
             <label class="gallery-upload__drop">
@@ -228,7 +230,7 @@
                     @if($path)
                         <div class="gallery__tile">
                             <img src="{{ $content->imageUrl($path) }}" alt="" loading="lazy">
-                            <form method="POST" action="{{ route('hotel.contents.images.delete', [$plan, $idioma]) }}"
+                            <form method="POST" action="{{ route('hotel.contents.images.delete', $idioma) }}"
                                   onsubmit="return confirm('¿Eliminar imagen?');">
                                 @csrf
                                 @method('DELETE')

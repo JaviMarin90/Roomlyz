@@ -1,21 +1,33 @@
 @extends('hotel.layouts.app', [
-    'title' => 'Contenidos · '.$hotel->nombre,
+    'title' => 'Tu web · '.$hotel->nombre,
     'currentRoute' => 'contents',
 ])
+
+@php
+    // Mapa de bandera SVG por código de idioma
+    $flagSvg = [
+        'es' => '<svg viewBox="0 0 3 2" preserveAspectRatio="xMidYMid slice"><rect width="3" height="2" fill="#c60b1e"/><rect y="0.5" width="3" height="1" fill="#ffc400"/></svg>',
+        'it' => '<svg viewBox="0 0 3 2" preserveAspectRatio="xMidYMid slice"><rect width="1" height="2" fill="#009246"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ce2b37"/></svg>',
+        'fr' => '<svg viewBox="0 0 3 2" preserveAspectRatio="xMidYMid slice"><rect width="1" height="2" fill="#002654"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ed2939"/></svg>',
+        'de' => '<svg viewBox="0 0 5 3" preserveAspectRatio="xMidYMid slice"><rect width="5" height="1" fill="#000"/><rect y="1" width="5" height="1" fill="#dd0000"/><rect y="2" width="5" height="1" fill="#ffce00"/></svg>',
+        'en' => '<svg viewBox="0 0 60 30" preserveAspectRatio="xMidYMid slice"><clipPath id="t"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z"/></clipPath><path d="M0,0 v30 h60 v-30 z" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#t)" stroke="#C8102E" stroke-width="4"/><path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/></svg>',
+    ];
+@endphp
 
 @section('topbar')
     <div class="topbar__row">
         <div>
-            <a href="{{ route('hotel.dashboard') }}" class="topbar__back">← Tu hotel</a>
-            <h1>Editor de contenidos</h1>
-            <p class="topbar__sub">
-                @if(count($plans) === 1)
-                    Edita los textos y las fotos de tu web en los 5 idiomas.
-                @else
-                    Mientras estás en demo puedes preparar el contenido de los dos planes. Cuando contrates uno, ese será el activo.
-                @endif
-            </p>
+            <span class="eyebrow">Tu web</span>
+            <h1>Edita tu hotel</h1>
+            <p class="topbar__sub">Elige un idioma para editar los textos y las fotos de esa versión.</p>
         </div>
+        @if($plan === 'basic')
+            <div class="topbar__actions">
+                <a href="{{ route('hotel.contents.setup') }}" class="btn btn--secondary">
+                    Cambiar idiomas
+                </a>
+            </div>
+        @endif
     </div>
 @endsection
 
@@ -24,54 +36,50 @@
         <div class="flash flash--success">{{ session('flash_success') }}</div>
     @endif
 
-    <div class="matrix">
-        <table class="matrix__table">
-            <thead>
-                <tr>
-                    <th>Plan</th>
-                    @foreach($locales as $code => $locale)
-                        <th>
-                            <span class="matrix__locale-code">{{ strtoupper($code) }}</span>
-                            <span class="matrix__locale-name">{{ $locale['native'] }}</span>
-                        </th>
-                    @endforeach
-                </tr>
-            </thead>
-            <tbody>
-                @foreach($plans as $plan)
-                    <tr>
-                        <td class="matrix__plan">
-                            <strong>{{ config('roomlyz.plans.'.$plan.'.name') }}</strong>
-                            <span>{{ config('roomlyz.plans.'.$plan.'.price') }}€/mes</span>
-                        </td>
-                        @foreach($locales as $code => $locale)
-                            @php
-                                $cell = $matrix->get($plan.'.'.$code);
-                                $status = $cell ? ($cell->publicado ? 'published' : 'draft') : 'empty';
-                            @endphp
-                            <td class="matrix__cell matrix__cell--{{ $status }}">
-                                <a href="{{ route('hotel.contents.edit', [$plan, $code]) }}" class="matrix__link">
-                                    <span class="matrix__status">
-                                        @if($status === 'published')
-                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12l5 5L20 7"/></svg>
-                                            Publicado
-                                        @elseif($status === 'draft')
-                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-                                            Borrador
-                                        @else
-                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
-                                            Crear
-                                        @endif
-                                    </span>
-                                    @if($cell)
-                                        <span class="matrix__time">Actualizado {{ $cell->updated_at->diffForHumans() }}</span>
-                                    @endif
-                                </a>
-                            </td>
-                        @endforeach
-                    </tr>
-                @endforeach
-            </tbody>
-        </table>
+    <div class="lang-cards">
+        @foreach($locales as $code => $locale)
+            @php
+                $content = $contents->get($code);
+                $hasContent = $content !== null;
+                $isPublished = $content && $content->publicado;
+            @endphp
+            <a href="{{ route('hotel.contents.edit', $code) }}" class="lang-card">
+                <div class="lang-card__flag">{!! $flagSvg[$code] ?? '' !!}</div>
+                <div class="lang-card__info">
+                    <strong>{{ $locale['native'] }}</strong>
+                    <span class="lang-card__code">{{ strtoupper($code) }}</span>
+                </div>
+                <div class="lang-card__status">
+                    @if($isPublished)
+                        <span class="badge badge--activo">Publicado</span>
+                    @elseif($hasContent)
+                        <span class="badge badge--demo">Borrador</span>
+                    @else
+                        <span class="badge badge--mute">Pendiente</span>
+                    @endif
+                    @if($hasContent)
+                        <span class="lang-card__time">Actualizado {{ $content->updated_at->diffForHumans() }}</span>
+                    @endif
+                </div>
+                <svg class="lang-card__arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M5 12h14M13 5l7 7-7 7"/>
+                </svg>
+            </a>
+        @endforeach
     </div>
+
+    @if($plan === 'basic')
+        <div class="upsell">
+            <div class="upsell__icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M5 12l14 0M13 5l7 7-7 7"/>
+                </svg>
+            </div>
+            <div class="upsell__text">
+                <strong>¿Necesitas más idiomas o varias páginas?</strong>
+                <span>Con el plan Premium tienes los 5 idiomas, galería ilimitada, mapa y email propio.</span>
+            </div>
+            <a href="{{ route('hotel.billing.index') }}" class="btn btn--secondary">Ver Premium</a>
+        </div>
+    @endif
 @endsection

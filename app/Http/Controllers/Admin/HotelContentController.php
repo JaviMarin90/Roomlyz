@@ -25,7 +25,7 @@ class HotelContentController extends Controller
     public function index(Hotel $hotel)
     {
         $locales = config('roomlyz.locales');
-        $plans = ['basic', 'standard'];
+        $plans = ['basic', 'premium'];
 
         $existing = HotelContent::query()
             ->where('hotel_id', $hotel->id)

@@ -107,8 +107,8 @@ fi
 systemctl reload nginx
 log "Nginx recargado con config pre-SSL"
 
-# === Paso 2: emitir certificado SSL ===
-DOMAINS_ARGS=(-d "basic.${DOMAIN}" -d "standard.${DOMAIN}")
+# === Paso 2: emitir certificado SSL para dominio raíz + www ===
+DOMAINS_ARGS=(-d "${DOMAIN}" -d "www.${DOMAIN}")
 
 set +e
 certbot certonly \
@@ -141,5 +141,5 @@ fi
 systemctl reload nginx
 log "Hotel '$SLUG' publicado correctamente en https://*.${DOMAIN}"
 
-echo "OK · Hotel publicado en https://basic.${DOMAIN} y https://standard.${DOMAIN}"
+echo "OK · Hotel publicado en https://${DOMAIN} (con https://www.${DOMAIN} redirigiendo al apex)"
 exit 0

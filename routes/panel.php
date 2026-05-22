@@ -4,6 +4,8 @@ use App\Http\Controllers\Hotel\Auth\LoginController;
 use App\Http\Controllers\Hotel\BillingController;
 use App\Http\Controllers\Hotel\DashboardController;
 use App\Http\Controllers\Hotel\HotelContentController;
+use App\Http\Controllers\Hotel\InvoiceController;
+use App\Http\Controllers\Hotel\RecoveryController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -31,14 +33,24 @@ Route::domain('panel.'.config('roomlyz.base_domain'))->group(function () {
 
         // Editor de contenidos del propio hotel
         Route::get('/contenidos', [HotelContentController::class, 'index'])->name('hotel.contents.index');
-        Route::get('/contenidos/{plan}/{idioma}', [HotelContentController::class, 'edit'])->name('hotel.contents.edit');
-        Route::put('/contenidos/{plan}/{idioma}', [HotelContentController::class, 'update'])->name('hotel.contents.update');
-        Route::post('/contenidos/{plan}/{idioma}/imagenes', [HotelContentController::class, 'uploadImage'])->name('hotel.contents.images.upload');
-        Route::delete('/contenidos/{plan}/{idioma}/imagenes', [HotelContentController::class, 'deleteImage'])->name('hotel.contents.images.delete');
+        Route::get('/contenidos/configurar', [HotelContentController::class, 'setup'])->name('hotel.contents.setup');
+        Route::post('/contenidos/configurar', [HotelContentController::class, 'setupSave'])->name('hotel.contents.setup.save');
+        Route::get('/contenidos/{idioma}', [HotelContentController::class, 'edit'])->name('hotel.contents.edit')->where('idioma', '[a-z]{2}');
+        Route::put('/contenidos/{idioma}', [HotelContentController::class, 'update'])->name('hotel.contents.update')->where('idioma', '[a-z]{2}');
+        Route::post('/contenidos/{idioma}/imagenes', [HotelContentController::class, 'uploadImage'])->name('hotel.contents.images.upload')->where('idioma', '[a-z]{2}');
+        Route::delete('/contenidos/{idioma}/imagenes', [HotelContentController::class, 'deleteImage'])->name('hotel.contents.images.delete')->where('idioma', '[a-z]{2}');
 
         // Billing (Stripe)
         Route::get('/suscripcion', [BillingController::class, 'index'])->name('hotel.billing.index');
         Route::post('/suscripcion/checkout', [BillingController::class, 'checkout'])->name('hotel.billing.checkout');
         Route::post('/suscripcion/portal', [BillingController::class, 'portal'])->name('hotel.billing.portal');
+
+        // Recuperar dominio (oferta única, solo si recovery_offer_enabled)
+        Route::get('/recuperar-dominio', [RecoveryController::class, 'show'])->name('hotel.recovery.show');
+        Route::post('/recuperar-dominio/checkout', [RecoveryController::class, 'checkout'])->name('hotel.recovery.checkout');
+
+        // Facturas
+        Route::get('/facturas', [InvoiceController::class, 'index'])->name('hotel.invoices.index');
+        Route::get('/facturas/{invoice}/descargar', [InvoiceController::class, 'download'])->name('hotel.invoices.download');
     });
 });

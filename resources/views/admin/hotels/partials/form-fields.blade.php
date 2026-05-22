@@ -79,7 +79,7 @@
                 <option value="none" @selected(old('plan_activo', $hotel->plan_activo) === 'none')>
                     {{ __('admin.plan_none') }}
                 </option>
-                @foreach(['basic','standard'] as $plan)
+                @foreach(['basic','premium'] as $plan)
                     <option value="{{ $plan }}" @selected(old('plan_activo', $hotel->plan_activo) === $plan)>
                         {{ config('roomlyz.plans.'.$plan.'.name') }} · {{ config('roomlyz.plans.'.$plan.'.price') }}€/mes
                     </option>
@@ -133,6 +133,23 @@
             @error('pais')<span class="field__error">{{ $message }}</span>@enderror
         </div>
     </div>
+</div>
+
+<div class="form-section">
+    <h2 class="form-section__title">{{ __('admin.recovery_admin_section') }}</h2>
+    <p class="field__hint" style="margin-bottom:1rem">{{ __('admin.recovery_admin_hint') }}</p>
+
+    <label class="check">
+        <input type="checkbox" name="recovery_offer_enabled" value="1"
+               @checked(old('recovery_offer_enabled', $hotel->recovery_offer_enabled))>
+        <span>{{ __('admin.recovery_admin_enabled') }}</span>
+    </label>
+
+    @if($hotel->recovery_offer_paid_at)
+        <p class="field__hint" style="margin-top:0.8rem;color:var(--success);font-weight:600">
+            ✓ {{ __('admin.recovery_admin_paid', ['date' => $hotel->recovery_offer_paid_at->format('d/m/Y H:i')]) }}
+        </p>
+    @endif
 </div>
 
 <div class="form-section">

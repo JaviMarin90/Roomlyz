@@ -1,145 +1,85 @@
-# Roomlyz · Deploy nocturno — Fase 2 + Fase 3 + Fase 4 (skeleton)
+# Roomlyz · Deploy iteración del 22/05/2026
 
-Buenos días Javi. Mientras dormías terminé:
+Cambios grandes desde la última iteración:
 
-- ✅ Fix del 500 del editor de contenidos
-- ✅ Simplificación a **2 planes**: Basic 49€/mes + Standard 99€/mes (adiós Premium)
-- ✅ Bloque 2.6 — Auditoría con filtros completos
-- ✅ Bloque 2.7 — CRUD de administradores (con validación de contraseña fuerte + reset 2FA)
-- ✅ Fase 3 — Portal del cliente (panel.roomlyz.com): login, dashboard, editor de contenidos limitado a su hotel
-- ✅ Fase 4 — Skeleton Stripe: checkout, webhook, billing portal
-
-Todo siguiendo las reglas de seguridad de CLAUDE.md: prepared statements, hash bcrypt cost 12/14, validación estricta, sanitización en logs, CSRF + firma HMAC en webhook, no exposición de IDs autoincrementales en URLs públicas (UUID en rutas admin), confirmación textual en operaciones destructivas, protección anti-self-lock/self-delete.
+- ✅ **Standard → Premium**: el plan se llama Premium ahora (39€ Basic / 99€ Premium, **IVA incluido**)
+- ✅ **Sin subdominios**: la web del hotel se sirve desde el dominio raíz (tudominio.com), no desde basic./premium.
+- ✅ **Features redefinidas**:
+  - Basic 39€: 1 página, 5 fotos, 2 idiomas a elegir, botón Booking, contacto
+  - Premium 99€: multipágina, 5 idiomas, galería ilimitada, mapa, formulario, SEO, schema markup, email propio
+- ✅ **Pricing centrado** en la landing (antes salía a la izquierda)
+- ✅ **Plan "Recuperar dominio" 59€**: pago único, NO en pricing público, solo aparece en hoteles marcados por el admin con `recovery_offer_enabled`. Copy honesto explicando el cobro.
+- ✅ **Panel cliente más intuitivo**: tarjetas por idioma con banderas SVG (sin matriz plan×idioma confusa), wizard inicial para elegir idiomas en Basic, upsell sutil a Premium.
+- ✅ **Sistema de facturación PDF propio**:
+  - Modelo `Invoice` con número correlativo legal (RYZ-2026-00001)
+  - Cálculo IVA por régimen fiscal: ES (21% incluido) / UE con VIES válido (exento art.25 LIVA) / UE sin VIES / Export (exento art.21 LIVA)
+  - Validación automática contra VIES vía REST (no requiere SOAP)
+  - PDF generado con dompdf
+  - Listado y descarga desde panel cliente
+  - Sincronización automática de datos de facturación desde Stripe Customer
+- ✅ **FAQ actualizada**: si te das de baja, el contenido se guarda 90 días por si vuelves; pasados 3 meses se elimina
 
 ---
 
-## 1. Deploy en tu Windows local
+## 1. Deploy en local
 
 ```bash
-git add .
-git commit -m "feat: panel completo Fase 2-3 + skeleton Stripe Fase 4 + simplificacion a 2 planes"
-git push origin main
+git add . ; git commit -m "feat: 2 planes definitivos (Basic 39 + Premium 99 IVA incl), sin subdominios, recuperar dominio 59, facturacion PDF propia con IVA-VIES, panel cliente intuitivo" ; git push origin main
 ```
 
----
-
-## 2. Deploy en el servidor (SSH)
+## 2. Deploy en el servidor
 
 ```bash
-ssh vuelivo@91.99.66.164
-cd /var/www/roomlyz
-git pull origin main
+cd /var/www/roomlyz && git pull origin main
 
-# Instalar Stripe SDK (necesario para Fase 4)
-composer require stripe/stripe-php:^14.0
+# Instalar nuevas dependencias (dompdf para facturas + Stripe ya instalado)
+composer require barryvdh/laravel-dompdf:^3.0
 
-# Re-cargar autoload + clear caches
-composer dump-autoload -o
-php artisan route:clear && php artisan route:cache
-php artisan config:clear && php artisan config:cache
-php artisan view:clear
+# Migrar BD (renombra standard→premium + añade campos billing + crea invoices)
+php artisan migrate --force
+
+# Re-seed Acquazzurra con las features nuevas
+php artisan db:seed --class=DemoHotelSeeder --force
+
+# Clear caches
+php artisan optimize:clear
 php artisan optimize
 
-# Re-seed Acquazzurra (regenera contenidos con 2 planes en lugar de 3)
-php artisan db:seed --class=DemoHotelSeeder --force
-```
-
----
-
-## 3. Crear el primer usuario para el portal cliente (Acquazzurra)
-
-He hecho un comando para no pelearte con tinker. Ejecuta en el servidor:
-
-```bash
-cd /var/www/roomlyz
-php artisan hotel:create-user acquazzurra-holidays \
-    fabiola@acquazzurraholidays.com \
-    "Fabiola" \
-    --rol=hotel_owner \
-    --idioma=it
-```
-
-Te devolverá una contraseña aleatoria fuerte. **Apúntala** — solo se muestra una vez. Cuando esté lista, prueba el login en:
-
-🔗 **https://panel.roomlyz.com/login**
-
----
-
-## 4. Setup del botón "Publicar hotel" (UNA SOLA VEZ, como root)
-
-Para que el botón "Publicar" funcione, hay que instalar el script bash y configurar sudoers. Sigue estos pasos como root:
-
-```bash
-# 1) Instalar el script
+# Re-instalar el script bash de publicación (cambió: ahora emite SSL para dominio raíz + www, sin subdominios)
 sudo cp /var/www/roomlyz/bin/roomlyz-publish-hotel.sh /usr/local/sbin/roomlyz-publish-hotel
-sudo chown root:root /usr/local/sbin/roomlyz-publish-hotel
 sudo chmod 700 /usr/local/sbin/roomlyz-publish-hotel
-
-# 2) Webroot Certbot (si no existe)
-sudo mkdir -p /var/www/letsencrypt
-sudo chown root:root /var/www/letsencrypt
-
-# 3) Log file
-sudo touch /var/log/roomlyz-publish.log
-sudo chmod 644 /var/log/roomlyz-publish.log
-
-# 4) Sudoers
-sudo visudo -f /etc/sudoers.d/roomlyz
 ```
 
-Pega EXACTAMENTE esta línea en el visudo:
-```
-www-data ALL=(root) NOPASSWD: /usr/local/sbin/roomlyz-publish-hotel *
-```
-
-Verifica:
-```bash
-sudo -u www-data sudo -n /usr/local/sbin/roomlyz-publish-hotel 2>&1 | head -3
-```
-Debe responder `ERROR: argumentos inválidos` (es lo correcto — significa que sudo le dejó ejecutarlo).
-
----
-
-## 5. Setup de Stripe (UNA SOLA VEZ)
-
-Para que la Fase 4 (suscripciones) funcione, configura Stripe:
-
-### 5.1. Crear productos en Stripe Dashboard
-
-1. Entra en https://dashboard.stripe.com/products
-2. Crea **Producto 1: Roomlyz Basic**
-   - Precio recurrente: 49€/mes
-   - Copia el `price_id` (algo como `price_1AbC...`)
-3. Crea **Producto 2: Roomlyz Standard**
-   - Precio recurrente: 99€/mes
-   - Copia el `price_id`
-
-### 5.2. Crear el webhook endpoint
-
-1. Entra en https://dashboard.stripe.com/webhooks
-2. **Add endpoint**
-3. URL: `https://app.roomlyz.com/webhooks/stripe`
-4. Eventos a escuchar (selecciona estos 5):
-   - `checkout.session.completed`
-   - `customer.subscription.created`
-   - `customer.subscription.updated`
-   - `customer.subscription.deleted`
-   - `invoice.payment_failed`
-5. Copia el **Signing secret** (algo como `whsec_...`)
-
-### 5.3. Añadir al `.env` del servidor
+## 3. Reconfigurar Nginx de Acquazzurra (sin subdominios)
 
 ```bash
-nano /var/www/roomlyz/.env
+sudo cp /var/www/roomlyz/nginx/hotel-acquazzurra.conf /etc/nginx/sites-available/roomlyz-hotel-acquazzurra.conf
+sudo nginx -t && sudo systemctl reload nginx
 ```
 
-Añade/actualiza:
+Ahora la web carga en https://acquazzurraholidays.com directamente (sin basic./premium.).
+Si tenías DNS de basic. y premium. apuntando, ya no se usan — puedes borrarlos en Porkbun.
+Si quieres puedes pedirle a Certbot que **revoque** los certs viejos de basic./premium.:
+```bash
+sudo certbot delete --cert-name basic.acquazzurraholidays.com 2>/dev/null
+sudo certbot delete --cert-name premium.acquazzurraholidays.com 2>/dev/null
+# El cert principal de acquazzurraholidays.com SE QUEDA (es el que ahora se usa).
+```
+
+## 4. Datos fiscales en .env del servidor
+
+Añade los datos de Roomlyz (aparecen en las facturas):
+
 ```env
-STRIPE_KEY=pk_live_...
-STRIPE_SECRET=sk_live_...
-STRIPE_WEBHOOK_SECRET=whsec_...
-STRIPE_PRICE_BASIC=price_...
-STRIPE_PRICE_STANDARD=price_...
+ROOMLYZ_COMPANY_COUNTRY=ES
+ROOMLYZ_COMPANY_VAT=ESB12345678               # tu NIF real
+ROOMLYZ_COMPANY_NAME=Roomlyz
+ROOMLYZ_COMPANY_ADDRESS="Calle XYZ, 1, 28000 Madrid"
+ROOMLYZ_INVOICE_PREFIX=RYZ
+
+ROOMLYZ_PLAN_BASIC_PRICE=39
+ROOMLYZ_PLAN_PREMIUM_PRICE=99
+ROOMLYZ_RECOVERY_PRICE=59
 ```
 
 Reload config:
@@ -147,100 +87,81 @@ Reload config:
 php artisan config:clear && php artisan config:cache
 ```
 
-### 5.4. Configurar Billing Portal (en Stripe Dashboard)
+## 5. Stripe (productos + precios)
 
-Vete a https://dashboard.stripe.com/settings/billing/portal y activa:
-- Permitir cancelar suscripción
-- Permitir actualizar método de pago
-- Permitir descargar facturas
+Cuando estés listo (no urgente):
+
+1. En https://dashboard.stripe.com/products crea **3 productos**:
+   - **Roomlyz Basic** — 39€/mes recurrente
+   - **Roomlyz Premium** — 99€/mes recurrente
+   - **Recuperar dominio** — 59€ pago único
+2. Copia los 3 `price_id` y ponlos en `.env` del servidor:
+   ```env
+   STRIPE_KEY=pk_live_...
+   STRIPE_SECRET=sk_live_...
+   STRIPE_WEBHOOK_SECRET=whsec_...
+   STRIPE_PRICE_BASIC=price_...
+   STRIPE_PRICE_PREMIUM=price_...
+   STRIPE_PRICE_RECOVERY=price_...
+   ```
+3. Webhook endpoint: `https://app.roomlyz.com/webhooks/stripe`
+   - Eventos a suscribir:
+     - `checkout.session.completed`
+     - `customer.subscription.created` / `updated` / `deleted`
+     - `invoice.payment_succeeded` (este genera la factura PDF propia)
+     - `invoice.payment_failed`
+4. **Tax settings** en Stripe → configura los EU VAT rates si quieres que Stripe Checkout pida VAT al cliente automáticamente (recomendado). Lo aprovechamos para validar VIES y desgrava IVA.
 
 ---
 
-## 6. Pruebas
+## 6. Test del flujo completo
 
-Una vez todo desplegado:
-
-| URL | Debe mostrar |
+| URL | Qué debe verse |
 |---|---|
-| https://www.roomlyz.com | Landing con 2 planes (Basic 49€ + Standard 99€), sin Premium |
-| https://app.roomlyz.com/ | Dashboard admin (con tus credenciales y 2FA) |
-| https://app.roomlyz.com/hoteles | Listado de hoteles, click en Acquazzurra → editar |
-| https://app.roomlyz.com/hoteles/acquazzurra-holidays/contenidos | Matriz 2×5 (planes × idiomas). Click en celda → editor SIN error 500 |
-| https://app.roomlyz.com/auditoria | Registro de actividad con filtros |
-| https://app.roomlyz.com/admins | Lista de administradores, crear nuevos |
-| https://panel.roomlyz.com/login | Login del cliente con `fabiola@acquazzurraholidays.com` y la pass del paso 3 |
-| https://panel.roomlyz.com/ | Dashboard cliente con enlaces a sus dos webs |
-| https://panel.roomlyz.com/contenidos | Editor de contenidos limitado a SU hotel |
-| https://panel.roomlyz.com/suscripcion | Página de suscripción con botones a Stripe Checkout |
+| https://www.roomlyz.com/es/precios/ | 2 planes centrados: Basic 39€ y Premium 99€ |
+| https://acquazzurraholidays.com | Web de Acquazzurra (Premium o Basic según `plan_activo`) |
+| https://www.acquazzurraholidays.com | Redirige a apex |
+| https://app.roomlyz.com/hoteles | Lista con dropdown Plan: solo Basic/Premium |
+| https://app.roomlyz.com/hoteles/.../edit | Form admin con checkbox "Mostrar oferta de recuperación" |
+| https://panel.roomlyz.com/contenidos | Tarjetas por idioma con banderas (no matriz) |
+| https://panel.roomlyz.com/contenidos/configurar | Wizard de selección de 2 idiomas (si Basic) |
+| https://panel.roomlyz.com/recuperar-dominio | Ficha 59€ (solo si admin habilitó el flag) |
+| https://panel.roomlyz.com/facturas | Listado de facturas con botón descargar PDF |
 
 ---
 
-## 7. Lo que tienes que decidir tú (decisiones de producto)
+## 7. Cómo activar la oferta "Recuperar dominio" para un hotel concreto
 
-**Traducciones marketing IT/FR/DE/EN:** sigue siendo pendiente. Los strings nuevos del landing redesign (`paths_*`, `case_*`, etc.) están solo en español. Los otros idiomas mostrarán las claves literales. Cuando lo necesites, te ayudo a traducir.
+Como admin en https://app.roomlyz.com:
+1. Hoteles → editar el hotel objetivo
+2. Sección "Oferta Recuperar dominio" → marcar "Mostrar oferta..."
+3. Guardar
 
-**Branding de Acquazzurra:** ¿quieres pre-cargar a Fabiola con un usuario activo? Si sí, paso 3 ya lo cubre. Si prefieres que ella no tenga acceso aún (estás todavía pulsando demos), simplemente no ejecutes el paso 3.
+A partir de ese momento, ese hotel verá en SU panel cliente:
+- Un banner destacado en el dashboard
+- Un enlace dorado "Recuperar dominio" en el sidebar
+- La ficha completa con el copy honesto y el botón de pago de 59€
 
-**Servidor email (Brevo):** sigue desactivado en `.env`. Cuando lo configures (`MAIL_USERNAME` + `MAIL_PASSWORD`), podemos enviar emails desde el sistema (confirmaciones, recordatorios demo expirando, etc.).
-
----
-
-## 8. Lo que está pendiente para futuras sesiones (no urgente)
-
-- **Traducir marketing** a IT/FR/DE/EN (todos los strings nuevos del landing)
-- **Pasarela de suscripción más fina:** prorrateos, downgrades en mitad de mes, trial automático
-- **Reset de contraseña** vía email para `hotel_users` (ahora solo se cambia desde admin)
-- **Edición del propio perfil** del admin (ahora se ve en /admins/{id} pero no hay "Mi perfil")
-- **Página de subscriptions activas** en el panel admin (ya hay link en sidebar, deshabilitado de momento)
-- **Tests automatizados** (PHPUnit / Pest) — fundamentales antes de escalar a producción real
-- **Backups Stripe + storage/hotels** automáticos
-- **Eliminar carpetas `public/css/premium.css` y `resources/views/public/premium/`** si confirmas que no las quieres ni como referencia
+El resto de hoteles NO ven nada de esto.
 
 ---
 
-## 9. Esquema de seguridad implementado
+## 8. Pendiente para próximas iteraciones
 
-- **Bcrypt cost 14** para admins, **cost 12** para hotel_users (config/security.php + comentado en código)
-- **Validación de contraseña** con `Password::min(12)->letters()->mixedCase()->numbers()->symbols()->uncompromised()` en admin (rechaza pwds filtradas vía HIBP)
-- **CSRF** en todos los forms; webhook Stripe excluido pero **validado por HMAC** (firma del header `Stripe-Signature`)
-- **Rate limit** en logins (5 intentos / 15 min, configurable en `config/security.php`)
-- **2FA TOTP obligatorio** para admins, opcional para hotel_users (pendiente activar UI para cliente)
-- **CSP con nonce por request**, HSTS, X-Frame-Options, X-Content-Type-Options
-- **Sesiones cifradas** vía Redis, `SESSION_DOMAIN=.roomlyz.com` para SSO entre subdominios cuando aplique
-- **Auditoría de TODA acción admin** con sanitización automática de campos sensibles (passwords, tokens, secrets, email/teléfono de hoteles)
-- **Eloquent / prepared statements** en todas las queries — cero string concat
-- **Confirmación textual** (slug del hotel, email del admin) para operaciones destructivas
-- **Anti-self-lock** (no puedes desactivarte) y **anti-self-delete** (no puedes borrarte)
-- **Upload de imágenes**: solo JPG/PNG/WebP, valida MIME real (no extensión), nombre aleatorio en disco (cero path traversal), límite por plan, max 5MB
-- **Script bash de publicación** con validación regex de slug y dominio antes de tocar Nginx; rollback automático si falla; logging completo en `/var/log/roomlyz-publish.log`
-- **Permisos sudoers** ESPECÍFICOS al script (no acceso a otros comandos)
+- **Stripe en producción**: crear productos, configurar webhook (sección 5 arriba)
+- **Traducir landing a IT/FR/DE/EN** — las strings nuevas están solo en español
+- **Job de cleanup**: borrar contenido de hoteles 90 días después de baja (ya está prometido en la FAQ)
+- **Reset de contraseña cliente** vía email
+- **Email propio premium** (paquete: dominio + buzón nombre@tudominio.com): hay que decidir proveedor — opciones: Brevo, Zoho Mail, Migadu, propio servidor
 
 ---
 
-## 10. Commit con todo lo de esta noche
+## 9. Cambios técnicos importantes
 
-```
-feat: panel admin completo Fase 2 + portal cliente Fase 3 + skeleton Stripe Fase 4
-
-Fase 2:
-- 2.6 Audit log con filtros completos (fecha, usuario, hotel, búsqueda)
-- 2.7 CRUD admins con validación de contraseña fuerte (HIBP),
-  reset 2FA, anti-self-lock, anti-self-delete
-
-Fase 3 (portal cliente — panel.roomlyz.com):
-- Login con rate limit y guard separado del admin
-- Dashboard con estado del hotel y enlaces a webs
-- Editor de contenidos limitado a su hotel (sin opciones de
-  plan/estado/dominio que solo controla el admin)
-
-Fase 4 (Stripe):
-- Checkout para suscripciones
-- Webhook con validación HMAC
-- Billing portal para gestión del cliente
-- Modelos Subscription actualizados desde eventos Stripe
-
-Otros:
-- Fix 500 editor de contenidos (servicios objeto vs string)
-- Simplificación a 2 planes: Basic 49€ + Standard 99€ (Premium fuera)
-- Comando hotel:create-user para crear hotel_users vía CLI
-```
+- `TenantMiddleware` ahora resuelve por dominio raíz (sin subdominios). El plan a renderizar lo decide `hotel.plan_activo`.
+- El cliente NO ve el concepto "plan" en su panel — solo "tu web" e "idiomas".
+- En `Basic`, el campo `hotel.languages_enabled` controla qué 2 idiomas usa el hotel.
+- En `Premium`, el campo se rellena automáticamente con los 5.
+- La factura se genera en el webhook `invoice.payment_succeeded` (suscripción) o en `checkout.session.completed` con `metadata.concept=recovery` (pago único).
+- Los datos fiscales del cliente vienen de Stripe Customer y se cachean en `hotels.billing_*`. El VAT se valida contra VIES (cache 7 días).
+- Las facturas son **inmutables**: hacen snapshot de los datos del cliente y de Roomlyz en el momento del cobro, así no cambian si el hotel actualiza después su perfil.

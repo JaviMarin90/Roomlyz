@@ -60,7 +60,7 @@
             </p>
 
             <div class="form-grid">
-                @foreach(['basic', 'standard'] as $plan)
+                @foreach(['basic', 'premium'] as $plan)
                     <div class="form-section" style="margin:0">
                         <h3 style="font-size:1.05rem;letter-spacing:-0.015em;margin-bottom:0.5rem">
                             {{ config('roomlyz.plans.'.$plan.'.name') }}

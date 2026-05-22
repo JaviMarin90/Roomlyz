@@ -97,7 +97,7 @@ return [
     'hotel_f_dominio_original' => 'Dominio original del cliente',
     'hotel_f_dominio_original_hint' => 'Su web actual (si la tiene). Solo informativo.',
     'hotel_f_dominio_demo' => 'Dominio de la demo',
-    'hotel_f_dominio_demo_hint' => 'Donde se publica la demo gratuita. Las webs salen como basic.dominio, standard.dominio, premium.dominio.',
+    'hotel_f_dominio_demo_hint' => 'Donde se publica la web del hotel. Sin subdominios — la web sale directamente en el dominio raíz.',
     'hotel_f_dominio_custom' => 'Dominio del cliente (pago)',
     'hotel_f_dominio_custom_hint' => 'Cuando contrate un plan, su web definitiva irá aquí.',
     'hotel_f_plan' => 'Plan activo',
@@ -161,7 +161,7 @@ return [
     'content_f_descripcion' => 'Descripción del hotel',
     'content_f_descripcion_hint' => 'Texto extenso. Aparece en la home y se reutiliza en el schema markup.',
     'content_f_booking_url' => 'URL de Booking',
-    'content_f_booking_url_hint' => 'Solo en planes Basic y Standard. El botón principal de reserva apunta aquí.',
+    'content_f_booking_url_hint' => 'El botón principal de reserva apunta aquí.',
     'content_f_meta_title' => 'Meta title',
     'content_f_meta_title_hint' => 'Máx. 70 caracteres. Aparece en pestañas y resultados de Google.',
     'content_f_meta_description' => 'Meta description',
@@ -190,9 +190,9 @@ return [
 
     // Publicación
     'publish_section_title' => 'Publicar en producción',
-    'publish_section_sub' => 'Genera el vhost de Nginx para los 3 subdominios (basic/standard/premium), emite el certificado SSL con Let\'s Encrypt y recarga el servidor.',
+    'publish_section_sub' => 'Genera el vhost de Nginx para el dominio del hotel (sin subdominios), emite el certificado SSL con Let\'s Encrypt y recarga el servidor.',
     'publish_preconditions' => 'Antes de pulsar el botón:',
-    'publish_pre_1' => 'Asegúrate de que los registros DNS A de :sub1 y :sub2 apuntan a la IP de tu servidor.',
+    'publish_pre_1' => 'Asegúrate de que los registros DNS A de :domain y www.:domain apuntan a la IP de tu servidor.',
     'publish_pre_2' => 'Marca al menos un contenido como publicado en el editor de contenidos.',
     'publish_pre_3' => 'Verifica que el plan activo del hotel no es "Sin plan" (opcional para demos).',
     'publish_confirm_label' => 'Escribe el slug ":slug" para confirmar la publicación',
@@ -263,4 +263,10 @@ return [
     'admin_delete_label' => 'Escribe el email del admin para confirmar',
     'admin_delete_self_error' => 'No puedes eliminar tu propia cuenta.',
     'admin_self_lock_error' => 'No puedes desactivar tu propia cuenta.',
+
+    // Recuperar dominio (oferta especial)
+    'recovery_admin_section' => 'Oferta "Recuperar dominio"',
+    'recovery_admin_hint' => 'Marca esta casilla solo si el dominio del hotel lo registraste tú (o tu agencia) y quieres ofrecerle la opción de pago único para recuperarlo. La oferta aparece en SU panel de cliente, NO en la pricing pública.',
+    'recovery_admin_enabled' => 'Mostrar oferta de recuperación de dominio en su panel',
+    'recovery_admin_paid' => 'Pagada el :date',
 ];

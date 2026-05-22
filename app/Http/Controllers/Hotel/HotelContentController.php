@@ -5,19 +5,24 @@ namespace App\Http\Controllers\Hotel;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UpdateHotelContentRequest;
 use App\Http\Requests\Admin\UploadHotelImageRequest;
+use App\Models\Hotel;
 use App\Models\HotelContent;
 use App\Services\AuditService;
 use App\Services\HotelImageService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 /**
- * Editor de contenidos del lado cliente (panel.roomlyz.com).
- * El cliente solo puede editar el contenido de SU hotel — la resolución del hotel
- * viene del HotelAuthMiddleware que la guarda en $request->attributes->get('hotel').
+ * Editor de contenidos del cliente (panel.roomlyz.com).
  *
- * Se reutilizan las vistas/forms del admin (admin.hotels.contents.*) con un layout
- * propio del cliente, para no duplicar la lógica del editor.
+ * Diseño UX: el cliente NUNCA ve "planes" — solo idiomas. El plan se infiere de
+ * $hotel->plan_activo (o 'basic' por defecto en demo). El número de idiomas
+ * disponibles depende del plan:
+ *   - basic: 2 idiomas a elegir (configurables en languages_enabled)
+ *   - premium: los 5 idiomas
+ *
+ * El hotel debe haber elegido sus idiomas antes de poder editar contenido (wizard inicial).
  */
 class HotelContentController extends Controller
 {
@@ -25,31 +30,90 @@ class HotelContentController extends Controller
     {
     }
 
+    /**
+     * Página principal: muestra una tarjeta por idioma habilitado, con estado.
+     * Si el hotel aún no ha elegido idiomas → redirige al wizard.
+     */
     public function index(Request $request)
     {
         $hotel = $request->attributes->get('hotel');
-        // Cliente solo ve los planes que tiene contratados (plan_activo).
-        // Si plan_activo = 'none' (demo no activada), enseñamos los 2 igualmente para que pueda preparar contenido.
-        $plans = $this->allowedPlans($hotel);
-        $locales = config('roomlyz.locales');
+        $plan = $this->planFor($hotel);
+        $enabledLocales = $this->resolveEnabledLocales($hotel, $plan);
 
-        $existing = HotelContent::query()
+        if (empty($enabledLocales)) {
+            return redirect()->route('hotel.contents.setup');
+        }
+
+        $contents = HotelContent::query()
             ->where('hotel_id', $hotel->id)
-            ->get(['id', 'plan', 'idioma', 'publicado', 'updated_at'])
-            ->keyBy(fn ($c) => $c->plan.'.'.$c->idioma);
+            ->where('plan', $plan)
+            ->whereIn('idioma', $enabledLocales)
+            ->get(['idioma', 'hero_titulo', 'publicado', 'updated_at'])
+            ->keyBy('idioma');
 
         return view('hotel.contents.index', [
             'hotel' => $hotel,
-            'plans' => $plans,
-            'locales' => $locales,
-            'matrix' => $existing,
+            'plan' => $plan,
+            'locales' => $this->localesData($enabledLocales),
+            'contents' => $contents,
         ]);
     }
 
-    public function edit(Request $request, string $plan, string $idioma)
+    /**
+     * Wizard de selección inicial de idiomas (solo plan basic).
+     * Premium tiene los 5 automáticamente y no necesita wizard.
+     */
+    public function setup(Request $request)
     {
         $hotel = $request->attributes->get('hotel');
-        $this->validatePlanLocale($hotel, $plan, $idioma);
+        $plan = $this->planFor($hotel);
+
+        // Premium: forzar los 5 idiomas y volver al index.
+        if ($plan === 'premium') {
+            $hotel->update(['languages_enabled' => array_keys(config('roomlyz.locales'))]);
+            return redirect()->route('hotel.contents.index');
+        }
+
+        return view('hotel.contents.setup', [
+            'hotel' => $hotel,
+            'plan' => $plan,
+            'locales' => config('roomlyz.locales'),
+            'defaultLocale' => $hotel->idioma_default,
+            'maxLanguages' => (int) (config('roomlyz.plans.'.$plan.'.limits.languages') ?? 2),
+        ]);
+    }
+
+    public function setupSave(Request $request)
+    {
+        $hotel = $request->attributes->get('hotel');
+        $plan = $this->planFor($hotel);
+        $maxLanguages = (int) (config('roomlyz.plans.'.$plan.'.limits.languages') ?? 2);
+
+        $data = $request->validate([
+            'languages' => ['required', 'array', 'min:1', 'max:'.$maxLanguages],
+            'languages.*' => ['string', Rule::in(array_keys(config('roomlyz.locales')))],
+        ], [
+            'languages.max' => "Tu plan permite hasta {$maxLanguages} idiomas. Para más, actualiza a Premium.",
+        ]);
+
+        $languages = array_values(array_unique($data['languages']));
+        $hotel->update(['languages_enabled' => $languages]);
+
+        AuditService::log(
+            accion: 'hotel.languages.set',
+            hotelId: $hotel->id,
+            datosNuevos: ['languages' => $languages, 'plan' => $plan],
+        );
+
+        return redirect()->route('hotel.contents.index')
+            ->with('flash_success', 'Idiomas configurados. Ya puedes empezar a editar tu web.');
+    }
+
+    public function edit(Request $request, string $idioma)
+    {
+        $hotel = $request->attributes->get('hotel');
+        $plan = $this->planFor($hotel);
+        $this->validateLocale($hotel, $plan, $idioma);
 
         $content = HotelContent::firstOrNew([
             'hotel_id' => $hotel->id,
@@ -73,10 +137,11 @@ class HotelContentController extends Controller
         ]);
     }
 
-    public function update(UpdateHotelContentRequest $request, string $plan, string $idioma)
+    public function update(UpdateHotelContentRequest $request, string $idioma)
     {
         $hotel = $request->attributes->get('hotel');
-        $this->validatePlanLocale($hotel, $plan, $idioma);
+        $plan = $this->planFor($hotel);
+        $this->validateLocale($hotel, $plan, $idioma);
         $data = $request->validated();
 
         DB::transaction(function () use ($hotel, $plan, $idioma, $data) {
@@ -101,14 +166,15 @@ class HotelContentController extends Controller
         });
 
         return redirect()
-            ->route('hotel.contents.edit', [$plan, $idioma])
+            ->route('hotel.contents.edit', $idioma)
             ->with('flash_success', 'Contenido guardado.');
     }
 
-    public function uploadImage(UploadHotelImageRequest $request, string $plan, string $idioma)
+    public function uploadImage(UploadHotelImageRequest $request, string $idioma)
     {
         $hotel = $request->attributes->get('hotel');
-        $this->validatePlanLocale($hotel, $plan, $idioma);
+        $plan = $this->planFor($hotel);
+        $this->validateLocale($hotel, $plan, $idioma);
 
         $content = HotelContent::firstOrCreate(
             ['hotel_id' => $hotel->id, 'plan' => $plan, 'idioma' => $idioma],
@@ -120,10 +186,11 @@ class HotelContentController extends Controller
 
         $maxImages = (int) (config('roomlyz.plans.'.$plan.'.limits.images') ?? 50);
         $currentCount = count($content->galeria_fotos ?? []);
-        $allowedNow = max(0, $maxImages - $currentCount);
+        // maxImages == 0 significa ilimitado (plan Premium)
+        $allowedNow = $maxImages === 0 ? count($files) : max(0, $maxImages - $currentCount);
 
         if ($allowedNow === 0) {
-            return back()->withErrors(['file' => 'Has alcanzado el límite de imágenes ('.$maxImages.') del plan '.$plan.'.']);
+            return back()->withErrors(['file' => 'Has alcanzado el límite de imágenes ('.$maxImages.') de tu plan.']);
         }
 
         $files = array_slice($files, 0, $allowedNow);
@@ -139,16 +206,16 @@ class HotelContentController extends Controller
             accion: 'hotel_content.images.upload',
             hotelId: $hotel->id,
             datosNuevos: ['plan' => $plan, 'idioma' => $idioma, 'added' => count($newPaths)],
-            userType: 'hotel_user',
         );
 
         return back()->with('flash_success', count($newPaths).' imagen(es) subidas.');
     }
 
-    public function deleteImage(Request $request, string $plan, string $idioma)
+    public function deleteImage(Request $request, string $idioma)
     {
         $hotel = $request->attributes->get('hotel');
-        $this->validatePlanLocale($hotel, $plan, $idioma);
+        $plan = $this->planFor($hotel);
+        $this->validateLocale($hotel, $plan, $idioma);
 
         $request->validate([
             'path' => ['required', 'string', 'max:300'],
@@ -185,27 +252,54 @@ class HotelContentController extends Controller
             accion: 'hotel_content.images.delete',
             hotelId: $hotel->id,
             datosNuevos: ['plan' => $plan, 'idioma' => $idioma, 'path' => $target],
-            userType: 'hotel_user',
         );
 
         return back()->with('flash_success', 'Imagen eliminada.');
     }
 
-    /** Planes permitidos para este hotel desde el panel cliente. */
-    private function allowedPlans($hotel): array
+    /** Plan a usar para este hotel (basic en demo). */
+    private function planFor(Hotel $hotel): string
     {
-        // Si el hotel tiene plan_activo concreto, solo ese.
-        if (in_array($hotel->plan_activo, ['basic', 'standard'], true)) {
-            return [$hotel->plan_activo];
-        }
-        // En demo o sin plan, dejamos editar los dos para que pueda preparar contenido.
-        return ['basic', 'standard'];
+        return in_array($hotel->plan_activo, ['basic', 'premium'], true)
+            ? $hotel->plan_activo
+            : 'basic';
     }
 
-    private function validatePlanLocale($hotel, string $plan, string $idioma): void
+    /**
+     * Idiomas habilitados. Premium → siempre los 5. Basic → languages_enabled del hotel.
+     */
+    private function resolveEnabledLocales(Hotel $hotel, string $plan): array
     {
-        abort_unless(in_array($plan, $this->allowedPlans($hotel), true), 404);
-        abort_unless(array_key_exists($idioma, config('roomlyz.locales')), 404);
+        if ($plan === 'premium') {
+            return array_keys(config('roomlyz.locales'));
+        }
+
+        $enabled = $hotel->languages_enabled;
+        if (! is_array($enabled) || empty($enabled)) {
+            return [];
+        }
+
+        // Saneamiento: solo locales válidos
+        $valid = array_keys(config('roomlyz.locales'));
+        return array_values(array_intersect($enabled, $valid));
+    }
+
+    private function localesData(array $codes): array
+    {
+        $all = config('roomlyz.locales');
+        $out = [];
+        foreach ($codes as $code) {
+            if (isset($all[$code])) {
+                $out[$code] = $all[$code];
+            }
+        }
+        return $out;
+    }
+
+    private function validateLocale(Hotel $hotel, string $plan, string $idioma): void
+    {
+        $enabled = $this->resolveEnabledLocales($hotel, $plan);
+        abort_unless(in_array($idioma, $enabled, true), 404);
     }
 
     private function loggable(HotelContent $content): array

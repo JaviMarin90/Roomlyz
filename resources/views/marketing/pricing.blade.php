@@ -17,8 +17,8 @@
         <div class="container">
             <div class="pricing__grid">
                 @foreach($plans as $key => $plan)
-                    <article class="plan {{ $key === 'standard' ? 'plan--featured' : '' }}"
-                             @if($key === 'standard') data-tag="{{ __('marketing.pricing_recommended') }}" @endif>
+                    <article class="plan {{ $key === 'premium' ? 'plan--featured' : '' }}"
+                             @if($key === 'premium') data-tag="{{ __('marketing.pricing_recommended') }}" @endif>
                         <div class="plan__top">
                             <span class="plan__name">{{ $plan['name'] }}</span>
                             <p class="plan__subtitle">{{ __('marketing.plan_subtitle_'.$key) }}</p>
@@ -33,7 +33,7 @@
                             </ul>
                         </div>
                         <a href="{{ \App\Support\LocalizedUrl::to('contact', $currentLocale) }}"
-                           class="btn {{ $key === 'standard' ? 'btn--primary' : 'btn--secondary' }} plan__cta">
+                           class="btn {{ $key === 'premium' ? 'btn--primary' : 'btn--secondary' }} plan__cta">
                             {{ __('marketing.pricing_choose') }}
                         </a>
                     </article>

@@ -18,48 +18,65 @@ return [
     'max_upload_mb' => (int) env('ROOMLYZ_MAX_UPLOAD_MB', 5),
 
     // Planes disponibles
-    // Nota: La estrategia es web + Booking como motor de reservas (sin motor propio).
-    // El plan "premium" (motor de reservas, CRM, calendario, pricing por temporada)
-    // queda fuera de scope por ahora — es un producto en sí mismo. La BD mantiene
-    // 'premium' como valor enum permitido por compatibilidad futura.
+    // Precios IVA incluido. Para clientes españoles se desglosa el IVA (21%);
+    // para clientes UE con VIES válido se aplica exención (art. 25 Ley 37/1992).
     'plans' => [
         'basic' => [
             'name' => 'Basic',
-            'price' => (int) env('ROOMLYZ_PLAN_BASIC_PRICE', 49),
+            'price' => (int) env('ROOMLYZ_PLAN_BASIC_PRICE', 39),
             'currency' => 'EUR',
             'features' => [
                 'custom_domain',
                 'one_page',
-                'multilanguage',
-                'gallery_basic',
+                'two_languages',
+                'gallery_5',
                 'booking_button',
                 'contact_info',
             ],
             'limits' => [
-                'images' => 15,
-                'languages' => 5,
+                'images' => 5,
+                'languages' => 2,    // 2 idiomas a elegir entre los 5 disponibles
             ],
         ],
-        'standard' => [
-            'name' => 'Standard',
-            'price' => (int) env('ROOMLYZ_PLAN_STANDARD_PRICE', 99),
+        'premium' => [
+            'name' => 'Premium',
+            'price' => (int) env('ROOMLYZ_PLAN_PREMIUM_PRICE', 99),
             'currency' => 'EUR',
             'features' => [
                 'custom_domain',
                 'multi_page',
-                'multilanguage',
-                'gallery_full',
+                'five_languages',
+                'gallery_unlimited',
                 'map',
                 'contact_form',
                 'booking_button',
                 'seo_advanced',
                 'schema_markup',
+                'custom_email',
             ],
             'limits' => [
-                'images' => 60,
+                'images' => 0,       // 0 = ilimitado
                 'languages' => 5,
             ],
         ],
+    ],
+
+    // Plan especial "Recuperar dominio" — pago único, NO público en pricing.
+    // Solo visible para hoteles a los que Javier les ha registrado el dominio
+    // (flag recovery_offer_enabled en el modelo Hotel).
+    'recovery_plan' => [
+        'price' => (int) env('ROOMLYZ_RECOVERY_PRICE', 59),
+        'currency' => 'EUR',
+    ],
+
+    // Configuración fiscal
+    'tax' => [
+        'company_country' => env('ROOMLYZ_COMPANY_COUNTRY', 'ES'),
+        'company_vat' => env('ROOMLYZ_COMPANY_VAT'),
+        'company_name' => env('ROOMLYZ_COMPANY_NAME', 'Roomlyz'),
+        'company_address' => env('ROOMLYZ_COMPANY_ADDRESS'),
+        'es_iva_rate' => 21, // %
+        'invoice_prefix' => env('ROOMLYZ_INVOICE_PREFIX', 'RYZ'),
     ],
 
     // Idiomas soportados. El primero es el default. 'en' es fallback universal.

@@ -11,35 +11,30 @@ use Symfony\Component\HttpFoundation\Response;
 class TenantMiddleware
 {
     /**
-     * Detecta el plan + el hotel a partir del host:
-     *   basic.acquazzurraholidays.com      → plan basic, dominio acquazzurraholidays.com
-     *   standard.acquazzurraholidays.com   → plan standard, dominio acquazzurraholidays.com
-     *   premium.acquazzurraholidays.com    → plan premium, dominio acquazzurraholidays.com
+     * Resuelve el hotel a partir del host (dominio raíz, sin subdominios).
      *
-     * También acepta inyección por fastcgi_param desde Nginx:
-     *   fastcgi_param HOTEL_PLAN $hotel_plan;
-     *   fastcgi_param HOTEL_DOMAIN $hotel_domain;
+     * Ejemplos:
+     *   acquazzurraholidays.com       → hotel = Acquazzurra
+     *   www.acquazzurraholidays.com   → hotel = Acquazzurra (normaliza www.)
+     *   hotel-de-roma.it              → hotel = Hotel de Roma
      *
-     * Siempre es 1 solo nivel de subdominio: el primer label (basic|standard|premium)
-     * indica el plan, y el resto del host es el dominio del hotel.
+     * El plan a renderizar viene del campo plan_activo del hotel.
+     * Si está en demo o sin plan, renderiza el plan 'basic' por defecto
+     * (la versión más simple — captación).
      */
     public function handle(Request $request, Closure $next): Response
     {
         $host = strtolower($request->getHost());
+        // Normaliza www.X → X para que ambos resuelvan al mismo hotel
+        $domain = preg_replace('/^www\./', '', $host);
 
-        // 1. Si Nginx ya inyectó plan + dominio, usarlo
-        $plan = $request->server('HOTEL_PLAN') ?: $this->extractPlanFromHost($host);
-        $hotelDomain = $request->server('HOTEL_DOMAIN') ?: $this->extractHotelDomainFromHost($host);
-
-        if (! $plan || ! in_array($plan, ['basic', 'standard'], true)) {
-            abort(404, 'Plan no válido');
+        // Por seguridad, nunca resolvemos hoteles para dominios de la propia roomlyz.com
+        $baseDomain = (string) config('roomlyz.base_domain');
+        if ($domain === $baseDomain || str_ends_with($domain, '.'.$baseDomain)) {
+            abort(404);
         }
 
-        if (! $hotelDomain) {
-            abort(404, 'Hotel no encontrado');
-        }
-
-        $hotel = $this->resolveHotel($hotelDomain);
+        $hotel = $this->resolveHotel($domain);
 
         if (! $hotel) {
             abort(404, 'Hotel no encontrado');
@@ -50,39 +45,17 @@ class TenantMiddleware
             abort(410);
         }
 
+        // El plan a renderizar:
+        //   - Si el hotel tiene plan contratado (basic/premium) → ese
+        //   - Si está en demo o sin plan → 'basic' por defecto (captación con menos features)
+        $plan = in_array($hotel->plan_activo, ['basic', 'premium'], true)
+            ? $hotel->plan_activo
+            : 'basic';
+
         $request->attributes->set('hotel', $hotel);
         $request->attributes->set('plan', $plan);
 
         return $next($request);
-    }
-
-    private function extractPlanFromHost(string $host): ?string
-    {
-        $first = strstr($host, '.', true);
-
-        return in_array($first, ['basic', 'standard'], true) ? $first : null;
-    }
-
-    /**
-     * El dominio del hotel es todo lo que viene después del primer label.
-     *   basic.acquazzurraholidays.com  →  acquazzurraholidays.com
-     *   premium.hotel-de-roma.it       →  hotel-de-roma.it
-     */
-    private function extractHotelDomainFromHost(string $host): ?string
-    {
-        $pos = strpos($host, '.');
-        if ($pos === false) {
-            return null;
-        }
-
-        $domain = substr($host, $pos + 1);
-
-        // Excluir host de la propia roomlyz (por si alguien intenta basic.roomlyz.com)
-        if ($domain === config('roomlyz.base_domain') || str_ends_with($domain, '.'.config('roomlyz.base_domain'))) {
-            return null;
-        }
-
-        return $domain;
     }
 
     private function resolveHotel(string $domain): ?Hotel

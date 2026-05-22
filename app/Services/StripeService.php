@@ -98,6 +98,36 @@ class StripeService
     }
 
     /**
+     * Crea una sesión de Checkout para pago único de "Recuperar dominio" (59€).
+     * mode=payment (no subscription).
+     */
+    public function createRecoveryCheckoutSession(Hotel $hotel, string $successUrl, string $cancelUrl): CheckoutSession
+    {
+        $priceId = (string) config('services.stripe.prices.recovery');
+        if ($priceId === '') {
+            throw new \InvalidArgumentException('STRIPE_PRICE_RECOVERY no está configurado.');
+        }
+
+        $customerId = $this->ensureCustomer($hotel);
+
+        return $this->client->checkout->sessions->create([
+            'customer' => $customerId,
+            'mode' => 'payment',
+            'line_items' => [[
+                'price' => $priceId,
+                'quantity' => 1,
+            ]],
+            'success_url' => $successUrl,
+            'cancel_url' => $cancelUrl,
+            'billing_address_collection' => 'required',
+            'metadata' => [
+                'hotel_id' => (string) $hotel->id,
+                'concept' => 'recovery',
+            ],
+        ]);
+    }
+
+    /**
      * Genera una URL del portal de facturación de Stripe (donde el cliente cambia tarjeta,
      * descarga facturas o cancela).
      */

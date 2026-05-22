@@ -18,6 +18,22 @@
         <div class="flash flash--success">{{ session('flash_success') }}</div>
     @endif
 
+    {{-- Oferta especial "Recuperar dominio" (solo si admin la habilitó) --}}
+    @if($hotel->recovery_offer_enabled && ! $hotel->recovery_offer_paid_at)
+        <a href="{{ route('hotel.recovery.show') }}" class="recovery-banner">
+            <div class="recovery-banner__icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M3 12a9 9 0 1 0 9-9"/><path d="M3 3v6h6"/>
+                </svg>
+            </div>
+            <div class="recovery-banner__text">
+                <strong>Oferta personal: recupera tu dominio por {{ (int) config('roomlyz.recovery_plan.price') }}€</strong>
+                <span>Pago único, sin suscripción. Te transferimos el dominio a tu registrador habitual.</span>
+            </div>
+            <span class="recovery-banner__cta">Ver detalles →</span>
+        </a>
+    @endif
+
     {{-- Estado del hotel --}}
     <div class="panel">
         <div class="panel__head">
@@ -47,18 +63,12 @@
     @if($publishDomain)
         <div class="panel">
             <div class="panel__head">
-                <h2>Tus webs públicas</h2>
+                <h2>Tu web pública</h2>
             </div>
-            <div class="quick-actions">
-                <a href="https://basic.{{ $publishDomain }}" target="_blank" rel="noopener" class="quick-action">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>
-                    https://basic.{{ $publishDomain }}
-                </a>
-                <a href="https://standard.{{ $publishDomain }}" target="_blank" rel="noopener" class="quick-action">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>
-                    https://standard.{{ $publishDomain }}
-                </a>
-            </div>
+            <a href="https://{{ $publishDomain }}" target="_blank" rel="noopener" class="quick-action">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>
+                https://{{ $publishDomain }}
+            </a>
         </div>
     @endif
 

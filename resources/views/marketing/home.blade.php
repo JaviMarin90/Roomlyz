@@ -14,7 +14,7 @@
     'offers' => [
         '@type' => 'AggregateOffer',
         'lowPrice' => config('roomlyz.plans.basic.price'),
-        'highPrice' => config('roomlyz.plans.standard.price'),
+        'highPrice' => config('roomlyz.plans.premium.price'),
         'priceCurrency' => 'EUR',
         'offerCount' => 2,
     ],
@@ -60,7 +60,7 @@
                          alt="{{ __('marketing.hero_image_alt') }}" width="600" height="800"
                          loading="eager" fetchpriority="high">
                     <span class="hero__media-tag">
-                        Demo en vivo <strong>→ standard.acquazzurraholidays.com</strong>
+                        Demo en vivo <strong>→ acquazzurraholidays.com</strong>
                     </span>
                 </figure>
             </div>
@@ -221,13 +221,9 @@
                     <div class="case__attribution">{{ __('marketing.case_attribution') }}</div>
 
                     <div class="case__urls">
-                        <a href="https://basic.acquazzurraholidays.com" target="_blank" rel="noopener" class="case__url">
-                            <strong>{{ __('marketing.case_url_basic_label') }}</strong>
-                            <span class="case__url-link">{{ __('marketing.case_url_basic_domain') }} →</span>
-                        </a>
-                        <a href="https://standard.acquazzurraholidays.com" target="_blank" rel="noopener" class="case__url">
-                            <strong>{{ __('marketing.case_url_standard_label') }}</strong>
-                            <span class="case__url-link">{{ __('marketing.case_url_standard_domain') }} →</span>
+                        <a href="https://acquazzurraholidays.com" target="_blank" rel="noopener" class="case__url">
+                            <strong>{{ __('marketing.case_url_live_label') }}</strong>
+                            <span class="case__url-link">acquazzurraholidays.com →</span>
                         </a>
                     </div>
                 </div>
@@ -245,8 +241,8 @@
             </div>
             <div class="pricing__grid">
                 @foreach($plans as $key => $plan)
-                    <article class="plan {{ $key === 'standard' ? 'plan--featured' : '' }}"
-                             @if($key === 'standard') data-tag="{{ __('marketing.pricing_recommended') }}" @endif>
+                    <article class="plan {{ $key === 'premium' ? 'plan--featured' : '' }}"
+                             @if($key === 'premium') data-tag="{{ __('marketing.pricing_recommended') }}" @endif>
                         <div class="plan__top">
                             <span class="plan__name">{{ $plan['name'] }}</span>
                             <p class="plan__subtitle">{{ __('marketing.plan_subtitle_'.$key) }}</p>
@@ -261,7 +257,7 @@
                             </ul>
                         </div>
                         <a href="{{ \App\Support\LocalizedUrl::to('contact', $currentLocale) }}"
-                           class="btn {{ $key === 'standard' ? 'btn--primary' : 'btn--secondary' }} plan__cta">
+                           class="btn {{ $key === 'premium' ? 'btn--primary' : 'btn--secondary' }} plan__cta">
                             {{ __('marketing.pricing_choose') }}
                         </a>
                     </article>

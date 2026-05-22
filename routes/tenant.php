@@ -8,12 +8,15 @@ use Illuminate\Support\Facades\Route;
 | Tenant Routes — Webs públicas de hoteles
 |--------------------------------------------------------------------------
 |
-| Estos hosts viven en el dominio del propio hotel (no en roomlyz.com):
-|   basic.{dominio-hotel}     → plan basic
-|   standard.{dominio-hotel}  → plan standard
+| Estos hosts viven en el dominio del propio hotel (no en roomlyz.com).
+| Un único hotel por dominio raíz — sin subdominios basic./premium./etc.
 |
-| El TenantMiddleware detecta plan + dominio desde el Host y resuelve
-| el Hotel correspondiente.
+| Ej:
+|   acquazzurraholidays.com       → Acquazzurra
+|   www.acquazzurraholidays.com   → Acquazzurra (normaliza www. → apex)
+|
+| El TenantMiddleware resuelve el hotel y decide qué plan renderizar
+| en base a hotel.plan_activo.
 |
 | Como las rutas web.php están restringidas a roomlyz.com (Route::domain),
 | cualquier otro host cae aquí.
