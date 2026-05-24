@@ -4,7 +4,7 @@ return [
 
     // SEO defaults
     'default_title' => 'Roomlyz · La web profesional que tu hotel necesita',
-    'default_description' => 'Construimos la web de tu hotel, B&B o casa rural en 24 horas. En tu propio dominio, en cinco idiomas, integrada con Booking o con motor de reservas propio. Desde 39€ al mes.',
+    'default_description' => 'Construimos la web de tu hotel, B&B o casa rural en 24 horas. En tu propio dominio, en cinco idiomas, integrada con Booking o con motor de reservas propio. Desde 49€ al mes.',
 
     // Nav
     'nav_hotels' => 'Para hoteles',
@@ -16,7 +16,7 @@ return [
 
     // Home — SEO
     'home_title' => 'La web profesional que tu hotel necesita · Roomlyz',
-    'home_description' => 'Te montamos la web de tu hotel en 24 horas, en tu propio dominio, en cinco idiomas. Conserva tu Booking actual o pasa a reservas directas con CRM. Desde 39€/mes.',
+    'home_description' => 'Te montamos la web de tu hotel en 24 horas, en tu propio dominio, en cinco idiomas. Conserva tu Booking actual o pasa a reservas directas con CRM. Desde 49€/mes.',
 
     // ===== HERO (TOFU) =====
     'hero_eyebrow' => 'Para hoteleros que quieren control sobre su marca',
@@ -65,12 +65,12 @@ return [
     'paths_eyebrow' => 'Tu plan, según el tamaño de tu alojamiento',
     'paths_h2' => 'Dos planes. Booking sigue siendo tu motor de reservas — nosotros nos ocupamos de la marca.',
     'paths_a_label' => 'Plan Basic',
-    'paths_a_price' => '39€/mes (IVA incl.)',
+    'paths_a_price' => '49€/mes (IVA incl.)',
     'paths_a_title' => 'Web de una página para B&Bs y casas rurales.',
-    'paths_a_text' => 'Si gestionas un alojamiento pequeño y solo necesitas una web profesional con tu dominio, tus fotos y un botón "Reservar en Booking" bien visible, esto es lo tuyo. Sencillo, rápido de cargar, fácil de mantener.',
+    'paths_a_text' => 'Si gestionas un alojamiento pequeño y solo necesitas una web profesional con tu dominio, tus fotos y un botón "Reservar en Booking" bien visible, esto es lo tuyo. Sencillo, rápido de cargar, optimizado para Google.',
     'paths_a_bullet_1' => 'Una sola página, todo lo importante a la vista',
-    'paths_a_bullet_2' => 'Galería de 5 fotos · 2 idiomas a elegir',
-    'paths_a_bullet_3' => 'Botón "Reservar en Booking" y datos de contacto',
+    'paths_a_bullet_2' => 'Galería de 5 fotos · hasta 2 idiomas',
+    'paths_a_bullet_3' => 'Optimizado para Google · Botón Booking · Contacto',
     'paths_a_cta' => 'Ver plan Basic',
 
     'paths_b_label' => 'Plan Premium',
@@ -105,7 +105,8 @@ return [
     'plan_feature_custom_domain' => 'Tu dominio propio',
     'plan_feature_one_page' => 'Web de una sola página (landing)',
     'plan_feature_multi_page' => 'Varias páginas: habitaciones, servicios, contacto',
-    'plan_feature_two_languages' => '2 idiomas a elegir (italiano, español, inglés, alemán o francés)',
+    'plan_feature_two_languages' => 'Hasta 2 idiomas a elegir (italiano, español, inglés, alemán o francés)',
+    'plan_feature_seo_basic' => 'Optimizado para Google',
     'plan_feature_five_languages' => 'Los 5 idiomas: italiano, español, inglés, alemán y francés',
     'plan_feature_gallery_5' => 'Galería de hasta 5 fotos',
     'plan_feature_gallery_unlimited' => 'Galería ilimitada',
@@ -154,7 +155,7 @@ return [
 
     // ===== FOR HOTELS =====
     'for_hotels_title' => 'Webs para hoteles · Roomlyz',
-    'for_hotels_description' => 'Web profesional para tu hotel. Conserva Booking si quieres, o pasa a reservas directas con motor propio. Desde 39€/mes.',
+    'for_hotels_description' => 'Web profesional para tu hotel. Conserva Booking si quieres, o pasa a reservas directas con motor propio. Desde 49€/mes.',
     'for_hotels_eyebrow' => 'Para hoteles pequeños y medianos',
     'for_hotels_h1' => 'Para hoteles que ya tienen Booking, pero no marca.',
     'for_hotels_sub' => 'Si llevas años en Booking sin web propia, estás regalando el tráfico orgánico de tu hotel. Te montamos tu vidriera digital en 24 horas — con tu marca, tu dominio y tu botón Booking.',

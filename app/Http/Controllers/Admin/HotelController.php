@@ -18,16 +18,22 @@ class HotelController extends Controller
      */
     public function index(Request $request)
     {
+        $outreachStatuses = [
+            'sin_contactar', 'email_enviado', 'whatsapp_enviado',
+            'demo_activa', 'negociando', 'cliente', 'descartado',
+        ];
+
         $request->validate([
             'q' => ['nullable', 'string', 'max:80'],
             'estado' => ['nullable', Rule::in(['demo', 'activo', 'suspendido', 'inactivo'])],
             'plan' => ['nullable', Rule::in(['none', 'basic', 'premium'])],
+            'outreach' => ['nullable', Rule::in($outreachStatuses)],
         ]);
 
         $query = Hotel::query()
             ->select(['id', 'uuid', 'slug', 'nombre', 'dominio_original', 'dominio_demo',
                       'dominio_custom', 'plan_activo', 'estado', 'pais', 'demo_expires_at',
-                      'created_at']);
+                      'outreach_status', 'last_contact_at', 'created_at']);
 
         if ($search = $request->input('q')) {
             // LIKE seguro: Eloquent usa prepared statements internamente.
@@ -48,16 +54,22 @@ class HotelController extends Controller
             $query->where('plan_activo', $plan);
         }
 
+        if ($outreach = $request->input('outreach')) {
+            $query->where('outreach_status', $outreach);
+        }
+
         $hotels = $query->orderByDesc('created_at')
             ->paginate(20)
             ->withQueryString();
 
         return view('admin.hotels.index', [
             'hotels' => $hotels,
+            'outreachStatuses' => $outreachStatuses,
             'filters' => [
                 'q' => $request->input('q'),
                 'estado' => $request->input('estado'),
                 'plan' => $request->input('plan'),
+                'outreach' => $request->input('outreach'),
             ],
         ]);
     }
@@ -70,7 +82,9 @@ class HotelController extends Controller
                 'estado' => 'demo',
                 'idioma_default' => config('roomlyz.default_locale', 'es'),
                 'pais' => 'IT',
-                'demo_expires_at' => now()->addDays((int) config('roomlyz.demo_expiry_days', 15))->format('Y-m-d'),
+                // Trial gratis: 7 días por defecto (configurable en roomlyz.trial_days).
+                // demo_expires_at se usa también como fecha fin del trial.
+                'demo_expires_at' => now()->addDays((int) config('roomlyz.trial_days', 7))->format('Y-m-d'),
             ]),
         ]);
     }

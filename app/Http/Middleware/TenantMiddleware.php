@@ -18,9 +18,12 @@ class TenantMiddleware
      *   www.acquazzurraholidays.com   → hotel = Acquazzurra (normaliza www.)
      *   hotel-de-roma.it              → hotel = Hotel de Roma
      *
-     * El plan a renderizar viene del campo plan_activo del hotel.
-     * Si está en demo o sin plan, renderiza el plan 'basic' por defecto
-     * (la versión más simple — captación).
+     * Plan por defecto a renderizar (cuando la ruta es la raíz `/`):
+     *   - Si el hotel tiene plan contratado → ese plan.
+     *   - Si está en trial / demo / sin plan → 'premium' (efecto ancla en outreach frío).
+     *
+     * Las rutas /basico y /premium fuerzan ese plan independientemente
+     * del plan contratado, para que el hotel pueda comparar ambas vistas.
      */
     public function handle(Request $request, Closure $next): Response
     {
@@ -45,12 +48,10 @@ class TenantMiddleware
             abort(410);
         }
 
-        // El plan a renderizar:
-        //   - Si el hotel tiene plan contratado (basic/premium) → ese
-        //   - Si está en demo o sin plan → 'basic' por defecto (captación con menos features)
+        // Plan por defecto en la raíz: el contratado, o 'premium' como ancla en trial
         $plan = in_array($hotel->plan_activo, ['basic', 'premium'], true)
             ? $hotel->plan_activo
-            : 'basic';
+            : 'premium';
 
         $request->attributes->set('hotel', $hotel);
         $request->attributes->set('plan', $plan);

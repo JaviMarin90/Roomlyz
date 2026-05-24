@@ -24,5 +24,11 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::middleware('tenant')->group(function () {
+    // Raíz: muestra el plan por defecto que decide TenantMiddleware
+    // (plan_activo del hotel, o 'premium' si está en trial — efecto ancla en outreach)
     Route::get('/', [PublicSiteController::class, 'index'])->name('tenant.home');
+
+    // Preview forzado: el hotel puede comparar las dos versiones de su web
+    Route::get('/basico', [PublicSiteController::class, 'previewBasic'])->name('tenant.basic');
+    Route::get('/premium', [PublicSiteController::class, 'previewPremium'])->name('tenant.premium');
 });

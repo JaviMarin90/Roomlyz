@@ -5,9 +5,13 @@
     $colorAccent = $content->color_acento ?: '#c9a84c';
     $localeMeta = config('roomlyz.locales');
     $iso = $localeMeta[$currentLocale]['iso'] ?? 'it-IT';
-    $pageUrl = $hotel->dominio_demo
-        ? 'https://'.$plan.'.'.$hotel->dominio_demo.request()->getRequestUri()
-        : config('app.url').request()->getRequestUri();
+
+    $rootDomain = $hotel->dominio_custom ?: $hotel->dominio_demo;
+    $hotelRootUrl = 'https://'.$rootDomain;
+    $pageUrl = $hotelRootUrl.request()->getRequestUri();
+    // /basico y /premium son previews para outreach: NO se indexan ni se canonicalizan
+    $isPreview = in_array(request()->path(), ['basico', 'premium'], true);
+    $canonicalUrl = $isPreview ? $hotelRootUrl.'/' : $pageUrl;
 @endphp
 <!DOCTYPE html>
 <html lang="{{ $currentLocale }}">
@@ -16,16 +20,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ $content->meta_title ?: $content->hero_titulo.' · '.$hotel->nombre }}</title>
     <meta name="description" content="{{ $content->meta_description ?: $content->hero_subtitulo }}">
-    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+    @if($isPreview)
+        <meta name="robots" content="noindex, nofollow">
+    @else
+        <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+    @endif
 
-    <link rel="canonical" href="{{ $pageUrl }}">
+    <link rel="canonical" href="{{ $canonicalUrl }}">
 
-    {{-- Hreflang --}}
-    @foreach($availableLocales as $loc)
-        <link rel="alternate" hreflang="{{ $localeMeta[$loc]['iso'] ?? $loc }}"
-              href="https://{{ $plan }}.{{ $hotel->dominio_demo }}/?lang={{ $loc }}">
-    @endforeach
-    <link rel="alternate" hreflang="x-default" href="https://{{ $plan }}.{{ $hotel->dominio_demo }}/">
+    {{-- Hreflang (solo en la ruta canónica, no en /basico ni /premium) --}}
+    @unless($isPreview)
+        @foreach($availableLocales as $loc)
+            <link rel="alternate" hreflang="{{ $localeMeta[$loc]['iso'] ?? $loc }}"
+                  href="{{ $hotelRootUrl }}/?lang={{ $loc }}">
+        @endforeach
+        <link rel="alternate" hreflang="x-default" href="{{ $hotelRootUrl }}/">
+    @endunless
 
     {{-- Open Graph --}}
     <meta property="og:type" content="website">
@@ -64,7 +74,7 @@
         'name' => $hotel->nombre,
         'description' => $content->descripcion,
         'image' => $heroImageUrl,
-        'url' => 'https://'.$plan.'.'.$hotel->dominio_demo.'/',
+        'url' => $hotelRootUrl.'/',
         'priceRange' => '€€',
         'address' => [
             '@type' => 'PostalAddress',

@@ -51,8 +51,19 @@
                 @endforeach
             </select>
         </div>
+        <div class="filters__group">
+            <label for="f-outreach">{{ __('admin.outreach_label') }}</label>
+            <select name="outreach" id="f-outreach">
+                <option value="">{{ __('admin.hotels_filter_all') }}</option>
+                @foreach($outreachStatuses as $status)
+                    <option value="{{ $status }}" @selected($filters['outreach'] === $status)>
+                        {{ __('admin.outreach_status_'.$status) }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
         <button type="submit" class="btn btn--secondary">Filtrar</button>
-        @if($filters['q'] || $filters['estado'] || $filters['plan'])
+        @if($filters['q'] || $filters['estado'] || $filters['plan'] || $filters['outreach'])
             <a href="{{ route('admin.hotels.index') }}" class="filters__clear">Limpiar</a>
         @endif
     </form>
@@ -76,6 +87,7 @@
                         <th>{{ __('admin.hotels_th_name') }}</th>
                         <th>{{ __('admin.hotels_th_plan') }}</th>
                         <th>{{ __('admin.hotels_th_estado') }}</th>
+                        <th>{{ __('admin.outreach_label') }}</th>
                         <th>{{ __('admin.hotels_th_dominio') }}</th>
                         <th>{{ __('admin.hotels_th_demo') }}</th>
                         <th class="table__actions" aria-label="acciones"></th>
@@ -101,6 +113,15 @@
                                 <span class="badge badge--{{ $hotel->estado }}">
                                     {{ __('admin.hotel_status_'.$hotel->estado) }}
                                 </span>
+                            </td>
+                            <td>
+                                @php $outreach = $hotel->outreach_status ?? 'sin_contactar'; @endphp
+                                <span class="badge badge--outreach badge--outreach-{{ $outreach }}">
+                                    {{ __('admin.outreach_status_'.$outreach) }}
+                                </span>
+                                @if($hotel->last_contact_at)
+                                    <br><small style="color:var(--ink-soft)">{{ $hotel->last_contact_at->format('d/m/Y') }}</small>
+                                @endif
                             </td>
                             <td class="table__domain">
                                 @if($hotel->dominio_custom)

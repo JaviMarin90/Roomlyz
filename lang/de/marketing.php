@@ -3,7 +3,7 @@
 return [
 
     'default_title' => 'Roomlyz · Professionelle Websites für Hotels und Pensionen',
-    'default_description' => 'Erstellen Sie die Website Ihres Hotels oder B&B in 24 Stunden. Professionelles Design, mehrsprachig, ohne Booking-Provisionen. Ab 39€/Monat.',
+    'default_description' => 'Erstellen Sie die Website Ihres Hotels oder B&B in 24 Stunden. Professionelles Design, mehrsprachig, ohne Booking-Provisionen. Ab 49€/Monat.',
 
     'nav_hotels' => 'Für Hotels',
     'nav_bnb' => 'Für B&B',
@@ -13,7 +13,7 @@ return [
     'nav_contact' => 'Kontakt',
 
     'home_title' => 'Professionelle Website für Ihr Hotel in 24 Stunden · Roomlyz',
-    'home_description' => 'Erstellen Sie die Website Ihres Hotels, B&B oder Landhotels ohne Entwickler. Designs für die Branche, mehrsprachig, SEO und Direktbuchungen. Ab 39€/Monat.',
+    'home_description' => 'Erstellen Sie die Website Ihres Hotels, B&B oder Landhotels ohne Entwickler. Designs für die Branche, mehrsprachig, SEO und Direktbuchungen. Ab 49€/Monat.',
     'home_eyebrow' => 'SaaS für europäische Unterkünfte',
     'home_h1' => 'Die Website Ihres Hotels, fertig in <em>24 Stunden</em>.',
     'home_sub' => 'Designs speziell für Hotels, B&Bs und Landhotels. Eigene Domain, fünf Sprachen und null Provisionen auf Buchungen. Sie zahlen einen monatlichen Beitrag, wir kümmern uns um den Rest.',

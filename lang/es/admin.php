@@ -56,6 +56,23 @@ return [
     'hotel_status_suspendido' => 'Suspendido',
     'hotel_status_inactivo' => 'Inactivo',
 
+    // Outreach CRM (pipeline comercial)
+    'outreach_label' => 'Outreach',
+    'outreach_status_sin_contactar' => 'Sin contactar',
+    'outreach_status_email_enviado' => 'Email enviado',
+    'outreach_status_whatsapp_enviado' => 'WhatsApp enviado',
+    'outreach_status_demo_activa' => 'Demo activa',
+    'outreach_status_negociando' => 'Negociando',
+    'outreach_status_cliente' => 'Cliente',
+    'outreach_status_descartado' => 'Descartado',
+    'outreach_section_title' => 'Seguimiento comercial (outreach)',
+    'outreach_section_hint' => 'Estado del pipeline para este hotel: cuándo lo contactaste, por qué canal, qué dijo. Solo lo ves tú.',
+    'outreach_last_contact' => 'Último contacto',
+    'outreach_contact_email' => 'Email de contacto del hotel',
+    'outreach_contact_phone' => 'WhatsApp / teléfono del hotel',
+    'outreach_notes' => 'Notas del contacto',
+    'outreach_notes_placeholder' => 'Ej: 22/05 envié email en italiano. 24/05 responde Fabiola pidiendo cambiar la foto del hero. Le mando demo personalizada.',
+
     // Generic
     'logout_confirm' => '¿Cerrar sesión?',
     'page_not_found' => 'Página no encontrada',

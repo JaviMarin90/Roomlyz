@@ -3,7 +3,7 @@
 return [
 
     'default_title' => 'Roomlyz · Sites web professionnels pour hôtels et chambres d\'hôtes',
-    'default_description' => 'Créez le site de votre hôtel ou maison d\'hôtes en 24 heures. Design professionnel, multilingue, sans commissions Booking. Dès 39€/mois.',
+    'default_description' => 'Créez le site de votre hôtel ou maison d\'hôtes en 24 heures. Design professionnel, multilingue, sans commissions Booking. Dès 49€/mois.',
 
     'nav_hotels' => 'Pour hôtels',
     'nav_bnb' => 'Pour chambres d\'hôtes',
@@ -13,7 +13,7 @@ return [
     'nav_contact' => 'Contact',
 
     'home_title' => 'Site web professionnel pour votre hôtel en 24 heures · Roomlyz',
-    'home_description' => 'Créez le site de votre hôtel, chambre d\'hôtes ou gîte sans développeur. Design pensé pour le secteur, multilingue, SEO et réservations directes. Dès 39€/mois.',
+    'home_description' => 'Créez le site de votre hôtel, chambre d\'hôtes ou gîte sans développeur. Design pensé pour le secteur, multilingue, SEO et réservations directes. Dès 49€/mois.',
     'home_eyebrow' => 'SaaS pour hébergements européens',
     'home_h1' => 'Le site de votre hôtel, prêt en <em>24 heures</em>.',
     'home_sub' => 'Designs pensés pour hôtels, chambres d\'hôtes et gîtes. Votre nom de domaine, cinq langues et zéro commission sur les réservations. Vous payez un abonnement mensuel, on s\'occupe du reste.',

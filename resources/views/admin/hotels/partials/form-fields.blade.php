@@ -153,6 +153,55 @@
 </div>
 
 <div class="form-section">
+    <h2 class="form-section__title">{{ __('admin.outreach_section_title') }}</h2>
+    <p class="field__hint" style="margin-bottom:1rem">{{ __('admin.outreach_section_hint') }}</p>
+
+    <div class="form-grid">
+        <div class="field">
+            <label for="outreach_status">{{ __('admin.outreach_label') }}</label>
+            <select id="outreach_status" name="outreach_status">
+                @foreach(['sin_contactar','email_enviado','whatsapp_enviado','demo_activa','negociando','cliente','descartado'] as $st)
+                    <option value="{{ $st }}" @selected(old('outreach_status', $hotel->outreach_status ?? 'sin_contactar') === $st)>
+                        {{ __('admin.outreach_status_'.$st) }}
+                    </option>
+                @endforeach
+            </select>
+            @error('outreach_status')<span class="field__error">{{ $message }}</span>@enderror
+        </div>
+
+        <div class="field">
+            <label for="last_contact_at">{{ __('admin.outreach_last_contact') }}</label>
+            <input id="last_contact_at" name="last_contact_at" type="date"
+                   value="{{ old('last_contact_at', $hotel->last_contact_at?->format('Y-m-d')) }}">
+            @error('last_contact_at')<span class="field__error">{{ $message }}</span>@enderror
+        </div>
+
+        <div class="field">
+            <label for="contact_email">{{ __('admin.outreach_contact_email') }}</label>
+            <input id="contact_email" name="contact_email" type="email" maxlength="255"
+                   placeholder="info@hotel.com"
+                   value="{{ old('contact_email', $hotel->contact_email) }}">
+            @error('contact_email')<span class="field__error">{{ $message }}</span>@enderror
+        </div>
+
+        <div class="field">
+            <label for="contact_phone">{{ __('admin.outreach_contact_phone') }}</label>
+            <input id="contact_phone" name="contact_phone" type="text" maxlength="40"
+                   placeholder="+34 600 000 000"
+                   value="{{ old('contact_phone', $hotel->contact_phone) }}">
+            @error('contact_phone')<span class="field__error">{{ $message }}</span>@enderror
+        </div>
+
+        <div class="field field--col-2">
+            <label for="outreach_notes">{{ __('admin.outreach_notes') }}</label>
+            <textarea id="outreach_notes" name="outreach_notes" rows="4" maxlength="5000"
+                      placeholder="{{ __('admin.outreach_notes_placeholder') }}">{{ old('outreach_notes', $hotel->outreach_notes) }}</textarea>
+            @error('outreach_notes')<span class="field__error">{{ $message }}</span>@enderror
+        </div>
+    </div>
+</div>
+
+<div class="form-section">
     <h2 class="form-section__title">{{ __('admin.hotel_section_internal') }}</h2>
 
     <div class="field">

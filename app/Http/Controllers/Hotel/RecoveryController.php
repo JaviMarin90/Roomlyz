@@ -8,7 +8,8 @@ use App\Services\StripeService;
 use Illuminate\Http\Request;
 
 /**
- * Oferta especial "Recuperar dominio" — pago único de 59€ (IVA incluido).
+ * Oferta especial "Recuperar dominio" — pago único IVA incluido.
+ * Precio configurado en roomlyz.recovery_plan.price.
  *
  * Solo accesible si el hotel tiene `recovery_offer_enabled = true`.
  * NO aparece en la pricing pública.

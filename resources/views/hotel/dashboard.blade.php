@@ -18,6 +18,31 @@
         <div class="flash flash--success">{{ session('flash_success') }}</div>
     @endif
 
+    {{-- Banner de prueba gratis: contador de días + CTA a contratar --}}
+    @if($hotel->inTrial())
+        @php $daysLeft = $hotel->trialDaysLeft(); @endphp
+        <div class="trial-banner">
+            <div class="trial-banner__icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+                </svg>
+            </div>
+            <div class="trial-banner__text">
+                <strong>
+                    @if($daysLeft === 0)
+                        Tu prueba gratuita termina hoy
+                    @elseif($daysLeft === 1)
+                        Te queda 1 día de prueba gratuita
+                    @else
+                        Te quedan {{ $daysLeft }} días de prueba gratuita
+                    @endif
+                </strong>
+                <span>Tu web está activa sin coste. Activa la suscripción para que siga online cuando termine la prueba.</span>
+            </div>
+            <a href="{{ route('hotel.billing.index') }}" class="trial-banner__cta">Activar suscripción →</a>
+        </div>
+    @endif
+
     {{-- Oferta especial "Recuperar dominio" (solo si admin la habilitó) --}}
     @if($hotel->recovery_offer_enabled && ! $hotel->recovery_offer_paid_at)
         <a href="{{ route('hotel.recovery.show') }}" class="recovery-banner">
@@ -47,7 +72,11 @@
                 <label>Plan contratado</label>
                 <span>
                     @if($hotel->plan_activo === 'none')
-                        Sin plan activo (demo)
+                        @if($hotel->inTrial())
+                            Prueba gratuita — {{ $hotel->trialDaysLeft() }} {{ $hotel->trialDaysLeft() === 1 ? 'día restante' : 'días restantes' }}
+                        @else
+                            Sin plan activo
+                        @endif
                     @else
                         {{ config('roomlyz.plans.'.$hotel->plan_activo.'.name') }} · {{ config('roomlyz.plans.'.$hotel->plan_activo.'.price') }}€/mes
                     @endif

@@ -11,9 +11,23 @@ class PublicSiteController extends Controller
 {
     public function index(Request $request)
     {
+        return $this->renderPlan($request, $request->attributes->get('plan'));
+    }
+
+    public function previewBasic(Request $request)
+    {
+        return $this->renderPlan($request, 'basic');
+    }
+
+    public function previewPremium(Request $request)
+    {
+        return $this->renderPlan($request, 'premium');
+    }
+
+    private function renderPlan(Request $request, string $plan)
+    {
         /** @var Hotel $hotel */
         $hotel = $request->attributes->get('hotel');
-        $plan = $request->attributes->get('plan');
         $locale = app()->getLocale();
 
         // Buscar contenido en el idioma actual; si no existe, fallback al idioma default del hotel

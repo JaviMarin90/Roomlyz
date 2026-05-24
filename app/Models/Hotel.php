@@ -41,6 +41,11 @@ class Hotel extends Model
         'billing_vat',
         'billing_vat_vies_valid',
         'billing_vat_checked_at',
+        'outreach_status',
+        'outreach_notes',
+        'last_contact_at',
+        'contact_email',
+        'contact_phone',
     ];
 
     protected $casts = [
@@ -55,11 +60,19 @@ class Hotel extends Model
         'billing_vat_vies_valid' => 'boolean',
         'billing_vat_checked_at' => 'datetime',
         'languages_enabled' => 'array',
+        'last_contact_at' => 'datetime',
+        'contact_email' => 'encrypted',
+        'contact_phone' => 'encrypted',
     ];
 
     protected $hidden = [
         'stripe_customer_id',
         'notas_internas',
+        'outreach_status',
+        'outreach_notes',
+        'last_contact_at',
+        'contact_email',
+        'contact_phone',
     ];
 
     protected static function booted(): void
@@ -118,5 +131,27 @@ class Hotel extends Model
     public function demoIsExpired(): bool
     {
         return $this->demo_expires_at !== null && $this->demo_expires_at->isPast();
+    }
+
+    /**
+     * Está en periodo de prueba gratis (mismo concepto que demo, alias semántico).
+     */
+    public function inTrial(): bool
+    {
+        return $this->estado === 'demo'
+            && $this->demo_expires_at !== null
+            && $this->demo_expires_at->isFuture();
+    }
+
+    /**
+     * Días enteros que quedan de prueba (0 si ya venció). Útil para el banner del panel cliente.
+     */
+    public function trialDaysLeft(): int
+    {
+        if (! $this->demo_expires_at) {
+            return 0;
+        }
+        $diff = (int) now()->diffInDays($this->demo_expires_at, false);
+        return max(0, $diff);
     }
 }

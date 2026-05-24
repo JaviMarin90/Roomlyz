@@ -42,6 +42,21 @@ class UpdateHotelRequest extends FormRequest
             'demo_expires_at' => ['nullable', 'date'],
             'notas_internas' => ['nullable', 'string', 'max:2000'],
             'recovery_offer_enabled' => ['nullable', 'boolean'],
+
+            // CRM outreach (campos internos del admin)
+            'outreach_status' => ['nullable', Rule::in([
+                'sin_contactar',
+                'email_enviado',
+                'whatsapp_enviado',
+                'demo_activa',
+                'negociando',
+                'cliente',
+                'descartado',
+            ])],
+            'outreach_notes' => ['nullable', 'string', 'max:5000'],
+            'last_contact_at' => ['nullable', 'date'],
+            'contact_email' => ['nullable', 'email:rfc', 'max:255'],
+            'contact_phone' => ['nullable', 'string', 'max:40'],
         ];
     }
 

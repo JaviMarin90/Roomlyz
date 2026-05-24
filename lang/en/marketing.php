@@ -3,7 +3,7 @@
 return [
 
     'default_title' => 'Roomlyz · Professional websites for hotels and B&Bs',
-    'default_description' => 'Build your hotel or B&B website in 24 hours. Professional design, multilingual, no Booking commissions. From 39€/month.',
+    'default_description' => 'Build your hotel or B&B website in 24 hours. Professional design, multilingual, no Booking commissions. From 49€/month.',
 
     'nav_hotels' => 'For hotels',
     'nav_bnb' => 'For B&Bs',
@@ -13,7 +13,7 @@ return [
     'nav_contact' => 'Contact',
 
     'home_title' => 'A professional website for your hotel in 24 hours · Roomlyz',
-    'home_description' => 'Build your hotel, B&B or rural house website without a developer. Designs for the industry, multilingual, SEO and direct bookings. From 39€/month.',
+    'home_description' => 'Build your hotel, B&B or rural house website without a developer. Designs for the industry, multilingual, SEO and direct bookings. From 49€/month.',
     'home_eyebrow' => 'SaaS for European properties',
     'home_h1' => 'Your hotel website, live in <em>24 hours</em>.',
     'home_sub' => 'Designs tailored for hotels, B&Bs and rural houses. Your own domain, five languages and zero booking commissions. You pay a monthly fee, we handle the rest.',

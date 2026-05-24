@@ -98,8 +98,8 @@ class StripeService
     }
 
     /**
-     * Crea una sesión de Checkout para pago único de "Recuperar dominio" (59€).
-     * mode=payment (no subscription).
+     * Crea una sesión de Checkout para pago único de "Recuperar dominio".
+     * Precio configurado en roomlyz.recovery_plan.price. mode=payment (no subscription).
      */
     public function createRecoveryCheckoutSession(Hotel $hotel, string $successUrl, string $cancelUrl): CheckoutSession
     {

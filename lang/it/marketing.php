@@ -3,7 +3,7 @@
 return [
 
     'default_title' => 'Roomlyz · Siti web professionali per hotel e B&B',
-    'default_description' => 'Crea il sito del tuo hotel o B&B in 24 ore. Design professionale, multilingua, senza commissioni Booking. Da 39€/mese.',
+    'default_description' => 'Crea il sito del tuo hotel o B&B in 24 ore. Design professionale, multilingua, senza commissioni Booking. Da 49€/mese.',
 
     'nav_hotels' => 'Per hotel',
     'nav_bnb' => 'Per B&B',
@@ -13,7 +13,7 @@ return [
     'nav_contact' => 'Contatti',
 
     'home_title' => 'Sito web professionale per il tuo hotel in 24 ore · Roomlyz',
-    'home_description' => 'Crea il sito del tuo hotel, B&B o agriturismo senza sviluppatore. Design pensato per il settore, multilingua, SEO e prenotazioni dirette. Da 39€/mese.',
+    'home_description' => 'Crea il sito del tuo hotel, B&B o agriturismo senza sviluppatore. Design pensato per il settore, multilingua, SEO e prenotazioni dirette. Da 49€/mese.',
     'home_eyebrow' => 'SaaS per strutture ricettive europee',
     'home_h1' => 'Il sito del tuo hotel, pronto in <em>24 ore</em>.',
     'home_sub' => 'Design pensato per hotel, B&B e agriturismi. Tuo dominio, cinque lingue e zero commissioni sulle prenotazioni. Paghi un canone mensile, al resto pensiamo noi.',

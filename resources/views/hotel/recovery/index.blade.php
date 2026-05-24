@@ -77,7 +77,7 @@
 
             {{-- Explicación honesta del precio --}}
             <div class="recovery__why-price">
-                <h3>Por qué 59€ y no el coste del dominio</h3>
+                <h3>Por qué {{ $price }}€ y no el coste del dominio</h3>
                 <p>
                     Un dominio cuesta entre 12 y 15€/año en cualquier registrador. La diferencia
                     cubre el trabajo que ya hicimos antes de que tú llegaras aquí:
@@ -101,7 +101,7 @@
                 <h3>¿No prefieres mantener la web?</h3>
                 <p>
                     Si te llamó la atención la landing que ya tenemos publicada con tus datos,
-                    puedes <a href="{{ route('hotel.billing.index') }}">contratar el plan Basic por 39€/mes</a>
+                    puedes <a href="{{ route('hotel.billing.index') }}">contratar el plan Basic por {{ config('roomlyz.plans.basic.price') }}€/mes</a>
                     y nos encargamos nosotros del mantenimiento, las traducciones y el SEO. Tu web sigue siendo tuya,
                     sin permanencia.
                 </p>

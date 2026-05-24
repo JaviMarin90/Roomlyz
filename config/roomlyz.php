@@ -23,7 +23,7 @@ return [
     'plans' => [
         'basic' => [
             'name' => 'Basic',
-            'price' => (int) env('ROOMLYZ_PLAN_BASIC_PRICE', 39),
+            'price' => (int) env('ROOMLYZ_PLAN_BASIC_PRICE', 49),
             'currency' => 'EUR',
             'features' => [
                 'custom_domain',
@@ -32,6 +32,7 @@ return [
                 'gallery_5',
                 'booking_button',
                 'contact_info',
+                'seo_basic',
             ],
             'limits' => [
                 'images' => 5,
@@ -65,9 +66,13 @@ return [
     // Solo visible para hoteles a los que Javier les ha registrado el dominio
     // (flag recovery_offer_enabled en el modelo Hotel).
     'recovery_plan' => [
-        'price' => (int) env('ROOMLYZ_RECOVERY_PRICE', 59),
+        'price' => (int) env('ROOMLYZ_RECOVERY_PRICE', 39),
         'currency' => 'EUR',
     ],
+
+    // Días de prueba gratis al crear un hotel desde admin.
+    // Durante este periodo el hotel ve un contador en su panel y puede activar la suscripción.
+    'trial_days' => (int) env('ROOMLYZ_TRIAL_DAYS', 7),
 
     // Configuración fiscal
     'tax' => [
