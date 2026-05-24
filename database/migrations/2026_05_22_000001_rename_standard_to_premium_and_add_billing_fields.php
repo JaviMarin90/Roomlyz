@@ -9,10 +9,20 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // 1) Renombrar contenido existente con plan='standard' a 'premium'
-        //    El enum de la columna permite ['basic','standard','premium'] desde la migración
-        //    original, así que UPDATE simple es seguro. El valor 'standard' queda huérfano
-        //    en el enum pero la app ya no lo genera nunca más.
+        // 1a) Limpieza previa: si en hotel_content ya existe (hotel_id, plan='premium', idioma)
+        //     y también la versión con plan='standard', borramos la 'standard' para no chocar con
+        //     el índice único al renombrar. Esto pasa cuando el seeder se corrió DESPUÉS de cambiar
+        //     el código de 'standard' a 'premium': quedan filas duplicadas conviviendo.
+        DB::statement("
+            DELETE s FROM hotel_content s
+            INNER JOIN hotel_content p
+                ON p.hotel_id = s.hotel_id
+                AND p.idioma  = s.idioma
+                AND p.plan    = 'premium'
+            WHERE s.plan = 'standard'
+        ");
+
+        // 1b) Renombrar el resto: contenido 'standard' → 'premium'
         DB::table('hotel_content')->where('plan', 'standard')->update(['plan' => 'premium']);
         DB::table('hotels')->where('plan_activo', 'standard')->update(['plan_activo' => 'premium']);
         DB::table('subscriptions')->where('plan', 'standard')->update(['plan' => 'premium']);
