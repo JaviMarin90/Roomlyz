@@ -90,13 +90,16 @@ return [
         'invoice_prefix' => env('ROOMLYZ_INVOICE_PREFIX', 'RYZ'),
     ],
 
-    // Idiomas soportados. El primero es el default. 'en' es fallback universal.
+    // Idiomas soportados para las webs de hoteles.
+    // El primero es el default. 'en' es fallback universal.
     'locales' => [
-        'es' => ['name' => 'Español',   'native' => 'Español',   'iso' => 'es-ES'],
-        'it' => ['name' => 'Italiano',  'native' => 'Italiano',  'iso' => 'it-IT'],
-        'fr' => ['name' => 'Francés',   'native' => 'Français',  'iso' => 'fr-FR'],
-        'de' => ['name' => 'Alemán',    'native' => 'Deutsch',   'iso' => 'de-DE'],
-        'en' => ['name' => 'Inglés',    'native' => 'English',   'iso' => 'en-GB'],
+        'es' => ['name' => 'Español',     'native' => 'Español',    'iso' => 'es-ES'],
+        'it' => ['name' => 'Italiano',    'native' => 'Italiano',   'iso' => 'it-IT'],
+        'fr' => ['name' => 'Francés',     'native' => 'Français',   'iso' => 'fr-FR'],
+        'de' => ['name' => 'Alemán',      'native' => 'Deutsch',    'iso' => 'de-DE'],
+        'en' => ['name' => 'Inglés',      'native' => 'English',    'iso' => 'en-GB'],
+        'nl' => ['name' => 'Neerlandés',  'native' => 'Nederlands', 'iso' => 'nl-NL'],
+        'pt' => ['name' => 'Portugués',   'native' => 'Português',  'iso' => 'pt-PT'],
     ],
 
     'default_locale' => 'es',

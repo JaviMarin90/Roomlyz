@@ -9,39 +9,86 @@ use App\Services\GooglePlacesService;
 use App\Support\BookingUrl;
 use Illuminate\Http\Request;
 
+/**
+ * Sirve las webs públicas de los hoteles (tenant) en su idioma + plan correcto.
+ *
+ * URLs:
+ *   /                     → premium en idioma default del hotel
+ *   /basico               → basic en idioma default
+ *   /{locale}             → premium en {locale} (en/it/fr/de/nl/pt)
+ *   /{locale}/basico      → basic en {locale}
+ *
+ * El locale del path se valida contra hotel.languages_enabled (404 si no existe).
+ */
 class PublicSiteController extends Controller
 {
+    // Default → premium
     public function index(Request $request)
     {
-        return $this->renderPlan($request, $request->attributes->get('plan'));
+        $hotel = $request->attributes->get('hotel');
+        $locale = $this->resolveLocale($hotel, null);
+        return $this->renderPlan($request, 'premium', $locale);
     }
 
     public function previewBasic(Request $request)
     {
-        return $this->renderPlan($request, 'basic');
+        $hotel = $request->attributes->get('hotel');
+        $locale = $this->resolveLocale($hotel, null);
+        return $this->renderPlan($request, 'basic', $locale);
     }
 
-    public function previewPremium(Request $request)
+    // Con prefijo de idioma en la URL
+    public function indexLocale(Request $request, string $locale)
     {
-        return $this->renderPlan($request, 'premium');
+        $hotel = $request->attributes->get('hotel');
+        $resolved = $this->resolveLocale($hotel, $locale);
+        return $this->renderPlan($request, 'premium', $resolved);
     }
 
-    private function renderPlan(Request $request, string $plan)
+    public function basicLocale(Request $request, string $locale)
+    {
+        $hotel = $request->attributes->get('hotel');
+        $resolved = $this->resolveLocale($hotel, $locale);
+        return $this->renderPlan($request, 'basic', $resolved);
+    }
+
+    /**
+     * Resuelve el locale efectivo. Si viene en URL, valida contra los idiomas
+     * habilitados del hotel; si no, usa el default del hotel.
+     */
+    private function resolveLocale(Hotel $hotel, ?string $urlLocale): string
+    {
+        $enabled = is_array($hotel->languages_enabled) && ! empty($hotel->languages_enabled)
+            ? $hotel->languages_enabled
+            : [$hotel->idioma_default ?? 'es'];
+
+        if ($urlLocale) {
+            if (! in_array($urlLocale, $enabled, true)) {
+                abort(404);
+            }
+            app()->setLocale($urlLocale);
+            return $urlLocale;
+        }
+
+        $default = $hotel->idioma_default ?? 'es';
+        app()->setLocale($default);
+        return $default;
+    }
+
+    private function renderPlan(Request $request, string $plan, string $locale)
     {
         /** @var Hotel $hotel */
         $hotel = $request->attributes->get('hotel');
-        $locale = app()->getLocale();
 
-        // Buscar contenido en el idioma actual; si no existe, fallback al idioma default del hotel
+        // Buscar contenido en el idioma resuelto; fallback al default del hotel; luego inglés
         $content = $hotel->content($plan, $locale)
-            ?? $hotel->content($plan, $hotel->idioma_default)
+            ?? $hotel->content($plan, $hotel->idioma_default ?? 'es')
             ?? $hotel->content($plan, 'en');
 
         if (! $content || ! $content->publicado) {
             return $this->placeholderResponse($hotel, $plan);
         }
 
-        // Premium: cargar rooms y amenities con sus traducciones (eager load — 1 sola query por relación)
         if ($plan === 'premium') {
             $hotel->load([
                 'rooms' => fn ($q) => $q->where('publicado', true)->orderBy('orden'),
@@ -51,7 +98,6 @@ class PublicSiteController extends Controller
             ]);
         }
 
-        // Resolver botón Reservar: usa hotel.reservation_url si está, si no fallback a content.booking_url
         $reserve = BookingUrl::resolve($hotel);
         if (! $reserve['url'] && $content->booking_url) {
             $reserve = [
@@ -61,21 +107,21 @@ class PublicSiteController extends Controller
             ];
         }
 
-        // Reseñas Google (premium con place_id configurado)
         $googleReviews = null;
         if ($plan === 'premium' && $hotel->google_place_id) {
             $googleReviews = app(GooglePlacesService::class)->reviewsForPlace($hotel->google_place_id, 5);
         }
+
+        $availableLocales = $this->availableLocalesForHotel($hotel, $plan);
 
         return view("public.{$plan}.index", [
             'hotel' => $hotel,
             'content' => $content,
             'plan' => $plan,
             'currentLocale' => $locale,
-            'availableLocales' => $this->availableLocalesForHotel($hotel, $plan),
-            // Botón Reservar como string (para vista basic, compatibilidad con código antiguo)
+            'defaultLocale' => $hotel->idioma_default ?? 'es',
+            'availableLocales' => $availableLocales,
             'bookingUrl' => $reserve['url'],
-            // Botón Reservar resuelto completo (premium usa array: url + text + platform)
             'reserve' => $reserve,
             'googleReviews' => $googleReviews,
         ]);
@@ -95,10 +141,6 @@ class PublicSiteController extends Controller
         return array_values(array_intersect($configured, $existing));
     }
 
-    /**
-     * Página por defecto cuando el contenido aún no está publicado.
-     * Útil para hoteles recién creados sin contenido.
-     */
     private function placeholderResponse(Hotel $hotel, string $plan)
     {
         return response()->view('public.placeholder', [

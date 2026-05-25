@@ -1,4 +1,80 @@
-# Roomlyz · Deploy iteración del 25/05/2026 (parte 6 — Importador IA + editores admin)
+# Roomlyz · Deploy iteración del 25/05/2026 (parte 7 — Rediseño + URLs idioma + NL/PT)
+
+## Cambios de ESTA iteración (parte 7)
+
+- ✅ **Diseño Premium completamente rehecho** estilo boutique cálido (Airbnb Plus / Tablet Hotels):
+  - **Montserrat única fuente**, jugando con pesos 400/500/700/800/900
+  - Sin números romanos, sin dropcap, sin fuentes serif
+  - Hero a sangre con título grande y eyebrow con ubicación
+  - **Botones "Reservar en Booking"** en 5+ sitios: top header, hero CTA, después descripción, en cada room card, sección final CTA oscura, FAB sticky bottom
+  - Quick facts con iconos (huéspedes/dormitorios/camas/baños)
+  - Galería estilo Airbnb (foto grande + grid 4)
+  - Rooms en cards con hover
+  - Amenities expandible "Ver todos"
+  - Reseñas con avatar Google si hay place_id
+  - Mapa Leaflet con pin pulsante
+  - **Responsive perfecto** mobile-first
+- ✅ **Diseño Basic rehecho minimal con personalidad**: hero + descripción + galería 3-col + sección contacto oscura. Sin parecer plantilla.
+- ✅ **Selector de idioma arreglado** (el dropdown ahora funciona)
+- ✅ **Idiomas Neerlandés (nl) y Portugués (pt)** añadidos al sistema con banderas SVG
+- ✅ **URLs SEO por idioma con subdirectorios**:
+  - `villadalias.com/` → premium en idioma default
+  - `villadalias.com/basico` → basic en idioma default
+  - `villadalias.com/en/`, `/it/`, `/fr/`, `/de/`, `/nl/`, `/pt/` → otros idiomas
+  - `villadalias.com/en/basico` etc para basic en otro idioma
+  - Default sin prefijo (mejor SEO)
+  - `/es/` redirige 301 a `/`
+- ✅ **Hreflangs perfectos** + x-default + cada idioma indexable separadamente (NO `?lang=`)
+- ✅ **Schema.org mejorado**: `@type` según property_type, `inLanguage`, address limpia
+- ✅ **Helper `TenantUrl`** para URLs limpias en todo el código
+
+### Pasos de deploy
+
+```bash
+# Local
+git add . ; git commit -m "feat: rediseño Premium/Basic boutique Montserrat + URLs idioma subdirectorios + NL/PT"
+git push origin main
+```
+
+```bash
+# Servidor
+cd /var/www/roomlyz
+git pull origin main
+php artisan view:clear
+php artisan optimize:clear && php artisan optimize
+```
+
+**No hay migraciones nuevas.** Solo views/CSS/rutas.
+
+### Test del flujo
+
+| URL | Qué debe verse |
+|---|---|
+| `https://villadalias.com/` | Premium en español — diseño Airbnb Plus boutique, Montserrat |
+| `https://villadalias.com/basico` | Basic minimal en español |
+| `https://villadalias.com/en/` | Premium en inglés (cuando lo añadas a languages_enabled) |
+| `https://villadalias.com/es/` | 301 → `/` |
+| Click bandera en header | Lleva a la URL del otro idioma (no `?lang=`) |
+
+**Importante**: para que el hotel tenga otros idiomas indexables, edita el hotel → activa esos idiomas en `languages_enabled` y crea el HotelContent en ese idioma. Si no, solo el idioma default aparece.
+
+### Pendiente próxima sesión (fase 8)
+
+1. **Editor unificado de contenidos** con pestañas idioma (como tu captura). Sustituye las 3 pestañas separadas por UNA con todo (contenidos + amenities + habitaciones).
+2. **IA "Generar todo desde breve descripción"**.
+3. **Botón "Traducir a todos los idiomas"** sin recargar (AJAX).
+4. **Quill.js como editor HTML** para descripciones.
+5. **Auto-crear usuario hotel** al crear hotel + email vía Brevo con credenciales.
+6. **Workflow approval** con drafts (propietario propone, admin aprueba).
+7. **Importador HTML pegado** (no URL): pegas HTML completo, OpenAI extrae JSON.
+8. **Descarga imágenes con manipulación**: EXIF + resize 110% + WebP + renombrar.
+9. **Multi-idioma en panel admin**: ES/EN/DE/FR/IT con select+bandera.
+10. **Heredar contenido Premium → Basic** automáticamente.
+11. **Sección "Comprar dominio"** en panel cliente.
+
+---
+
+# Iteración anterior: 25/05/2026 (parte 6 — Importador IA + editores admin)
 
 ## Lo nuevo de ESTA iteración
 

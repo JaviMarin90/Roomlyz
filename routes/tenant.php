@@ -6,35 +6,47 @@ use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| Tenant Routes — Webs públicas de hoteles
+| Tenant Routes — Webs públicas de hoteles (multi-idioma SEO friendly)
 |--------------------------------------------------------------------------
 |
-| Estos hosts viven en el dominio del propio hotel (no en roomlyz.com).
-| Un único hotel por dominio raíz — sin subdominios basic./premium./etc.
+| Estructura de URLs:
+|   /                         → premium en idioma DEFAULT del hotel
+|   /basico                   → basic en idioma DEFAULT del hotel
+|   /{locale}                 → premium en ese idioma  (ej: /en, /it, /fr)
+|   /{locale}/basico          → basic en ese idioma   (ej: /en/basico)
 |
-| Ej:
-|   acquazzurraholidays.com       → Acquazzurra
-|   www.acquazzurraholidays.com   → Acquazzurra (normaliza www. → apex)
+| El locale del path se valida contra los idiomas habilitados del hotel.
+| Si no está habilitado, 404.
 |
-| El TenantMiddleware resuelve el hotel y decide qué plan renderizar
-| en base a hotel.plan_activo.
-|
-| Como las rutas web.php están restringidas a roomlyz.com (Route::domain),
-| cualquier otro host cae aquí.
+| Locales soportados: es, it, fr, de, en, nl, pt.
+| El locale "es" en la URL NO se acepta (el default va sin prefijo, para evitar
+| duplicados SEO). Si alguien pone /es/, redirigimos 301 a /.
 |
 */
 
-Route::middleware(['tenant', 'track.pageview'])->group(function () {
-    // Raíz: muestra el plan por defecto que decide TenantMiddleware
-    // (plan_activo del hotel, o 'premium' si está en trial — efecto ancla en outreach)
-    Route::get('/', [PublicSiteController::class, 'index'])->name('tenant.home');
+$localesRegex = 'it|fr|de|en|nl|pt';
 
-    // Preview forzado: el hotel puede comparar las dos versiones de su web
-    Route::get('/basico', [PublicSiteController::class, 'previewBasic'])->name('tenant.basic');
-    Route::get('/premium', [PublicSiteController::class, 'previewPremium'])->name('tenant.premium');
+Route::middleware('tenant')->group(function () use ($localesRegex) {
+
+    // /es/ → redirect 301 a / (evitar contenido duplicado)
+    Route::get('/es', fn () => redirect('/', 301));
+    Route::get('/es/basico', fn () => redirect('/basico', 301));
+
+    Route::middleware('track.pageview')->group(function () use ($localesRegex) {
+        // Default (idioma del hotel)
+        Route::get('/', [PublicSiteController::class, 'index'])->name('tenant.home');
+        Route::get('/basico', [PublicSiteController::class, 'previewBasic'])->name('tenant.basic');
+
+        // Con prefijo idioma
+        Route::get('/{locale}', [PublicSiteController::class, 'indexLocale'])
+            ->where('locale', $localesRegex)
+            ->name('tenant.home.locale');
+
+        Route::get('/{locale}/basico', [PublicSiteController::class, 'basicLocale'])
+            ->where('locale', $localesRegex)
+            ->name('tenant.basic.locale');
+    });
+
+    // Endpoint de tracking (POST, no se cuenta como pageview)
+    Route::post('/track', TrackController::class)->name('tenant.track');
 });
-
-// Endpoint de tracking de clics (recibe sendBeacon desde el JS del tenant).
-// Pasa por TenantMiddleware para resolver el hotel pero NO por track.pageview
-// (no queremos contar el POST como visita).
-Route::middleware('tenant')->post('/track', TrackController::class)->name('tenant.track');
