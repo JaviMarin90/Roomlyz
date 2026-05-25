@@ -10,7 +10,7 @@ return [
         'permissions_policy' => 'geolocation=(), microphone=(), camera=(), payment=(self "https://js.stripe.com")',
         'hsts' => 'max-age=31536000; includeSubDomains; preload',
         'csp' => "default-src 'self'; "
-            ."script-src 'self' 'nonce-{nonce}' https://js.stripe.com https://challenges.cloudflare.com; "
+            ."script-src 'self' 'nonce-{nonce}' https://js.stripe.com https://challenges.cloudflare.com https://cdn.jsdelivr.net; "
             ."style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
             ."font-src 'self' data: https://fonts.gstatic.com; "
             ."img-src 'self' data: https:; "

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Hotel\AnalyticsController;
 use App\Http\Controllers\Hotel\Auth\LoginController;
 use App\Http\Controllers\Hotel\BillingController;
 use App\Http\Controllers\Hotel\DashboardController;
@@ -52,5 +53,8 @@ Route::domain('panel.'.config('roomlyz.base_domain'))->group(function () {
         // Facturas
         Route::get('/facturas', [InvoiceController::class, 'index'])->name('hotel.invoices.index');
         Route::get('/facturas/{invoice}/descargar', [InvoiceController::class, 'download'])->name('hotel.invoices.download');
+
+        // Roomlyz Stats — dashboard del propio hotel
+        Route::get('/estadisticas', [AnalyticsController::class, 'index'])->name('hotel.analytics.index');
     });
 });

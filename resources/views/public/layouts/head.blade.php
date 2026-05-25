@@ -92,4 +92,6 @@
         'email' => $hotel->email_contacto,
     ] + ($content->schema_markup ?? []), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
     </script>
+
+    {{-- Roomlyz Stats (analytics propio) — tracking de clics inyectado al final del body --}}
 </head>

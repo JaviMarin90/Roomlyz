@@ -46,6 +46,7 @@ class Hotel extends Model
         'last_contact_at',
         'contact_email',
         'contact_phone',
+        'booking_affiliate_id',
     ];
 
     protected $casts = [

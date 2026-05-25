@@ -74,6 +74,12 @@ return [
     // Durante este periodo el hotel ve un contador en su panel y puede activar la suscripción.
     'trial_days' => (int) env('ROOMLYZ_TRIAL_DAYS', 7),
 
+    // GeoIP (sistema de analytics propio)
+    'geoip' => [
+        // Path al archivo MaxMind GeoLite2-City.mmdb (descarga gratuita en maxmind.com tras registro)
+        'mmdb_path' => env('ROOMLYZ_GEOIP_MMDB', storage_path('app/geoip/GeoLite2-City.mmdb')),
+    ],
+
     // Configuración fiscal
     'tax' => [
         'company_country' => env('ROOMLYZ_COMPANY_COUNTRY', 'ES'),

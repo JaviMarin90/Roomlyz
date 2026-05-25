@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Public;
 use App\Http\Controllers\Controller;
 use App\Models\Hotel;
 use App\Models\HotelContent;
+use App\Support\BookingUrl;
 use Illuminate\Http\Request;
 
 class PublicSiteController extends Controller
@@ -45,6 +46,8 @@ class PublicSiteController extends Controller
             'plan' => $plan,
             'currentLocale' => $locale,
             'availableLocales' => $this->availableLocalesForHotel($hotel, $plan),
+            // URL final de Booking con el aid afiliado ya aplicado (si está configurado)
+            'bookingUrl' => BookingUrl::withAid($content->booking_url, $hotel),
         ]);
     }
 

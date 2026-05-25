@@ -10,7 +10,13 @@ Artisan::command('inspire', function () {
 
 /*
 |--------------------------------------------------------------------------
-| Schedule (Fase 1: vacío. Se añaden en Fases posteriores cuando existan los
-| commands roomlyz:audit-log-purge y roomlyz:demos-expire)
+| Schedule
 |--------------------------------------------------------------------------
 */
+
+// Agregación diaria de analytics — corre cada noche a las 03:15
+Schedule::command('analytics:aggregate')
+    ->dailyAt('03:15')
+    ->withoutOverlapping()
+    ->onOneServer()
+    ->runInBackground();

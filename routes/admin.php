@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminUserController;
+use App\Http\Controllers\Admin\AnalyticsController;
 use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\Auth\LoginController;
 use App\Http\Controllers\Admin\Auth\TwoFactorController;
@@ -8,6 +9,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\HotelContentController;
 use App\Http\Controllers\Admin\HotelController;
 use App\Http\Controllers\Admin\HotelPublishController;
+use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\StripeWebhookController;
 use Illuminate\Support\Facades\Route;
 
@@ -66,6 +68,14 @@ Route::domain('app.'.config('roomlyz.base_domain'))->group(function () {
         // Publicación (Nginx + Certbot)
         Route::post('/hoteles/{hotel}/publicar', [HotelPublishController::class, 'publish'])
             ->name('admin.hotels.publish');
+
+        // Ajustes globales del SaaS (Analytics + Booking AID + futuros)
+        Route::get('/ajustes', [SettingsController::class, 'edit'])->name('admin.settings.edit');
+        Route::put('/ajustes', [SettingsController::class, 'update'])->name('admin.settings.update');
+
+        // Roomlyz Stats — dashboard global y por hotel
+        Route::get('/estadisticas', [AnalyticsController::class, 'index'])->name('admin.analytics.index');
+        Route::get('/estadisticas/hoteles/{hotel}', [AnalyticsController::class, 'showHotel'])->name('admin.analytics.hotel');
 
         // Audit log
         Route::get('/auditoria', [AuditLogController::class, 'index'])->name('admin.audit.index');

@@ -1,8 +1,147 @@
-# Roomlyz · Deploy iteración del 24/05/2026
+# Roomlyz · Deploy iteración del 24/05/2026 (parte 3 — Analytics propio)
+
+## Cambios de ESTA iteración (parte 3)
+
+- ✅ **Sistema de analytics propio "Roomlyz Stats"** — sin cookies, sin Google, RGPD-compatible:
+  - Tracking server-side de visitas (middleware) + clics enviados con `navigator.sendBeacon` (booking, teléfono, email, WhatsApp)
+  - Hash irreversible del visitante (SHA-256 con sal diaria + APP_KEY) → permite contar únicos sin guardar IP cruda
+  - Geolocalización por IP usando MaxMind GeoLite2 self-hosted (sin enviar IPs a terceros)
+  - Filtrado de bots por user-agent
+  - Respeta cabecera DNT (Do Not Track) y Sec-GPC
+  - Agregación nocturna a tabla daily_stats (acelera dashboards x100)
+- ✅ **Dashboard admin** (`app.roomlyz.com/estadisticas`):
+  - Visión global de TODOS los hoteles con comparativa vs período anterior
+  - Stats independientes de roomlyz.com (marketing site)
+  - Ranking de hoteles por visitas + conversión (visitas → clics Booking)
+  - Drill-down por hotel con gráficos, top países, top referrers, top páginas, dispositivos
+- ✅ **Dashboard cliente del hotel** (`panel.roomlyz.com/estadisticas`):
+  - Solo ve los datos de SU hotel
+  - Mismo formato avanzado: gráfico temporal, KPIs, embudo, top países/referrers/páginas/dispositivos
+- ✅ **Quitado Google Analytics** del sistema (ya no se inyecta el script de gtag, ya no aparece en /ajustes ni en form de hotel). Solo queda **Booking AID afiliado** en ajustes.
+- ✅ **CSP actualizado** para permitir `cdn.jsdelivr.net` (de donde se carga Chart.js).
+
+### Pasos de deploy
+
+```bash
+# Local
+git add . ; git commit -m "feat: sistema analytics propio Roomlyz Stats (server-side, sin cookies, RGPD)"
+git push origin main
+
+# Servidor — Composer (librería MaxMind GeoIP2)
+cd /var/www/roomlyz
+git pull origin main
+composer require geoip2/geoip2:^3.0
+
+# Migrations (crea analytics_events + analytics_daily_stats, borra google_analytics_id)
+php artisan migrate --force
+
+# GeoIP database (MaxMind GeoLite2 — gratis con registro)
+sudo mkdir -p /var/www/roomlyz/storage/app/geoip
+sudo chown -R www-data:www-data /var/www/roomlyz/storage/app/geoip
+# Descarga manual: https://www.maxmind.com/en/accounts/current/license-key
+# (registro gratis, crear license key, descargar GeoLite2-City.mmdb.tar.gz)
+# Sube el archivo .mmdb a: /var/www/roomlyz/storage/app/geoip/GeoLite2-City.mmdb
+# Opcionalmente: automatiza con geoipupdate (cron mensual)
+
+# Schedule del cron (si no estaba ya)
+# Añadir esta línea con: sudo crontab -e -u www-data
+# * * * * * cd /var/www/roomlyz && php artisan schedule:run >> /dev/null 2>&1
+
+# Caches
+php artisan optimize:clear && php artisan optimize
+```
+
+### Privacy/RGPD — qué guardamos exactamente
+
+Para que estés tranquilo de que cumple RGPD sin cookie banner:
+
+| Dato | ¿Se guarda? | Cómo |
+|---|---|---|
+| IP del visitante | ❌ **NO** | Se hashea con SHA-256 + sal diaria, el hash es irreversible |
+| Identificador único entre días | ❌ NO | El hash rota cada día (sal incluye la fecha) |
+| Cookies / localStorage | ❌ NO | Tracking 100% server-side + sendBeacon sin estado |
+| País (ES, IT...) | ✅ Sí | GeoIP local (MaxMind), no se envía IP a terceros |
+| Ciudad aproximada | ✅ Sí | Mismo origen |
+| User-Agent | ❌ NO completo | Solo parseamos a categorías (Chrome / Windows / Desktop) |
+| Referrer (de dónde vienen) | ✅ Solo el host | google.com, facebook.com (sin path ni query) |
+
+Esto coincide con la guía de la AEPD/CNIL para analytics "exentos de consentimiento". Si algún hotel quiere meter su propio GA con cookie banner, puede hacerlo añadiendo el snippet desde su HTML — pero Roomlyz no lo hace.
+
+### Cómo lo usas
+
+1. Espera a que el job nocturno corra al menos 1 vez (3:15 AM) o ejecuta manualmente:
+   ```bash
+   php artisan analytics:aggregate --days=30
+   ```
+2. Ve a `app.roomlyz.com/estadisticas` → ves el agregado global + ranking de hoteles.
+3. Click en un hotel del ranking → drill-down completo.
+4. Los hoteles ven sus propias stats en `panel.roomlyz.com/estadisticas`.
+
+---
+
+# Roomlyz · Deploy iteración del 24/05/2026 (parte 2)
+
+## Cambios de ESTA iteración (parte 2)
+
+- ✅ **Sección "Ajustes" en admin** (`app.roomlyz.com/ajustes`) con:
+  - **Google Analytics ID global** (GA4 `G-XXXXXXXXXX`, UA legacy o GTM)
+  - **Código afiliado Booking (AID) global** — se añade automáticamente como `?aid=XXX` al botón "Reservar en Booking" de todos los hoteles
+- ✅ **Override por hotel**: en el form de cada hotel hay sección "Tracking" para meter su propio GA/AID. Si están vacíos, se usa el global.
+- ✅ **Helper `BookingUrl::withAid()`** que valida que la URL realmente es de booking.com (anti-open-redirect) y añade el aid correcto.
+- ✅ **Script `publish-hotel.sh` mejorado**: cuando publica un dominio, detecta automáticamente cualquier vhost antiguo (p.ej. el 301 a tu otra web) y lo mueve a `/etc/nginx/sites-available/ARCHIVED/` con timestamp. No se pierde nada: tienes la versión antigua respaldada por si hay que recuperar.
+
+### Pasos de deploy
+
+```bash
+# Local
+git add . ; git commit -m "feat: ajustes globales (GA + Booking AID), override por hotel, archivado de vhosts antiguos"
+git push origin main
+
+# Servidor
+cd /var/www/roomlyz
+git pull origin main
+php artisan migrate --force      # crea tabla settings + columnas tracking en hotels
+sudo cp bin/roomlyz-publish-hotel.sh /usr/local/sbin/roomlyz-publish-hotel
+sudo chmod 700 /usr/local/sbin/roomlyz-publish-hotel
+sudo mkdir -p /etc/nginx/sites-available/ARCHIVED
+php artisan optimize:clear && php artisan optimize
+```
+
+### Cómo lo usas
+
+1. Ve a `app.roomlyz.com/ajustes`
+2. Pega tu **Google Analytics ID** (formato `G-XXXXXXXXXX`)
+3. Pega tu **AID de Booking** (solo el número, sin "aid="). Si no estás aún en `partner.booking.com`, regístrate antes — el AID lo encuentras en tu panel de afiliado.
+4. Guarda.
+
+A partir de ese momento:
+- TODAS las webs de hoteles que publiques meten ese GA en `<head>`.
+- TODOS los botones "Reservar en Booking" llevan tu `?aid=XXX` al final.
+- Si un hotel quiere usar su propio GA o AID, vas a su ficha → sección "Tracking" → metes los suyos y se aplica solo a su web.
+
+### Cuando registres un dominio nuevo (workflow)
+
+Ahora puedes apuntar el dominio a tu servidor antes de tenerlo en Roomlyz (con tu 301 actual), y luego:
+
+1. Crea el hotel en `app.roomlyz.com/hoteles/nuevo`
+2. Rellena dominio, datos básicos, fotos
+3. Click en **Publicar** desde su ficha
+4. El script automáticamente:
+   - Detecta el `.conf` viejo del 301
+   - Lo mueve a `/etc/nginx/sites-available/ARCHIVED/` con timestamp
+   - Crea el vhost de Roomlyz
+   - Emite SSL para `dominio.com` + `www.dominio.com`
+   - Reload nginx
+
+No tienes que tocar Nginx manualmente.
+
+---
+
+# Roomlyz · Deploy iteración del 24/05/2026 (parte 1)
 
 Esta es la iteración que mete la estrategia de outreach en frío que vamos a usar para captar hoteles.
 
-## Cambios de esta iteración
+## Cambios de la parte 1
 
 - ✅ **Precios definitivos**: Basic **49€/mes**, Premium **99€/mes**, Recuperar dominio **39€ pago único** (todo IVA incluido).
 - ✅ **"Optimizado para Google"** añadido como feature del Basic.

@@ -5,6 +5,7 @@ use App\Http\Middleware\LocaleMiddleware;
 use App\Http\Middleware\SecurityHeadersMiddleware;
 use App\Http\Middleware\SuperAdminMiddleware;
 use App\Http\Middleware\TenantMiddleware;
+use App\Http\Middleware\TrackPageView;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -44,6 +45,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'tenant' => TenantMiddleware::class,
             'superadmin' => SuperAdminMiddleware::class,
             'hotel.auth' => HotelAuthMiddleware::class,
+            'track.pageview' => TrackPageView::class,
         ]);
 
         // Redirección por defecto cuando un guest entra en una ruta protegida.
@@ -69,8 +71,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->encryptCookies(except: []);
 
         // Excepciones de CSRF: el webhook de Stripe se valida por firma HMAC, no por CSRF token.
+        // Track endpoint: es una API JSON pública (sendBeacon no manda CSRF), validada por rate limit + filtro estricto.
         $middleware->validateCsrfTokens(except: [
             'webhooks/stripe',
+            'track',
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

@@ -20,6 +20,7 @@ set -euo pipefail
 
 NGINX_AVAILABLE="/etc/nginx/sites-available"
 NGINX_ENABLED="/etc/nginx/sites-enabled"
+NGINX_ARCHIVED="/etc/nginx/sites-available/ARCHIVED"
 ACME_WEBROOT="/var/www/letsencrypt"
 LOG_FILE="/var/log/roomlyz-publish.log"
 
@@ -76,9 +77,44 @@ BACKUP_PATH=""
 
 log "Publicando hotel '$SLUG' en dominio '$DOMAIN'"
 
-# === Backup si ya existe ===
+# === Paso 0: archivar vhosts antiguos del MISMO DOMINIO (excepto el nuestro) ===
+# Cuando el dominio venía de otro proyecto (p.ej. 301 a otra web), tendrá ya un
+# .conf en sites-enabled con server_name del mismo dominio. Lo movemos a ARCHIVED/
+# para evitar colisiones de server_name y para tener red de seguridad por si
+# hay que volver al estado anterior.
+mkdir -p "$NGINX_ARCHIVED"
+TIMESTAMP="$(date +%s)"
+ARCHIVED_FILES=()
+
+# server_name puede ser "dominio.com", "www.dominio.com", o "dominio.com www.dominio.com".
+# Regex aceptamos: aparición de DOMAIN como palabra completa, con espacio o ; antes/después.
+SAFE_DOMAIN_REGEX="$(printf '%s' "$DOMAIN" | sed 's/[.]/\\./g')"
+
+for f in "$NGINX_ENABLED"/*.conf "$NGINX_ENABLED"/*; do
+    [ -e "$f" ] || continue
+    # Saltamos el nuestro propio si existe
+    [ "$(basename "$f")" = "$TARGET_NAME" ] && continue
+    # Buscar líneas server_name con ese dominio (palabra completa, no como substring)
+    if grep -E "^\s*server_name\s+(.*\s)?(${SAFE_DOMAIN_REGEX}|www\.${SAFE_DOMAIN_REGEX})(\s|;)" "$f" >/dev/null 2>&1; then
+        # Resolver el path real (puede ser un symlink desde sites-enabled a sites-available)
+        REAL_PATH="$(readlink -f "$f")"
+        ARCHIVE_NAME="$(basename "$REAL_PATH").pre-roomlyz-${TIMESTAMP}.bak"
+        log "Archivando vhost previo del dominio '$DOMAIN': $REAL_PATH -> $NGINX_ARCHIVED/$ARCHIVE_NAME"
+        cp -p "$REAL_PATH" "$NGINX_ARCHIVED/$ARCHIVE_NAME"
+        # Quitar el enlace de sites-enabled (no borramos el original aún)
+        rm -f "$f"
+        # Si el real_path está en sites-available, lo dejamos pero deshabilitado.
+        # No lo borramos: el archivo ya está en ARCHIVED/ con timestamp.
+        if [ -f "$REAL_PATH" ] && [[ "$REAL_PATH" == "$NGINX_AVAILABLE"/* ]]; then
+            mv "$REAL_PATH" "$NGINX_ARCHIVED/$(basename "$REAL_PATH").disabled-${TIMESTAMP}"
+        fi
+        ARCHIVED_FILES+=("$REAL_PATH")
+    fi
+done
+
+# === Backup si ya existe nuestro propio vhost ===
 if [ -f "$TARGET_AVAILABLE" ]; then
-    BACKUP_PATH="${TARGET_AVAILABLE}.bak-$(date +%s)"
+    BACKUP_PATH="${TARGET_AVAILABLE}.bak-${TIMESTAMP}"
     cp -p "$TARGET_AVAILABLE" "$BACKUP_PATH"
     log "Backup existente guardado en $BACKUP_PATH"
 fi

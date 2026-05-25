@@ -49,6 +49,13 @@
                     </svg>
                     Editar contenidos
                 </a>
+                <a href="{{ route('hotel.analytics.index') }}"
+                   class="sidebar__link {{ ($currentRoute ?? '') === 'analytics' ? 'is-active' : '' }}">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-5"/>
+                    </svg>
+                    Estadísticas
+                </a>
                 <a href="{{ route('hotel.billing.index') }}"
                    class="sidebar__link {{ ($currentRoute ?? '') === 'billing' ? 'is-active' : '' }}">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">

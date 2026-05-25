@@ -139,5 +139,7 @@
         });
     </script>
     @stack('scripts')
+
+    @include('public.partials.tracking-script')
 </body>
 </html>

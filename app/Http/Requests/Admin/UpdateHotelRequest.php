@@ -57,6 +57,10 @@ class UpdateHotelRequest extends FormRequest
             'last_contact_at' => ['nullable', 'date'],
             'contact_email' => ['nullable', 'email:rfc', 'max:255'],
             'contact_phone' => ['nullable', 'string', 'max:40'],
+
+            // Booking affiliate ID: solo dígitos (formato del aid de Booking partners)
+            // Si está vacío, se hereda el AID global configurado en /ajustes.
+            'booking_affiliate_id' => ['nullable', 'string', 'max:20', 'regex:/^\d{4,15}$/'],
         ];
     }
 
@@ -67,6 +71,7 @@ class UpdateHotelRequest extends FormRequest
             'dominio_original.regex' => 'El dominio original no tiene un formato válido.',
             'dominio_demo.regex' => 'El dominio demo no tiene un formato válido.',
             'dominio_custom.regex' => 'El dominio custom no tiene un formato válido.',
+            'booking_affiliate_id.regex' => 'El AID de Booking solo puede contener números (ej: 1234567).',
         ];
     }
 
@@ -79,7 +84,18 @@ class UpdateHotelRequest extends FormRequest
             'dominio_custom' => $this->normalizeDomain($this->input('dominio_custom')),
             'pais' => strtoupper(trim((string) $this->input('pais', 'IT'))),
             'recovery_offer_enabled' => $this->boolean('recovery_offer_enabled'),
+            'booking_affiliate_id' => $this->normalizeBookingAid($this->input('booking_affiliate_id')),
         ]);
+    }
+
+    private function normalizeBookingAid(?string $value): ?string
+    {
+        if (! $value) return null;
+        // Acepta tanto "1234567" como "aid=1234567" o "?aid=1234567" — extrae solo los dígitos
+        if (preg_match('/(\d{4,15})/', $value, $m)) {
+            return $m[1];
+        }
+        return null;
     }
 
     private function normalizeDomain(?string $domain): ?string

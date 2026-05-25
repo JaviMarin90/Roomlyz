@@ -153,6 +153,22 @@
 </div>
 
 <div class="form-section">
+    <h2 class="form-section__title">{{ __('admin.tracking_section_title') }}</h2>
+    <p class="field__hint" style="margin-bottom:1rem">{{ __('admin.tracking_section_hint') }}</p>
+
+    <div class="form-grid">
+        <div class="field">
+            <label for="booking_affiliate_id">{{ __('admin.tracking_aid_label') }}</label>
+            <input id="booking_affiliate_id" name="booking_affiliate_id" type="text" maxlength="20"
+                   placeholder="1234567"
+                   value="{{ old('booking_affiliate_id', $hotel->booking_affiliate_id) }}">
+            <span class="field__hint">{{ __('admin.tracking_aid_hint') }}</span>
+            @error('booking_affiliate_id')<span class="field__error">{{ $message }}</span>@enderror
+        </div>
+    </div>
+</div>
+
+<div class="form-section">
     <h2 class="form-section__title">{{ __('admin.outreach_section_title') }}</h2>
     <p class="field__hint" style="margin-bottom:1rem">{{ __('admin.outreach_section_hint') }}</p>
 

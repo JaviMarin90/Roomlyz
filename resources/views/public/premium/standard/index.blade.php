@@ -11,8 +11,8 @@
         </div>
         <div class="nav-actions">
             @include('public.components.lang-switch', ['variant' => 'light'])
-            @if($content->booking_url)
-                <a href="{{ $content->booking_url }}" target="_blank" rel="noopener" class="btn btn-primary">
+            @if($bookingUrl)
+                <a href="{{ $bookingUrl }}" target="_blank" rel="noopener" class="btn btn-primary">
                     {{ __('roomlyz.book_now') }}
                 </a>
             @endif
@@ -27,8 +27,8 @@
                 <p class="sub">{{ $content->hero_subtitulo }}</p>
             @endif
             <div class="actions">
-                @if($content->booking_url)
-                    <a href="{{ $content->booking_url }}" target="_blank" rel="noopener" class="btn btn-primary">
+                @if($bookingUrl)
+                    <a href="{{ $bookingUrl }}" target="_blank" rel="noopener" class="btn btn-primary">
                         {{ __('roomlyz.book_now') }}
                     </a>
                 @endif
@@ -146,9 +146,9 @@
                     <span>{{ $hotel->telefono }}</span>
                 </div>
             @endif
-            @if($content->booking_url)
+            @if($bookingUrl)
                 <div style="margin-top:1.6rem">
-                    <a href="{{ $content->booking_url }}" target="_blank" rel="noopener" class="btn btn-primary">
+                    <a href="{{ $bookingUrl }}" target="_blank" rel="noopener" class="btn btn-primary">
                         {{ __('roomlyz.book_now') }}
                     </a>
                 </div>

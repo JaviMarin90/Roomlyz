@@ -17,8 +17,8 @@
                 <p class="sub">{{ $content->hero_subtitulo }}</p>
             @endif
             <div class="actions">
-                @if($content->booking_url)
-                    <a href="{{ $content->booking_url }}" target="_blank" rel="noopener" class="btn btn-primary">
+                @if($bookingUrl)
+                    <a href="{{ $bookingUrl }}" target="_blank" rel="noopener" class="btn btn-primary">
                         {{ __('roomlyz.book_now') }}
                     </a>
                 @endif
@@ -64,13 +64,13 @@
         </section>
     @endif
 
-    @if($content->booking_url)
+    @if($bookingUrl)
         <section class="booking-cta">
             <div class="container">
                 <span class="eyebrow" style="color:var(--color-accent)">{{ __('roomlyz.check_availability') }}</span>
                 <h2>{{ $content->hero_subtitulo ?: $content->hero_titulo }}</h2>
                 <p>{{ $content->ciudad ? $content->ciudad.' · '.$hotel->pais : $hotel->pais }}</p>
-                <a href="{{ $content->booking_url }}" target="_blank" rel="noopener" class="btn btn-primary">
+                <a href="{{ $bookingUrl }}" target="_blank" rel="noopener" class="btn btn-primary">
                     {{ __('roomlyz.book_now') }}
                 </a>
             </div>
@@ -99,5 +99,7 @@
             }
         });
     </script>
+
+    @include('public.partials.tracking-script')
 </body>
 </html>

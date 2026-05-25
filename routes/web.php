@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Marketing\LandingController;
 use App\Http\Controllers\Marketing\PageController;
+use App\Http\Controllers\TrackController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -27,10 +28,15 @@ Route::domain($wwwDomain)->group(function () use ($locales, $i18n, $defaultLocal
     Route::get('/', fn () => redirect('/'.$defaultLocale.'/', 301));
     Route::get('/health', fn () => response()->json(['status' => 'ok']));
 
+    // Endpoint de tracking para la propia roomlyz.com (clics enviados con sendBeacon)
+    Route::post('/track', TrackController::class)->name('marketing.track');
+
     // Envío del formulario de contacto (no localizado, redirige al contacto del locale)
     Route::post('contact/send', [PageController::class, 'sendContact'])->name('contact.send');
 
-    // Home (5 idiomas en una sola ruta)
+    // Home (5 idiomas en una sola ruta) — con tracking de pageviews
+    Route::middleware('track.pageview')->group(function () use ($localesRegex, $locales, $i18n, $defaultLocale) {
+
     Route::get('{locale}', [LandingController::class, 'home'])
         ->where('locale', $localesRegex)
         ->name('home');
@@ -63,4 +69,5 @@ Route::domain($wwwDomain)->group(function () use ($locales, $i18n, $defaultLocal
             }
         }
     }
+    }); // fin track.pageview group
 });
