@@ -1,28 +1,28 @@
 <?php
 
 return [
-    'book_now' => 'Reservar ahora',
-    'check_availability' => 'Ver disponibilidad',
-    'view_gallery' => 'Ver galería',
-    'contact_us' => 'Contáctanos',
-    'learn_more' => 'Más información',
+    'book_now' => 'Reservar agora',
+    'check_availability' => 'Ver disponibilidade',
+    'view_gallery' => 'Ver galeria',
+    'contact_us' => 'Contacta-nos',
+    'learn_more' => 'Saber mais',
 
-    'about_hotel' => 'El hotel',
-    'services' => 'Servicios',
-    'gallery' => 'Galería',
-    'location' => 'Ubicación',
-    'rooms' => 'Habitaciones',
-    'reviews' => 'Reseñas',
+    'about_hotel' => 'O hotel',
+    'services' => 'Serviços',
+    'gallery' => 'Galeria',
+    'location' => 'Localização',
+    'rooms' => 'Quartos',
+    'reviews' => 'Avaliações',
 
-    'all_rights_reserved' => 'Todos los derechos reservados',
-    'powered_by' => 'Tecnología de',
-    'privacy_policy' => 'Privacidad',
-    'terms' => 'Términos',
+    'all_rights_reserved' => 'Todos os direitos reservados',
+    'powered_by' => 'Tecnologia',
+    'privacy_policy' => 'Privacidade',
+    'terms' => 'Termos',
     'cookies' => 'Cookies',
 
-    'account_disabled' => 'Tu cuenta ha sido desactivada.',
-    'demo_expired' => 'Esta demo ha expirado.',
-    'page_not_found' => 'Página no encontrada',
+    'account_disabled' => 'A tua conta foi desativada.',
+    'demo_expired' => 'Esta demo expirou.',
+    'page_not_found' => 'Página não encontrada',
 
-    'change_language' => 'Cambiar idioma',
+    'change_language' => 'Mudar idioma',
 ];

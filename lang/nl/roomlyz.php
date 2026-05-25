@@ -1,28 +1,28 @@
 <?php
 
 return [
-    'book_now' => 'Reservar ahora',
-    'check_availability' => 'Ver disponibilidad',
-    'view_gallery' => 'Ver galería',
-    'contact_us' => 'Contáctanos',
-    'learn_more' => 'Más información',
+    'book_now' => 'Nu boeken',
+    'check_availability' => 'Beschikbaarheid bekijken',
+    'view_gallery' => 'Galerij bekijken',
+    'contact_us' => 'Neem contact op',
+    'learn_more' => 'Meer informatie',
 
-    'about_hotel' => 'El hotel',
-    'services' => 'Servicios',
-    'gallery' => 'Galería',
-    'location' => 'Ubicación',
-    'rooms' => 'Habitaciones',
-    'reviews' => 'Reseñas',
+    'about_hotel' => 'Het hotel',
+    'services' => 'Diensten',
+    'gallery' => 'Galerij',
+    'location' => 'Locatie',
+    'rooms' => 'Kamers',
+    'reviews' => 'Beoordelingen',
 
-    'all_rights_reserved' => 'Todos los derechos reservados',
-    'powered_by' => 'Tecnología de',
-    'privacy_policy' => 'Privacidad',
-    'terms' => 'Términos',
+    'all_rights_reserved' => 'Alle rechten voorbehouden',
+    'powered_by' => 'Aangedreven door',
+    'privacy_policy' => 'Privacy',
+    'terms' => 'Voorwaarden',
     'cookies' => 'Cookies',
 
-    'account_disabled' => 'Tu cuenta ha sido desactivada.',
-    'demo_expired' => 'Esta demo ha expirado.',
-    'page_not_found' => 'Página no encontrada',
+    'account_disabled' => 'Je account is gedeactiveerd.',
+    'demo_expired' => 'Deze demo is verlopen.',
+    'page_not_found' => 'Pagina niet gevonden',
 
-    'change_language' => 'Cambiar idioma',
+    'change_language' => 'Taal wijzigen',
 ];
