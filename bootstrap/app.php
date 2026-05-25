@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Middleware\AdminLocaleMiddleware;
 use App\Http\Middleware\HotelAuthMiddleware;
+use App\Http\Middleware\HotelLocaleMiddleware;
 use App\Http\Middleware\LocaleMiddleware;
 use App\Http\Middleware\SecurityHeadersMiddleware;
 use App\Http\Middleware\SuperAdminMiddleware;
@@ -46,6 +48,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'superadmin' => SuperAdminMiddleware::class,
             'hotel.auth' => HotelAuthMiddleware::class,
             'track.pageview' => TrackPageView::class,
+            'admin.locale' => AdminLocaleMiddleware::class,
+            'hotel.locale' => HotelLocaleMiddleware::class,
         ]);
 
         // Redirección por defecto cuando un guest entra en una ruta protegida.

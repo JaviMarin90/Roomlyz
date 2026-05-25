@@ -7,6 +7,7 @@ use App\Http\Requests\Admin\StoreHotelRequest;
 use App\Http\Requests\Admin\UpdateHotelRequest;
 use App\Models\Hotel;
 use App\Services\AuditService;
+use App\Services\HotelOnboardingService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -89,11 +90,11 @@ class HotelController extends Controller
         ]);
     }
 
-    public function store(StoreHotelRequest $request)
+    public function store(StoreHotelRequest $request, HotelOnboardingService $onboarding)
     {
         $data = $request->validated();
 
-        $hotel = DB::transaction(function () use ($data) {
+        $result = DB::transaction(function () use ($data, $onboarding) {
             $hotel = Hotel::create($data);
 
             AuditService::log(
@@ -102,12 +103,24 @@ class HotelController extends Controller
                 datosNuevos: $this->loggable($hotel),
             );
 
-            return $hotel;
+            // Crear automáticamente el usuario propietario + enviar credenciales por email
+            $ob = $onboarding->createOwner($hotel);
+
+            return ['hotel' => $hotel, 'onboarding' => $ob];
         });
 
+        $msg = 'Hotel creado correctamente.';
+        if (! empty($result['onboarding']['plain_password'])) {
+            if ($result['onboarding']['email_sent']) {
+                $msg .= ' Se ha enviado un email con las credenciales al propietario.';
+            } else {
+                $msg .= ' Email no enviado (configura Brevo). Contraseña temporal: '.$result['onboarding']['plain_password'];
+            }
+        }
+
         return redirect()
-            ->route('admin.hotels.edit', $hotel)
-            ->with('flash_success', 'Hotel creado correctamente.');
+            ->route('admin.hotels.edit', $result['hotel'])
+            ->with('flash_success', $msg);
     }
 
     public function edit(Hotel $hotel)

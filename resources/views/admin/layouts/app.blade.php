@@ -56,6 +56,19 @@
                     </svg>
                     {{ __('admin.nav_analytics') }}
                 </a>
+                @php
+                    $pendingDrafts = \App\Models\ContentDraft::where('status', 'pending')->count();
+                @endphp
+                <a href="{{ route('admin.drafts.index') }}"
+                   class="sidebar__link {{ ($currentRoute ?? '') === 'drafts' ? 'is-active' : '' }}">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+                    </svg>
+                    Aprobaciones
+                    @if($pendingDrafts > 0)
+                        <span class="sidebar__badge">{{ $pendingDrafts }}</span>
+                    @endif
+                </a>
                 <a href="{{ route('admin.users.index') }}"
                    class="sidebar__link {{ ($currentRoute ?? '') === 'admins' ? 'is-active' : '' }}">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -87,6 +100,31 @@
             </nav>
 
             <div class="sidebar__foot">
+                {{-- Selector de idioma del panel admin --}}
+                @php
+                    $adminLocale = $admin?->idioma_panel ?? 'es';
+                    $adminLangs = [
+                        'es' => ['name' => 'Español', 'flag' => 'es'],
+                        'en' => ['name' => 'English', 'flag' => 'en'],
+                        'de' => ['name' => 'Deutsch', 'flag' => 'de'],
+                        'fr' => ['name' => 'Français', 'flag' => 'fr'],
+                        'it' => ['name' => 'Italiano', 'flag' => 'it'],
+                    ];
+                @endphp
+                <div class="admin-lang">
+                    <form method="POST" action="{{ route('admin.locale.update') }}" id="adminLangForm">
+                        @csrf
+                        <label for="adminLangSelect" class="admin-lang__label">
+                            <img src="/img/flags/{{ $adminLangs[$adminLocale]['flag'] ?? 'es' }}.svg" width="22" height="14" alt="">
+                        </label>
+                        <select id="adminLangSelect" name="locale" onchange="this.form.submit()" class="admin-lang__select">
+                            @foreach($adminLangs as $code => $info)
+                                <option value="{{ $code }}" @selected($adminLocale === $code)>{{ $info['name'] }}</option>
+                            @endforeach
+                        </select>
+                    </form>
+                </div>
+
                 <div class="sidebar__user">
                     <div class="sidebar__user-avatar">{{ $initial }}</div>
                     <div class="sidebar__user-info">

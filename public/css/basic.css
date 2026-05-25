@@ -11,8 +11,9 @@
     --ink-soft: #4a4a4a;
     --ink-mute: #767676;
     --line: #ebebeb;
-    --primary: var(--color-primary, #b85c38);
-    --accent: var(--color-accent, #c8a04a);
+    --primary: #0071c2;
+    --primary-hover: #003580;
+    --accent: #febb02;
     --radius: 14px;
     --radius-sm: 8px;
 }
@@ -53,10 +54,12 @@
     gap: 16px;
 }
 .b-topbar__brand {
-    font-weight: 900;
+    font-weight: 800;
     color: #fff;
-    font-size: 1.1rem;
-    letter-spacing: -0.01em;
+    font-size: 1rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.5);
 }
 
 /* HERO */
@@ -68,7 +71,7 @@
 }
 .b-hero__veil {
     position: absolute; inset: 0;
-    background: linear-gradient(to bottom, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.05) 40%, rgba(0,0,0,0.4) 100%);
+    background: linear-gradient(to bottom, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.3) 40%, rgba(0,0,0,0.7) 100%);
 }
 .b-hero__content {
     position: relative; z-index: 2;
@@ -92,13 +95,14 @@
     margin-bottom: 24px;
 }
 .b-hero__title {
-    font-weight: 900;
-    font-size: clamp(2.2rem, 5.5vw, 4rem);
-    line-height: 1.05;
-    letter-spacing: -0.03em;
+    font-weight: 800;
+    font-size: clamp(1.9rem, 4.4vw, 3rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
     margin: 0 auto 16px;
-    max-width: 800px;
+    max-width: 760px;
     text-wrap: balance;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.3);
 }
 .b-hero__sub {
     font-weight: 400;
@@ -121,7 +125,7 @@
     cursor: pointer;
     transition: transform 150ms ease, box-shadow 150ms ease;
 }
-.b-btn--primary:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(0,0,0,0.12); }
+.b-btn--primary:hover { background: var(--primary-hover); transform: translateY(-1px); box-shadow: 0 8px 20px rgba(0,0,0,0.12); }
 .b-btn--lg { padding: 16px 32px; font-size: 1rem; }
 
 /* SECTION TITLE */
@@ -179,10 +183,10 @@
 }
 .b-contact__meta a:hover { border-color: #fff; }
 .b-contact .b-btn--primary {
-    background: #fff;
+    background: var(--accent);
     color: var(--ink);
 }
-.b-contact .b-btn--primary:hover { background: var(--accent); color: var(--ink); }
+.b-contact .b-btn--primary:hover { background: #ffd246; color: var(--ink); }
 
 /* FOOTER */
 .b-footer {
@@ -213,7 +217,7 @@
     box-shadow: 0 12px 28px rgba(0,0,0,0.18);
     transition: background 200ms ease, transform 150ms ease;
 }
-.b-reserve-fab:hover { background: var(--ink); transform: translateY(-2px); }
+.b-reserve-fab:hover { background: var(--primary-hover); transform: translateY(-2px); }
 
 /* LANG SWITCH — heredamos del premium.css en este body */
 .lang-switch { position: relative; }

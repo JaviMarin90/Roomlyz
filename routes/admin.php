@@ -4,11 +4,13 @@ use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Admin\AnalyticsController;
 use App\Http\Controllers\Admin\AnalyticsExportController;
 use App\Http\Controllers\Admin\AuditLogController;
+use App\Http\Controllers\Admin\ContentDraftController;
 use App\Http\Controllers\Admin\Auth\LoginController;
 use App\Http\Controllers\Admin\Auth\TwoFactorController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\HotelContentController;
 use App\Http\Controllers\Admin\HotelController;
+use App\Http\Controllers\Admin\HotelEditorController;
 use App\Http\Controllers\Admin\HotelImporterController;
 use App\Http\Controllers\Admin\HotelPublishController;
 use App\Http\Controllers\Admin\RoomController;
@@ -44,7 +46,7 @@ Route::domain('app.'.config('roomlyz.base_domain'))->group(function () {
     });
 
     // Zona protegida (requiere login + 2FA pasada en esta sesión)
-    Route::middleware('superadmin')->group(function () {
+    Route::middleware(['superadmin', 'admin.locale'])->group(function () {
         Route::get('/', [DashboardController::class, 'index'])->name('admin.dashboard');
 
         // Hoteles (CRUD)
@@ -55,6 +57,7 @@ Route::domain('app.'.config('roomlyz.base_domain'))->group(function () {
         // Importador wizard (URL Booking/Airbnb/etc → datos auto)
         Route::get('/hoteles/importar', [HotelImporterController::class, 'showStart'])->name('admin.hotels.importer.start');
         Route::post('/hoteles/importar/preview', [HotelImporterController::class, 'preview'])->name('admin.hotels.importer.preview');
+        Route::post('/hoteles/importar/preview-paste', [HotelImporterController::class, 'previewPaste'])->name('admin.hotels.importer.preview.paste');
         Route::post('/hoteles/importar/rewrite', [HotelImporterController::class, 'rewrite'])->name('admin.hotels.importer.rewrite');
         Route::post('/hoteles/importar', [HotelImporterController::class, 'store'])->name('admin.hotels.importer.store');
         Route::get('/hoteles/{hotel}', [HotelController::class, 'edit'])->name('admin.hotels.edit');
@@ -77,6 +80,12 @@ Route::domain('app.'.config('roomlyz.base_domain'))->group(function () {
         Route::post('/hoteles/{hotel}/contenidos/{plan}/{idioma}/traducir', [HotelContentController::class, 'enqueueTranslations'])
             ->name('admin.hotels.contents.translate');
 
+        // Editor unificado de contenidos (tabs idioma + IA generar/traducir)
+        Route::get('/hoteles/{hotel}/editor', [HotelEditorController::class, 'show'])->name('admin.hotels.editor.show');
+        Route::post('/hoteles/{hotel}/editor', [HotelEditorController::class, 'save'])->name('admin.hotels.editor.save');
+        Route::post('/hoteles/{hotel}/editor/generate', [HotelEditorController::class, 'generateFromBrief'])->name('admin.hotels.editor.generate');
+        Route::post('/hoteles/{hotel}/editor/translate', [HotelEditorController::class, 'translateAll'])->name('admin.hotels.editor.translateAll');
+
         // Habitaciones (rooms) por hotel
         Route::get('/hoteles/{hotel}/habitaciones', [RoomController::class, 'index'])->name('admin.hotels.rooms.index');
         Route::get('/hoteles/{hotel}/habitaciones/nueva', [RoomController::class, 'create'])->name('admin.hotels.rooms.create');
@@ -96,6 +105,20 @@ Route::domain('app.'.config('roomlyz.base_domain'))->group(function () {
         // Ajustes globales del SaaS (Analytics + Booking AID + futuros)
         Route::get('/ajustes', [SettingsController::class, 'edit'])->name('admin.settings.edit');
         Route::put('/ajustes', [SettingsController::class, 'update'])->name('admin.settings.update');
+
+        // Cambiar idioma del panel admin
+        Route::post('/idioma', function (\Illuminate\Http\Request $request) {
+            $request->validate(['locale' => ['required', 'in:es,en,de,fr,it']]);
+            $admin = auth('admin')->user();
+            $admin->update(['idioma_panel' => $request->input('locale')]);
+            return back();
+        })->name('admin.locale.update');
+
+        // Cambios pendientes (aprobación drafts del propietario)
+        Route::get('/cambios-pendientes', [ContentDraftController::class, 'index'])->name('admin.drafts.index');
+        Route::get('/cambios-pendientes/{draft}', [ContentDraftController::class, 'show'])->name('admin.drafts.show');
+        Route::post('/cambios-pendientes/{draft}/aprobar', [ContentDraftController::class, 'approve'])->name('admin.drafts.approve');
+        Route::post('/cambios-pendientes/{draft}/rechazar', [ContentDraftController::class, 'reject'])->name('admin.drafts.reject');
 
         // Roomlyz Stats — dashboard global y por hotel
         Route::get('/estadisticas', [AnalyticsController::class, 'index'])->name('admin.analytics.index');

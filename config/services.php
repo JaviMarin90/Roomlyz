@@ -21,6 +21,12 @@ return [
         'model' => env('OPENAI_MODEL', 'gpt-4o-mini'),
     ],
 
+    'brevo' => [
+        'key' => env('BREVO_API_KEY'),
+        'sender_email' => env('BREVO_SENDER_EMAIL', 'noreply@roomlyz.com'),
+        'sender_name' => env('BREVO_SENDER_NAME', 'Roomlyz'),
+    ],
+
     'google_places' => [
         'key' => env('GOOGLE_PLACES_API_KEY'),
     ],

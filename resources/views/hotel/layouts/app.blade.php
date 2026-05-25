@@ -42,12 +42,40 @@
                     </svg>
                     Mi web
                 </a>
-                <a href="{{ route('hotel.contents.index') }}"
-                   class="sidebar__link {{ ($currentRoute ?? '') === 'contents' ? 'is-active' : '' }}">
+                <a href="{{ route('hotel.editor.show') }}"
+                   class="sidebar__link {{ ($currentRoute ?? '') === 'editor' ? 'is-active' : '' }}">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                         <path d="M4 4h16v16H4z"/><path d="M4 9h16M9 4v16"/>
                     </svg>
                     Editar contenidos
+                </a>
+                <a href="{{ route('hotel.rooms.index') }}"
+                   class="sidebar__link {{ ($currentRoute ?? '') === 'rooms' ? 'is-active' : '' }}">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M3 18V8h10a4 4 0 0 1 4 4v6"/><path d="M3 14h18"/>
+                    </svg>
+                    Habitaciones
+                </a>
+                <a href="{{ route('hotel.amenities.edit') }}"
+                   class="sidebar__link {{ ($currentRoute ?? '') === 'amenities' ? 'is-active' : '' }}">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M20 6L9 17l-5-5"/>
+                    </svg>
+                    Servicios
+                </a>
+                <a href="{{ route('hotel.gallery.edit') }}"
+                   class="sidebar__link {{ ($currentRoute ?? '') === 'gallery' ? 'is-active' : '' }}">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/>
+                    </svg>
+                    Galería
+                </a>
+                <a href="{{ route('hotel.restaurant.edit') }}"
+                   class="sidebar__link {{ ($currentRoute ?? '') === 'restaurant' ? 'is-active' : '' }}">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M3 2v7a3 3 0 0 0 6 0V2M6 9v13M16 2c0 5 1 7 5 8v12M16 2v10"/>
+                    </svg>
+                    Restaurante
                 </a>
                 <a href="{{ route('hotel.analytics.index') }}"
                    class="sidebar__link {{ ($currentRoute ?? '') === 'analytics' ? 'is-active' : '' }}">
@@ -70,6 +98,13 @@
                     </svg>
                     Facturas
                 </a>
+                <a href="{{ route('hotel.languages.edit') }}"
+                   class="sidebar__link {{ ($currentRoute ?? '') === 'languages' ? 'is-active' : '' }}">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/>
+                    </svg>
+                    {{ __('panel.nav_languages') }}
+                </a>
                 @if($hotel?->recovery_offer_enabled)
                     <a href="{{ route('hotel.recovery.show') }}"
                        class="sidebar__link {{ ($currentRoute ?? '') === 'recovery' ? 'is-active' : '' }}"
@@ -80,6 +115,17 @@
                         Recuperar dominio
                     </a>
                 @endif
+                @php
+                    $unread = \App\Models\UserNotification::where('user_id', $user?->id)->whereNull('read_at')->count();
+                @endphp
+                <a href="{{ route('hotel.notifications.index') }}"
+                   class="sidebar__link {{ ($currentRoute ?? '') === 'notifications' ? 'is-active' : '' }}">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21a2 2 0 0 0 4 0"/>
+                    </svg>
+                    {{ __('panel.nav_notifications') }}
+                    @if($unread > 0)<span class="sidebar__badge">{{ $unread }}</span>@endif
+                </a>
             </nav>
 
             <div class="sidebar__foot">
@@ -90,6 +136,24 @@
                         <span class="sidebar__user-email">{{ $hotel?->nombre ?? '' }}</span>
                     </div>
                 </div>
+                <a href="{{ route('hotel.profile.edit') }}" class="sidebar__logout" style="text-decoration:none;display:flex;align-items:center;gap:0.5rem">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>
+                    </svg>
+                    {{ __('panel.nav_profile') }}
+                </a>
+                <a href="{{ route('hotel.2fa.show') }}" class="sidebar__logout" style="text-decoration:none;display:flex;align-items:center;gap:0.5rem">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    </svg>
+                    {{ __('panel.nav_2fa') }}
+                </a>
+                <a href="{{ route('hotel.password.edit') }}" class="sidebar__logout" style="text-decoration:none;display:flex;align-items:center;gap:0.5rem">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                    </svg>
+                    Cambiar contraseña
+                </a>
                 <form method="POST" action="{{ route('hotel.logout') }}">
                     @csrf
                     <button type="submit" class="sidebar__logout">

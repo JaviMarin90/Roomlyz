@@ -23,5 +23,8 @@
             <input id="password" type="password" name="password" required autocomplete="current-password">
         </div>
         <button type="submit" class="auth__submit">Entrar</button>
+        <p style="margin-top:1.2rem;text-align:center;font-size:0.9rem">
+            <a href="{{ route('hotel.password.forgot') }}" style="color:#0071c2">¿Olvidaste tu contraseña?</a>
+        </p>
     </form>
 @endsection

@@ -34,4 +34,18 @@ class ContentDraft extends Model
     {
         return $this->belongsTo(Admin::class, 'reviewed_by_admin_id');
     }
+
+    protected static function booted(): void
+    {
+        // Notificar a admin (Javier) por email cuando se crea un draft pendiente.
+        static::created(function (ContentDraft $draft) {
+            if ($draft->status === 'pending') {
+                try {
+                    app(\App\Services\DraftService::class)->notifyAdminNewDraft($draft);
+                } catch (\Throwable $e) {
+                    \Illuminate\Support\Facades\Log::warning('Draft notify boot failed', ['err' => $e->getMessage()]);
+                }
+            }
+        });
+    }
 }

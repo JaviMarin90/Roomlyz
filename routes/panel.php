@@ -3,6 +3,20 @@
 use App\Http\Controllers\Hotel\AnalyticsController;
 use App\Http\Controllers\Hotel\AnalyticsExportController;
 use App\Http\Controllers\Hotel\Auth\LoginController;
+use App\Http\Controllers\Hotel\BillingProfileController;
+use App\Http\Controllers\Hotel\ClientAmenityController;
+use App\Http\Controllers\Hotel\ClientGalleryController;
+use App\Http\Controllers\Hotel\ClientRestaurantController;
+use App\Http\Controllers\Hotel\ClientRoomController;
+use App\Http\Controllers\Hotel\ContentEditorController;
+use App\Http\Controllers\Hotel\DomainPurchaseController;
+use App\Http\Controllers\Hotel\ForgotPasswordController;
+use App\Http\Controllers\Hotel\GdprController;
+use App\Http\Controllers\Hotel\LanguagesController;
+use App\Http\Controllers\Hotel\NotificationController;
+use App\Http\Controllers\Hotel\PasswordController;
+use App\Http\Controllers\Hotel\ProfileController;
+use App\Http\Controllers\Hotel\TwoFactorController as HotelTwoFactorController;
 use App\Http\Controllers\Hotel\BillingController;
 use App\Http\Controllers\Hotel\DashboardController;
 use App\Http\Controllers\Hotel\HotelContentController;
@@ -30,7 +44,7 @@ Route::domain('panel.'.config('roomlyz.base_domain'))->group(function () {
     Route::post('/logout', [LoginController::class, 'logout'])->name('hotel.logout');
 
     // Zona protegida
-    Route::middleware('hotel.auth')->group(function () {
+    Route::middleware(['hotel.auth', 'hotel.locale'])->group(function () {
         Route::get('/', [DashboardController::class, 'index'])->name('hotel.dashboard');
 
         // Editor de contenidos del propio hotel
@@ -58,5 +72,81 @@ Route::domain('panel.'.config('roomlyz.base_domain'))->group(function () {
         // Roomlyz Stats — dashboard del propio hotel
         Route::get('/estadisticas', [AnalyticsController::class, 'index'])->name('hotel.analytics.index');
         Route::get('/estadisticas/export', AnalyticsExportController::class)->name('hotel.analytics.export');
+
+        // Editor unificado de contenidos (crea drafts pendientes de aprobación)
+        Route::get('/editor', [ContentEditorController::class, 'show'])->name('hotel.editor.show');
+        Route::post('/editor', [ContentEditorController::class, 'save'])->name('hotel.editor.save');
+        Route::post('/editor/generate', [ContentEditorController::class, 'generateFromBrief'])->name('hotel.editor.generate');
+        Route::post('/editor/translate', [ContentEditorController::class, 'translateAll'])->name('hotel.editor.translateAll');
+
+        // Perfil de facturación
+        Route::get('/facturacion/perfil', [BillingProfileController::class, 'edit'])->name('hotel.billing.profile.edit');
+        Route::put('/facturacion/perfil', [BillingProfileController::class, 'update'])->name('hotel.billing.profile.update');
+
+        // Comprar dominio (pago único Stripe)
+        Route::get('/comprar-dominio', [DomainPurchaseController::class, 'show'])->name('hotel.domain.show');
+        Route::post('/comprar-dominio/checkout', [DomainPurchaseController::class, 'checkout'])->name('hotel.domain.checkout');
+
+        // Habitaciones (con drafts)
+        Route::get('/habitaciones', [ClientRoomController::class, 'index'])->name('hotel.rooms.index');
+        Route::get('/habitaciones/nueva', [ClientRoomController::class, 'create'])->name('hotel.rooms.create');
+        Route::post('/habitaciones', [ClientRoomController::class, 'store'])->name('hotel.rooms.store');
+        Route::get('/habitaciones/{room}', [ClientRoomController::class, 'edit'])->name('hotel.rooms.edit');
+        Route::put('/habitaciones/{room}', [ClientRoomController::class, 'update'])->name('hotel.rooms.update');
+
+        // Amenities (con drafts)
+        Route::get('/amenities', [ClientAmenityController::class, 'edit'])->name('hotel.amenities.edit');
+        Route::put('/amenities', [ClientAmenityController::class, 'update'])->name('hotel.amenities.update');
+
+        // Galería de fotos (con drafts)
+        Route::get('/galeria', [ClientGalleryController::class, 'edit'])->name('hotel.gallery.edit');
+        Route::post('/galeria/upload', [ClientGalleryController::class, 'upload'])->name('hotel.gallery.upload');
+        Route::post('/galeria/save', [ClientGalleryController::class, 'save'])->name('hotel.gallery.save');
+
+        // Restaurante (con drafts)
+        Route::get('/restaurante', [ClientRestaurantController::class, 'edit'])->name('hotel.restaurant.edit');
+        Route::put('/restaurante', [ClientRestaurantController::class, 'update'])->name('hotel.restaurant.update');
+
+        // Cambio de contraseña
+        Route::get('/perfil/contrasena', [PasswordController::class, 'edit'])->name('hotel.password.edit');
+        Route::put('/perfil/contrasena', [PasswordController::class, 'update'])->name('hotel.password.update');
+
+        // Perfil + cambio email
+        Route::get('/perfil', [ProfileController::class, 'edit'])->name('hotel.profile.edit');
+        Route::put('/perfil', [ProfileController::class, 'update'])->name('hotel.profile.update');
+        Route::post('/perfil/email', [ProfileController::class, 'requestEmailChange'])->name('hotel.profile.email-change');
+
+        // Idiomas de la web (con drafts)
+        Route::get('/idiomas', [LanguagesController::class, 'edit'])->name('hotel.languages.edit');
+        Route::put('/idiomas', [LanguagesController::class, 'update'])->name('hotel.languages.update');
+
+        // Cancelar suscripción
+        Route::post('/suscripcion/cancelar', [BillingController::class, 'cancel'])->name('hotel.billing.cancel');
+
+        // Notificaciones in-app
+        Route::get('/notificaciones', [NotificationController::class, 'index'])->name('hotel.notifications.index');
+        Route::delete('/notificaciones', [NotificationController::class, 'clear'])->name('hotel.notifications.clear');
+
+        // 2FA TOTP
+        Route::get('/perfil/2fa', [HotelTwoFactorController::class, 'show'])->name('hotel.2fa.show');
+        Route::post('/perfil/2fa/activar', [HotelTwoFactorController::class, 'activate'])->name('hotel.2fa.activate');
+        Route::post('/perfil/2fa/desactivar', [HotelTwoFactorController::class, 'deactivate'])->name('hotel.2fa.deactivate');
+
+        // GDPR
+        Route::get('/gdpr/exportar', [GdprController::class, 'export'])->name('hotel.gdpr.export');
+        Route::post('/gdpr/borrar', [GdprController::class, 'requestDeletion'])->name('hotel.gdpr.delete');
     });
+
+    // 2FA challenge (no requiere auth completa, sí sesión con pending_user)
+    Route::get('/2fa/challenge', [LoginController::class, 'showChallenge'])->name('hotel.2fa.challenge');
+    Route::post('/2fa/challenge', [LoginController::class, 'verifyChallenge'])->name('hotel.2fa.verify');
+
+    // Confirmación de cambio de email (no requiere auth, usa token)
+    Route::get('/perfil/email/confirmar/{token}', [ProfileController::class, 'confirmEmailChange'])->name('hotel.profile.email-confirm');
+
+    // Reset password (fuera del middleware auth)
+    Route::get('/recuperar-contrasena', [ForgotPasswordController::class, 'showRequest'])->name('hotel.password.forgot');
+    Route::post('/recuperar-contrasena', [ForgotPasswordController::class, 'sendLink'])->name('hotel.password.send-link');
+    Route::get('/restablecer-contrasena/{token}', [ForgotPasswordController::class, 'showReset'])->name('hotel.password.reset');
+    Route::post('/restablecer-contrasena', [ForgotPasswordController::class, 'reset'])->name('hotel.password.update.token');
 });

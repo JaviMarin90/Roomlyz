@@ -6,9 +6,12 @@ use App\Http\Controllers\Controller;
 use App\Models\Hotel;
 use App\Models\HotelContent;
 use App\Services\Importer\HotelImporterService;
+use App\Services\Importer\HtmlPasteImporter;
 use App\Services\Importer\ImageDownloader;
+use App\Services\Importer\ImageProcessor;
 use App\Services\OpenAiService;
 use App\Services\AuditService;
+use App\Services\HotelOnboardingService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Session;
@@ -27,15 +30,73 @@ class HotelImporterController extends Controller
 {
     public function __construct(
         private HotelImporterService $importer,
+        private HtmlPasteImporter $pasteImporter,
         private ImageDownloader $images,
+        private ImageProcessor $imageProcessor,
         private OpenAiService $openai,
     ) {
     }
 
-    // PASO 1: pedir URL
+    // PASO 1: pedir URL o HTML pegado
     public function showStart()
     {
         return view('admin.hotels.importer.start');
+    }
+
+    // PASO 2-bis: previsualizar desde HTML pegado (recomendado, Booking/Airbnb bloquean fetch)
+    public function previewPaste(Request $request)
+    {
+        $data = $request->validate([
+            'html' => ['required', 'string', 'min:200', 'max:2_500_000'],
+            'source_url' => ['nullable', 'url', 'max:500'],
+        ]);
+
+        try {
+            $imported = $this->pasteImporter->import($data['html'], $data['source_url'] ?? null);
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('Paste importer crashed', ['err' => $e->getMessage()]);
+            $imported = [
+                'title' => null, 'description' => null, 'description_html' => null,
+                'images' => [], 'address' => null, 'city' => null, 'country' => null,
+                'latitude' => null, 'longitude' => null,
+                'capacity' => null, 'bedrooms' => null, 'beds' => null, 'bathrooms' => null,
+                'property_type' => null, 'slug' => null,
+                'meta_title' => null, 'meta_description' => null,
+                'ai_used' => false,
+                'error' => 'parse_error: '.mb_substr($e->getMessage(), 0, 200),
+            ];
+        }
+
+        // Adaptar al formato esperado por la vista preview
+        $compatible = [
+            'url' => $data['source_url'] ?? null,
+            'source' => 'paste',
+            'title' => $imported['title'] ?? null,
+            'description' => $imported['description_html'] ?? $imported['description'] ?? null,
+            'images' => $imported['images'] ?? [],
+            'address' => $imported['address'] ?? null,
+            'city' => $imported['city'] ?? null,
+            'country' => $imported['country'] ?? null,
+            'latitude' => $imported['latitude'] ?? null,
+            'longitude' => $imported['longitude'] ?? null,
+            'property_type' => $imported['property_type'] ?? null,
+            'capacity' => $imported['capacity'] ?? null,
+            'bedrooms' => $imported['bedrooms'] ?? null,
+            'beds' => $imported['beds'] ?? null,
+            'bathrooms' => $imported['bathrooms'] ?? null,
+            'slug' => $imported['slug'] ?? null,
+            'meta_title' => $imported['meta_title'] ?? null,
+            'meta_description' => $imported['meta_description'] ?? null,
+            'ai_used' => $imported['ai_used'] ?? false,
+            'error' => $imported['error'] ?? null,
+        ];
+
+        Session::put('importer.preview.url', $compatible['url']);
+
+        return view('admin.hotels.importer.preview', [
+            'data' => $compatible,
+            'aiAvailable' => $this->openai->isConfigured(),
+        ]);
     }
 
     // PASO 2: previsualizar datos extraídos
@@ -93,7 +154,7 @@ class HotelImporterController extends Controller
     }
 
     // PASO 3: confirmar y crear el hotel
-    public function store(Request $request)
+    public function store(Request $request, HotelOnboardingService $onboarding)
     {
         $data = $request->validate([
             'nombre' => ['required', 'string', 'max:150'],
@@ -127,7 +188,7 @@ class HotelImporterController extends Controller
             'images.*' => ['url'],
         ]);
 
-        $hotel = DB::transaction(function () use ($data) {
+        $result = DB::transaction(function () use ($data, $onboarding) {
             // 1. Crear el hotel
             $hotel = Hotel::create([
                 'slug' => $data['slug'],
@@ -152,10 +213,10 @@ class HotelImporterController extends Controller
                 'notas_internas' => 'Importado vía wizard desde URL externa.',
             ]);
 
-            // 2. Descargar imágenes externas a storage local
+            // 2. Procesar imágenes (descarga + sin EXIF + escala 110% + WebP)
             $localImages = [];
             if (! empty($data['images'])) {
-                $localImages = $this->images->downloadMany($data['images'], $hotel->slug, 20);
+                $localImages = $this->imageProcessor->processMany($data['images'], $hotel->slug, 20);
             }
 
             // 3. Crear contenido (en idioma default) para premium y basic
@@ -191,13 +252,26 @@ class HotelImporterController extends Controller
                 datosNuevos: ['source_url' => Session::get('importer.preview.url')],
             );
 
-            return $hotel;
+            // Crear usuario propietario + email con credenciales
+            $ob = $onboarding->createOwner($hotel);
+
+            return ['hotel' => $hotel, 'onboarding' => $ob];
         });
 
         Session::forget('importer.preview');
 
+        $hotel = $result['hotel'];
+        $msg = 'Hotel "'.$hotel->nombre.'" importado correctamente.';
+        if (! empty($result['onboarding']['plain_password'])) {
+            if ($result['onboarding']['email_sent']) {
+                $msg .= ' Email con credenciales enviado al propietario.';
+            } else {
+                $msg .= ' Email NO enviado (Brevo no configurado). Contraseña: '.$result['onboarding']['plain_password'];
+            }
+        }
+
         return redirect()
             ->route('admin.hotels.edit', $hotel)
-            ->with('flash_success', 'Hotel "'.$hotel->nombre.'" importado correctamente. Revisa los datos y completa lo que falte.');
+            ->with('flash_success', $msg);
     }
 }

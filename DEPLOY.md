@@ -1,4 +1,528 @@
-# Roomlyz · Deploy iteración del 25/05/2026 (parte 7 — Rediseño + URLs idioma + NL/PT)
+# Roomlyz · Deploy iteración 25/05/2026 (parte 11 — Cierre completo del SaaS)
+
+## Lo nuevo de ESTA iteración
+
+### Perfil completo del usuario
+Sidebar → **"Perfil"**:
+- Cambiar nombre y idioma del panel
+- Cambiar email (con verificación vía Brevo: link de confirmación al nuevo correo)
+- Exportar todos sus datos en JSON (GDPR art. 20)
+- Solicitar borrado de cuenta (desactiva + 90 días de gracia)
+
+### Cancelar suscripción
+- En "Suscripción" → sección abajo "Cancelar suscripción"
+- Confirmar escribiendo `CANCELAR` → Stripe `cancel_at_period_end`
+- Cliente sigue con servicio hasta final del periodo
+
+### Idiomas de la web editables por propietario
+Sidebar → **"Idiomas"**: marca idiomas (max 2 Basic / 7 Premium) + idioma principal. Via drafts.
+
+### Notificaciones in-app
+Sidebar → **"Notificaciones"** con badge rojo.
+- Notif cuando admin aprueba/rechaza un cambio
+- Marcar todas leídas al abrir, borrar todas
+
+### 2FA TOTP para usuarios cliente
+- Sidebar → "Verificación 2 pasos"
+- QR Google Authenticator/Authy/1Password
+- Login con código de 6 dígitos tras password
+
+### Panel cliente multi-idioma (es/en/it/fr/de/nl/pt)
+- Cada propietario elige su idioma en "Perfil"
+- 7 archivos `lang/{locale}/panel.php` con strings core
+- Middleware `HotelLocaleMiddleware` aplica el idioma en cada request
+
+### GDPR completo
+- Export JSON con TODOS los datos del usuario + hotel + suscripciones + facturas + contenidos + analytics
+- Solicitud de borrado con confirmación (contraseña + palabra clave en su idioma)
+
+---
+
+# 🚀 Pasos para desplegar
+
+```bash
+# Local
+git add . ; git commit -m "feat: perfil + cancelar sub + idiomas web + notif in-app + 2FA cliente + multi-idioma + GDPR"
+git push origin main
+```
+
+```bash
+# Servidor
+cd /var/www/roomlyz
+git pull origin main
+php artisan migrate --force      # añade user_notifications + campos perfil
+php artisan view:clear
+php artisan optimize:clear && php artisan optimize
+```
+
+**Migraciones nuevas:**
+- `2026_05_25_000007_add_user_profile_fields` — campos email_change + deletion_requested_at
+- `2026_05_25_000008_create_user_notifications` — tabla notificaciones in-app
+
+No requieren cambios de `.env`. Solo `migrate --force`.
+
+# 🧪 Cómo probar todo
+
+### A) Perfil + cambio email
+1. Como propietario → sidebar → "Perfil"
+2. Cambia nombre/idioma del panel → Guardar
+3. Sección "Cambiar email": nuevo email + contraseña actual → envía
+4. Email "✉ Confirma tu nuevo email" → click → cambia
+
+### B) Cancelar suscripción
+1. "Suscripción" → "Cancelar suscripción"
+2. Escribir `CANCELAR` → confirmar
+3. Stripe `cancel_at_period_end = true`. Web activa hasta fin de periodo.
+
+### C) Idiomas web
+1. "Idiomas" → marcar + idioma principal → Enviar para aprobación
+2. Admin aprueba → web se sirve en esos idiomas
+
+### D) Notificaciones
+1. Propietario propone cambio
+2. Admin aprueba/rechaza
+3. Panel cliente → sidebar "Notificaciones" con badge
+
+### E) 2FA
+1. Sidebar → "Verificación 2 pasos"
+2. Escanear QR con Google Authenticator
+3. Código 6 dígitos → Activar
+4. Logout → login → pide código
+
+### F) Multi-idioma panel cliente
+1. Perfil → cambia "Idioma del panel" a English
+2. Toda la UI cliente en inglés
+
+### G) GDPR
+1. Perfil → "Descargar mis datos" → JSON con todo
+2. Zona peligrosa → "Borrar mi cuenta" → escribe `BORRAR` + contraseña → cuenta desactivada
+
+---
+
+# 🎯 Estado final del SaaS — funcionalidad COMPLETA
+
+Producto end-to-end listo para producción:
+
+✅ Webs públicas Premium/Basic boutique Booking-style (7 idiomas con URLs SEO + hreflangs + schema.org)
+✅ Roomlyz Stats RGPD-friendly con dashboards admin + cliente
+✅ Importador URL + HTML pegado con IA extractora
+✅ Editor unificado tabs idioma + IA generar/traducir + Quill HTML
+✅ Editores cliente: contenidos, habitaciones, amenities, galería (upload + EXIF + WebP), restaurante, idiomas
+✅ Workflow approval con diff visual + emails Brevo + notificaciones in-app
+✅ Auto-creación usuario + email credenciales al crear hotel
+✅ Reset contraseña + cambio contraseña + cambio email + 2FA TOTP
+✅ Perfil facturación con validación VIES
+✅ Compra dominio + cancelar suscripción + facturas PDF
+✅ Multi-idioma admin (ES/EN/DE/FR/IT) + panel cliente (es/en/it/fr/de/nl/pt)
+✅ Stripe completo (subs + pagos únicos + portal + webhook)
+✅ Reseñas Google reales + Booking AID afiliado + opción de plataformas (Airbnb/Booking/Hoteles.com/...)
+✅ GDPR completo (export JSON + delete request)
+
+---
+
+# Iteración anterior: 25/05/2026 (parte 10 — Editores cliente completos + emails + reset password)
+
+## Lo nuevo de ESTA iteración
+
+### Editor de habitaciones en panel cliente
+Sidebar → **"Habitaciones"**. CRUD completo de rooms con tabs idioma. Todos los cambios pasan por aprobación admin.
+
+### Editor de amenities en panel cliente
+Sidebar → **"Servicios"**. Checklist con las 50+ amenities del catálogo agrupadas por categoría. Sync via drafts.
+
+### Galería de fotos en panel cliente
+Sidebar → **"Galería"**. Upload múltiple con procesamiento automático (sin EXIF + escala 110% + WebP). Drag-to-reorder, eliminar foto, primera es la portada. Cambios via drafts.
+
+### Editor de restaurante en panel cliente
+Sidebar → **"Restaurante"**. Toggle ON/OFF + nombre + descripción + horarios + servicios + foto. Via drafts.
+
+### Emails automáticos (Brevo)
+- **Al admin (tú)**: cuando un propietario propone un cambio → email con link directo a revisarlo.
+- **Al propietario**: cuando apruebas → email "✓ Tu cambio se ha publicado".
+- **Al propietario**: cuando rechazas → email con motivo.
+
+### Reset de contraseña
+- Login → link **"¿Olvidaste tu contraseña?"** → form con email → email con link único (1 hora) → form para nueva contraseña.
+- Rate limit: 5 intentos por hora por IP.
+
+### Cambio de contraseña en perfil
+- Sidebar (abajo) → **"Cambiar contraseña"** → form con contraseña actual + nueva + confirmar.
+- Validación: mínimo 10 caracteres, diferente de la actual.
+
+### Aprobación admin extendida
+El sistema de drafts ahora maneja también:
+- `room` (datos de habitación + traducciones)
+- `hotel_amenities` (sync de amenities)
+- `hotel_gallery` (array de fotos)
+- `hotel_restaurant` (JSON restaurant_info)
+
+Cuando apruebas un draft de **gallery**, automáticamente:
+- Aplica array completo al premium en todos los idiomas
+- Aplica primeras 5 fotos al basic en todos los idiomas
+
+---
+
+# 🚀 Pasos para desplegar TODO
+
+```bash
+# Local
+git add . ; git commit -m "feat: editores cliente completos (rooms/amenities/gallery/restaurante) + emails drafts + reset password + cambio contraseña"
+git push origin main
+```
+
+```bash
+# Servidor
+cd /var/www/roomlyz
+git pull origin main
+php artisan view:clear
+php artisan optimize:clear && php artisan optimize
+```
+
+**No hay migraciones nuevas en esta iteración.** Solo controllers, vistas, rutas y servicios.
+
+# 🧪 CÓMO PROBAR TODO PASO A PASO
+
+### A) Workflow completo: propietario edita → tú apruebas
+1. **Como propietario** entra en `panel.roomlyz.com` con tus credenciales de email.
+2. Verás sidebar completo: Mi web, Editar contenidos, Habitaciones, Servicios, Galería, Restaurante, Estadísticas, Suscripción, Facturas.
+3. Click **"Habitaciones"** → Nueva habitación → rellena datos → Enviar para aprobación.
+4. Click **"Servicios"** → marca/desmarca → Enviar para aprobación.
+5. Click **"Galería"** → subir 3 fotos → Enviar para aprobación.
+6. Click **"Restaurante"** → activa toggle + datos → Enviar para aprobación.
+7. **Comprueba**: te debe haber llegado **4 emails a tu email de admin** (`javier@roomlyz.com` o el que tengas en `roomlyz.superadmin_email`) con cada cambio pendiente.
+8. **Como admin** en `app.roomlyz.com` → sidebar "Aprobaciones" con **badge "4"**.
+9. Entra a cada draft → revisa el diff visual → aprueba.
+10. **Comprueba**: al propietario le llegan 4 emails diciendo "✓ Tu cambio se ha publicado".
+
+### B) Reset password
+1. En `panel.roomlyz.com/login` → click **"¿Olvidaste tu contraseña?"**.
+2. Introduce email del propietario → Enviar.
+3. Recibes email con botón **"Restablecer contraseña"**.
+4. Click → introduces nueva contraseña → guardar.
+5. Login con nueva contraseña funciona.
+
+### C) Cambio de contraseña en perfil
+1. Como propietario, sidebar abajo → **"Cambiar contraseña"**.
+2. Introduces actual + nueva + confirmar → Actualizar.
+3. Logout/login con la nueva.
+
+### D) Verificar emails (importante: Brevo configurado)
+Si Brevo NO está configurado en `.env`:
+- Los drafts se crean OK
+- Las aprobaciones funcionan
+- PERO no llega ningún email
+- Para activar: cuenta gratis en https://www.brevo.com → SMTP & API → key v3 → meter en `.env`:
+  ```env
+  BREVO_API_KEY=xkeysib-...
+  BREVO_SENDER_EMAIL=noreply@tu-dominio-verificado.com
+  BREVO_SENDER_NAME=Roomlyz
+  ```
+- IMPORTANTE: el sender email debe estar **verificado en Brevo** (te piden añadir DNS DKIM al dominio), si no, los emails irán a spam o no llegan.
+
+---
+
+# 🎯 Estado completo del SaaS — qué hay disponible AHORA
+
+| Función | Admin (app.roomlyz.com) | Cliente (panel.roomlyz.com) |
+|---|:-:|:-:|
+| Editor contenidos (multi-idioma + IA) | ✅ Edita directo | ✅ Crea drafts |
+| Habitaciones CRUD | ✅ Edita directo | ✅ Crea drafts |
+| Amenities checklist | ✅ Edita directo | ✅ Crea drafts |
+| Galería fotos | ✅ (admin contenidos) | ✅ Upload + drafts |
+| Restaurante | ✅ (editor admin) | ✅ Toggle + drafts |
+| Aprobar/rechazar drafts | ✅ Con diff visual | ❌ |
+| Estadísticas | ✅ Globales + por hotel | ✅ Solo su hotel |
+| Importar desde URL/HTML | ✅ | ❌ |
+| Crear usuario auto | ✅ Al crear hotel | n/a |
+| Perfil facturación | (editado por cliente) | ✅ Form completo |
+| Comprar dominio (Stripe) | n/a | ✅ |
+| Multi-idioma panel | ✅ Selector ES/EN/DE/FR/IT | (UI cliente solo ES por ahora) |
+| Reset contraseña | ✅ Admin tiene su propio sistema | ✅ Forgot password |
+| Cambio contraseña | ✅ | ✅ |
+| Publicar web (Nginx + SSL) | ✅ Auto | n/a |
+| Reseñas Google reales | ✅ Con place_id | n/a |
+| Booking AID afiliado | ✅ Global + por hotel | n/a |
+
+---
+
+# Iteración anterior: 25/05/2026 (parte 9 — Workflow approval + facturación + comprar dominio + admin multi-idioma)
+
+## Cambios de ESTA iteración (parte 9)
+
+### Workflow de aprobación con drafts
+El propietario del hotel ahora tiene **su propio editor de contenidos** en `panel.roomlyz.com/editor` con la misma UX que tienes tú en el admin (tabs idioma + IA generar/traducir + Quill HTML). Pero hay una diferencia clave:
+- **NO modifica directamente la web pública**
+- Los cambios quedan como `ContentDraft` con estado `pending`
+- Tú los apruebas o rechazas desde `app.roomlyz.com/cambios-pendientes`
+
+### Panel admin "Aprobaciones"
+- Nueva entrada en sidebar con **badge rojo** mostrando el número de cambios pendientes
+- Vista listado con filtros (pendientes / aprobados / rechazados)
+- Vista detalle con **diff visual lado a lado**:
+  - Columna roja "Antes" (estado actual)
+  - Columna verde "Después" (cambio propuesto)
+  - Solo los campos modificados se marcan como "Modificado"
+- Botón **"✓ Aprobar y publicar"** → aplica cambios + dispara traducción automática a otros idiomas
+- Botón **"✗ Rechazar"** con motivo opcional
+
+### Perfil de facturación del propietario
+- Nueva ruta `panel.roomlyz.com/facturacion/perfil`
+- Form con: razón social, dirección, ciudad, CP, país, VAT
+- **Validación VIES** automática si el VAT es de la UE
+- Acceso desde el panel "Suscripción" del cliente
+
+### Comprar dominio (pago único)
+- Nueva ruta `panel.roomlyz.com/comprar-dominio`
+- Explicación honesta + pago **39€ pago único** vía Stripe Checkout
+- Webhook actualiza `hotels.domain_purchased_at` automáticamente
+- Genera factura PDF propia
+
+### Panel admin multi-idioma (ES / EN / DE / FR / IT)
+- **Selector con bandera** en el sidebar (encima del avatar)
+- Persistido en `admins.idioma_panel`
+- Middleware `AdminLocaleMiddleware` aplica el idioma en cada request
+- Strings traducidos al inglés, alemán, francés, italiano (sidebar nav, headers, botones críticos, estados, analytics)
+
+---
+
+# 🚀 Pasos para desplegar
+
+```bash
+# Local
+git add . ; git commit -m "feat: workflow drafts + perfil facturación + comprar dominio + admin multi-idioma"
+git push origin main
+```
+
+```bash
+# Servidor
+cd /var/www/roomlyz
+git pull origin main
+php artisan migrate --force      # Añade domain_purchased_at + admins.idioma_panel
+php artisan view:clear
+php artisan optimize:clear && php artisan optimize
+```
+
+# 🧪 Cómo probarlo paso a paso
+
+### A) Workflow drafts (lo más importante)
+1. **Como propietario** entra en `panel.roomlyz.com` con tus credenciales de hotel (las que llegaron por email cuando se creó el hotel).
+2. Sidebar → **"Editar contenidos"** → ahora tienes el editor con pestañas idioma + IA + Quill.
+3. Edita el título o la descripción en cualquier idioma → **"Enviar cambios para revisión"**.
+4. Mensaje verde: *"Hemos recibido tus cambios."*
+5. **Como admin** (`app.roomlyz.com`): mira el sidebar → "Aprobaciones" con **badge rojo "1"**.
+6. Click → listado → click en la fila → ves **diff visual antes/después** con columnas rojas y verdes.
+7. **"✓ Aprobar y publicar"** → cambios aplicados + traducción automática encolada para los otros idiomas.
+
+### B) Perfil de facturación
+1. Como propietario → **Suscripción** → tarjeta "Datos de facturación" → **Editar**.
+2. Rellena razón social, dirección, VAT (ej: `ESB12345678`).
+3. Si VAT es UE → validación automática en VIES → muestra "✓ Validado".
+4. Las próximas facturas (recurrentes Stripe) usan estos datos.
+
+### C) Comprar dominio
+1. **Como admin**, edita el hotel → marca **"Mostrar oferta Recuperar dominio"**.
+2. Como propietario → sidebar → **"Recuperar dominio"** (dorado).
+3. Click **"Comprar mi dominio por 39€"** → Stripe Checkout.
+4. Tras pago, factura PDF emitida + `domain_purchased_at` marcado.
+
+### D) Admin multi-idioma
+1. Sidebar abajo (encima del avatar): **selector con bandera + idioma**.
+2. Cambia a English / Deutsch / Français / Italiano → la página recarga y los textos están traducidos.
+3. Se persiste; la próxima vez que entres ya está en ese idioma.
+
+---
+
+# 🎯 Flujo completo para escalar (TU día a día)
+
+Ahora ya tienes todo el ciclo end-to-end:
+
+1. **Captar hotel** → `/hoteles/importar` → pega HTML de Booking/Airbnb → IA extrae todo → confirmas → hotel creado + usuario propietario + email con credenciales automático.
+2. **Editar contenido pulido** → editor unificado admin con tabs idioma + IA generar/traducir desde brief.
+3. **Publicar** → botón "Publicar" → Nginx + SSL automáticos.
+4. **El propietario** entra a `panel.roomlyz.com` con sus credenciales y propone cambios.
+5. **Tú apruebas** en `/cambios-pendientes` con diff visual.
+6. **Las traducciones** a otros idiomas se generan solas con OpenAI (cron cada 2 min).
+7. **Reseñas Google** aparecen automáticamente si configuras `google_place_id`.
+8. **Analytics** funcionan desde el día 1 (cookieless RGPD).
+9. **Facturación** automática Stripe → factura PDF propia con IVA correcto según país/VAT.
+10. **Compra dominio** opcional para propietarios que quieren transferirlo.
+
+---
+
+# Iteración anterior: 25/05/2026 (parte 8 — Editor unificado IA + importador HTML pegado + onboarding + colores Booking)
+
+## Cambios de ESTA iteración
+
+### Diseño
+- **Colores tipo Booking**: primary `#0071c2` (azul) con hover `#003580` (azul oscuro), accent `#febb02` (amarillo Booking). Todos los botones "Reservar", FABs, links y hovers usan esta paleta familiar al usuario.
+- **H1 hero más comedido**: peso `800` (en lugar de 900), tamaño reducido `clamp(2rem, 4.8vw, 3.4rem)`.
+- **Hero overlay más oscuro** (gradient con 0.55-0.8 opacity) → foto más cinemática.
+- **Brand del hotel en topbar**: MAYÚSCULAS, blanco con sombra negra, peso 800 letter-spacing aumentado.
+
+### Editor unificado de contenidos (`✨ Editor contenidos` en cada hotel)
+Sustituye la antigua pestaña "Contenidos". En `app.roomlyz.com/hoteles/{slug}/editor` ahora tienes:
+- **Pestañas por idioma con bandera** (Español / Inglés / Francés / Alemán / Italiano / Neerlandés / Portugués), cambio sin recargar.
+- Por cada idioma: Título · Subtítulo · Descripción (editor HTML **Quill.js**) · Meta título · Meta description.
+- **Card "Generar título y descripción con IA"** (estilo de tu captura): pegas 1-2 líneas describiendo el alojamiento, OpenAI rellena los 5 campos automáticamente.
+- **Card "Traducir a TODOS los idiomas con IA"** (solo en idioma default): un clic → traduce los 5 campos a todos los idiomas habilitados del hotel sin recargar.
+- **Guardar todos los idiomas de una vez**: un solo submit guarda todos los idiomas + sincroniza automáticamente la versión Basic.
+
+### Heredar Premium → Basic
+Al guardar el editor, el Basic se sincroniza automáticamente con los textos del Premium en cada idioma, **limitando la galería a las primeras 5 fotos**. No editas dos veces.
+
+### Importador HTML pegado (alternativa a URL)
+Como Booking/Airbnb bloquean el fetch automático, ahora en `Importar hotel` tienes **dos opciones**:
+- **A) Pegar HTML completo** (recomendado): abres la página en navegador, `Ctrl+U`, `Ctrl+A`, `Ctrl+C`, lo pegas. OpenAI extrae título, descripción HTML 3-5 párrafos sin plagio, capacidad, dormitorios, camas, baños, tipo de propiedad, fotos, slug, meta SEO.
+- **B) URL** (legacy, funciona si no hay anti-bot).
+
+### Procesador de imágenes con manipulación
+Al importar, las imágenes se procesan **antes de guardarse**:
+- Descarga
+- **Eliminación EXIF** (re-codificación con GD)
+- **Escala +10%** (parecen propias, no copiadas)
+- **Conversión a WebP** (mejor SEO + menos peso)
+- Nombres aleatorios
+
+### Auto-creación de usuario propietario + email Brevo
+**Crítico, esto era lo que pedías**:
+- Al crear o importar un hotel, se genera automáticamente un usuario `hotel_owner` con `email = email_contacto del hotel` y **contraseña aleatoria de 14 caracteres**.
+- Se envía un **email HTML pulido con las credenciales** + URL del panel + URL de la web pública vía Brevo (300 emails gratis/día).
+- Si Brevo no está configurado, la contraseña se muestra en el flash message del admin para copiarla a mano.
+
+### Pendiente próxima sesión (fase 9)
+- **Workflow approval** con drafts (propietario propone, admin aprueba antes de publicar)
+- **Multi-idioma en panel admin** (`app.roomlyz.com` traducido a ES/EN/DE/FR/IT)
+- **Sección "Comprar dominio"** en panel cliente
+- **Perfil de facturación** propietario
+
+---
+
+# 🎯 Pasos para desplegar TODO esto
+
+### 1. Local
+
+```bash
+git add . ; git commit -m "feat: editor unificado IA + importador HTML pegado + onboarding usuarios + colores Booking + H1 800"
+git push origin main
+```
+
+### 2. Servidor
+
+```bash
+cd /var/www/roomlyz
+git pull origin main
+php artisan view:clear
+php artisan optimize:clear && php artisan optimize
+```
+
+No hay migraciones nuevas.
+
+### 3. Configurar `.env` del servidor (si no lo has hecho ya)
+
+```env
+# OpenAI (necesario para IA generar/traducir/extraer)
+OPENAI_API_KEY=sk-proj-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+OPENAI_MODEL=gpt-4o-mini
+
+# Brevo (necesario para emails de credenciales al crear hoteles)
+BREVO_API_KEY=xkeysib-xxxxxxxxxxxxxxxxxxxxxxxxxx
+BREVO_SENDER_EMAIL=noreply@roomlyz.com
+BREVO_SENDER_NAME=Roomlyz
+
+# Google Places (opcional, para reseñas reales en Premium)
+GOOGLE_PLACES_API_KEY=AIzaSyxxxxxxxxxxxxxxxxxxxxxxxxxxx
+```
+
+**Cómo obtener Brevo:** https://www.brevo.com → cuenta gratis → SMTP & API → crear key v3. 300 emails/día gratis. Confirma el sender email (verifica que `noreply@roomlyz.com` apunta a Brevo, o usa un email de un dominio que controles).
+
+Después del .env:
+
+```bash
+php artisan config:clear && php artisan config:cache
+```
+
+### 4. Asegúrate que PHP tiene GD con WebP
+
+```bash
+php -i | grep -i webp
+```
+
+Debe aparecer `WebP Support => enabled`. Si no:
+```bash
+sudo apt install php8.3-gd
+sudo systemctl restart php8.3-fpm
+```
+
+### 5. Storage simbólico (si no lo tenías)
+
+```bash
+cd /var/www/roomlyz
+php artisan storage:link
+```
+
+---
+
+# 🧪 Cómo probar todo paso a paso
+
+### Test A — Ajustes visuales
+
+1. Abre `https://villadalias.com/` en modo incógnito (Ctrl+Shift+N)
+2. Comprueba:
+   - H1 más pequeño y menos negrita
+   - Hero más oscuro
+   - "VILLA DALIAS" arriba en mayúsculas con sombra
+   - Botones azules tipo Booking (no terracota)
+3. Lo mismo en `https://villadalias.com/basico`
+
+### Test B — Editor unificado
+
+1. `app.roomlyz.com/hoteles` → entra a Villa Dalias → click **"✨ Editor contenidos"**
+2. Verás pestañas por idioma con banderas
+3. En el español, escribe en la card amarilla "Generar título y descripción con IA":
+   `Villa de 4 dormitorios en Calp, piscina privada, vistas al Peñón de Ifach, 8 huéspedes, mascotas bienvenidas`
+4. Click **"✨ Generar título y descripción"** → en unos segundos se rellenan título + subtítulo + descripción HTML + meta título + meta description
+5. Click **"🌐 Traducir a todos los idiomas"** (card verde, solo en español) → en unos segundos los otros idiomas también se rellenan
+6. Click **"Guardar todos los idiomas"**
+7. Visita `https://villadalias.com/` y `https://villadalias.com/en/` → ves el contenido en cada idioma
+
+### Test C — Importador HTML pegado
+
+1. Abre `https://www.booking.com/hotel/es/<algun-hotel>.es.html` en navegador
+2. **Ctrl+U** para ver código fuente
+3. **Ctrl+A** y **Ctrl+C**
+4. Ve a `app.roomlyz.com/hoteles/importar`
+5. Pega el HTML en el textarea
+6. Pega la URL en "URL original" (opcional pero ayuda)
+7. Click **"Extraer datos con IA"**
+8. La página de preview ya tiene los datos rellenos. Selecciona las fotos que quieres importar.
+9. Click **"Crear hotel con estos datos"** → se crea + descarga las fotos + procesa con EXIF removal + WebP + escala 10% + crea usuario propietario + manda email con credenciales
+
+### Test D — Onboarding usuario
+
+1. Al crear cualquier hotel nuevo verás en verde:
+   > "Hotel creado correctamente. Email con credenciales enviado al propietario." (si Brevo configurado)
+   
+   o:
+   > "Email NO enviado (Brevo no configurado). Contraseña: a8K3mNpQ2x9Vfr"
+2. El propietario puede entrar a `panel.roomlyz.com/login` con `email_contacto` + esa contraseña.
+
+---
+
+# 🚨 Si algo falla
+
+| Síntoma | Causa probable | Solución |
+|---|---|---|
+| "Generar con IA" da error | OpenAI no configurado o key inválida | Verifica `OPENAI_API_KEY` en .env + tienes saldo en platform.openai.com |
+| Email credenciales no llega | Brevo sin configurar o sender no verificado | Revisa `BREVO_API_KEY` + en panel Brevo verifica el `BREVO_SENDER_EMAIL` |
+| Importador HTML extrae poco | OpenAI no configurado (solo usa parser local) | Configura `OPENAI_API_KEY` |
+| WebP no se genera | Falta extensión PHP GD-webp | `sudo apt install php8.3-gd` |
+| Fotos importadas dan 404 | Falta storage symlink | `php artisan storage:link` |
+| Quill no carga (descripción vacía) | CSP bloquea jsdelivr | Ya está permitido en `config/security.php`, comprueba que `optimize:clear` se ejecutó |
+| /en/ da 404 | El idioma no está en `languages_enabled` del hotel | Edita el hotel → activa el idioma deseado (esto necesita UI en próxima sesión, por ahora vía tinker: `Hotel::find(X)->update(['languages_enabled' => ['es','en','it']])`) |
+
+---
+
+# Iteración anterior: 25/05/2026 (parte 7 — Rediseño + URLs idioma + NL/PT)
 
 ## Cambios de ESTA iteración (parte 7)
 

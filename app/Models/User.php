@@ -18,10 +18,17 @@ class User extends Authenticatable implements MustVerifyEmail
         'hotel_id',
         'nombre',
         'email',
+        'pending_email',
+        'email_change_token',
+        'email_change_sent_at',
         'password',
         'rol',
         'idioma_panel',
         'two_factor_enabled',
+        'two_factor_secret',
+        'two_factor_recovery_codes',
+        'two_factor_confirmed_at',
+        'deletion_requested_at',
         'activo',
     ];
 
@@ -40,6 +47,9 @@ class User extends Authenticatable implements MustVerifyEmail
             'two_factor_secret' => 'encrypted',
             'two_factor_recovery_codes' => 'encrypted:array',
             'two_factor_enabled' => 'boolean',
+            'two_factor_confirmed_at' => 'datetime',
+            'email_change_sent_at' => 'datetime',
+            'deletion_requested_at' => 'datetime',
             'activo' => 'boolean',
             'ultimo_login' => 'datetime',
         ];

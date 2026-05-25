@@ -66,12 +66,16 @@ class StripeWebhookController extends Controller
         // Antes de generar facturas, sincronizamos datos de facturación desde Stripe Customer
         $this->syncBillingFromStripe($hotel);
 
-        // Pago único "Recuperar dominio" — marcamos el hotel como pagado y emitimos factura.
-        if ($concept === 'recovery') {
-            $hotel->update(['recovery_offer_paid_at' => now()]);
+        // Pago único "Recuperar dominio" / "Comprar dominio" — mismo flujo, mismo precio.
+        if ($concept === 'recovery' || $concept === 'domain_purchase') {
+            $hotel->update([
+                'recovery_offer_paid_at' => now(),
+                'domain_purchased_at' => now(),
+                'domain_purchase_stripe_session' => $session->id,
+            ]);
 
             AuditService::log(
-                accion: 'recovery.paid',
+                accion: $concept === 'domain_purchase' ? 'domain.purchased' : 'recovery.paid',
                 hotelId: $hotel->id,
                 datosNuevos: ['session_id' => $session->id, 'amount' => $session->amount_total ?? null],
             );
@@ -80,7 +84,7 @@ class StripeWebhookController extends Controller
                 'amount_cents_total' => (int) ($session->amount_total ?? 0),
                 'concept' => 'recovery',
                 'plan' => null,
-                'period_label' => 'Pago único · Recuperación de dominio',
+                'period_label' => 'Pago único · Compra de dominio',
                 'stripe_payment_intent_id' => $session->payment_intent ?? null,
             ]);
             return;

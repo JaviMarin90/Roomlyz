@@ -57,7 +57,7 @@ class BillingController extends Controller
 
     public function portal(Request $request)
     {
-        $hotel = $request->attributes->get('hotel');
+        $hotel = $request->attributes->get('hotel') ?? $request->user('hotel')->hotel;
 
         $session = $this->stripe->createBillingPortalSession(
             hotel: $hotel,
@@ -70,5 +70,46 @@ class BillingController extends Controller
         );
 
         return redirect()->away($session->url);
+    }
+
+    /**
+     * Cancela la suscripción al final del periodo de facturación actual.
+     * El hotel sigue disfrutando del plan hasta esa fecha.
+     */
+    public function cancel(Request $request)
+    {
+        $hotel = $request->attributes->get('hotel') ?? $request->user('hotel')->hotel;
+        $request->validate([
+            'confirmation' => ['required', 'in:CANCELAR'],
+        ], [
+            'confirmation.in' => 'Para confirmar, escribe CANCELAR en mayúsculas.',
+        ]);
+
+        $subscription = Subscription::query()
+            ->where('hotel_id', $hotel->id)
+            ->whereIn('estado', ['active', 'trialing', 'past_due'])
+            ->latest('current_period_start')
+            ->first();
+
+        if (! $subscription || ! $subscription->stripe_subscription_id) {
+            return back()->withErrors(['cancel' => 'No tienes una suscripción activa que cancelar.']);
+        }
+
+        try {
+            $this->stripe->cancelAtPeriodEnd($subscription->stripe_subscription_id);
+            $subscription->update(['canceled_at' => now()]);
+
+            AuditService::log('billing.subscription.cancel_requested', $hotel->id);
+
+            $msg = 'Tu suscripción se cancelará al final del periodo actual';
+            if ($subscription->current_period_end) {
+                $msg .= ' ('.$subscription->current_period_end->format('d/m/Y').')';
+            }
+            $msg .= '. Mientras tanto tu web sigue activa.';
+
+            return redirect()->route('hotel.billing.index')->with('flash_success', $msg);
+        } catch (\Throwable $e) {
+            return back()->withErrors(['cancel' => 'Error al cancelar: '.$e->getMessage()]);
+        }
     }
 }

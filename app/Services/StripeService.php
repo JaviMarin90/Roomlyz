@@ -158,4 +158,25 @@ class StripeService
     {
         return $this->client;
     }
+
+    /**
+     * Cancela una suscripción al final del periodo de facturación.
+     * El cliente conserva el servicio hasta esa fecha.
+     */
+    public function cancelAtPeriodEnd(string $subscriptionId): void
+    {
+        $this->client->subscriptions->update($subscriptionId, [
+            'cancel_at_period_end' => true,
+        ]);
+    }
+
+    /**
+     * Reactiva una suscripción que está pendiente de cancelarse.
+     */
+    public function reactivateSubscription(string $subscriptionId): void
+    {
+        $this->client->subscriptions->update($subscriptionId, [
+            'cancel_at_period_end' => false,
+        ]);
+    }
 }
