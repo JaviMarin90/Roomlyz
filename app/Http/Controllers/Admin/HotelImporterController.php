@@ -52,8 +52,10 @@ class HotelImporterController extends Controller
         @ini_set('memory_limit', '512M');
 
         $data = $request->validate([
-            'html' => ['required', 'string', 'min:200', 'max:2500000'],
+            'html' => ['required', 'string', 'min:200', 'max:8000000'],
             'source_url' => ['nullable', 'url', 'max:500'],
+        ], [
+            'html.max' => 'El HTML pesa más de 8 MB incluso después de limpiarlo. Sube solo la sección relevante del hotel, no la página entera.',
         ]);
 
         // Defensivo a tope: TODO va dentro de try/catch, incluido el render.
