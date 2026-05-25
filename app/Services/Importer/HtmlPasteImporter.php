@@ -112,7 +112,54 @@ class HtmlPasteImporter
             'error' => null,
         ];
 
+        // FALLBACK último recurso: si después de todo NO hay título o descripción,
+        // los sacamos del HTML visible. Así el usuario nunca ve la pantalla vacía.
+        if (empty($merged['title'])) {
+            $merged['title'] = $this->extractFallbackTitle($html, $visibleText);
+        }
+        if (empty($merged['description'])) {
+            $merged['description'] = $this->extractFallbackDescription($visibleText);
+        }
+        if (empty($merged['slug']) && ! empty($merged['title'])) {
+            $merged['slug'] = $this->slugify($merged['title']);
+        }
+
         return $merged;
+    }
+
+    /** Busca el primer <h1> y si no, los primeros 80 caracteres del texto visible. */
+    private function extractFallbackTitle(string $html, string $visibleText): ?string
+    {
+        if (preg_match('#<h1[^>]*>(.+?)</h1>#is', $html, $m)) {
+            $t = trim(strip_tags(html_entity_decode($m[1], ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+            if ($t !== '') return mb_substr($t, 0, 150);
+        }
+        if (preg_match('#<title[^>]*>(.+?)</title>#is', $html, $m)) {
+            $t = trim(html_entity_decode($m[1], ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+            // Separamos por ' | ', ' - ', ' · ' (Booking pone "Hotel X - Booking.com")
+            $t = preg_split('/\s[|\-·]\s/', $t)[0] ?? $t;
+            if ($t !== '') return mb_substr($t, 0, 150);
+        }
+        if ($visibleText !== '') {
+            return mb_substr(trim($visibleText), 0, 120);
+        }
+        return null;
+    }
+
+    /** Primer párrafo largo (>120 chars) del texto visible. */
+    private function extractFallbackDescription(string $visibleText): ?string
+    {
+        if ($visibleText === '') return null;
+        // Por líneas, busca la primera con más de 120 caracteres
+        $lines = preg_split('/\n+/', $visibleText) ?: [];
+        foreach ($lines as $line) {
+            $line = trim($line);
+            if (mb_strlen($line) >= 120) {
+                return mb_substr($line, 0, 800);
+            }
+        }
+        // Si no hay ninguna línea larga, devolvemos los primeros 500 chars
+        return mb_substr(trim($visibleText), 0, 500);
     }
 
     private function askOpenAi(string $visibleText, array $localHints): array

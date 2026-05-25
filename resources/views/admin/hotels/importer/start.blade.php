@@ -64,9 +64,16 @@
         // Limpia un HTML pesado en cliente: quita scripts, estilos, SVGs, comentarios,
         // links, noscript, iframes y atributos basura (data-*, style, srcset, class largo,
         // aria-*, on*). Mantiene el contenido visible y los meta/og que necesita el parser.
+        // CRÍTICO: preservamos los <script type="application/ld+json"> — ahí está el oro
+        // (JSON-LD de Booking/Airbnb con nombre del hotel, fotos, dirección, lat/lng…).
         function limpiarHtml(html) {
-            // Bloques enteros
-            html = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+            // Quitar scripts EXCEPTO los JSON-LD (Schema.org)
+            html = html.replace(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi, function (match, attrs, body) {
+                if (/type\s*=\s*["']application\/ld\+json["']/i.test(attrs)) {
+                    return match; // preservar
+                }
+                return '';
+            });
             html = html.replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '');
             html = html.replace(/<noscript\b[^>]*>[\s\S]*?<\/noscript>/gi, '');
             html = html.replace(/<iframe\b[^>]*>[\s\S]*?<\/iframe>/gi, '');
