@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Admin\AnalyticsController;
+use App\Http\Controllers\Admin\AnalyticsExportController;
 use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\Auth\LoginController;
 use App\Http\Controllers\Admin\Auth\TwoFactorController;
@@ -76,6 +77,7 @@ Route::domain('app.'.config('roomlyz.base_domain'))->group(function () {
         // Roomlyz Stats — dashboard global y por hotel
         Route::get('/estadisticas', [AnalyticsController::class, 'index'])->name('admin.analytics.index');
         Route::get('/estadisticas/hoteles/{hotel}', [AnalyticsController::class, 'showHotel'])->name('admin.analytics.hotel');
+        Route::get('/estadisticas/export', AnalyticsExportController::class)->name('admin.analytics.export');
 
         // Audit log
         Route::get('/auditoria', [AuditLogController::class, 'index'])->name('admin.audit.index');

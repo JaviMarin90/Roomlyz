@@ -20,3 +20,10 @@ Schedule::command('analytics:aggregate')
     ->withoutOverlapping()
     ->onOneServer()
     ->runInBackground();
+
+// Prune mensual de eventos crudos > 365 días (retención de 1 año).
+// Los daily_stats agregados se mantienen indefinidamente.
+Schedule::command('analytics:prune --days=365')
+    ->monthlyOn(1, '04:00')
+    ->withoutOverlapping()
+    ->onOneServer();

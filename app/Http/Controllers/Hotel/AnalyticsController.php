@@ -36,7 +36,7 @@ class AnalyticsController extends Controller
             ? round(($totals['booking_clicks'] / $totals['pageviews']) * 100, 2)
             : 0;
 
-        return view('hotel.analytics.index', [
+        $data = [
             'hotel' => $hotel,
             'range' => $range,
             'start' => $start,
@@ -51,6 +51,12 @@ class AnalyticsController extends Controller
             'topReferrers' => $this->reports->topReferrers($hotel->id, $start, $end, 8),
             'topPages' => $this->reports->topPages($hotel->id, $start, $end, 8),
             'devices' => $this->reports->devices($hotel->id, $start, $end),
-        ]);
+        ];
+
+        if ($request->header('X-Inline') === '1') {
+            return view('admin.analytics.partials.detail-body', $data);
+        }
+
+        return view('hotel.analytics.index', $data);
     }
 }

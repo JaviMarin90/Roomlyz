@@ -18,16 +18,10 @@
 @endsection
 
 @section('content')
-    @include('admin.analytics.partials.detail-body', [
-        'totals' => $totals,
-        'conversion' => $conversion,
-        'varPageviews' => $varPageviews,
-        'varUniques' => $varUniques,
-        'varBooking' => $varBooking,
-        'series' => $series,
-        'topCountries' => $topCountries,
-        'topReferrers' => $topReferrers,
-        'topPages' => $topPages,
-        'devices' => $devices,
-    ])
+    <div id="analytics-body" data-base-url="{{ route('admin.analytics.hotel', $hotel) }}">
+        @include('admin.analytics.partials.detail-body')
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+    @include('admin.analytics.partials.dashboard-js')
 @endsection

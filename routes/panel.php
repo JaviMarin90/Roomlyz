@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Hotel\AnalyticsController;
+use App\Http\Controllers\Hotel\AnalyticsExportController;
 use App\Http\Controllers\Hotel\Auth\LoginController;
 use App\Http\Controllers\Hotel\BillingController;
 use App\Http\Controllers\Hotel\DashboardController;
@@ -56,5 +57,6 @@ Route::domain('panel.'.config('roomlyz.base_domain'))->group(function () {
 
         // Roomlyz Stats — dashboard del propio hotel
         Route::get('/estadisticas', [AnalyticsController::class, 'index'])->name('hotel.analytics.index');
+        Route::get('/estadisticas/export', AnalyticsExportController::class)->name('hotel.analytics.export');
     });
 });

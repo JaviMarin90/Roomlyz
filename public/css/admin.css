@@ -1402,6 +1402,15 @@ strong { font-weight: 700; }
   margin-bottom: 1rem;
   color: var(--ink);
 }
+.analytics-block__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+  gap: 1rem;
+}
+.analytics-block__header .analytics-block__title { margin-bottom: 0; }
+#analytics-body { transition: opacity 180ms ease; }
 
 .analytics-grid {
   display: grid;

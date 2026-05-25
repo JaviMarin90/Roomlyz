@@ -1,3 +1,50 @@
+# Roomlyz · Deploy iteración del 25/05/2026 (parte 4 — Analytics: UX, export, retención)
+
+## Cambios de ESTA iteración (parte 4)
+
+- ✅ **Selector de rango sin recargar página**: clic en 7/30/90/365 días → fetch AJAX del partial + `pushState` para mantener URL. Mucho más fluido. Botón "atrás" del navegador hace reload normal como fallback.
+- ✅ **Gráfico de evolución diaria agregado de TODOS los hoteles** en el admin (además del de roomlyz.com). Ya puedes ver de un vistazo si hoy vas mejor o peor que ayer en la red entera.
+- ✅ **Exportar a CSV** con un botón en:
+  - Ranking de hoteles (admin index)
+  - Drill-down de cada hotel (admin)
+  - Dashboard del cliente del hotel
+  - CSV streaming (no carga en memoria), UTF-8 con BOM (Excel lo abre con acentos OK), separador `;` (Excel español).
+- ✅ **Retención 365 días**: comando `analytics:prune --days=365` programado el día 1 de cada mes a las 04:00. Solo borra eventos crudos > 1 año, los daily_stats agregados se mantienen indefinidamente.
+- ✅ **Auto-update GeoLite2**: documentado el setup de `geoipupdate` oficial con cron semanal (martes y viernes a las 04:00). Mantiene el archivo `.mmdb` siempre fresco — sin esto, en unos meses verías visitas en países equivocados.
+
+### Pasos de deploy
+
+```bash
+# Local
+git add . ; git commit -m "feat: analytics UX (rango AJAX, gráfico agregado, export CSV, retención 365d, auto-update GeoLite2)"
+git push origin main
+
+# Servidor
+cd /var/www/roomlyz
+git pull origin main
+php artisan optimize:clear && php artisan optimize
+```
+
+No hay migraciones nuevas, no hay nuevas dependencias composer. Funciona en cuanto haces pull.
+
+### Auto-update GeoLite2 (recomendado, una sola vez)
+
+Sigue `bin/geoipupdate-setup.md` — es ~5 minutos:
+
+1. Crear cuenta gratis en maxmind.com + generar license key
+2. `sudo apt-get install geoipupdate`
+3. Crear `/etc/GeoIP.conf` con tus credenciales
+4. `sudo geoipupdate -v` (primera descarga)
+5. Cron de root: `0 4 * * 2,5 /usr/bin/geoipupdate`
+
+### Lo que verás cuando entres
+
+- En `app.roomlyz.com/estadisticas` ahora aparece el **gráfico "Visión global · todos los hoteles"** con 3 líneas (visitas / únicos / clics) y comparativa día a día.
+- Cambiar entre 7/30/90/365 días **NO recarga la página** — solo se intercambia el bloque de contenido.
+- En el ranking hay un botón **⬇ Exportar CSV** que te baja el archivo listo para Excel.
+
+---
+
 # Roomlyz · Deploy iteración del 24/05/2026 (parte 3 — Analytics propio)
 
 ## Cambios de ESTA iteración (parte 3)

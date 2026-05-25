@@ -98,6 +98,37 @@ class AnalyticsReportService
         return $out;
     }
 
+    /** Serie temporal agregada de TODOS los hoteles (excluyendo marketing). */
+    public function timeSeriesAllHotels(Carbon $start, Carbon $end): array
+    {
+        $rows = DB::table('analytics_events')
+            ->selectRaw('
+                DATE(created_at) as day,
+                SUM(CASE WHEN event_type = "pageview" THEN 1 ELSE 0 END) as pageviews,
+                COUNT(DISTINCT CASE WHEN event_type = "pageview" THEN visitor_hash END) as uniques,
+                SUM(CASE WHEN event_type = "booking_click" THEN 1 ELSE 0 END) as booking_clicks
+            ')
+            ->whereBetween('created_at', [$start->startOfDay(), $end->endOfDay()])
+            ->whereNotNull('hotel_id')
+            ->groupBy('day')
+            ->orderBy('day')
+            ->get()
+            ->keyBy('day');
+
+        $out = [];
+        for ($d = $start->copy(); $d->lte($end); $d->addDay()) {
+            $key = $d->toDateString();
+            $row = $rows->get($key);
+            $out[] = [
+                'date' => $key,
+                'pageviews' => (int) ($row->pageviews ?? 0),
+                'uniques' => (int) ($row->uniques ?? 0),
+                'booking_clicks' => (int) ($row->booking_clicks ?? 0),
+            ];
+        }
+        return $out;
+    }
+
     /** Top países por visitas. */
     public function topCountries(?int $hotelId, Carbon $start, Carbon $end, int $limit = 10): array
     {

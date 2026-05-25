@@ -30,7 +30,7 @@ class AnalyticsController extends Controller
         // Totales de la web de marketing roomlyz.com
         $totalsMarketing = $this->reports->totals(null, $start, $end);
 
-        return view('admin.analytics.index', [
+        $data = [
             'range' => $range,
             'start' => $start,
             'end' => $end,
@@ -39,10 +39,18 @@ class AnalyticsController extends Controller
             'varUniques' => $this->reports->variation($totalsHotels['uniques'], $totalsHotelsPrev['uniques']),
             'varBooking' => $this->reports->variation($totalsHotels['booking_clicks'], $totalsHotelsPrev['booking_clicks']),
             'totalsMarketing' => $totalsMarketing,
-            'series' => $this->reports->timeSeries(null, $start, $end), // Para roomlyz.com
+            'seriesMarketing' => $this->reports->timeSeries(null, $start, $end),
+            'seriesHotels' => $this->reports->timeSeriesAllHotels($start, $end),
             'ranking' => $this->reports->hotelsRanking($start, $end, 20),
-            'topCountries' => $this->reports->topCountries(null, $start, $end, 10), // Global de roomlyz.com
-        ]);
+            'topCountries' => $this->reports->topCountries(null, $start, $end, 10),
+        ];
+
+        // Si la petición pide partial (AJAX desde el range selector), devolvemos solo el body
+        if ($this->isInlineRequest($request)) {
+            return view('admin.analytics.partials.index-body', $data);
+        }
+
+        return view('admin.analytics.index', $data);
     }
 
     /**
@@ -60,7 +68,7 @@ class AnalyticsController extends Controller
         $bc = $totals['booking_clicks'];
         $conversion = $pv > 0 ? round(($bc / $pv) * 100, 2) : 0;
 
-        return view('admin.analytics.hotel', [
+        $data = [
             'hotel' => $hotel,
             'range' => $range,
             'start' => $start,
@@ -75,7 +83,18 @@ class AnalyticsController extends Controller
             'topReferrers' => $this->reports->topReferrers($hotel->id, $start, $end, 10),
             'topPages' => $this->reports->topPages($hotel->id, $start, $end, 10),
             'devices' => $this->reports->devices($hotel->id, $start, $end),
-        ]);
+        ];
+
+        if ($this->isInlineRequest($request)) {
+            return view('admin.analytics.partials.detail-body', $data);
+        }
+
+        return view('admin.analytics.hotel', $data);
+    }
+
+    private function isInlineRequest(Request $request): bool
+    {
+        return $request->header('X-Inline') === '1';
     }
 
     /**

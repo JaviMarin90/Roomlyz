@@ -56,7 +56,13 @@
 
 @if(! empty(array_filter(array_column($series, 'pageviews'))))
     <section class="analytics-block">
-        <h2 class="analytics-block__title">Evolución diaria</h2>
+        <div class="analytics-block__header">
+            <h2 class="analytics-block__title">Evolución diaria</h2>
+            @if(isset($hotel))
+                <a href="{{ route('admin.analytics.export', ['scope' => 'hotel', 'hotel' => $hotel->id, 'range' => $range]) }}"
+                   class="btn btn--secondary" style="padding:0.45rem 0.85rem;font-size:0.8rem">⬇ Exportar CSV</a>
+            @endif
+        </div>
         <div class="chart-wrap">
             <canvas id="chartDetail" height="80"></canvas>
         </div>
@@ -131,32 +137,10 @@
     @endif
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" crossorigin="anonymous"></script>
-<script @nonce>
-(function () {
-    var labels = @json(array_column($series, 'date'));
-    var pageviews = @json(array_column($series, 'pageviews'));
-    var uniques = @json(array_column($series, 'uniques'));
-    var bookingClicks = @json(array_column($series, 'booking_clicks'));
-
-    var ctx = document.getElementById('chartDetail');
-    if (!ctx) return;
-    new Chart(ctx, {
-        type: 'line',
-        data: {
-            labels: labels,
-            datasets: [
-                { label: 'Visitas',     data: pageviews,     borderColor: '#0e3a5f', backgroundColor: 'rgba(14,58,95,0.10)', fill: true, tension: 0.3 },
-                { label: 'Únicos',      data: uniques,       borderColor: '#c9a84c', backgroundColor: 'rgba(201,168,76,0.10)', fill: true, tension: 0.3 },
-                { label: 'Clics Booking', data: bookingClicks, borderColor: '#2d6a3f', backgroundColor: 'rgba(45,106,63,0.10)', fill: false, tension: 0.3 },
-            ]
-        },
-        options: {
-            responsive: true,
-            interaction: { mode: 'index', intersect: false },
-            plugins: { legend: { position: 'bottom' } },
-            scales: { y: { beginAtZero: true } }
-        }
-    });
-})();
-</script>
+{{-- Datos para el chart (lo renderiza dashboard-js.blade.php) --}}
+<script type="application/json" id="chart-data-detail">@json([
+    'labels' => array_column($series, 'date'),
+    'pageviews' => array_column($series, 'pageviews'),
+    'uniques' => array_column($series, 'uniques'),
+    'bookingClicks' => array_column($series, 'booking_clicks'),
+])</script>
