@@ -132,14 +132,18 @@
 @endif
 
 {{-- Datos para los charts (renderizamos via JS al final) --}}
-<script type="application/json" id="chart-data-hotels">@json([
-    'labels' => array_column($seriesHotels, 'date'),
-    'pageviews' => array_column($seriesHotels, 'pageviews'),
-    'uniques' => array_column($seriesHotels, 'uniques'),
-    'bookingClicks' => array_column($seriesHotels, 'booking_clicks'),
-])</script>
-<script type="application/json" id="chart-data-marketing">@json([
-    'labels' => array_column($seriesMarketing, 'date'),
-    'pageviews' => array_column($seriesMarketing, 'pageviews'),
-    'uniques' => array_column($seriesMarketing, 'uniques'),
-])</script>
+@php
+    $chartHotels = [
+        'labels' => array_column($seriesHotels, 'date'),
+        'pageviews' => array_column($seriesHotels, 'pageviews'),
+        'uniques' => array_column($seriesHotels, 'uniques'),
+        'bookingClicks' => array_column($seriesHotels, 'booking_clicks'),
+    ];
+    $chartMarketing = [
+        'labels' => array_column($seriesMarketing, 'date'),
+        'pageviews' => array_column($seriesMarketing, 'pageviews'),
+        'uniques' => array_column($seriesMarketing, 'uniques'),
+    ];
+@endphp
+<script type="application/json" id="chart-data-hotels">{!! json_encode($chartHotels) !!}</script>
+<script type="application/json" id="chart-data-marketing">{!! json_encode($chartMarketing) !!}</script>

@@ -138,9 +138,12 @@
 </div>
 
 {{-- Datos para el chart (lo renderiza dashboard-js.blade.php) --}}
-<script type="application/json" id="chart-data-detail">@json([
-    'labels' => array_column($series, 'date'),
-    'pageviews' => array_column($series, 'pageviews'),
-    'uniques' => array_column($series, 'uniques'),
-    'bookingClicks' => array_column($series, 'booking_clicks'),
-])</script>
+@php
+    $chartDetail = [
+        'labels' => array_column($series, 'date'),
+        'pageviews' => array_column($series, 'pageviews'),
+        'uniques' => array_column($series, 'uniques'),
+        'bookingClicks' => array_column($series, 'booking_clicks'),
+    ];
+@endphp
+<script type="application/json" id="chart-data-detail">{!! json_encode($chartDetail) !!}</script>
