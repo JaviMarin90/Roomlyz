@@ -43,24 +43,42 @@ class HotelImporterService
             return $this->emptyResult($url, 'fetch_failed');
         }
 
-        $parser = new HtmlMetaParser($html, $url);
+        // Booking puede devolver HTML de 5+ MB. Limitamos para no reventar el regex.
+        if (strlen($html) > 1_500_000) {
+            $html = mb_substr($html, 0, 1_500_000);
+        }
 
-        return [
-            'url' => $url,
-            'source' => $this->detectSource($url),
-            'title' => $parser->title(),
-            'description' => $parser->description(),
-            'images' => $parser->images(),
-            'address' => $parser->address(),
-            'city' => $parser->city(),
-            'country' => $parser->country(),
-            'latitude' => $parser->latitude(),
-            'longitude' => $parser->longitude(),
-            'rating' => $parser->rating(),
-            'reviews_count' => $parser->reviewCount(),
-            'property_type' => $parser->propertyType(),
-            'raw_html_excerpt' => mb_substr(strip_tags($html), 0, 2000),
-        ];
+        // Subir límite de backtrack PCRE (HTML caótico de sitios grandes)
+        $oldBacktrack = ini_get('pcre.backtrack_limit');
+        $oldRecursion = ini_get('pcre.recursion_limit');
+        ini_set('pcre.backtrack_limit', '5000000');
+        ini_set('pcre.recursion_limit', '5000000');
+
+        try {
+            $parser = new HtmlMetaParser($html, $url);
+
+            $result = [
+                'url' => $url,
+                'source' => $this->detectSource($url),
+                'title' => $parser->title(),
+                'description' => $parser->description(),
+                'images' => $parser->images(),
+                'address' => $parser->address(),
+                'city' => $parser->city(),
+                'country' => $parser->country(),
+                'latitude' => $parser->latitude(),
+                'longitude' => $parser->longitude(),
+                'rating' => $parser->rating(),
+                'reviews_count' => $parser->reviewCount(),
+                'property_type' => $parser->propertyType(),
+                'raw_html_excerpt' => mb_substr(strip_tags(mb_substr($html, 0, 80_000)), 0, 2000),
+            ];
+        } finally {
+            ini_set('pcre.backtrack_limit', $oldBacktrack);
+            ini_set('pcre.recursion_limit', $oldRecursion);
+        }
+
+        return $result;
     }
 
     private function fetchHtml(string $url): ?string

@@ -39,7 +39,7 @@ class HtmlMetaParser
                         foreach ($decoded['@graph'] as $node) {
                             $this->jsonLd[] = $node;
                         }
-                    } elseif (array_is_list($decoded)) {
+                    } elseif ($this->isList($decoded)) {
                         foreach ($decoded as $node) {
                             if (is_array($node)) $this->jsonLd[] = $node;
                         }
@@ -259,6 +259,19 @@ class HtmlMetaParser
             return trim(html_entity_decode($m[1], ENT_QUOTES | ENT_HTML5, 'UTF-8'));
         }
         return null;
+    }
+
+    /** array_is_list polyfill (PHP < 8.1 compat). */
+    private function isList(array $arr): bool
+    {
+        if (function_exists('array_is_list')) {
+            return array_is_list($arr);
+        }
+        $i = 0;
+        foreach ($arr as $k => $_) {
+            if ($k !== $i++) return false;
+        }
+        return true;
     }
 
     private function parseAttrs(string $attrs): array

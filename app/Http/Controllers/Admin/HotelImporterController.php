@@ -45,11 +45,29 @@ class HotelImporterController extends Controller
             'url' => ['required', 'url', 'max:500'],
         ]);
 
-        $imported = $this->importer->importFromUrl($data['url']);
+        // Defensivo: NUNCA debe devolver 500. Si el parser explota,
+        // mostramos campos vacíos para que rellene a mano.
+        try {
+            $imported = $this->importer->importFromUrl($data['url']);
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('Importer crashed', [
+                'url' => $data['url'],
+                'err' => $e->getMessage(),
+            ]);
+            $imported = [
+                'url' => $data['url'],
+                'source' => 'other',
+                'title' => null, 'description' => null, 'images' => [],
+                'address' => null, 'city' => null, 'country' => null,
+                'latitude' => null, 'longitude' => null,
+                'rating' => null, 'reviews_count' => null,
+                'property_type' => null, 'raw_html_excerpt' => null,
+                'error' => 'parse_error: '.mb_substr($e->getMessage(), 0, 200),
+            ];
+        }
 
-        // Si el fetch falló, mostramos un mensaje pero seguimos al wizard
-        // con campos vacíos para que el admin los rellene a mano.
-        Session::put('importer.preview', $imported);
+        // Solo guardamos la URL en sesión, no el payload entero (puede ser grande)
+        Session::put('importer.preview.url', $imported['url']);
 
         return view('admin.hotels.importer.preview', [
             'data' => $imported,
