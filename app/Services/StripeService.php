@@ -63,6 +63,12 @@ class StripeService
 
     /**
      * Crea una sesión de Checkout para suscribir al hotel a un plan.
+     *
+     * Activa Stripe Tax (calcula el IVA según país y tipo de cliente):
+     *  - Particulares ES: 21%
+     *  - Empresas UE con VAT VIES válido: 0% (inversión sujeto pasivo)
+     *  - Fuera UE: 0%
+     * Y pide opcionalmente el NIF/CIF (tax_id_collection).
      */
     public function createCheckoutSession(Hotel $hotel, string $plan, string $successUrl, string $cancelUrl): CheckoutSession
     {
@@ -84,6 +90,16 @@ class StripeService
             'cancel_url' => $cancelUrl,
             'allow_promotion_codes' => true,
             'billing_address_collection' => 'required',
+            // Stripe Tax: calcula IVA automáticamente
+            'automatic_tax' => ['enabled' => true],
+            // Recoge NIF/CIF del cliente (obligatorio guardarlo asociado al customer)
+            'tax_id_collection' => ['enabled' => true],
+            // Si reusamos un customer existente, hay que decirle a Stripe que puede
+            // actualizar su address/name con lo que rellene el cliente en el checkout.
+            'customer_update' => [
+                'address' => 'auto',
+                'name' => 'auto',
+            ],
             'metadata' => [
                 'hotel_id' => (string) $hotel->id,
                 'plan' => $plan,
@@ -120,6 +136,12 @@ class StripeService
             'success_url' => $successUrl,
             'cancel_url' => $cancelUrl,
             'billing_address_collection' => 'required',
+            'automatic_tax' => ['enabled' => true],
+            'tax_id_collection' => ['enabled' => true],
+            'customer_update' => [
+                'address' => 'auto',
+                'name' => 'auto',
+            ],
             'metadata' => [
                 'hotel_id' => (string) $hotel->id,
                 'concept' => 'recovery',

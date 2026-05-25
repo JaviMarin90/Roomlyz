@@ -55,9 +55,12 @@
             <div class="panel__head">
                 <h2>Aún no tienes plan contratado</h2>
             </div>
-            <p class="field__hint" style="margin-bottom:1.5rem">
+            <p class="field__hint" style="margin-bottom:1rem">
                 Estás en demo. Cuando estés listo, elige un plan para activar tu web definitiva.
             </p>
+            <div class="flash" style="background:#eaf3fb;border:1px solid #b8d6ec;color:#0a4b7c;padding:0.75rem 1rem;border-radius:6px;margin-bottom:1.5rem;font-size:0.9rem">
+                <strong>Importante:</strong> en el checkout Stripe te pedirá tu dirección y tu <strong>NIF o CIF</strong>. Lo necesitamos para emitirte la factura. Si eres autónomo introduce tu DNI; si eres empresa, el CIF.
+            </div>
 
             <div class="form-grid">
                 @foreach(['basic', 'premium'] as $plan)

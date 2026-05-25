@@ -7,13 +7,19 @@
     <div class="topbar__row">
         <div>
             <a href="{{ route('admin.hotels.index') }}" class="topbar__back">← {{ __('admin.nav_hotels') }}</a>
-            <h1>{{ __('admin.hotel_edit_h1', ['name' => $hotel->nombre]) }}</h1>
-            <p class="topbar__sub">{{ __('admin.hotel_edit_sub') }}</p>
+            <h1>{{ $hotel->nombre }}</h1>
+            <p class="topbar__sub">
+                {{ ucfirst($hotel->property_type ?? 'hotel') }} ·
+                <a href="https://{{ $hotel->dominio_custom ?: $hotel->dominio_demo }}" target="_blank" rel="noopener">
+                    {{ $hotel->dominio_custom ?: $hotel->dominio_demo }}
+                </a>
+                · <span class="badge badge--{{ $hotel->estado }}">{{ __('admin.hotel_status_'.$hotel->estado) }}</span>
+            </p>
         </div>
         <div class="topbar__actions" style="display:flex;gap:0.5rem;flex-wrap:wrap">
-            <a href="{{ route('admin.hotels.editor.show', $hotel) }}" class="btn btn--primary">✨ Editor contenidos</a>
-            <a href="{{ route('admin.hotels.rooms.index', $hotel) }}" class="btn btn--secondary">Habitaciones</a>
-            <a href="{{ route('admin.hotels.amenities.edit', $hotel) }}" class="btn btn--secondary">Amenities</a>
+            <a href="https://{{ $hotel->dominio_custom ?: $hotel->dominio_demo }}" target="_blank" rel="noopener" class="btn btn--ghost">
+                Ver web →
+            </a>
         </div>
     </div>
 @endsection
@@ -23,7 +29,7 @@
         <div class="flash flash--success">{{ session('flash_success') }}</div>
     @endif
 
-    {{-- Tarjeta: Acceso del propietario --}}
+    {{-- ── Tarjeta: Acceso del propietario ── --}}
     @php
         $owner = \App\Models\User::where('hotel_id', $hotel->id)->where('rol', 'hotel_owner')->first();
         $flashCred = session('flash_credentials');
@@ -31,7 +37,7 @@
     <div class="owner-card">
         <div class="owner-card__head">
             <h2>🔑 Acceso del propietario</h2>
-            <span class="owner-card__sub">El propietario del hotel usa estas credenciales en <strong>panel.roomlyz.com</strong></span>
+            <span class="owner-card__sub">El propietario usa estas credenciales en <strong>panel.roomlyz.com</strong></span>
         </div>
 
         @if($flashCred)
@@ -95,6 +101,72 @@
         @endif
     </div>
 
+    {{-- ── Hub visual: mismas opciones que el panel del propietario ── --}}
+    <h2 style="margin:2rem 0 1rem">Edición del contenido</h2>
+    <div class="hub-grid">
+        <a href="{{ route('admin.hotels.editor.show', $hotel) }}" class="hub-card">
+            <div class="hub-card__icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                    <path d="M4 4h16v16H4z"/><path d="M4 9h16M9 4v16"/>
+                </svg>
+            </div>
+            <h3>Textos y portada</h3>
+            <p>Título, descripción, datos básicos y traducciones de la web pública.</p>
+        </a>
+
+        <a href="{{ route('admin.hotels.rooms.index', $hotel) }}" class="hub-card">
+            <div class="hub-card__icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                    <path d="M3 18V8h10a4 4 0 0 1 4 4v6"/><path d="M3 14h18"/>
+                </svg>
+            </div>
+            <h3>Habitaciones</h3>
+            <p>Habitaciones, capacidades, camas, baños y descripción.</p>
+        </a>
+
+        <a href="{{ route('admin.hotels.amenities.edit', $hotel) }}" class="hub-card">
+            <div class="hub-card__icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                    <path d="M20 6L9 17l-5-5"/>
+                </svg>
+            </div>
+            <h3>Servicios</h3>
+            <p>Amenities: WiFi, piscina, parking, aire acondicionado…</p>
+        </a>
+
+        <a href="{{ route('admin.hotels.contents.index', $hotel) }}" class="hub-card">
+            <div class="hub-card__icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                    <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/>
+                </svg>
+            </div>
+            <h3>Galería e idiomas</h3>
+            <p>Gestiona las fotos y las versiones por idioma del contenido.</p>
+        </a>
+
+        <a href="{{ route('admin.analytics.hotel', $hotel) }}" class="hub-card">
+            <div class="hub-card__icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                    <path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-5"/>
+                </svg>
+            </div>
+            <h3>Estadísticas</h3>
+            <p>Visitas, países, conversión y reservas de este hotel.</p>
+        </a>
+
+        <a href="#datos-tecnicos" class="hub-card">
+            <div class="hub-card__icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                    <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                </svg>
+            </div>
+            <h3>Datos técnicos</h3>
+            <p>Plan, dominio, slug, idiomas, estado, capacidad, geolocalización…</p>
+        </a>
+    </div>
+
+    {{-- ── Datos técnicos (form clásico, abajo) ── --}}
+    <h2 id="datos-tecnicos" style="margin:2.5rem 0 1rem;scroll-margin-top:1rem">Datos técnicos</h2>
     <form method="POST" action="{{ route('admin.hotels.update', $hotel) }}" class="form" novalidate>
         @csrf
         @method('PUT')
@@ -111,7 +183,7 @@
         </div>
     </form>
 
-    {{-- Publicación --}}
+    {{-- ── Publicación ── --}}
     @php
         $publishDomain = $hotel->dominio_custom ?: $hotel->dominio_demo;
     @endphp
@@ -139,9 +211,7 @@
             <div class="publish-zone__checks">
                 <strong>{{ __('admin.publish_preconditions') }}</strong>
                 <ol>
-                    <li>{{ __('admin.publish_pre_1', [
-                        'domain' => $publishDomain,
-                    ]) }}</li>
+                    <li>{{ __('admin.publish_pre_1', ['domain' => $publishDomain]) }}</li>
                     <li>{{ __('admin.publish_pre_2') }}</li>
                     <li>{{ __('admin.publish_pre_3') }}</li>
                 </ol>
@@ -165,7 +235,7 @@
         @endif
     </div>
 
-    {{-- Zona peligrosa --}}
+    {{-- ── Zona peligrosa ── --}}
     <div class="danger-zone">
         <div class="danger-zone__head">
             <h2>{{ __('admin.hotel_section_danger') }}</h2>
