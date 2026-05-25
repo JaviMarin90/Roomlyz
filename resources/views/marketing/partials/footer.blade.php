@@ -20,8 +20,9 @@
             </div>
             <div class="footer__col">
                 <h4>{{ __('marketing.footer_legal') }}</h4>
-                <a href="{{ LocalizedUrl::to('privacy', $currentLocale) }}">{{ __('roomlyz.privacy_policy') }}</a>
-                <a href="{{ LocalizedUrl::to('terms', $currentLocale) }}">{{ __('roomlyz.terms') }}</a>
+                <a href="{{ LocalizedUrl::to('privacy', $currentLocale) }}">{{ __('marketing.footer_privacy') }}</a>
+                <a href="{{ LocalizedUrl::to('terms', $currentLocale) }}">{{ __('marketing.footer_terms') }}</a>
+                <a href="{{ LocalizedUrl::to('cookies', $currentLocale) }}">{{ __('marketing.footer_cookies') }}</a>
             </div>
         </div>
         <div class="footer__bottom">

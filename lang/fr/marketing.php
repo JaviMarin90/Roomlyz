@@ -84,5 +84,38 @@ return [
     'footer_product' => 'Produit',
     'footer_company' => 'Entreprise',
     'footer_legal' => 'Légal',
+    'footer_terms' => 'Conditions générales',
+    'footer_privacy' => 'Politique de confidentialité',
+    'footer_cookies' => 'Politique cookies',
+
+    'hero_demo_label' => 'Démo en direct',
+    'trust_label_1' => 'Hôtels actifs',
+    'trust_label_2' => 'Langues incluses',
+    'trust_value_2' => '7',
+    'trust_label_3' => 'Délai de livraison',
+    'trust_value_3' => '24h',
+    'trust_label_4' => 'Frais d\'installation',
+    'trust_value_4' => '0€',
+
+    'whatsapp_banner_title' => 'Écris-nous sur WhatsApp dans ta langue',
+    'whatsapp_banner_text' => 'Nous parlons espagnol, anglais, italien, français, allemand, néerlandais et portugais. Écris-nous dans la langue que tu préfères — nous répondons dans la même langue en moins de 24 heures ouvrées.',
+    'whatsapp_banner_cta' => 'Ouvrir WhatsApp',
+
+    'paths_a_cta' => 'Voir démo plan Basic',
+    'paths_b_cta' => 'Voir démo plan Premium',
+    'pricing_sub' => 'Tu payes uniquement les mois où ton site est actif. Sans engagement, sans clauses cachées. Tu annules quand tu veux depuis ton panneau.',
+
+    'cookies_title' => 'Ta vie privée compte',
+    'cookies_intro' => 'Nous utilisons des cookies indispensables au fonctionnement du site et, uniquement si tu l\'acceptes, des cookies pour comprendre quelles pages les gens visitent et améliorer notre offre. Nous ne vendons pas tes données, pas de pub de tiers, pas de partage avec les réseaux sociaux.',
+    'cookies_essential_title' => 'Cookies essentiels',
+    'cookies_essential_text' => 'Session, langue choisie, préférences de base. Sans eux, le site ne fonctionne pas.',
+    'cookies_analytics_title' => 'Cookies analytiques (anonymes)',
+    'cookies_analytics_text' => 'Notre propre Roomlyz Analytics : pages vues, pays, appareil. Pas de Google Analytics, pas de tracking inter-sites, pas de profilage. Empreinte anonyme qui change tous les 30 jours.',
+    'cookies_required' => 'Toujours actifs',
+    'cookies_footer_text' => 'Tu peux changer ta décision à tout moment depuis le pied de page. Détails complets dans notre',
+    'cookies_policy_link' => 'politique de cookies',
+    'cookies_accept_all' => 'Tout accepter',
+    'cookies_reject_all' => 'Essentiels uniquement',
+    'cookies_save_choice' => 'Enregistrer la sélection',
 
 ];

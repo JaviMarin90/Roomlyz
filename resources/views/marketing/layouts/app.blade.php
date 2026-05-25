@@ -122,6 +122,8 @@
 
     @include('marketing.partials.footer')
 
+    @include('marketing.partials.cookie-banner')
+
     <script @nonce>
         // Lang switch toggle
         document.addEventListener('click', (e) => {

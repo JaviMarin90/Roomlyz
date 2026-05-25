@@ -84,5 +84,38 @@ return [
     'footer_product' => 'Produkt',
     'footer_company' => 'Unternehmen',
     'footer_legal' => 'Rechtliches',
+    'footer_terms' => 'AGB',
+    'footer_privacy' => 'Datenschutzerklärung',
+    'footer_cookies' => 'Cookie-Richtlinie',
+
+    'hero_demo_label' => 'Live-Demo',
+    'trust_label_1' => 'Aktive Hotels',
+    'trust_label_2' => 'Enthaltene Sprachen',
+    'trust_value_2' => '7',
+    'trust_label_3' => 'Lieferzeit',
+    'trust_value_3' => '24h',
+    'trust_label_4' => 'Einrichtungsgebühr',
+    'trust_value_4' => '0€',
+
+    'whatsapp_banner_title' => 'Schreib uns auf WhatsApp in deiner Sprache',
+    'whatsapp_banner_text' => 'Wir sprechen Spanisch, Englisch, Italienisch, Französisch, Deutsch, Niederländisch und Portugiesisch. Schreib in deiner bevorzugten Sprache — wir antworten in derselben in weniger als 24 Werkstunden.',
+    'whatsapp_banner_cta' => 'WhatsApp öffnen',
+
+    'paths_a_cta' => 'Basic-Demo ansehen',
+    'paths_b_cta' => 'Premium-Demo ansehen',
+    'pricing_sub' => 'Du zahlst nur die Monate, in denen deine Website aktiv ist. Keine Bindung, kein Kleingedrucktes. Jederzeit aus dem Panel kündbar.',
+
+    'cookies_title' => 'Deine Privatsphäre zählt',
+    'cookies_intro' => 'Wir verwenden essentielle Cookies, damit die Website funktioniert, und – nur mit deiner Zustimmung – auch um zu verstehen, welche Seiten besucht werden, damit wir unser Angebot verbessern können. Wir verkaufen deine Daten nicht, keine Drittanbieter-Werbung, kein Social-Media-Tracking.',
+    'cookies_essential_title' => 'Essentielle Cookies',
+    'cookies_essential_text' => 'Sitzung, gewählte Sprache, Grundeinstellungen. Ohne sie funktioniert die Website nicht.',
+    'cookies_analytics_title' => 'Analytik-Cookies (anonym)',
+    'cookies_analytics_text' => 'Eigene Roomlyz Analytics: Seitenaufrufe, Länder, Gerät. Kein Google Analytics, kein Cross-Site-Tracking, kein Profiling. Anonymer Fingerabdruck, der alle 30 Tage rotiert.',
+    'cookies_required' => 'Immer aktiv',
+    'cookies_footer_text' => 'Du kannst deine Entscheidung jederzeit im Footer ändern. Volle Details in unserer',
+    'cookies_policy_link' => 'Cookie-Richtlinie',
+    'cookies_accept_all' => 'Alle akzeptieren',
+    'cookies_reject_all' => 'Nur essentielle',
+    'cookies_save_choice' => 'Auswahl speichern',
 
 ];

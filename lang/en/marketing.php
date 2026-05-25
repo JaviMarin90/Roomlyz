@@ -84,5 +84,38 @@ return [
     'footer_product' => 'Product',
     'footer_company' => 'Company',
     'footer_legal' => 'Legal',
+    'footer_terms' => 'Terms and conditions',
+    'footer_privacy' => 'Privacy policy',
+    'footer_cookies' => 'Cookie policy',
+
+    'hero_demo_label' => 'Live demo',
+    'trust_label_1' => 'Active hotels',
+    'trust_label_2' => 'Languages included',
+    'trust_value_2' => '7',
+    'trust_label_3' => 'Delivery time',
+    'trust_value_3' => '24h',
+    'trust_label_4' => 'Setup fee',
+    'trust_value_4' => '€0',
+
+    'whatsapp_banner_title' => 'Message us on WhatsApp in your language',
+    'whatsapp_banner_text' => 'We speak Spanish, English, Italian, French, German, Dutch and Portuguese. Write to us in whichever you prefer — we reply in the same language within 24 business hours.',
+    'whatsapp_banner_cta' => 'Open WhatsApp',
+
+    'paths_a_cta' => 'View Basic plan demo',
+    'paths_b_cta' => 'View Premium plan demo',
+    'pricing_sub' => 'Pay only for the months your website is active. No lock-in, no fine print. Cancel anytime from your panel.',
+
+    'cookies_title' => 'Your privacy matters',
+    'cookies_intro' => 'We use essential cookies for the site to work and, only if you agree, also to understand which pages people visit so we can improve. We do not sell your data, no third-party ads, no social media sharing.',
+    'cookies_essential_title' => 'Essential cookies',
+    'cookies_essential_text' => 'Session, chosen language, basic preferences. Without these the site cannot function.',
+    'cookies_analytics_title' => 'Analytics cookies (anonymous)',
+    'cookies_analytics_text' => 'Our own Roomlyz Analytics: page views, countries, device. No Google Analytics, no cross-site tracking, no profiling. You are identified by an anonymous fingerprint that rotates every 30 days.',
+    'cookies_required' => 'Always on',
+    'cookies_footer_text' => 'You can change your decision anytime from the footer. Full details in our',
+    'cookies_policy_link' => 'cookie policy',
+    'cookies_accept_all' => 'Accept all',
+    'cookies_reject_all' => 'Essential only',
+    'cookies_save_choice' => 'Save selection',
 
 ];

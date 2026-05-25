@@ -52,6 +52,11 @@ class PageController extends Controller
         return $this->render($request, 'marketing.terms', 'terms');
     }
 
+    public function cookies(Request $request)
+    {
+        return $this->render($request, 'marketing.cookies', 'cookies');
+    }
+
     /**
      * Procesa el formulario de contacto:
      *  - Valida campos + checkbox GDPR

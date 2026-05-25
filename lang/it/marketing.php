@@ -84,5 +84,38 @@ return [
     'footer_product' => 'Prodotto',
     'footer_company' => 'Azienda',
     'footer_legal' => 'Legale',
+    'footer_terms' => 'Termini e condizioni',
+    'footer_privacy' => 'Informativa sulla privacy',
+    'footer_cookies' => 'Informativa cookie',
+
+    'hero_demo_label' => 'Demo dal vivo',
+    'trust_label_1' => 'Hotel attivi',
+    'trust_label_2' => 'Lingue incluse',
+    'trust_value_2' => '7',
+    'trust_label_3' => 'Tempo di consegna',
+    'trust_value_3' => '24h',
+    'trust_label_4' => 'Costo di setup',
+    'trust_value_4' => '0€',
+
+    'whatsapp_banner_title' => 'Scrivici su WhatsApp nella tua lingua',
+    'whatsapp_banner_text' => 'Parliamo spagnolo, inglese, italiano, francese, tedesco, olandese e portoghese. Scrivici nella lingua che preferisci — rispondiamo nella stessa in meno di 24 ore lavorative.',
+    'whatsapp_banner_cta' => 'Apri WhatsApp',
+
+    'paths_a_cta' => 'Vedi demo piano Basic',
+    'paths_b_cta' => 'Vedi demo piano Premium',
+    'pricing_sub' => 'Paghi solo i mesi in cui il tuo sito è attivo. Niente vincoli, niente clausole strane. Annulli quando vuoi dal pannello.',
+
+    'cookies_title' => 'La tua privacy conta',
+    'cookies_intro' => 'Usiamo cookie indispensabili per il funzionamento del sito e, solo se acconsenti, anche per capire quali pagine visitano gli utenti e migliorare. Non vendiamo i tuoi dati, niente pubblicità di terzi, niente condivisione con i social.',
+    'cookies_essential_title' => 'Cookie essenziali',
+    'cookies_essential_text' => 'Sessione, lingua scelta, preferenze base. Senza di essi il sito non funziona.',
+    'cookies_analytics_title' => 'Cookie di analisi (anonimi)',
+    'cookies_analytics_text' => 'Roomlyz Analytics proprietario: pagine viste, paesi, dispositivo. Niente Google Analytics, niente tracking tra siti. Ti identifichiamo con un\'impronta anonima che ruota ogni 30 giorni.',
+    'cookies_required' => 'Sempre attivi',
+    'cookies_footer_text' => 'Puoi cambiare scelta in qualsiasi momento dal piè di pagina. Dettagli completi nella nostra',
+    'cookies_policy_link' => 'informativa cookie',
+    'cookies_accept_all' => 'Accetta tutto',
+    'cookies_reject_all' => 'Solo essenziali',
+    'cookies_save_choice' => 'Salva selezione',
 
 ];

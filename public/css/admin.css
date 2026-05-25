@@ -2281,3 +2281,239 @@ strong { font-weight: 700; }
 .dash-list__label {
   color: #5a6b80;
 }
+
+/* ───────── Suscripción del propietario ───────── */
+.active-plan {
+  background: linear-gradient(135deg, #003580 0%, #0071c2 100%);
+  color: #fff;
+  border-radius: 14px;
+  padding: 1.8rem 2rem;
+  margin-bottom: 2rem;
+  box-shadow: 0 12px 32px rgba(0, 53, 128, 0.18);
+}
+.active-plan__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1.5rem;
+}
+.active-plan__eyebrow {
+  display: block;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  opacity: 0.85;
+  margin-bottom: 0.3rem;
+}
+.active-plan h2 { margin: 0; font-size: 1.6rem; font-weight: 800; }
+.active-plan .badge { background: rgba(255,255,255,0.18); color: #fff; font-weight: 700; }
+.active-plan__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 1.5rem;
+}
+.active-plan__label {
+  display: block;
+  font-size: 0.78rem;
+  opacity: 0.8;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 0.3rem;
+}
+.active-plan__grid strong {
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+.active-plan__grid strong small {
+  font-size: 0.85rem;
+  font-weight: 500;
+  opacity: 0.8;
+}
+.active-plan .btn--secondary {
+  background: rgba(255,255,255,0.95);
+  color: #003580;
+  border: none;
+  font-weight: 600;
+}
+.active-plan .btn--secondary:hover {
+  background: #fff;
+}
+
+.info-block {
+  background: #eaf3fb;
+  border: 1px solid #b8d6ec;
+  color: #0a4b7c;
+  padding: 1rem 1.2rem;
+  border-radius: 8px;
+  margin-bottom: 1.5rem;
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.section-title {
+  margin: 2.2rem 0 1.2rem;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #061829;
+}
+
+.plan-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.4rem;
+}
+.plan-card {
+  position: relative;
+  background: #fff;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  padding: 1.8rem 1.6rem;
+  display: flex;
+  flex-direction: column;
+  transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+}
+.plan-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 36px rgba(0,0,0,0.08);
+}
+.plan-card--featured {
+  border-color: #0071c2;
+  box-shadow: 0 8px 24px rgba(0, 113, 194, 0.12);
+}
+.plan-card--current {
+  border-color: #0a8754;
+  background: linear-gradient(180deg, #f0fbf5 0%, #ffffff 60%);
+}
+.plan-card--oneoff {
+  border-color: #d4a017;
+  background: linear-gradient(180deg, #fffaed 0%, #ffffff 70%);
+}
+.plan-card__ribbon {
+  position: absolute;
+  top: -12px;
+  right: 1.4rem;
+  background: #0071c2;
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+}
+.plan-card__ribbon--gold {
+  background: #d4a017;
+}
+.plan-card__current-tag {
+  position: absolute;
+  top: -12px;
+  left: 1.4rem;
+  background: #0a8754;
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+}
+.plan-card__name {
+  margin: 0 0 0.4rem;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #061829;
+}
+.plan-card__tagline {
+  margin: 0 0 1.4rem;
+  font-size: 0.92rem;
+  color: #5a6b80;
+}
+.plan-card__price {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  margin-bottom: 1.4rem;
+  padding-bottom: 1.4rem;
+  border-bottom: 1px dashed var(--line);
+}
+.plan-card__amount {
+  font-size: 2.6rem;
+  font-weight: 800;
+  color: #061829;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+.plan-card__period {
+  font-size: 0.88rem;
+  color: #5a6b80;
+}
+.plan-card__features {
+  list-style: none;
+  margin: 0 0 1.6rem;
+  padding: 0;
+  flex: 1;
+}
+.plan-card__features li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.45rem 0;
+  font-size: 0.92rem;
+  color: #2c3e50;
+  line-height: 1.4;
+}
+.plan-card__features li svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+  color: #0a8754;
+}
+.plan-card--oneoff .plan-card__features li svg { color: #d4a017; }
+.plan-card__cta {
+  width: 100%;
+  padding: 0.9rem 1.2rem;
+  border: 2px solid #0071c2;
+  background: #fff;
+  color: #0071c2;
+  font-weight: 700;
+  font-size: 0.95rem;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 140ms ease;
+}
+.plan-card__cta:hover {
+  background: #0071c2;
+  color: #fff;
+}
+.plan-card__cta--primary {
+  background: #0071c2;
+  color: #fff;
+}
+.plan-card__cta--primary:hover {
+  background: #003580;
+  border-color: #003580;
+}
+.plan-card__cta--current {
+  background: #0a8754;
+  color: #fff;
+  border-color: #0a8754;
+  cursor: default;
+}
+.plan-card__cta--current:hover {
+  background: #0a8754;
+}
+.plan-card__cta--gold {
+  background: #d4a017;
+  border-color: #d4a017;
+  color: #fff;
+}
+.plan-card__cta--gold:hover {
+  background: #b08813;
+  border-color: #b08813;
+}
+.plan-card__small {
+  margin: 0.8rem 0 0;
+  font-size: 0.82rem;
+  color: #5a6b80;
+  text-align: center;
+  font-style: italic;
+}

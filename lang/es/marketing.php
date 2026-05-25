@@ -4,7 +4,7 @@ return [
 
     // SEO defaults
     'default_title' => 'Roomlyz · La web profesional que tu hotel necesita',
-    'default_description' => 'Construimos la web de tu hotel, B&B o casa rural en 24 horas. En tu propio dominio, en cinco idiomas, integrada con Booking o con motor de reservas propio. Desde 49€ al mes.',
+    'default_description' => 'Construimos la web de tu hotel, B&B o casa rural en 24 horas. En tu propio dominio, en siete idiomas, integrada con Booking o con motor de reservas propio. Desde 49€ al mes.',
 
     // Nav
     'nav_hotels' => 'Para hoteles',
@@ -16,24 +16,29 @@ return [
 
     // Home — SEO
     'home_title' => 'La web profesional que tu hotel necesita · Roomlyz',
-    'home_description' => 'Te montamos la web de tu hotel en 24 horas, en tu propio dominio, en cinco idiomas. Conserva tu Booking actual o pasa a reservas directas con CRM. Desde 49€/mes.',
+    'home_description' => 'Te montamos la web de tu hotel en 24 horas, en tu propio dominio, en siete idiomas. Conserva tu Booking actual o pasa a reservas directas con CRM. Desde 49€/mes.',
 
     // ===== HERO (TOFU) =====
     'hero_eyebrow' => 'Para hoteleros que quieren control sobre su marca',
     'hero_h1' => 'La web profesional que tu hotel se merece.',
-    'hero_sub' => 'Tus huéspedes te buscan en Google antes de reservar. Sin web propia, esa búsqueda termina en Booking o en ninguna parte. Te montamos tu web en 24 horas, en tu propio dominio, en cinco idiomas.',
+    'hero_sub' => 'Tus huéspedes te buscan en Google antes de reservar. Sin web propia, esa búsqueda termina en Booking o en ninguna parte. Te montamos tu web en 24 horas, en tu propio dominio, en siete idiomas.',
     'hero_cta_primary' => 'Ver precios',
     'hero_cta_secondary' => 'Hablar con nosotros',
     'hero_image_alt' => 'Habitación luminosa de B&B mediterráneo',
+    'hero_demo_label' => 'Demo en vivo',
 
     'trust_label_1' => 'Hoteles activos',
-    'trust_value_1' => '12',
     'trust_label_2' => 'Idiomas incluidos',
-    'trust_value_2' => '5',
+    'trust_value_2' => '7',
     'trust_label_3' => 'Tiempo de entrega',
     'trust_value_3' => '24h',
     'trust_label_4' => 'Setup inicial',
     'trust_value_4' => '0€',
+
+    // ===== WhatsApp banner multidioma =====
+    'whatsapp_banner_title' => 'Escríbenos por WhatsApp en tu idioma',
+    'whatsapp_banner_text' => 'Hablamos español, inglés, italiano, francés, alemán, holandés y portugués. Escríbenos en el idioma que prefieras — te respondemos en el mismo en menos de 24 horas laborables.',
+    'whatsapp_banner_cta' => 'Abrir WhatsApp',
 
     // ===== AUDIENCE (problema dolor — visitas perdidas, MOFU) =====
     'audience_eyebrow' => 'El tráfico que ahora pierdes',
@@ -71,7 +76,7 @@ return [
     'paths_a_bullet_1' => 'Una sola página, todo lo importante a la vista',
     'paths_a_bullet_2' => 'Galería de 5 fotos · hasta 2 idiomas',
     'paths_a_bullet_3' => 'Optimizado para Google · Botón Booking · Contacto',
-    'paths_a_cta' => 'Ver plan Basic',
+    'paths_a_cta' => 'Ver demo de plan Basic',
 
     'paths_b_label' => 'Plan Premium',
     'paths_b_price' => '99€/mes (IVA incl.)',
@@ -80,7 +85,7 @@ return [
     'paths_b_bullet_1' => 'Varias páginas · 5 idiomas · galería ilimitada',
     'paths_b_bullet_2' => 'Mapa, formulario, SEO avanzado y datos estructurados',
     'paths_b_bullet_3' => 'Cuenta de email propia: nombre@tudominio.com',
-    'paths_b_cta' => 'Ver plan Premium',
+    'paths_b_cta' => 'Ver demo de plan Premium',
 
     // ===== CASE (Acquazzurra) =====
     'case_eyebrow' => 'Una web real, en producción',
@@ -93,7 +98,7 @@ return [
     // ===== PRICING =====
     'pricing_eyebrow' => 'Precios',
     'pricing_h2' => 'Una mensualidad, sin permanencia.',
-    'pricing_sub' => 'Pagas el mes que tu web está activa. Si en algún momento decides irte, te exportamos todo y tu dominio se queda en tus manos. Es un servicio, no un secuestro.',
+    'pricing_sub' => 'Pagas el mes que tu web está activa. Sin permanencia, sin cláusulas raras. Cancelas cuando quieras desde tu panel.',
     'pricing_per_month' => '/mes',
     'pricing_recommended' => 'El más elegido',
     'pricing_choose' => 'Empezar con este plan',
@@ -105,9 +110,9 @@ return [
     'plan_feature_custom_domain' => 'Tu dominio propio',
     'plan_feature_one_page' => 'Web de una sola página (landing)',
     'plan_feature_multi_page' => 'Varias páginas: habitaciones, servicios, contacto',
-    'plan_feature_two_languages' => 'Hasta 2 idiomas a elegir (italiano, español, inglés, alemán o francés)',
+    'plan_feature_two_languages' => 'Hasta 2 idiomas a elegir entre los 7 disponibles',
     'plan_feature_seo_basic' => 'Optimizado para Google',
-    'plan_feature_five_languages' => 'Los 5 idiomas: italiano, español, inglés, alemán y francés',
+    'plan_feature_five_languages' => 'Los 7 idiomas: español, inglés, italiano, francés, alemán, holandés y portugués',
     'plan_feature_gallery_5' => 'Galería de hasta 5 fotos',
     'plan_feature_gallery_unlimited' => 'Galería ilimitada',
     'plan_feature_booking_button' => 'Botón "Reservar en Booking"',
@@ -128,9 +133,9 @@ return [
     'faq_3_q' => 'Si ya tengo dominio, ¿tengo que moverlo?',
     'faq_3_a' => 'No. Apuntamos los DNS al servidor de Roomlyz y tu web aparece en tu dominio en menos de 24 horas. No movemos nada de tu registrador (Porkbun, GoDaddy, Internom… el que sea).',
     'faq_4_q' => '¿Voy a aparecer en Google?',
-    'faq_4_a' => 'Cada web sale con metadatos optimizados, datos estructurados y traducción a cinco idiomas — el setup técnico que Google pide para indexar bien. Lo demás depende de tu zona, tus reseñas y el tiempo que la web lleva activa. No vendemos posiciones, montamos un setup correcto.',
+    'faq_4_a' => 'Cada web sale con metadatos optimizados, datos estructurados y traducción a siete idiomas — el setup técnico que Google pide para indexar bien. Lo demás depende de tu zona, tus reseñas y el tiempo que la web lleva activa. No vendemos posiciones, montamos un setup correcto.',
     'faq_5_q' => '¿Y si me doy de baja?',
-    'faq_5_a' => 'Tu dominio sigue siendo tuyo siempre. Tu contenido (textos, fotos, configuración) queda guardado 90 días por si decides volver — recuperas la web tal y como la dejaste. Pasados esos 3 meses se elimina definitivamente.',
+    'faq_5_a' => 'Tu suscripción se cancela al final del periodo facturado y la web pasa a modo suspendido. Tu contenido (textos, fotos, configuración) queda guardado 90 días por si decides volver — recuperas la web tal y como la dejaste. Pasados esos 3 meses se elimina definitivamente. El dominio sigue gestionado por Roomlyz; si lo quieres en propiedad puedes solicitarnos el traspaso desde tu panel.',
     'faq_6_q' => '¿Cómo se paga?',
     'faq_6_a' => 'Mensualidad por tarjeta o domiciliación SEPA a través de Stripe. Sin permanencia, cancelas cuando quieras desde tu panel.',
     'faq_7_q' => '¿Necesito saber de informática para editar la web?',
@@ -162,7 +167,7 @@ return [
     'for_hotels_block_1_h2' => 'Tu hotel ya se busca en Google.',
     'for_hotels_block_1_p' => 'Cuando un huésped lee buenas opiniones de tu hotel en Tripadvisor o un blog de viajes, lo siguiente que hace es buscarte por nombre en Google. Si no tiene tu web esperándole, aterriza en Booking — donde tú pagas comisión por ese cliente que ya estaba decidido.',
     'for_hotels_block_2_h2' => 'Diseño pensado para hoteleros.',
-    'for_hotels_block_2_p' => 'No te damos un constructor genérico. Te entregamos una web acabada, con fotos profesionales bien colocadas, textos en cinco idiomas y la información que tus huéspedes buscan: ubicación, servicios, habitaciones, contacto directo.',
+    'for_hotels_block_2_p' => 'No te damos un constructor genérico. Te entregamos una web acabada, con fotos profesionales bien colocadas, textos en siete idiomas y la información que tus huéspedes buscan: ubicación, servicios, habitaciones, contacto directo.',
 
     // ===== FOR B&B =====
     'for_bnb_title' => 'Webs para B&B · Roomlyz',
@@ -196,10 +201,10 @@ return [
     'advantage_1_text' => 'Una mensualidad fija. Sin presupuestos de 3.000€, sin "fases de descubrimiento", sin reuniones que no llevan a nada. Tu web está online en 24 horas, no en tres meses.',
     'advantage_2_title' => 'Atendemos en WhatsApp, no en ticket.',
     'advantage_2_text' => 'Cuando tengas una duda, escribes por WhatsApp y te contestamos como si fuéramos tu sobrino que sabe de ordenadores. No hay sistema de tickets, ni "abre un caso", ni nivel 1, 2 y 3 de soporte.',
-    'advantage_3_title' => 'Cinco idiomas, sin coste extra.',
-    'advantage_3_text' => 'Tu web sale en español, italiano, francés, alemán e inglés desde el primer día. Sin paquetes premium ni "complementos de internacionalización". Lo que paga un hotel italiano que quiere sólo italiano es lo mismo que paga uno que quiere los cinco.',
+    'advantage_3_title' => 'Siete idiomas, sin coste extra.',
+    'advantage_3_text' => 'Tu web sale en español, inglés, italiano, francés, alemán, holandés y portugués desde el primer día. Sin paquetes premium ni "complementos de internacionalización".',
     'advantage_4_title' => 'Te puedes ir cuando quieras.',
-    'advantage_4_text' => 'Sin permanencia, sin cláusulas de salida. Si en algún mes decides irte, te exportamos los datos, las fotos, los textos. Tu dominio sigue siendo tuyo. Apretón de manos y para casa.',
+    'advantage_4_text' => 'Sin permanencia, sin cláusulas de salida. Cancelas desde tu panel y al final del periodo facturado deja de cobrarse. Tu contenido se guarda 90 días por si quieres volver.',
 
     // ===== CONTACT =====
     'contact_title' => 'Contacto · Roomlyz',
@@ -212,12 +217,29 @@ return [
     'contact_response_label' => 'Tiempo de respuesta',
     'contact_response_value' => 'Menos de 24h laborables',
     'contact_languages_label' => 'Idiomas',
-    'contact_languages_value' => 'Cinco — te atendemos en el tuyo',
+    'contact_languages_value' => 'Siete — te atendemos en el tuyo',
 
     // Footer
     'footer_tagline' => 'Webs profesionales para hoteles, B&B y casas rurales en Europa.',
     'footer_product' => 'Producto',
     'footer_company' => 'Roomlyz',
     'footer_legal' => 'Legal',
+    'footer_terms' => 'Términos y condiciones',
+    'footer_privacy' => 'Política de privacidad',
+    'footer_cookies' => 'Política de cookies',
+
+    // ===== COOKIE BANNER (RGPD) =====
+    'cookies_title' => 'Tu privacidad importa',
+    'cookies_intro' => 'Usamos cookies imprescindibles para que la web funcione y, si tú lo aceptas, también para entender qué páginas visita la gente y mejorar lo que ofrecemos. No vendemos tus datos, no hay anuncios de terceros, no compartimos nada con redes sociales.',
+    'cookies_essential_title' => 'Cookies esenciales',
+    'cookies_essential_text' => 'Sesión, idioma elegido, preferencias básicas. Sin estas la web no funciona.',
+    'cookies_analytics_title' => 'Cookies de analítica (anónimas)',
+    'cookies_analytics_text' => 'Roomlyz Analytics propio: páginas vistas, países, dispositivo. Sin Google Analytics, sin tracking entre webs, sin perfilado. Te identificamos por una huella anónima que cambia cada 30 días.',
+    'cookies_required' => 'Siempre activas',
+    'cookies_footer_text' => 'Puedes cambiar tu decisión en cualquier momento desde el pie de página. Detalles completos en nuestra',
+    'cookies_policy_link' => 'política de cookies',
+    'cookies_accept_all' => 'Aceptar todo',
+    'cookies_reject_all' => 'Solo esenciales',
+    'cookies_save_choice' => 'Guardar selección',
 
 ];
