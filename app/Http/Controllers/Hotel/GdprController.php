@@ -17,6 +17,15 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class GdprController extends Controller
 {
+    public function show(Request $request)
+    {
+        $user = $request->user('hotel');
+        return view('hotel.gdpr.show', [
+            'user' => $user,
+            'hotel' => $user->hotel,
+        ]);
+    }
+
     public function export(Request $request): StreamedResponse
     {
         $user = $request->user('hotel');

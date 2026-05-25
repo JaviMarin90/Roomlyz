@@ -116,6 +116,7 @@ class HotelController extends Controller
         // Mostrar credenciales (tarjeta destacada)
         if (! empty($result['onboarding']['plain_password'])) {
             $redirect->with('flash_credentials', [
+                'username' => $result['onboarding']['user']->username,
                 'email' => $result['onboarding']['user']->email,
                 'password' => $result['onboarding']['plain_password'],
                 'email_sent' => $result['onboarding']['email_sent'],

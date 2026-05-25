@@ -43,9 +43,13 @@ class HotelOnboardingService
 
         $plainPassword = $this->generatePassword();
 
+        // El propietario hará login con el dominio del hotel (ej. villadalias.com)
+        $username = strtolower(trim($domainBased));
+
         $user = User::create([
             'hotel_id' => $hotel->id,
             'nombre' => $hotel->nombre,
+            'username' => $username,
             'email' => $email ?: 'owner@'.$domainBased,
             'password' => $plainPassword, // se hashea automáticamente por el cast 'hashed'
             'rol' => 'hotel_owner',
@@ -56,7 +60,7 @@ class HotelOnboardingService
         // Email con credenciales
         $emailSent = false;
         if ($email && filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $emailSent = $this->sendCredentialsEmail($hotel, $email, $plainPassword);
+            $emailSent = $this->sendCredentialsEmail($hotel, $email, $username, $plainPassword);
         }
 
         Log::info('Hotel owner creado', [
@@ -83,7 +87,7 @@ class HotelOnboardingService
         return $pwd;
     }
 
-    private function sendCredentialsEmail(Hotel $hotel, string $email, string $password): bool
+    private function sendCredentialsEmail(Hotel $hotel, string $email, string $username, string $password): bool
     {
         $base = (string) config('roomlyz.base_domain', 'roomlyz.com');
         $panelUrl = 'https://panel.'.$base.'/login';
@@ -93,7 +97,7 @@ class HotelOnboardingService
         $html = view('emails.owner-credentials', [
             'hotelName' => $hotel->nombre,
             'panelUrl' => $panelUrl,
-            'username' => $email,
+            'username' => $username,
             'password' => $password,
             'siteUrl' => 'https://'.($hotel->dominio_custom ?: $hotel->dominio_demo),
         ])->render();

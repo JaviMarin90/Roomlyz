@@ -54,17 +54,41 @@
     </form>
 
     <script @nonce>
-    document.getElementById('htmlFile').addEventListener('change', function (e) {
-        var file = e.target.files[0];
-        if (!file) return;
-        if (file.size > 5 * 1024 * 1024) { alert('Archivo demasiado grande (máx 5 MB)'); e.target.value = ''; return; }
-        var reader = new FileReader();
-        reader.onload = function () {
-            document.getElementById('html').value = reader.result;
-        };
-        reader.onerror = function () { alert('No se pudo leer el archivo'); };
-        reader.readAsText(file, 'UTF-8');
-    });
+    (function () {
+        var fileInput = document.getElementById('htmlFile');
+        var textarea = document.getElementById('html');
+        var pasteForm = document.querySelector('form[action="{{ route('admin.hotels.importer.preview.paste') }}"]');
+
+        fileInput.addEventListener('change', function (e) {
+            var file = e.target.files[0];
+            if (!file) return;
+            if (file.size > 5 * 1024 * 1024) {
+                alert('Archivo demasiado grande (máx 5 MB)');
+                e.target.value = '';
+                return;
+            }
+            var reader = new FileReader();
+            reader.onload = function () {
+                textarea.value = reader.result || '';
+                // Aviso visual rápido
+                textarea.style.borderColor = '#0a8754';
+                setTimeout(function () { textarea.style.borderColor = ''; }, 1500);
+            };
+            reader.onerror = function () {
+                alert('No se pudo leer el archivo. Pega el contenido a mano en el textarea de abajo.');
+            };
+            reader.readAsText(file, 'UTF-8');
+        });
+
+        // Evitar submit si el textarea no tiene HTML suficiente (mínimo 200 chars)
+        pasteForm.addEventListener('submit', function (e) {
+            var len = (textarea.value || '').trim().length;
+            if (len < 200) {
+                e.preventDefault();
+                alert('El HTML está vacío o es demasiado corto (' + len + ' caracteres). Sube el archivo o pega el contenido completo.');
+            }
+        });
+    })();
     </script>
 
     <hr style="margin:3rem 0;border:none;border-top:1px solid var(--line)">

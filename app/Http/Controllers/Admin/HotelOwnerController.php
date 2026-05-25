@@ -37,7 +37,14 @@ class HotelOwnerController extends Controller
             if (! empty($result['plain_password'])) {
                 $msg .= ' Contraseña: '.$result['plain_password'].' — guárdala AHORA, no se vuelve a mostrar.';
             }
-            return redirect()->route('admin.hotels.edit', $hotel)->with('flash_success', $msg);
+            return redirect()->route('admin.hotels.edit', $hotel)
+                ->with('flash_success', $msg)
+                ->with('flash_credentials', [
+                    'username' => $result['user']->username ?? null,
+                    'email' => $result['user']->email,
+                    'password' => $result['plain_password'] ?? '',
+                    'email_sent' => $result['email_sent'] ?? false,
+                ]);
         }
 
         // Generar nueva contraseña
@@ -51,8 +58,13 @@ class HotelOwnerController extends Controller
         AuditService::log('hotel.owner.password.regenerated', $hotel->id);
 
         return redirect()->route('admin.hotels.edit', $hotel)
-            ->with('flash_success', 'Nueva contraseña para '.$owner->email.': '.$pwd.' — guárdala AHORA, no se vuelve a mostrar.')
-            ->with('flash_credentials', ['email' => $owner->email, 'password' => $pwd]);
+            ->with('flash_success', 'Nueva contraseña generada — cópiala antes de salir.')
+            ->with('flash_credentials', [
+                'username' => $owner->username,
+                'email' => $owner->email,
+                'password' => $pwd,
+                'email_sent' => false,
+            ]);
     }
 
     /**
@@ -67,7 +79,9 @@ class HotelOwnerController extends Controller
         }
 
         $admin = $request->user('admin');
+        // Guardamos en sesión del admin que estamos impersonando
         $request->session()->put('impersonated_from_admin_id', $admin->id);
+        $request->session()->put('impersonated_admin_name', $admin->nombre ?? $admin->email);
 
         Auth::guard('hotel')->login($owner, false);
 
@@ -75,5 +89,28 @@ class HotelOwnerController extends Controller
 
         $panelUrl = 'https://panel.'.config('roomlyz.base_domain').'/';
         return redirect()->away($panelUrl);
+    }
+
+    /**
+     * Salir de la impersonación: cierra la sesión hotel y devuelve al admin.
+     */
+    public function stopImpersonating(Request $request)
+    {
+        $adminId = $request->session()->pull('impersonated_from_admin_id');
+        $request->session()->forget('impersonated_admin_name');
+
+        Auth::guard('hotel')->logout();
+
+        if ($adminId) {
+            // Aseguramos que el admin sigue activo y lo logueamos de nuevo
+            $admin = \App\Models\Admin::find($adminId);
+            if ($admin) {
+                Auth::guard('admin')->login($admin, false);
+                AuditService::log('admin.impersonate.stop', null);
+            }
+        }
+
+        $adminUrl = 'https://app.'.config('roomlyz.base_domain').'/';
+        return redirect()->away($adminUrl);
     }
 }

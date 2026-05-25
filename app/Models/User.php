@@ -17,6 +17,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'uuid',
         'hotel_id',
         'nombre',
+        'username',
         'email',
         'pending_email',
         'email_change_token',

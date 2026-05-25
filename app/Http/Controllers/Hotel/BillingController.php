@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Hotel;
 
 use App\Http\Controllers\Controller;
+use App\Models\Hotel;
 use App\Models\Subscription;
 use App\Services\AuditService;
 use App\Services\StripeService;
@@ -15,9 +16,24 @@ class BillingController extends Controller
     {
     }
 
-    public function index(Request $request)
+    /**
+     * El panel cliente vive en panel.roomlyz.com — el hotel se obtiene del
+     * usuario logueado, NO del TenantMiddleware (que solo existe en hosts del hotel).
+     */
+    private function resolveHotel(Request $request): Hotel
     {
         $hotel = $request->attributes->get('hotel');
+        if (! $hotel) {
+            $user = $request->user('hotel');
+            $hotel = $user?->hotel;
+        }
+        abort_if(! $hotel, 404);
+        return $hotel;
+    }
+
+    public function index(Request $request)
+    {
+        $hotel = $this->resolveHotel($request);
 
         $subscription = Subscription::query()
             ->where('hotel_id', $hotel->id)
@@ -37,7 +53,7 @@ class BillingController extends Controller
             'plan' => ['required', Rule::in(['basic', 'premium'])],
         ]);
 
-        $hotel = $request->attributes->get('hotel');
+        $hotel = $this->resolveHotel($request);
 
         $session = $this->stripe->createCheckoutSession(
             hotel: $hotel,
@@ -57,28 +73,21 @@ class BillingController extends Controller
 
     public function portal(Request $request)
     {
-        $hotel = $request->attributes->get('hotel') ?? $request->user('hotel')->hotel;
+        $hotel = $this->resolveHotel($request);
 
         $session = $this->stripe->createBillingPortalSession(
             hotel: $hotel,
             returnUrl: route('hotel.billing.index'),
         );
 
-        AuditService::log(
-            accion: 'billing.portal.opened',
-            hotelId: $hotel->id,
-        );
+        AuditService::log('billing.portal.opened', $hotel->id);
 
         return redirect()->away($session->url);
     }
 
-    /**
-     * Cancela la suscripción al final del periodo de facturación actual.
-     * El hotel sigue disfrutando del plan hasta esa fecha.
-     */
     public function cancel(Request $request)
     {
-        $hotel = $request->attributes->get('hotel') ?? $request->user('hotel')->hotel;
+        $hotel = $this->resolveHotel($request);
         $request->validate([
             'confirmation' => ['required', 'in:CANCELAR'],
         ], [

@@ -2139,3 +2139,145 @@ strong { font-weight: 700; }
   .diff-grid { grid-template-columns: 1fr; }
   .diff-cell + .diff-cell { border-left: none; border-top: 1px solid var(--line); }
 }
+
+/* Banner de impersonación — sale al inicio de <main> en el panel cliente
+   cuando un admin entra como propietario. Permite "volver al admin" sin
+   tener que recuperar la sesión a mano. */
+.impersonate-banner {
+  background: linear-gradient(90deg, #fff7e6 0%, #ffeec2 100%);
+  border-bottom: 2px solid #d4a017;
+  color: #5a3e00;
+  padding: 0.75rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.9rem;
+  flex-wrap: wrap;
+}
+.impersonate-banner__btn {
+  background: #5a3e00;
+  color: #fff;
+  border: none;
+  padding: 0.45rem 0.95rem;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 120ms ease;
+}
+.impersonate-banner__btn:hover { background: #3a2700; }
+
+/* Hub cards — usadas en /mi-web y /cuenta del panel cliente */
+.hub-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1.1rem;
+  margin-top: 0.5rem;
+}
+.hub-card {
+  display: block;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 1.4rem;
+  text-decoration: none;
+  color: inherit;
+  transition: transform 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+.hub-card:hover {
+  transform: translateY(-2px);
+  border-color: #0071c2;
+  box-shadow: 0 8px 24px rgba(0, 113, 194, 0.08);
+}
+.hub-card__icon {
+  width: 44px; height: 44px;
+  border-radius: 10px;
+  background: #f0f6fb;
+  color: #0071c2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.9rem;
+}
+.hub-card h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #061829;
+}
+.hub-card p {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: #5a6b80;
+}
+.hub-card__meta {
+  display: block;
+  margin-top: 0.7rem;
+  font-size: 0.82rem;
+  color: #5a6b80;
+  font-weight: 500;
+}
+
+/* KPI cards del dashboard del cliente */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.kpi-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 1.2rem 1.3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.kpi-card__label {
+  font-size: 0.8rem;
+  color: #5a6b80;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+}
+.kpi-card__value {
+  font-size: 1.9rem;
+  font-weight: 800;
+  color: #061829;
+  line-height: 1.1;
+}
+.kpi-card__delta {
+  font-size: 0.78rem;
+  color: #5a6b80;
+}
+.kpi-card__delta.is-up { color: #0a8754; font-weight: 600; }
+.kpi-card__delta.is-down { color: #c0392b; font-weight: 600; }
+
+.dash-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.2rem;
+}
+@media (max-width: 900px) {
+  .dash-cols { grid-template-columns: 1fr; }
+}
+.dash-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.dash-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.92rem;
+}
+.dash-list li:last-child { border-bottom: none; }
+.dash-list__label {
+  color: #5a6b80;
+}

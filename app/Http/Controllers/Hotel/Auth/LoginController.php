@@ -25,38 +25,52 @@ class LoginController extends Controller
     public function login(Request $request)
     {
         $data = $request->validate([
-            'email' => 'required|email|max:191',
+            'username' => 'required|string|max:191',
             'password' => 'required|string|max:191',
+        ], [
+            'username.required' => 'Introduce el dominio de tu hotel.',
         ]);
 
-        $throttleKey = 'hotel_login:'.strtolower($data['email']).'|'.$request->ip();
+        // El propietario hace login con su dominio (ej. villadalias.com).
+        // Limpiamos http(s):// y www. por si lo escribe el usuario completo.
+        $login = strtolower(trim($data['username']));
+        $login = preg_replace('#^https?://#', '', $login);
+        $login = preg_replace('#^www\.#', '', $login);
+        $login = rtrim($login, '/');
+
+        $throttleKey = 'hotel_login:'.$login.'|'.$request->ip();
         $maxAttempts = (int) config('security.rate_limits.login.max_attempts', 5);
         $decay = (int) config('security.rate_limits.login.decay_minutes', 15) * 60;
 
         if (RateLimiter::tooManyAttempts($throttleKey, $maxAttempts)) {
             $seconds = RateLimiter::availableIn($throttleKey);
-            AuditService::log('hotel.login.throttled', null, null, ['email' => $data['email']]);
+            AuditService::log('hotel.login.throttled', null, null, ['username' => $login]);
 
             throw ValidationException::withMessages([
-                'email' => __('admin.login_error_throttle', ['minutes' => ceil($seconds / 60)]),
+                'username' => __('admin.login_error_throttle', ['minutes' => ceil($seconds / 60)]),
             ]);
         }
 
-        $user = User::where('email', $data['email'])->first();
+        // Buscamos por username (dominio). Si parece email, también probamos por email
+        // como compatibilidad para hoteles antiguos.
+        $user = User::where('username', $login)->first();
+        if (! $user && filter_var($login, FILTER_VALIDATE_EMAIL)) {
+            $user = User::where('email', $login)->first();
+        }
 
         if (! $user || ! Hash::check($data['password'], $user->password)) {
             RateLimiter::hit($throttleKey, $decay);
-            AuditService::log('hotel.login.failed', null, null, ['email' => $data['email']]);
+            AuditService::log('hotel.login.failed', null, null, ['username' => $login]);
 
             throw ValidationException::withMessages([
-                'email' => __('admin.login_error_credentials'),
+                'username' => __('admin.login_error_credentials'),
             ]);
         }
 
         if (! $user->activo) {
-            AuditService::log('hotel.login.disabled', null, null, ['email' => $data['email']]);
+            AuditService::log('hotel.login.disabled', null, null, ['username' => $login]);
             throw ValidationException::withMessages([
-                'email' => __('admin.login_error_disabled'),
+                'username' => __('admin.login_error_disabled'),
             ]);
         }
 
@@ -77,7 +91,7 @@ class LoginController extends Controller
             'ip_ultimo_login' => $request->ip(),
         ])->save();
 
-        AuditService::log('hotel.login.ok', $user->hotel_id, null, ['email' => $user->email]);
+        AuditService::log('hotel.login.ok', $user->hotel_id, null, ['username' => $user->username]);
 
         return redirect()->route('hotel.dashboard');
     }
@@ -120,7 +134,7 @@ class LoginController extends Controller
     public function logout(Request $request)
     {
         if ($user = Auth::guard('hotel')->user()) {
-            AuditService::log('hotel.logout', $user->hotel_id, null, ['email' => $user->email]);
+            AuditService::log('hotel.logout', $user->hotel_id, null, ['username' => $user->username]);
         }
 
         Auth::guard('hotel')->logout();

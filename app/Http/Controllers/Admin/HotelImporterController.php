@@ -46,62 +46,86 @@ class HotelImporterController extends Controller
     // PASO 2-bis: previsualizar desde HTML pegado (recomendado, Booking/Airbnb bloquean fetch)
     public function previewPaste(Request $request)
     {
+        // Subimos límites: el HTML pegado puede ser grande y la llamada a OpenAI
+        // puede tardar varios segundos. Sin esto, PHP mata el proceso → 500.
+        @set_time_limit(90);
+        @ini_set('memory_limit', '512M');
+
         $data = $request->validate([
-            'html' => ['required', 'string', 'min:200', 'max:2_500_000'],
+            'html' => ['required', 'string', 'min:200', 'max:2500000'],
             'source_url' => ['nullable', 'url', 'max:500'],
         ]);
 
+        // Defensivo a tope: TODO va dentro de try/catch, incluido el render.
+        // Si algo se rompe, devolvemos una vista de error sin 500.
         try {
-            $imported = $this->pasteImporter->import($data['html'], $data['source_url'] ?? null);
-        } catch (\Throwable $e) {
-            \Illuminate\Support\Facades\Log::warning('Paste importer crashed', ['err' => $e->getMessage()]);
-            $imported = [
-                'title' => null, 'description' => null, 'description_html' => null,
-                'images' => [], 'address' => null, 'city' => null, 'country' => null,
-                'latitude' => null, 'longitude' => null,
-                'capacity' => null, 'bedrooms' => null, 'beds' => null, 'bathrooms' => null,
-                'property_type' => null, 'slug' => null,
-                'meta_title' => null, 'meta_description' => null,
-                'ai_used' => false,
-                'error' => 'parse_error: '.mb_substr($e->getMessage(), 0, 200),
+            try {
+                $imported = $this->pasteImporter->import($data['html'], $data['source_url'] ?? null);
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::warning('Paste importer crashed', [
+                    'err' => $e->getMessage(),
+                    'file' => $e->getFile().':'.$e->getLine(),
+                ]);
+                $imported = [
+                    'title' => null, 'description' => null, 'description_html' => null,
+                    'images' => [], 'address' => null, 'city' => null, 'country' => null,
+                    'latitude' => null, 'longitude' => null,
+                    'capacity' => null, 'bedrooms' => null, 'beds' => null, 'bathrooms' => null,
+                    'property_type' => null, 'slug' => null,
+                    'meta_title' => null, 'meta_description' => null,
+                    'ai_used' => false,
+                    'error' => 'parse_error: '.mb_substr($e->getMessage(), 0, 200),
+                ];
+            }
+
+            $compatible = [
+                'url' => $data['source_url'] ?? null,
+                'source' => 'paste',
+                'title' => $imported['title'] ?? null,
+                'description' => $imported['description_html'] ?? $imported['description'] ?? null,
+                'images' => is_array($imported['images'] ?? null) ? $imported['images'] : [],
+                'address' => $imported['address'] ?? null,
+                'city' => $imported['city'] ?? null,
+                'country' => $imported['country'] ?? null,
+                'latitude' => $imported['latitude'] ?? null,
+                'longitude' => $imported['longitude'] ?? null,
+                'property_type' => $imported['property_type'] ?? null,
+                'capacity' => $imported['capacity'] ?? null,
+                'bedrooms' => $imported['bedrooms'] ?? null,
+                'beds' => $imported['beds'] ?? null,
+                'bathrooms' => $imported['bathrooms'] ?? null,
+                'slug' => $imported['slug'] ?? null,
+                'meta_title' => $imported['meta_title'] ?? null,
+                'meta_description' => $imported['meta_description'] ?? null,
+                'ai_used' => $imported['ai_used'] ?? false,
+                'error' => $imported['error'] ?? null,
             ];
+
+            Session::put('importer.preview.url', $compatible['url']);
+
+            return view('admin.hotels.importer.preview', [
+                'data' => $compatible,
+                'aiAvailable' => $this->openai->isConfigured(),
+            ]);
+        } catch (\Throwable $e) {
+            // Última red de seguridad: si pasa cualquier cosa devolvemos al usuario al start
+            // con un error claro en vez de un 500 horrible.
+            \Illuminate\Support\Facades\Log::error('previewPaste fatal', [
+                'err' => $e->getMessage(),
+                'file' => $e->getFile().':'.$e->getLine(),
+            ]);
+            return redirect()->route('admin.hotels.importer.start')->withErrors([
+                'html' => 'No pudimos procesar el HTML. Causa: '.mb_substr($e->getMessage(), 0, 200).'. Prueba con un archivo más pequeño o pega solo la parte relevante.',
+            ]);
         }
-
-        // Adaptar al formato esperado por la vista preview
-        $compatible = [
-            'url' => $data['source_url'] ?? null,
-            'source' => 'paste',
-            'title' => $imported['title'] ?? null,
-            'description' => $imported['description_html'] ?? $imported['description'] ?? null,
-            'images' => $imported['images'] ?? [],
-            'address' => $imported['address'] ?? null,
-            'city' => $imported['city'] ?? null,
-            'country' => $imported['country'] ?? null,
-            'latitude' => $imported['latitude'] ?? null,
-            'longitude' => $imported['longitude'] ?? null,
-            'property_type' => $imported['property_type'] ?? null,
-            'capacity' => $imported['capacity'] ?? null,
-            'bedrooms' => $imported['bedrooms'] ?? null,
-            'beds' => $imported['beds'] ?? null,
-            'bathrooms' => $imported['bathrooms'] ?? null,
-            'slug' => $imported['slug'] ?? null,
-            'meta_title' => $imported['meta_title'] ?? null,
-            'meta_description' => $imported['meta_description'] ?? null,
-            'ai_used' => $imported['ai_used'] ?? false,
-            'error' => $imported['error'] ?? null,
-        ];
-
-        Session::put('importer.preview.url', $compatible['url']);
-
-        return view('admin.hotels.importer.preview', [
-            'data' => $compatible,
-            'aiAvailable' => $this->openai->isConfigured(),
-        ]);
     }
 
     // PASO 2: previsualizar datos extraídos
     public function preview(Request $request)
     {
+        @set_time_limit(60);
+        @ini_set('memory_limit', '256M');
+
         $data = $request->validate([
             'url' => ['required', 'url', 'max:500'],
         ]);
@@ -109,31 +133,40 @@ class HotelImporterController extends Controller
         // Defensivo: NUNCA debe devolver 500. Si el parser explota,
         // mostramos campos vacíos para que rellene a mano.
         try {
-            $imported = $this->importer->importFromUrl($data['url']);
-        } catch (\Throwable $e) {
-            \Illuminate\Support\Facades\Log::warning('Importer crashed', [
-                'url' => $data['url'],
-                'err' => $e->getMessage(),
+            try {
+                $imported = $this->importer->importFromUrl($data['url']);
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::warning('Importer crashed', [
+                    'url' => $data['url'],
+                    'err' => $e->getMessage(),
+                ]);
+                $imported = [
+                    'url' => $data['url'],
+                    'source' => 'other',
+                    'title' => null, 'description' => null, 'images' => [],
+                    'address' => null, 'city' => null, 'country' => null,
+                    'latitude' => null, 'longitude' => null,
+                    'rating' => null, 'reviews_count' => null,
+                    'property_type' => null, 'raw_html_excerpt' => null,
+                    'error' => 'parse_error: '.mb_substr($e->getMessage(), 0, 200),
+                ];
+            }
+
+            Session::put('importer.preview.url', $imported['url'] ?? $data['url']);
+
+            return view('admin.hotels.importer.preview', [
+                'data' => $imported,
+                'aiAvailable' => $this->openai->isConfigured(),
             ]);
-            $imported = [
-                'url' => $data['url'],
-                'source' => 'other',
-                'title' => null, 'description' => null, 'images' => [],
-                'address' => null, 'city' => null, 'country' => null,
-                'latitude' => null, 'longitude' => null,
-                'rating' => null, 'reviews_count' => null,
-                'property_type' => null, 'raw_html_excerpt' => null,
-                'error' => 'parse_error: '.mb_substr($e->getMessage(), 0, 200),
-            ];
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('preview (url) fatal', [
+                'err' => $e->getMessage(),
+                'file' => $e->getFile().':'.$e->getLine(),
+            ]);
+            return redirect()->route('admin.hotels.importer.start')->withErrors([
+                'url' => 'No pudimos extraer datos de esa URL. Causa: '.mb_substr($e->getMessage(), 0, 200).'. Prueba con la opción A (pegar HTML).',
+            ]);
         }
-
-        // Solo guardamos la URL en sesión, no el payload entero (puede ser grande)
-        Session::put('importer.preview.url', $imported['url']);
-
-        return view('admin.hotels.importer.preview', [
-            'data' => $imported,
-            'aiAvailable' => $this->openai->isConfigured(),
-        ]);
     }
 
     // PASO 2.5 (AJAX): reescribir descripción con IA
@@ -269,6 +302,7 @@ class HotelImporterController extends Controller
 
         if (! empty($result['onboarding']['plain_password'])) {
             $redirect->with('flash_credentials', [
+                'username' => $result['onboarding']['user']->username,
                 'email' => $result['onboarding']['user']->email,
                 'password' => $result['onboarding']['plain_password'],
                 'email_sent' => $result['onboarding']['email_sent'],

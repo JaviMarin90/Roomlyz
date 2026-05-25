@@ -6,7 +6,7 @@
 @section('topbar')
     <div class="topbar__row">
         <div>
-            <a href="{{ route('hotel.dashboard') }}" class="topbar__back">← Tu panel</a>
+            <span class="eyebrow">{{ $hotel->nombre }}</span>
             <h1>Suscripción</h1>
             <p class="topbar__sub">Aquí puedes contratar un plan, gestionar tu tarjeta y descargar facturas.</p>
         </div>
@@ -125,4 +125,30 @@
             Tu suscripción está pendiente de cancelarse @if($subscription->current_period_end) el {{ $subscription->current_period_end->format('d/m/Y') }}@endif.
         </div>
     @endif
+
+    {{-- Otros temas relacionados con tu cuenta de pago --}}
+    <div class="panel" style="margin-top:1.5rem">
+        <div class="panel__head">
+            <h2>Más opciones</h2>
+        </div>
+        <div class="hub-grid">
+            <a href="{{ route('hotel.invoices.index') }}" class="hub-card">
+                <div class="hub-card__icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
+                <h3>Facturas</h3>
+                <p>Descarga tus facturas en PDF.</p>
+            </a>
+            <a href="{{ route('hotel.domain.show') }}" class="hub-card">
+                <div class="hub-card__icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg></div>
+                <h3>Comprar dominio</h3>
+                <p>Compra un dominio propio para tu web.</p>
+            </a>
+            @if($hotel->recovery_offer_enabled && ! $hotel->recovery_offer_paid_at)
+                <a href="{{ route('hotel.recovery.show') }}" class="hub-card" style="border-color:#d4a017">
+                    <div class="hub-card__icon" style="background:#fff7e6;color:#d4a017"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 12a9 9 0 1 0 9-9"/><path d="M3 3v6h6"/></svg></div>
+                    <h3>Recuperar dominio</h3>
+                    <p>Oferta personal para recuperar tu dominio.</p>
+                </a>
+            @endif
+        </div>
+    </div>
 @endsection

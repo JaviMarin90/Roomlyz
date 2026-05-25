@@ -43,9 +43,18 @@ Route::domain('panel.'.config('roomlyz.base_domain'))->group(function () {
     Route::post('/login', [LoginController::class, 'login'])->name('hotel.login.attempt');
     Route::post('/logout', [LoginController::class, 'logout'])->name('hotel.logout');
 
+    // Salir de impersonación → vuelve al admin (no requiere middleware hotel.auth porque
+    // el banner está en la zona ya autenticada del panel cliente)
+    Route::post('/impersonate/stop', [\App\Http\Controllers\Admin\HotelOwnerController::class, 'stopImpersonating'])
+        ->name('hotel.impersonate.stop');
+
     // Zona protegida
     Route::middleware(['hotel.auth', 'hotel.locale'])->group(function () {
         Route::get('/', [DashboardController::class, 'index'])->name('hotel.dashboard');
+
+        // Hubs que agrupan los editores (simplifica el sidebar)
+        Route::get('/mi-web', [\App\Http\Controllers\Hotel\HubController::class, 'miWeb'])->name('hotel.mi-web');
+        Route::get('/cuenta', [\App\Http\Controllers\Hotel\HubController::class, 'cuenta'])->name('hotel.cuenta');
 
         // Editor de contenidos del propio hotel
         Route::get('/contenidos', [HotelContentController::class, 'index'])->name('hotel.contents.index');
@@ -133,6 +142,7 @@ Route::domain('panel.'.config('roomlyz.base_domain'))->group(function () {
         Route::post('/perfil/2fa/desactivar', [HotelTwoFactorController::class, 'deactivate'])->name('hotel.2fa.deactivate');
 
         // GDPR
+        Route::get('/gdpr', [GdprController::class, 'show'])->name('hotel.gdpr.show');
         Route::get('/gdpr/exportar', [GdprController::class, 'export'])->name('hotel.gdpr.export');
         Route::post('/gdpr/borrar', [GdprController::class, 'requestDeletion'])->name('hotel.gdpr.delete');
     });

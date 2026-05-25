@@ -38,23 +38,27 @@
             <div class="owner-cred owner-cred--new">
                 <p class="owner-cred__warn">⚠ Esta contraseña <strong>SOLO se muestra ahora</strong>. Cópiala y envíasela al propietario.</p>
                 <div class="owner-cred__row">
-                    <span class="owner-cred__label">Email:</span>
-                    <code id="credEmail">{{ $flashCred['email'] }}</code>
-                    <button type="button" class="owner-cred__copy" onclick="navigator.clipboard.writeText(document.getElementById('credEmail').textContent)">Copiar</button>
+                    <span class="owner-cred__label">Usuario (dominio):</span>
+                    <code id="credUser">{{ $flashCred['username'] ?? $flashCred['email'] }}</code>
+                    <button type="button" class="owner-cred__copy" onclick="navigator.clipboard.writeText(document.getElementById('credUser').textContent)">Copiar</button>
                 </div>
                 <div class="owner-cred__row">
                     <span class="owner-cred__label">Contraseña:</span>
                     <code id="credPwd">{{ $flashCred['password'] }}</code>
                     <button type="button" class="owner-cred__copy" onclick="navigator.clipboard.writeText(document.getElementById('credPwd').textContent)">Copiar</button>
                 </div>
+                <p style="margin-top:0.6rem;color:var(--ink-mute);font-size:0.85rem">
+                    Email de contacto del propietario: <code>{{ $flashCred['email'] }}</code>
+                </p>
             </div>
         @endif
 
         @if($owner)
             <div class="owner-card__row">
                 <div>
-                    <div class="owner-card__label">Email del propietario</div>
-                    <strong>{{ $owner->email }}</strong>
+                    <div class="owner-card__label">Usuario del propietario (dominio)</div>
+                    <strong>{{ $owner->username ?: '—' }}</strong>
+                    <span style="display:block;color:var(--ink-mute);font-size:0.82rem;margin-top:4px">Email de contacto: {{ $owner->email }}</span>
                     @if($owner->ultimo_login)
                         <span style="display:block;color:var(--ink-mute);font-size:0.82rem;margin-top:4px">Último acceso: {{ $owner->ultimo_login->diffForHumans() }}</span>
                     @else

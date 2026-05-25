@@ -5,7 +5,7 @@
 @section('content')
     <span class="eyebrow">Tu panel</span>
     <h1 class="auth__h1">Accede al panel</h1>
-    <p class="auth__sub">Edita los textos y las fotos de tu web cuando quieras.</p>
+    <p class="auth__sub">Usa el dominio de tu hotel y la contraseña que te enviamos.</p>
 
     @if($errors->any())
         <div class="auth__error">{{ $errors->first() }}</div>
@@ -14,9 +14,13 @@
     <form method="POST" action="{{ route('hotel.login.attempt') }}" class="auth__form" autocomplete="off">
         @csrf
         <div class="auth__field">
-            <label for="email">Email</label>
-            <input id="email" type="email" name="email" required autofocus
-                   value="{{ old('email') }}" autocomplete="username">
+            <label for="username">Tu dominio</label>
+            <input id="username" type="text" name="username" required autofocus
+                   value="{{ old('username') }}" autocomplete="username"
+                   placeholder="villadalias.com" inputmode="url" spellcheck="false">
+            <small style="display:block;margin-top:0.4rem;color:#5a6b80;font-size:0.82rem">
+                Por ejemplo: <code>villadalias.com</code>
+            </small>
         </div>
         <div class="auth__field">
             <label for="password">Contraseña</label>
