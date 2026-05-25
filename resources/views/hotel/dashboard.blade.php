@@ -48,33 +48,32 @@
     @endif
 
     {{-- KPIs últimos 30 días --}}
+    @php
+        // variation() devuelve ['percent' => X, 'direction' => 'up'|'down'|'flat']
+        $deltaArrow = fn ($v) => $v['direction'] === 'up' ? '↑' : ($v['direction'] === 'down' ? '↓' : '·');
+        $deltaClass = fn ($v) => $v['direction'] === 'up' ? 'is-up' : ($v['direction'] === 'down' ? 'is-down' : '');
+    @endphp
     <div class="kpi-grid">
         <div class="kpi-card">
             <span class="kpi-card__label">Visitas</span>
             <span class="kpi-card__value">{{ number_format($totals['pageviews'], 0, ',', '.') }}</span>
-            @if($varPageviews !== null)
-                <span class="kpi-card__delta {{ $varPageviews >= 0 ? 'is-up' : 'is-down' }}">
-                    {{ $varPageviews >= 0 ? '↑' : '↓' }} {{ abs($varPageviews) }}% vs 30 días anteriores
-                </span>
-            @endif
+            <span class="kpi-card__delta {{ $deltaClass($varPageviews) }}">
+                {{ $deltaArrow($varPageviews) }} {{ $varPageviews['percent'] }}% vs 30 días anteriores
+            </span>
         </div>
         <div class="kpi-card">
             <span class="kpi-card__label">Visitantes únicos</span>
             <span class="kpi-card__value">{{ number_format($totals['uniques'], 0, ',', '.') }}</span>
-            @if($varUniques !== null)
-                <span class="kpi-card__delta {{ $varUniques >= 0 ? 'is-up' : 'is-down' }}">
-                    {{ $varUniques >= 0 ? '↑' : '↓' }} {{ abs($varUniques) }}%
-                </span>
-            @endif
+            <span class="kpi-card__delta {{ $deltaClass($varUniques) }}">
+                {{ $deltaArrow($varUniques) }} {{ $varUniques['percent'] }}%
+            </span>
         </div>
         <div class="kpi-card">
             <span class="kpi-card__label">Clics en "Reservar"</span>
             <span class="kpi-card__value">{{ number_format($totals['booking_clicks'], 0, ',', '.') }}</span>
-            @if($varBooking !== null)
-                <span class="kpi-card__delta {{ $varBooking >= 0 ? 'is-up' : 'is-down' }}">
-                    {{ $varBooking >= 0 ? '↑' : '↓' }} {{ abs($varBooking) }}%
-                </span>
-            @endif
+            <span class="kpi-card__delta {{ $deltaClass($varBooking) }}">
+                {{ $deltaArrow($varBooking) }} {{ $varBooking['percent'] }}%
+            </span>
         </div>
         <div class="kpi-card">
             <span class="kpi-card__label">Conversión</span>
