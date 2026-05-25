@@ -9,7 +9,10 @@ use App\Http\Controllers\Admin\Auth\TwoFactorController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\HotelContentController;
 use App\Http\Controllers\Admin\HotelController;
+use App\Http\Controllers\Admin\HotelImporterController;
 use App\Http\Controllers\Admin\HotelPublishController;
+use App\Http\Controllers\Admin\RoomController;
+use App\Http\Controllers\Admin\HotelAmenityController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\StripeWebhookController;
 use Illuminate\Support\Facades\Route;
@@ -48,6 +51,12 @@ Route::domain('app.'.config('roomlyz.base_domain'))->group(function () {
         Route::get('/hoteles', [HotelController::class, 'index'])->name('admin.hotels.index');
         Route::get('/hoteles/nuevo', [HotelController::class, 'create'])->name('admin.hotels.create');
         Route::post('/hoteles', [HotelController::class, 'store'])->name('admin.hotels.store');
+
+        // Importador wizard (URL Booking/Airbnb/etc → datos auto)
+        Route::get('/hoteles/importar', [HotelImporterController::class, 'showStart'])->name('admin.hotels.importer.start');
+        Route::post('/hoteles/importar/preview', [HotelImporterController::class, 'preview'])->name('admin.hotels.importer.preview');
+        Route::post('/hoteles/importar/rewrite', [HotelImporterController::class, 'rewrite'])->name('admin.hotels.importer.rewrite');
+        Route::post('/hoteles/importar', [HotelImporterController::class, 'store'])->name('admin.hotels.importer.store');
         Route::get('/hoteles/{hotel}', [HotelController::class, 'edit'])->name('admin.hotels.edit');
         Route::put('/hoteles/{hotel}', [HotelController::class, 'update'])->name('admin.hotels.update');
         Route::delete('/hoteles/{hotel}', [HotelController::class, 'destroy'])->name('admin.hotels.destroy');
@@ -65,6 +74,20 @@ Route::domain('app.'.config('roomlyz.base_domain'))->group(function () {
             ->name('admin.hotels.contents.images.delete');
         Route::post('/hoteles/{hotel}/contenidos/{plan}/{idioma}/duplicar', [HotelContentController::class, 'duplicateLocale'])
             ->name('admin.hotels.contents.duplicate');
+        Route::post('/hoteles/{hotel}/contenidos/{plan}/{idioma}/traducir', [HotelContentController::class, 'enqueueTranslations'])
+            ->name('admin.hotels.contents.translate');
+
+        // Habitaciones (rooms) por hotel
+        Route::get('/hoteles/{hotel}/habitaciones', [RoomController::class, 'index'])->name('admin.hotels.rooms.index');
+        Route::get('/hoteles/{hotel}/habitaciones/nueva', [RoomController::class, 'create'])->name('admin.hotels.rooms.create');
+        Route::post('/hoteles/{hotel}/habitaciones', [RoomController::class, 'store'])->name('admin.hotels.rooms.store');
+        Route::get('/hoteles/{hotel}/habitaciones/{room}', [RoomController::class, 'edit'])->name('admin.hotels.rooms.edit');
+        Route::put('/hoteles/{hotel}/habitaciones/{room}', [RoomController::class, 'update'])->name('admin.hotels.rooms.update');
+        Route::delete('/hoteles/{hotel}/habitaciones/{room}', [RoomController::class, 'destroy'])->name('admin.hotels.rooms.destroy');
+
+        // Amenities por hotel
+        Route::get('/hoteles/{hotel}/amenities', [HotelAmenityController::class, 'edit'])->name('admin.hotels.amenities.edit');
+        Route::put('/hoteles/{hotel}/amenities', [HotelAmenityController::class, 'update'])->name('admin.hotels.amenities.update');
 
         // Publicación (Nginx + Certbot)
         Route::post('/hoteles/{hotel}/publicar', [HotelPublishController::class, 'publish'])

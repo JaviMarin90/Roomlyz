@@ -9,14 +9,30 @@ use App\Models\Hotel;
 use App\Models\HotelContent;
 use App\Services\AuditService;
 use App\Services\HotelImageService;
+use App\Services\TranslationQueueService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class HotelContentController extends Controller
 {
-    public function __construct(private HotelImageService $images)
+    public function __construct(
+        private HotelImageService $images,
+        private TranslationQueueService $translations,
+    ) {
+    }
+
+    /**
+     * Encola jobs de traducción de este content a todos los demás idiomas del hotel.
+     */
+    public function enqueueTranslations(Hotel $hotel, string $plan, string $idioma)
     {
+        $this->validatePlanLocale($plan, $idioma);
+        $count = $this->translations->enqueueHotelContent($hotel, $plan, $idioma);
+        AuditService::log('hotel_content.translate.enqueued', $hotel->id, datosNuevos: ['plan' => $plan, 'from' => $idioma, 'count' => $count]);
+
+        return redirect()->route('admin.hotels.contents.edit', [$hotel, $plan, $idioma])
+            ->with('flash_success', "Encoladas {$count} traducciones. Se procesan automáticamente en los próximos minutos.");
     }
 
     /**
@@ -85,7 +101,30 @@ class HotelContentController extends Controller
             $before = $content->exists ? $this->loggable($content) : null;
 
             $isNew = ! $content->exists;
+
+            // Convertir campos restaurant_* a JSON restaurant_info (si vienen)
+            $restaurantInfo = null;
+            if (array_key_exists('restaurant_enabled', $data) || array_key_exists('restaurant_name', $data)) {
+                $services = array_values(array_filter(array_map('trim', $data['restaurant_services'] ?? [])));
+                $restaurantInfo = [
+                    'enabled' => (bool) ($data['restaurant_enabled'] ?? false),
+                    'name' => $data['restaurant_name'] ?? null,
+                    'description_html' => $data['restaurant_description_html'] ?? null,
+                    'schedule' => $data['restaurant_schedule'] ?? null,
+                    'services' => $services,
+                    'photo' => $data['restaurant_photo'] ?? null,
+                ];
+            }
+
+            // Quitar campos restaurant_* del fill (se guardan en restaurant_info)
+            foreach (['restaurant_enabled','restaurant_name','restaurant_description_html','restaurant_schedule','restaurant_services','restaurant_photo'] as $k) {
+                unset($data[$k]);
+            }
+
             $content->fill($data);
+            if ($restaurantInfo !== null) {
+                $content->restaurant_info = $restaurantInfo;
+            }
             // Preservar galeria existente — se gestiona aparte por endpoints específicos
             if (! array_key_exists('galeria_fotos', $data)) {
                 $content->galeria_fotos = $content->galeria_fotos ?? [];

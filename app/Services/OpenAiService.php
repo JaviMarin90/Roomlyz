@@ -1,0 +1,169 @@
+<?php
+
+namespace App\Services;
+
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+use RuntimeException;
+
+/**
+ * Wrapper minimal de la API de OpenAI (Chat Completions).
+ *
+ * No usa librería oficial para evitar dependencia extra: solo HTTP client de Laravel.
+ *
+ * Usos:
+ *   - rewrite($text, $locale, $tone): reescribe sin copiar literal,
+ *     manteniendo datos. Útil para importar desde Booking/Airbnb sin plagiar.
+ *   - translate($text, $sourceLocale, $targetLocale): traduce respetando HTML.
+ *   - extractStructured($text): extrae datos clave de un texto libre (json).
+ *
+ * Configuración:
+ *   .env → OPENAI_API_KEY, OPENAI_MODEL (default gpt-4o-mini)
+ */
+class OpenAiService
+{
+    private string $apiKey;
+    private string $model;
+    private string $endpoint = 'https://api.openai.com/v1/chat/completions';
+
+    public function __construct()
+    {
+        $this->apiKey = (string) config('services.openai.key', env('OPENAI_API_KEY', ''));
+        $this->model = (string) config('services.openai.model', env('OPENAI_MODEL', 'gpt-4o-mini'));
+    }
+
+    public function isConfigured(): bool
+    {
+        return $this->apiKey !== '';
+    }
+
+    /**
+     * Reescribe un texto en el mismo idioma, sin copiar literal, manteniendo
+     * los hechos concretos (capacidad, dirección, etc).
+     *
+     * @param string $text          Texto original (puede contener HTML simple)
+     * @param string $locale        Idioma del texto (es/en/it/fr/de)
+     * @param string $tone          'editorial' (por defecto) | 'concise' | 'warm'
+     */
+    public function rewrite(string $text, string $locale, string $tone = 'editorial'): string
+    {
+        $toneInstructions = [
+            'editorial' => 'Tono editorial elegante, estilo revista de viajes (Monocle, Cereal). Frases cortas y largas combinadas. Sin clichés de Booking.',
+            'concise' => 'Tono conciso y directo. Sin adjetivos vacíos.',
+            'warm' => 'Tono cálido y personal, como si lo escribiera el propio anfitrión.',
+        ][$tone] ?? 'Tono profesional y natural.';
+
+        $localeNames = [
+            'es' => 'español', 'en' => 'inglés', 'it' => 'italiano', 'fr' => 'francés', 'de' => 'alemán',
+        ];
+        $lang = $localeNames[$locale] ?? 'español';
+
+        $system = <<<SYS
+Eres un copywriter de turismo de lujo que reescribe descripciones de alojamiento.
+Reglas estrictas:
+- NUNCA inventes datos (capacidad, servicios, ubicación, distancias…). Si el original no lo dice, no lo incluyas.
+- NO copies frases literales. Reformula completamente.
+- Mantén el idioma original ({$lang}).
+- {$toneInstructions}
+- Conserva los datos numéricos y nombres propios exactos.
+- Devuelve SOLO el texto reescrito, sin comentarios ni explicaciones.
+SYS;
+
+        $response = $this->chat([
+            ['role' => 'system', 'content' => $system],
+            ['role' => 'user', 'content' => "Reescribe este texto:\n\n".$text],
+        ], temperature: 0.7);
+
+        return trim($response);
+    }
+
+    /**
+     * Traduce un texto (preservando HTML simple) de un idioma a otro.
+     */
+    public function translate(string $text, string $sourceLocale, string $targetLocale): string
+    {
+        $names = [
+            'es' => 'spanish', 'en' => 'english', 'it' => 'italian', 'fr' => 'french', 'de' => 'german',
+        ];
+        $from = $names[$sourceLocale] ?? 'spanish';
+        $to = $names[$targetLocale] ?? 'english';
+
+        $system = <<<SYS
+You translate hotel/accommodation copy from {$from} to {$to}.
+Rules:
+- Preserve all HTML tags exactly (e.g. <p>, <br>, <strong>).
+- Preserve numbers, proper nouns, addresses verbatim.
+- Use natural, fluent {$to} (not literal translation).
+- Adapt tone to the target audience (e.g. tu/usted, formal/informal as appropriate for the culture).
+- Output ONLY the translation, no explanations.
+SYS;
+
+        $response = $this->chat([
+            ['role' => 'system', 'content' => $system],
+            ['role' => 'user', 'content' => $text],
+        ], temperature: 0.3);
+
+        return trim($response);
+    }
+
+    /**
+     * Extrae datos estructurados de un texto libre.
+     * Devuelve un array con los campos solicitados (nullables si no se encuentran).
+     *
+     * @param string $rawText  Texto del que extraer (descripción larga de Booking, etc.)
+     * @param array  $schema   Lista de campos a extraer (ej: ['capacity', 'bedrooms', 'bathrooms', 'city', 'country'])
+     */
+    public function extractStructured(string $rawText, array $schema): array
+    {
+        $fields = implode(', ', $schema);
+        $system = <<<SYS
+You extract structured data from accommodation descriptions.
+Output ONLY a valid JSON object with these keys: {$fields}.
+If a field is not mentioned in the text, set its value to null.
+Numbers must be integers, not strings. Do not invent data.
+SYS;
+
+        $response = $this->chat([
+            ['role' => 'system', 'content' => $system],
+            ['role' => 'user', 'content' => $rawText],
+        ], temperature: 0.0, jsonMode: true);
+
+        $data = json_decode($response, true);
+        if (! is_array($data)) {
+            Log::warning('OpenAI extractStructured returned invalid JSON', ['response' => $response]);
+            return array_fill_keys($schema, null);
+        }
+        return array_merge(array_fill_keys($schema, null), $data);
+    }
+
+    /**
+     * Llamada base a Chat Completions.
+     */
+    private function chat(array $messages, float $temperature = 0.7, bool $jsonMode = false): string
+    {
+        if (! $this->isConfigured()) {
+            throw new RuntimeException('OpenAI API key no configurada. Define OPENAI_API_KEY en el .env.');
+        }
+
+        $payload = [
+            'model' => $this->model,
+            'messages' => $messages,
+            'temperature' => $temperature,
+        ];
+        if ($jsonMode) {
+            $payload['response_format'] = ['type' => 'json_object'];
+        }
+
+        $response = Http::withToken($this->apiKey)
+            ->timeout(60)
+            ->retry(2, 1500, throw: false)
+            ->post($this->endpoint, $payload);
+
+        if (! $response->successful()) {
+            Log::warning('OpenAI API error', ['status' => $response->status(), 'body' => $response->body()]);
+            throw new RuntimeException('OpenAI API error: '.$response->status().' '.$response->body());
+        }
+
+        return (string) ($response->json('choices.0.message.content') ?? '');
+    }
+}

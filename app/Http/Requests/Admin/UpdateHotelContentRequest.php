@@ -36,6 +36,15 @@ class UpdateHotelContentRequest extends FormRequest
             'color_acento' => ['required', 'string', 'regex:/^#[0-9a-fA-F]{6}$/'],
 
             'publicado' => ['nullable', 'boolean'],
+
+            // Restaurante (opcional). Se guarda como JSON en hotel_content.restaurant_info
+            'restaurant_enabled' => ['nullable', 'boolean'],
+            'restaurant_name' => ['nullable', 'string', 'max:150'],
+            'restaurant_description_html' => ['nullable', 'string', 'max:10000'],
+            'restaurant_schedule' => ['nullable', 'string', 'max:300'],
+            'restaurant_services' => ['nullable', 'array', 'max:5'],
+            'restaurant_services.*' => ['nullable', 'string', 'max:60'],
+            'restaurant_photo' => ['nullable', 'url', 'max:500'],
         ];
     }
 

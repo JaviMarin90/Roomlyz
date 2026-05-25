@@ -212,6 +212,57 @@
             </div>
         </div>
 
+        {{-- Restaurante (opcional, solo Premium) --}}
+        @php $rest = is_array($content->restaurant_info) ? $content->restaurant_info : []; @endphp
+        <div class="form-section">
+            <h2 class="form-section__title">Restaurante (opcional)</h2>
+            <label class="check">
+                <input type="checkbox" name="restaurant_enabled" value="1"
+                       @checked(old('restaurant_enabled', $rest['enabled'] ?? false))>
+                <span>Mostrar sección Restaurante en la web</span>
+            </label>
+            <p class="field__hint" style="margin-top:0.5rem;margin-bottom:1rem">Si lo marcas, aparece una sección dedicada en la web Premium con foto, descripción y horarios.</p>
+
+            <div class="form-grid">
+                <div class="field field--col-2">
+                    <label for="restaurant_name">Nombre del restaurante</label>
+                    <input id="restaurant_name" name="restaurant_name" type="text" maxlength="150"
+                           value="{{ old('restaurant_name', $rest['name'] ?? '') }}"
+                           placeholder="Ej: Restaurante La Terraza">
+                </div>
+                <div class="field field--col-2">
+                    <label for="restaurant_description_html">Descripción (HTML simple)</label>
+                    <textarea id="restaurant_description_html" name="restaurant_description_html"
+                              rows="4" maxlength="10000">{{ old('restaurant_description_html', $rest['description_html'] ?? '') }}</textarea>
+                </div>
+                <div class="field">
+                    <label for="restaurant_schedule">Horarios</label>
+                    <input id="restaurant_schedule" name="restaurant_schedule" type="text" maxlength="300"
+                           value="{{ old('restaurant_schedule', $rest['schedule'] ?? '') }}"
+                           placeholder="Desayuno 8-10h · Cena 20-22h">
+                </div>
+                <div class="field">
+                    <label for="restaurant_photo">URL de foto</label>
+                    <input id="restaurant_photo" name="restaurant_photo" type="url" maxlength="500"
+                           value="{{ old('restaurant_photo', $rest['photo'] ?? '') }}">
+                </div>
+                <div class="field field--col-2">
+                    <label>Servicios ofrecidos</label>
+                    @php $services = $rest['services'] ?? []; @endphp
+                    <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+                        @foreach(['Desayuno', 'Comida', 'Cena', 'Snacks', 'Bar'] as $svc)
+                            <label class="amenity-pick" style="min-width:140px">
+                                <input type="checkbox" name="restaurant_services[]" value="{{ $svc }}"
+                                       @checked(in_array($svc, $services, true))>
+                                <span class="amenity-pick__label">{{ $svc }}</span>
+                                <span class="amenity-pick__check">✓</span>
+                            </label>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+        </div>
+
         {{-- Publicar --}}
         <div class="form-section">
             <h2 class="form-section__title">{{ __('admin.content_section_publish') }}</h2>
@@ -232,6 +283,22 @@
             </button>
         </div>
     </form>
+
+    {{-- Traducir a otros idiomas con OpenAI (botón separado) --}}
+    @if(! empty(config('services.openai.key')))
+        <form method="POST" action="{{ route('admin.hotels.contents.translate', [$hotel, $plan, $idioma]) }}"
+              class="panel" style="margin-top:1.5rem;padding:1.2rem"
+              onsubmit="return confirm('¿Encolar traducciones a los demás idiomas habilitados? Se procesan en los próximos minutos.');">
+            @csrf
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap">
+                <div>
+                    <strong>Traducir este contenido a los demás idiomas</strong>
+                    <p class="field__hint" style="margin:0.3rem 0 0">Genera traducciones automáticas desde {{ strtoupper($idioma) }} usando OpenAI. Se sobrescriben los textos en los otros idiomas.</p>
+                </div>
+                <button type="submit" class="btn btn--secondary">✨ Traducir con IA</button>
+            </div>
+        </form>
+    @endif
 
     {{-- ===== Galería (form separado para subir / borrar imágenes) ===== --}}
     <div class="form-section">

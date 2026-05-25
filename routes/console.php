@@ -27,3 +27,10 @@ Schedule::command('analytics:prune --days=365')
     ->monthlyOn(1, '04:00')
     ->withoutOverlapping()
     ->onOneServer();
+
+// Worker de traducciones OpenAI — cada 2 minutos, hasta 5 jobs por tanda
+Schedule::command('translate:process --limit=5')
+    ->everyTwoMinutes()
+    ->withoutOverlapping(10)
+    ->onOneServer()
+    ->runInBackground();

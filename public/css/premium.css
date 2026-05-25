@@ -433,6 +433,30 @@
     color: var(--ink-mute); font-family: 'Fraunces', serif;
     font-style: italic; text-align: center; padding: 2rem 0;
 }
+.review__avatar--photo {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-top: 0.5rem;
+}
+.reviews-summary {
+    display: flex; align-items: baseline; gap: 1rem;
+    margin: 0 0 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--line);
+    font-family: 'Fraunces', serif;
+}
+.reviews-summary strong {
+    font-size: 2.4rem;
+    font-weight: 400;
+    color: var(--primary);
+    font-variation-settings: 'opsz' 72;
+}
+.reviews-summary__stars { color: var(--accent); letter-spacing: 0.1em; font-size: 1.1rem; }
+.reviews-summary__count {
+    color: var(--ink-mute); font-style: italic; font-size: 0.95rem;
+    font-family: 'Inter Tight', sans-serif;
+}
 
 /* V - RESTAURANT */
 .restaurant {

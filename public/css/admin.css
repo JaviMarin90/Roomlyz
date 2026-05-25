@@ -1585,3 +1585,108 @@ strong { font-weight: 700; }
   text-align: right; color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
+
+/* ============ IMPORT IMAGES GRID ============ */
+.import-images {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 0.7rem;
+}
+.import-image {
+  position: relative; cursor: pointer;
+  aspect-ratio: 4/3; overflow: hidden;
+  border: 2px solid transparent; border-radius: 6px;
+  transition: border-color 200ms ease;
+  display: block;
+}
+.import-image img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  transition: opacity 200ms ease, filter 200ms ease;
+}
+.import-image input { display: none; }
+.import-image__check {
+  position: absolute; top: 0.5rem; right: 0.5rem;
+  width: 24px; height: 24px; border-radius: 50%;
+  background: var(--success, #2d6a3f); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.9rem; font-weight: 700;
+  opacity: 1; transition: opacity 200ms ease;
+}
+.import-image:has(input:not(:checked)) .import-image__check { opacity: 0; }
+.import-image:has(input:checked) { border-color: var(--success, #2d6a3f); }
+.import-image:has(input:not(:checked)) img { opacity: 0.4; filter: grayscale(0.6); }
+
+/* ============ ROOM PHOTOS ============ */
+.room-photos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 0.8rem;
+}
+.room-photo {
+  position: relative;
+  aspect-ratio: 4/3;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--bg-warm);
+}
+.room-photo img {
+  width: 100%; height: 100%; object-fit: cover;
+  transition: opacity 200ms ease;
+}
+.room-photo__remove {
+  position: absolute;
+  top: 0.5rem; right: 0.5rem;
+  background: rgba(255,255,255,0.95);
+  padding: 0.35rem 0.6rem;
+  border-radius: 4px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex; align-items: center; gap: 0.4rem;
+  color: var(--ink);
+}
+.room-photo__remove input { margin: 0; }
+.room-photo:has(input:checked) img { opacity: 0.3; filter: grayscale(1); }
+.room-photo:has(input:checked) .room-photo__remove { background: var(--danger); color: #fff; }
+
+/* ============ AMENITIES PICKER ============ */
+.amenity-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0.6rem;
+}
+.amenity-pick {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  cursor: pointer;
+  background: var(--bg-card);
+  transition: all 180ms ease;
+  font-size: 0.88rem;
+}
+.amenity-pick:hover { border-color: var(--ink-soft); }
+.amenity-pick input { display: none; }
+.amenity-pick__icon {
+  width: 24px; height: 24px;
+  color: var(--ink-soft);
+  flex-shrink: 0;
+}
+.amenity-pick__icon svg { width: 100%; height: 100%; }
+.amenity-pick__label { flex: 1; color: var(--ink); }
+.amenity-pick__check {
+  width: 20px; height: 20px; border-radius: 50%;
+  background: var(--success, #2d6a3f); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.75rem; font-weight: 700;
+  opacity: 0; transition: opacity 180ms ease;
+}
+.amenity-pick:has(input:checked) {
+  background: rgba(45,106,63,0.06);
+  border-color: var(--success, #2d6a3f);
+}
+.amenity-pick:has(input:checked) .amenity-pick__icon { color: var(--success, #2d6a3f); }
+.amenity-pick:has(input:checked) .amenity-pick__check { opacity: 1; }

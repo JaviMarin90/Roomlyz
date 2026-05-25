@@ -10,10 +10,16 @@
             <h1>{{ __('admin.hotels_index_h1') }}</h1>
             <p class="topbar__sub">{{ __('admin.hotels_index_sub') }}</p>
         </div>
-        <a href="{{ route('admin.hotels.create') }}" class="btn btn--primary">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
-            {{ __('admin.hotels_new') }}
-        </a>
+        <div style="display:flex;gap:0.5rem">
+            <a href="{{ route('admin.hotels.importer.start') }}" class="btn btn--secondary">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                Importar desde URL
+            </a>
+            <a href="{{ route('admin.hotels.create') }}" class="btn btn--primary">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+                {{ __('admin.hotels_new') }}
+            </a>
+        </div>
     </div>
 @endsection
 

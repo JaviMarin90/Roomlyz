@@ -10,7 +10,9 @@
             <h1>{{ __('admin.hotel_edit_h1', ['name' => $hotel->nombre]) }}</h1>
             <p class="topbar__sub">{{ __('admin.hotel_edit_sub') }}</p>
         </div>
-        <div class="topbar__actions">
+        <div class="topbar__actions" style="display:flex;gap:0.5rem">
+            <a href="{{ route('admin.hotels.rooms.index', $hotel) }}" class="btn btn--secondary">Habitaciones</a>
+            <a href="{{ route('admin.hotels.amenities.edit', $hotel) }}" class="btn btn--secondary">Amenities</a>
             @if(Route::has('admin.hotels.contents.index'))
                 <a href="{{ route('admin.hotels.contents.index', $hotel) }}" class="btn btn--secondary">
                     {{ __('admin.hotel_btn_edit_content') }}

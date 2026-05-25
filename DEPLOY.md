@@ -1,4 +1,181 @@
-# Roomlyz · Deploy iteración del 25/05/2026 (parte 5 — Villa Dalias + Premium TOP)
+# Roomlyz · Deploy iteración del 25/05/2026 (parte 6 — Importador IA + editores admin)
+
+## Lo nuevo de ESTA iteración
+
+### Importador automático desde URL
+- Nuevo botón "Importar desde URL" en `/hoteles`
+- Pegas la URL pública de Booking/Airbnb/Hoteles.com/Expedia/Vrbo/Tripadvisor → wizard extrae automáticamente: nombre, descripción, fotos, dirección, ciudad, coordenadas, tipo de propiedad.
+- Parser server-side de Open Graph + Schema.org JSON-LD + microdatos (HTML estático, sin headless browser, sin ToS issues).
+- Botón **✨ Reescribir con IA (editorial)** que coge la descripción importada y la reescribe en tono editorial **sin plagio** y sin inventar datos (vía OpenAI).
+- Las fotos seleccionadas se descargan a tu storage local automáticamente.
+
+### Editor de habitaciones (rooms)
+- Botón "Habitaciones" en la ficha de cada hotel admin
+- CRUD completo: nombre + subtítulo + descripción HTML por idioma, capacidad/camas/baños/m², fotos múltiples con upload local, URL de reserva específica, orden, slug, publicado/oculto.
+- Para villas/apartamentos: típicamente 1 sola "habitación" (la unidad entera). Para hoteles: tantas como tipos de habitación tengan.
+
+### Editor de amenities
+- Botón "Amenities" en la ficha de cada hotel
+- Checklist con los ~50 servicios del catálogo, agrupados por categoría (Vistas / Baño / Cocina / etc.)
+- Se aplica el orden global del catálogo al guardar.
+
+### Editor de restaurante (sección Premium)
+- En el editor de contenido del admin, sección nueva "Restaurante (opcional)"
+- Toggle "Mostrar restaurante" + nombre + descripción HTML + horarios + URL foto + servicios (Desayuno/Comida/Cena/Snacks/Bar)
+
+### Traducción automática con OpenAI
+- Botón "✨ Traducir con IA" en el editor de contenido (solo si OpenAI configurado)
+- Encola traducciones a TODOS los idiomas habilitados del hotel
+- Worker `translate:process` programado cada 2 minutos procesa la cola
+- Funciona también para rooms (vía cola)
+
+### Reseñas Google reales
+- Si el hotel tiene `google_place_id` y `GOOGLE_PLACES_API_KEY` configurada, la sección "Huéspedes" del Premium muestra las reseñas reales de 5★ con foto/nombre del visitante + total de reseñas y rating.
+- Cache 24h por hotel para no agotar quota.
+
+### Pasos de deploy
+
+```bash
+# Local
+git add . ; git commit -m "feat: importador URL + editor rooms/amenities/restaurante + traducción OpenAI + reseñas Google"
+git push origin main
+```
+
+```bash
+# Servidor
+cd /var/www/roomlyz
+git pull origin main
+php artisan migrate --force   # (no debería haber migraciones nuevas, pero por si acaso)
+php artisan optimize:clear && php artisan optimize
+```
+
+### Configuración .env (servidor)
+
+Añade al `.env` del servidor:
+
+```env
+# OpenAI (para reescritura y traducción automáticas)
+OPENAI_API_KEY=sk-proj-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+OPENAI_MODEL=gpt-4o-mini
+
+# Google Places (para reseñas reales)
+GOOGLE_PLACES_API_KEY=AIzaSyxxxxxxxxxxxxxxxxxxxxxxxxxxx
+```
+
+**Cómo obtener cada key:**
+
+1. **OpenAI** → https://platform.openai.com/api-keys (necesitas tarjeta, presupuesto recomendado 5€/mes inicial). Modelo `gpt-4o-mini` cuesta ~0.0001€ por reescritura. Para 100 hoteles importados: <1€ total.
+
+2. **Google Places** → https://console.cloud.google.com → API & Services → habilitar **Places API (New)** → crear API Key. Free tier: $200/mes de crédito, ~5000 lookups gratis. Con cache 24h, cubres miles de hoteles.
+
+Después del .env:
+```bash
+php artisan config:clear && php artisan config:cache
+```
+
+---
+
+# 🚀 FLUJO COMPLETO — Cómo darse de alta un hotel nuevo (modo rápido)
+
+## Caso típico: "He registrado un dominio nuevo, quiero meter el hotel en 15 minutos"
+
+### 1. Crea el hotel desde la URL pública
+
+- Ve a `https://app.roomlyz.com/hoteles`
+- Click **"Importar desde URL"**
+- Pega la URL de Booking, Airbnb u Hoteles.com del hotel objetivo
+- Click **"Continuar →"**
+
+El sistema descarga el HTML público y extrae:
+- Nombre, descripción, ciudad, dirección, coordenadas GPS
+- Hasta 20 fotos
+- Tipo de propiedad (hotel / villa / apartment / rural)
+- Rating y nº de reseñas (informativo)
+
+### 2. Revisa los datos extraídos
+
+- Te aparece un formulario rellenado con todo lo encontrado
+- Edita lo que quieras (nombre, descripción, ciudad...)
+- **Importante**: añade el **dominio del hotel** (sin https://, sin www, ej: `hotelvistamar.es`)
+- Marca/desmarca las fotos que quieres importar (max 20)
+
+### 3. Reescribe la descripción con IA
+
+- Click en **"✨ Reescribir con IA (editorial)"** sobre el campo descripción
+- En 3 segundos te aparece la descripción reescrita en tono editorial sin plagio
+- Si no te gusta, vuelve a darle. O edita a mano.
+
+### 4. Click "Crear hotel con estos datos"
+
+- Se crea el hotel en estado `demo` (trial 7 días)
+- Se crean los contenidos (basic + premium) en el idioma principal
+- Las fotos se descargan a tu storage local
+
+### 5. Completa lo que falta
+
+En la ficha del hotel recién creado:
+
+- **Tipo de alojamiento** (si no se detectó bien): Hotel / Villa / Apartment / Rural
+- **Botón Reservar**: plataforma + URL (con el `aid` si es Booking)
+- **Google Place ID** (para reseñas reales): se busca [aquí](https://developers.google.com/maps/documentation/places/web-service/place-id)
+
+### 6. Habitaciones (Premium)
+
+- Click **"Habitaciones"** en la cabecera
+- Si es **villa**: crea 1 sola room ("Villa completa") con capacity/beds/bathrooms global
+- Si es **hotel**: crea una por cada tipo (Doble, Triple, Suite, etc.)
+- Sube fotos específicas, rellena descripción HTML
+
+### 7. Amenities
+
+- Click **"Amenities"** en la cabecera
+- Marca todos los servicios que tiene el alojamiento (wifi, piscina, parking, aire acondicionado, etc.)
+- Guarda
+
+### 8. (Opcional) Restaurante
+
+- Click **"Editar contenidos"** → entra al editor del idioma principal → al final del form, sección "Restaurante"
+- Toggle "Mostrar restaurante" + datos
+
+### 9. Traducir a otros idiomas
+
+- En el editor de contenido (idioma origen)
+- Click **"✨ Traducir con IA"**
+- En 2-5 minutos las traducciones están listas (procesadas por cron)
+
+### 10. Publicar
+
+- Vuelve a la ficha admin del hotel
+- Click **"Publicar"** (abajo del form)
+- El script:
+  - Detecta `.conf` antiguos del dominio y los archiva
+  - Crea el vhost Nginx
+  - Emite SSL Let's Encrypt
+  - Reload nginx
+
+**La web está live en https://dominio.com/ en menos de 30 segundos.**
+
+---
+
+# Tiempo total estimado por hotel
+
+| Paso | Tiempo |
+|---|---|
+| Importar desde URL + revisar | 5 min |
+| Reescribir descripción con IA | 30 seg |
+| Crear hotel + completar campos | 3 min |
+| Habitaciones (1 villa o 2-3 hotel) | 4 min |
+| Amenities | 2 min |
+| Restaurante (si aplica) | 2 min |
+| Traducir con IA | 0 min (background) |
+| Publicar Nginx + SSL | 30 seg |
+| **TOTAL** | **~15-17 min** |
+
+Comparado con hacerlo todo a mano sin importador (>2h), te ahorras el 90% del tiempo.
+
+---
+
+# Iteración anterior: Roomlyz · 25/05/2026 (parte 5 — Villa Dalias + Premium TOP)
 
 ## Cambios de ESTA iteración (parte 5)
 

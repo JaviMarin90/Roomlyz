@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Public;
 use App\Http\Controllers\Controller;
 use App\Models\Hotel;
 use App\Models\HotelContent;
+use App\Services\GooglePlacesService;
 use App\Support\BookingUrl;
 use Illuminate\Http\Request;
 
@@ -60,6 +61,12 @@ class PublicSiteController extends Controller
             ];
         }
 
+        // Reseñas Google (premium con place_id configurado)
+        $googleReviews = null;
+        if ($plan === 'premium' && $hotel->google_place_id) {
+            $googleReviews = app(GooglePlacesService::class)->reviewsForPlace($hotel->google_place_id, 5);
+        }
+
         return view("public.{$plan}.index", [
             'hotel' => $hotel,
             'content' => $content,
@@ -70,6 +77,7 @@ class PublicSiteController extends Controller
             'bookingUrl' => $reserve['url'],
             // Botón Reservar resuelto completo (premium usa array: url + text + platform)
             'reserve' => $reserve,
+            'googleReviews' => $googleReviews,
         ]);
     }
 

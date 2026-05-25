@@ -363,7 +363,35 @@
             <h2 class="chapter__title">{{ $L['reviews'] }}</h2>
         </div>
 
-        @if($hotel->google_place_id)
+        @php
+            $gReviews = ($googleReviews ?? null);
+            $hasReal = is_array($gReviews) && ! empty($gReviews['reviews']);
+        @endphp
+
+        @if($hasReal)
+            @if($gReviews['rating'] && $gReviews['total_count'])
+                <p class="reviews-summary">
+                    <strong>{{ number_format($gReviews['rating'], 1) }}</strong>
+                    <span class="reviews-summary__stars">{{ str_repeat('★', (int) round($gReviews['rating'])) }}</span>
+                    <span class="reviews-summary__count">{{ number_format($gReviews['total_count'], 0, ',', '.') }} reseñas en Google</span>
+                </p>
+            @endif
+            <div class="reviews">
+                @foreach(array_slice($gReviews['reviews'], 0, 6) as $r)
+                    <figure class="review">
+                        @if(! empty($r['author_photo']))
+                            <img class="review__avatar review__avatar--photo" src="{{ $r['author_photo'] }}" alt="" referrerpolicy="no-referrer">
+                        @else
+                            <div class="review__avatar">{{ mb_substr($r['author_name'], 0, 1) }}</div>
+                        @endif
+                        <div class="review__stars">{{ str_repeat('★', $r['rating']) }}</div>
+                        <blockquote class="review__quote">{{ $r['text'] }}</blockquote>
+                        <figcaption class="review__cite">{{ $r['author_name'] }}</figcaption>
+                    </figure>
+                @endforeach
+            </div>
+        @elseif($hotel->google_place_id)
+            {{-- Tiene place_id pero la API no devuelve nada (probablemente API key no configurada o quota) --}}
             <div class="reviews">
                 @foreach([['Sophie M.','Paris','★★★★★','Une retraite hors du temps. Le jardin sent l\'olivier et la mer est à dix minutes. Nous reviendrons.'],['Lukas H.','Berlin','★★★★★','A perfectly designed escape — the silence at sunset on the terrace is something I will not forget.'],['Marta R.','Roma','★★★★★','Casa di una bellezza rara, dettagli curatissimi. La cucina è enorme e si vive fuori.']] as $r)
                     <figure class="review">
