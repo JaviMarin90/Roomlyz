@@ -23,6 +23,74 @@
         <div class="flash flash--success">{{ session('flash_success') }}</div>
     @endif
 
+    {{-- Tarjeta: Acceso del propietario --}}
+    @php
+        $owner = \App\Models\User::where('hotel_id', $hotel->id)->where('rol', 'hotel_owner')->first();
+        $flashCred = session('flash_credentials');
+    @endphp
+    <div class="owner-card">
+        <div class="owner-card__head">
+            <h2>🔑 Acceso del propietario</h2>
+            <span class="owner-card__sub">El propietario del hotel usa estas credenciales en <strong>panel.roomlyz.com</strong></span>
+        </div>
+
+        @if($flashCred)
+            <div class="owner-cred owner-cred--new">
+                <p class="owner-cred__warn">⚠ Esta contraseña <strong>SOLO se muestra ahora</strong>. Cópiala y envíasela al propietario.</p>
+                <div class="owner-cred__row">
+                    <span class="owner-cred__label">Email:</span>
+                    <code id="credEmail">{{ $flashCred['email'] }}</code>
+                    <button type="button" class="owner-cred__copy" onclick="navigator.clipboard.writeText(document.getElementById('credEmail').textContent)">Copiar</button>
+                </div>
+                <div class="owner-cred__row">
+                    <span class="owner-cred__label">Contraseña:</span>
+                    <code id="credPwd">{{ $flashCred['password'] }}</code>
+                    <button type="button" class="owner-cred__copy" onclick="navigator.clipboard.writeText(document.getElementById('credPwd').textContent)">Copiar</button>
+                </div>
+            </div>
+        @endif
+
+        @if($owner)
+            <div class="owner-card__row">
+                <div>
+                    <div class="owner-card__label">Email del propietario</div>
+                    <strong>{{ $owner->email }}</strong>
+                    @if($owner->ultimo_login)
+                        <span style="display:block;color:var(--ink-mute);font-size:0.82rem;margin-top:4px">Último acceso: {{ $owner->ultimo_login->diffForHumans() }}</span>
+                    @else
+                        <span style="display:block;color:var(--ink-mute);font-size:0.82rem;margin-top:4px">Aún no ha accedido al panel</span>
+                    @endif
+                </div>
+                <div class="owner-card__actions">
+                    <form method="POST" action="{{ route('admin.hotels.owner.regenerate', $hotel) }}" style="display:inline"
+                          onsubmit="return confirm('¿Regenerar contraseña del propietario? La actual quedará inválida.');">
+                        @csrf
+                        <button type="submit" class="btn btn--secondary" style="padding:0.5rem 0.9rem;font-size:0.85rem">
+                            🔄 Regenerar contraseña
+                        </button>
+                    </form>
+                    <form method="POST" action="{{ route('admin.hotels.owner.impersonate', $hotel) }}" style="display:inline">
+                        @csrf
+                        <button type="submit" class="btn btn--primary" style="padding:0.5rem 0.9rem;font-size:0.85rem">
+                            👤 Acceder como propietario →
+                        </button>
+                    </form>
+                </div>
+            </div>
+        @else
+            <div class="owner-card__row">
+                <div>
+                    <div class="owner-card__label">No hay usuario propietario</div>
+                    <span style="color:var(--ink-mute);font-size:0.9rem">Crea el usuario propietario para que pueda acceder a panel.roomlyz.com</span>
+                </div>
+                <form method="POST" action="{{ route('admin.hotels.owner.regenerate', $hotel) }}">
+                    @csrf
+                    <button type="submit" class="btn btn--primary" style="padding:0.5rem 1rem">+ Crear propietario</button>
+                </form>
+            </div>
+        @endif
+    </div>
+
     <form method="POST" action="{{ route('admin.hotels.update', $hotel) }}" class="form" novalidate>
         @csrf
         @method('PUT')

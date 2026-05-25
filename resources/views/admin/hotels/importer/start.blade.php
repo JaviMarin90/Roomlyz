@@ -15,14 +15,14 @@
 
 @section('content')
 
-    {{-- OPCIÓN A — HTML pegado (recomendada, funciona siempre) --}}
-    <form method="POST" action="{{ route('admin.hotels.importer.preview.paste') }}" class="form">
+    {{-- OPCIÓN A — Subir archivo HTML o pegar (recomendada) --}}
+    <form method="POST" action="{{ route('admin.hotels.importer.preview.paste') }}" class="form" enctype="multipart/form-data">
         @csrf
 
         <div class="form-section">
-            <h2 class="form-section__title">A) Pegar HTML (recomendado)</h2>
+            <h2 class="form-section__title">A) Importar desde HTML (recomendado)</h2>
             <p class="field__hint" style="margin-bottom:1rem;font-size:0.9rem">
-                Abre la URL del hotel en tu navegador (Booking, Airbnb, Hoteles.com...), pulsa <strong>Ctrl+U</strong> para ver el código fuente, copia TODO con <strong>Ctrl+A → Ctrl+C</strong> y pégalo aquí. La IA extraerá el título, descripción, fotos, capacidad, dormitorios, baños, etc.
+                <strong>Cómo conseguir el HTML:</strong> abre la página del hotel en Booking/Airbnb/etc en tu navegador → pulsa <kbd>Ctrl+S</kbd> → elige <em>"Página web, solo HTML"</em> → te baja un archivo .html. Súbelo aquí (o pega el contenido). La IA extraerá título, descripción, fotos, capacidad, dormitorios, baños y propondrá un slug.
             </p>
 
             <div class="form-grid">
@@ -31,10 +31,17 @@
                     <input id="source_url" name="source_url" type="url" maxlength="500"
                            placeholder="https://www.booking.com/hotel/es/...">
                 </div>
+
                 <div class="field field--col-2">
-                    <label for="html">HTML completo de la página <span class="req">*</span></label>
-                    <textarea id="html" name="html" rows="14" required minlength="200" maxlength="2500000"
-                              placeholder="Pega aquí todo el HTML (Ctrl+A en la pestaña Ctrl+U y luego Ctrl+C). Mínimo 200 caracteres."
+                    <label for="htmlFile">Subir archivo HTML</label>
+                    <input id="htmlFile" type="file" accept=".html,.htm,text/html">
+                    <span class="field__hint">Tamaño máximo 5 MB. Al elegir el archivo se cargará automáticamente en el textarea de abajo.</span>
+                </div>
+
+                <div class="field field--col-2">
+                    <label for="html">… o pegar HTML directamente</label>
+                    <textarea id="html" name="html" rows="10" minlength="200" maxlength="2500000"
+                              placeholder="Pega aquí el HTML completo (mínimo 200 caracteres) si no subiste archivo."
                               style="font-family:monospace;font-size:0.78rem;"></textarea>
                     @error('html')<span class="field__error">{{ $message }}</span>@enderror
                 </div>
@@ -45,6 +52,20 @@
             <button type="submit" class="btn btn--primary">Extraer datos con IA →</button>
         </div>
     </form>
+
+    <script @nonce>
+    document.getElementById('htmlFile').addEventListener('change', function (e) {
+        var file = e.target.files[0];
+        if (!file) return;
+        if (file.size > 5 * 1024 * 1024) { alert('Archivo demasiado grande (máx 5 MB)'); e.target.value = ''; return; }
+        var reader = new FileReader();
+        reader.onload = function () {
+            document.getElementById('html').value = reader.result;
+        };
+        reader.onerror = function () { alert('No se pudo leer el archivo'); };
+        reader.readAsText(file, 'UTF-8');
+    });
+    </script>
 
     <hr style="margin:3rem 0;border:none;border-top:1px solid var(--line)">
 

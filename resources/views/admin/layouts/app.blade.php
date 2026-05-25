@@ -100,29 +100,40 @@
             </nav>
 
             <div class="sidebar__foot">
-                {{-- Selector de idioma del panel admin --}}
+                {{-- Selector idioma admin (dropdown custom con banderas) --}}
                 @php
                     $adminLocale = $admin?->idioma_panel ?? 'es';
                     $adminLangs = [
-                        'es' => ['name' => 'Español', 'flag' => 'es'],
-                        'en' => ['name' => 'English', 'flag' => 'en'],
-                        'de' => ['name' => 'Deutsch', 'flag' => 'de'],
-                        'fr' => ['name' => 'Français', 'flag' => 'fr'],
-                        'it' => ['name' => 'Italiano', 'flag' => 'it'],
+                        'es' => 'Español',
+                        'en' => 'English',
+                        'de' => 'Deutsch',
+                        'fr' => 'Français',
+                        'it' => 'Italiano',
                     ];
                 @endphp
-                <div class="admin-lang">
-                    <form method="POST" action="{{ route('admin.locale.update') }}" id="adminLangForm">
-                        @csrf
-                        <label for="adminLangSelect" class="admin-lang__label">
-                            <img src="/img/flags/{{ $adminLangs[$adminLocale]['flag'] ?? 'es' }}.svg" width="22" height="14" alt="">
-                        </label>
-                        <select id="adminLangSelect" name="locale" onchange="this.form.submit()" class="admin-lang__select">
-                            @foreach($adminLangs as $code => $info)
-                                <option value="{{ $code }}" @selected($adminLocale === $code)>{{ $info['name'] }}</option>
-                            @endforeach
-                        </select>
-                    </form>
+                <div class="lang-dropdown" data-lang-dropdown>
+                    <button type="button" class="lang-dropdown__current" data-lang-toggle>
+                        <img src="/img/flags/{{ $adminLocale }}.svg" width="22" height="14" alt="">
+                        <span>{{ $adminLangs[$adminLocale] ?? 'Español' }}</span>
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-left:auto">
+                            <polyline points="6 9 12 15 18 9"/>
+                        </svg>
+                    </button>
+                    <ul class="lang-dropdown__menu" data-lang-menu hidden>
+                        @foreach($adminLangs as $code => $name)
+                            <li>
+                                <form method="POST" action="{{ route('admin.locale.update') }}">
+                                    @csrf
+                                    <input type="hidden" name="locale" value="{{ $code }}">
+                                    <button type="submit" class="lang-dropdown__item {{ $code === $adminLocale ? 'is-active' : '' }}">
+                                        <img src="/img/flags/{{ $code }}.svg" width="22" height="14" alt="">
+                                        <span>{{ $name }}</span>
+                                        @if($code === $adminLocale)<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-left:auto"><polyline points="20 6 9 17 4 12"/></svg>@endif
+                                    </button>
+                                </form>
+                            </li>
+                        @endforeach
+                    </ul>
                 </div>
 
                 <div class="sidebar__user">
@@ -131,6 +142,12 @@
                         <span class="sidebar__user-name">{{ $admin?->nombre ?? '—' }}</span>
                         <span class="sidebar__user-email">{{ $admin?->email ?? '' }}</span>
                     </div>
+                    <a href="{{ route('admin.profile.edit') }}" class="sidebar__user-edit" title="Editar perfil">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4Z"/>
+                        </svg>
+                    </a>
                 </div>
                 <form method="POST" action="{{ route('admin.logout') }}">
                     @csrf
@@ -159,5 +176,22 @@
         </main>
 
     </div>
+
+    <script @nonce>
+    // Dropdown idioma admin
+    document.addEventListener('click', function (e) {
+        var toggle = e.target.closest('[data-lang-toggle]');
+        var dropdown = document.querySelector('[data-lang-dropdown]');
+        var menu = document.querySelector('[data-lang-menu]');
+        if (!dropdown || !menu) return;
+        if (toggle && dropdown.contains(toggle)) {
+            menu.hidden = !menu.hidden;
+            return;
+        }
+        if (!menu.hidden && !dropdown.contains(e.target)) {
+            menu.hidden = true;
+        }
+    });
+    </script>
 </body>
 </html>

@@ -1849,30 +1849,131 @@ strong { font-weight: 700; }
   font-size: 0.95rem;
 }
 
-/* ============ ADMIN LANG SWITCHER ============ */
-.admin-lang { margin-bottom: 0.6rem; }
-.admin-lang form {
-  display: flex; align-items: center; gap: 0.5rem;
+/* ============ LANG DROPDOWN (admin sidebar) ============ */
+.lang-dropdown {
+  position: relative;
+  margin-bottom: 0.6rem;
+}
+.lang-dropdown__current {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
   background: rgba(255,255,255,0.06);
   border: 1px solid rgba(255,255,255,0.1);
-  border-radius: 6px;
-  padding: 0.45rem 0.7rem;
-}
-.admin-lang form:hover { background: rgba(255,255,255,0.1); }
-.admin-lang__label { display: inline-flex; align-items: center; }
-.admin-lang__label img { border-radius: 2px; }
-.admin-lang__select {
-  background: transparent;
-  border: none;
+  border-radius: 8px;
+  padding: 0.55rem 0.8rem;
   color: inherit;
   font-family: inherit;
-  font-size: 0.85rem;
+  font-size: 0.88rem;
   font-weight: 500;
   cursor: pointer;
-  flex: 1;
-  outline: none;
+  transition: background 150ms ease;
 }
-.admin-lang__select option { color: var(--ink); background: var(--bg-card); }
+.lang-dropdown__current:hover { background: rgba(255,255,255,0.1); }
+.lang-dropdown__current img { border-radius: 2px; flex-shrink: 0; }
+.lang-dropdown__menu {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  z-index: 100;
+}
+.lang-dropdown__menu li { list-style: none; margin: 0; }
+.lang-dropdown__menu li form { margin: 0; }
+.lang-dropdown__item {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-radius: 5px;
+  padding: 0.55rem 0.8rem;
+  color: #111;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+  transition: background 150ms ease;
+}
+.lang-dropdown__item:hover { background: #f7f4ef; }
+.lang-dropdown__item.is-active { background: rgba(0,113,194,0.08); color: #0071c2; font-weight: 700; }
+.lang-dropdown__item img { border-radius: 2px; flex-shrink: 0; }
+
+/* Botón lápiz en sidebar user */
+.sidebar__user-edit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 6px;
+  color: inherit;
+  margin-left: auto;
+  transition: background 150ms ease;
+}
+.sidebar__user-edit:hover { background: rgba(255,255,255,0.18); }
+
+/* ============ OWNER CARD (edit hotel) ============ */
+.owner-card {
+  background: linear-gradient(135deg, #fff8e7 0%, #fef0ce 100%);
+  border: 1px solid #f5d390;
+  border-radius: 12px;
+  padding: 1.4rem 1.6rem;
+  margin-bottom: 1.5rem;
+}
+.owner-card__head { margin-bottom: 1rem; }
+.owner-card__head h2 { margin: 0 0 0.3rem; font-size: 1.1rem; color: #7c5e16; }
+.owner-card__sub { color: #7c5e16; font-size: 0.88rem; }
+.owner-card__row {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 1rem; flex-wrap: wrap;
+  background: rgba(255,255,255,0.7);
+  padding: 1rem 1.2rem;
+  border-radius: 8px;
+}
+.owner-card__label { font-size: 0.78rem; color: #7c5e16; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; margin-bottom: 4px; }
+.owner-card__actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.owner-cred {
+  background: #fff;
+  border: 2px solid var(--danger, #b3261e);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin-bottom: 1rem;
+}
+.owner-cred__warn { margin: 0 0 0.8rem; color: var(--danger, #b3261e); font-size: 0.9rem; font-weight: 600; }
+.owner-cred__row {
+  display: flex; align-items: center; gap: 0.7rem; padding: 0.5rem 0;
+  flex-wrap: wrap;
+}
+.owner-cred__label { font-weight: 600; min-width: 110px; color: var(--ink); font-size: 0.85rem; }
+.owner-cred code {
+  background: #f7f4ef;
+  padding: 6px 12px;
+  border-radius: 4px;
+  font-family: 'Courier New', monospace;
+  font-size: 0.95rem;
+  flex: 1;
+  user-select: all;
+  word-break: break-all;
+}
+.owner-cred__copy {
+  background: #0071c2; color: #fff;
+  border: none; padding: 6px 12px;
+  border-radius: 4px;
+  font-size: 0.82rem; font-weight: 600;
+  cursor: pointer;
+}
+.owner-cred__copy:hover { background: #003580; }
 
 /* ============ AUTH STANDALONE (forgot/reset) ============ */
 .auth-wrap {

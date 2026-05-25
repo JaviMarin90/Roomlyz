@@ -262,16 +262,19 @@ class HotelImporterController extends Controller
 
         $hotel = $result['hotel'];
         $msg = 'Hotel "'.$hotel->nombre.'" importado correctamente.';
-        if (! empty($result['onboarding']['plain_password'])) {
-            if ($result['onboarding']['email_sent']) {
-                $msg .= ' Email con credenciales enviado al propietario.';
-            } else {
-                $msg .= ' Email NO enviado (Brevo no configurado). Contraseña: '.$result['onboarding']['plain_password'];
-            }
-        }
 
-        return redirect()
+        $redirect = redirect()
             ->route('admin.hotels.edit', $hotel)
             ->with('flash_success', $msg);
+
+        if (! empty($result['onboarding']['plain_password'])) {
+            $redirect->with('flash_credentials', [
+                'email' => $result['onboarding']['user']->email,
+                'password' => $result['onboarding']['plain_password'],
+                'email_sent' => $result['onboarding']['email_sent'],
+            ]);
+        }
+
+        return $redirect;
     }
 }

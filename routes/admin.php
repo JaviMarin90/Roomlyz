@@ -12,9 +12,11 @@ use App\Http\Controllers\Admin\HotelContentController;
 use App\Http\Controllers\Admin\HotelController;
 use App\Http\Controllers\Admin\HotelEditorController;
 use App\Http\Controllers\Admin\HotelImporterController;
+use App\Http\Controllers\Admin\HotelOwnerController;
 use App\Http\Controllers\Admin\HotelPublishController;
 use App\Http\Controllers\Admin\RoomController;
 use App\Http\Controllers\Admin\HotelAmenityController;
+use App\Http\Controllers\Admin\ProfileController as AdminProfileController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\StripeWebhookController;
 use Illuminate\Support\Facades\Route;
@@ -94,6 +96,10 @@ Route::domain('app.'.config('roomlyz.base_domain'))->group(function () {
         Route::put('/hoteles/{hotel}/habitaciones/{room}', [RoomController::class, 'update'])->name('admin.hotels.rooms.update');
         Route::delete('/hoteles/{hotel}/habitaciones/{room}', [RoomController::class, 'destroy'])->name('admin.hotels.rooms.destroy');
 
+        // Propietario del hotel (regenerar contraseña + impersonar)
+        Route::post('/hoteles/{hotel}/propietario/regenerar', [HotelOwnerController::class, 'regeneratePassword'])->name('admin.hotels.owner.regenerate');
+        Route::post('/hoteles/{hotel}/propietario/acceder', [HotelOwnerController::class, 'impersonate'])->name('admin.hotels.owner.impersonate');
+
         // Amenities por hotel
         Route::get('/hoteles/{hotel}/amenities', [HotelAmenityController::class, 'edit'])->name('admin.hotels.amenities.edit');
         Route::put('/hoteles/{hotel}/amenities', [HotelAmenityController::class, 'update'])->name('admin.hotels.amenities.update');
@@ -105,6 +111,10 @@ Route::domain('app.'.config('roomlyz.base_domain'))->group(function () {
         // Ajustes globales del SaaS (Analytics + Booking AID + futuros)
         Route::get('/ajustes', [SettingsController::class, 'edit'])->name('admin.settings.edit');
         Route::put('/ajustes', [SettingsController::class, 'update'])->name('admin.settings.update');
+
+        // Perfil del admin
+        Route::get('/perfil', [AdminProfileController::class, 'edit'])->name('admin.profile.edit');
+        Route::put('/perfil', [AdminProfileController::class, 'update'])->name('admin.profile.update');
 
         // Cambiar idioma del panel admin
         Route::post('/idioma', function (\Illuminate\Http\Request $request) {

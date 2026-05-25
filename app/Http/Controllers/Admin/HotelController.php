@@ -110,17 +110,19 @@ class HotelController extends Controller
         });
 
         $msg = 'Hotel creado correctamente.';
+        $redirect = redirect()->route('admin.hotels.edit', $result['hotel'])
+            ->with('flash_success', $msg);
+
+        // Mostrar credenciales (tarjeta destacada)
         if (! empty($result['onboarding']['plain_password'])) {
-            if ($result['onboarding']['email_sent']) {
-                $msg .= ' Se ha enviado un email con las credenciales al propietario.';
-            } else {
-                $msg .= ' Email no enviado (configura Brevo). Contraseña temporal: '.$result['onboarding']['plain_password'];
-            }
+            $redirect->with('flash_credentials', [
+                'email' => $result['onboarding']['user']->email,
+                'password' => $result['onboarding']['plain_password'],
+                'email_sent' => $result['onboarding']['email_sent'],
+            ]);
         }
 
-        return redirect()
-            ->route('admin.hotels.edit', $result['hotel'])
-            ->with('flash_success', $msg);
+        return $redirect;
     }
 
     public function edit(Hotel $hotel)
