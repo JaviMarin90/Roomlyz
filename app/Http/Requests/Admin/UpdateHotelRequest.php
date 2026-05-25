@@ -61,6 +61,21 @@ class UpdateHotelRequest extends FormRequest
             // Booking affiliate ID: solo dígitos (formato del aid de Booking partners)
             // Si está vacío, se hereda el AID global configurado en /ajustes.
             'booking_affiliate_id' => ['nullable', 'string', 'max:20', 'regex:/^\d{4,15}$/'],
+
+            // Tipo de alojamiento + capacidad general (relevante para villas/casas rurales)
+            'property_type' => ['nullable', Rule::in(['hotel', 'villa', 'apartment', 'rural'])],
+            'capacity' => ['nullable', 'integer', 'min:1', 'max:200'],
+            'bedrooms' => ['nullable', 'integer', 'min:0', 'max:50'],
+            'beds' => ['nullable', 'integer', 'min:0', 'max:100'],
+            'bathrooms' => ['nullable', 'integer', 'min:0', 'max:50'],
+
+            // Botón Reservar configurable (plataforma + URL + texto). AID solo aplica si platform=booking.
+            'reservation_platform' => ['nullable', Rule::in(['booking', 'airbnb', 'hotelescom', 'expedia', 'vrbo', 'direct', 'other'])],
+            'reservation_url' => ['nullable', 'url', 'max:500'],
+            'reservation_button_text' => ['nullable', 'string', 'max:80'],
+
+            // Google Places — place_id para reseñas (formato típico: cadena alfanumérica larga)
+            'google_place_id' => ['nullable', 'string', 'max:191', 'regex:/^[A-Za-z0-9_\-]+$/'],
         ];
     }
 

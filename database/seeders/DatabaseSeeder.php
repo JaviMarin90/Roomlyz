@@ -11,7 +11,9 @@ class DatabaseSeeder extends Seeder
         $this->call([
             AdminSeeder::class,
             TemplateSeeder::class,
+            AmenitiesCatalogSeeder::class,
             DemoHotelSeeder::class,
+            VillaDaliasSeeder::class,
         ]);
     }
 }

@@ -40,14 +40,36 @@ class PublicSiteController extends Controller
             return $this->placeholderResponse($hotel, $plan);
         }
 
+        // Premium: cargar rooms y amenities con sus traducciones (eager load — 1 sola query por relación)
+        if ($plan === 'premium') {
+            $hotel->load([
+                'rooms' => fn ($q) => $q->where('publicado', true)->orderBy('orden'),
+                'rooms.translations',
+                'amenities' => fn ($q) => $q->orderBy('hotel_amenity.orden'),
+                'amenities.translations',
+            ]);
+        }
+
+        // Resolver botón Reservar: usa hotel.reservation_url si está, si no fallback a content.booking_url
+        $reserve = BookingUrl::resolve($hotel);
+        if (! $reserve['url'] && $content->booking_url) {
+            $reserve = [
+                'url' => BookingUrl::withAid($content->booking_url, $hotel),
+                'text' => $hotel->reservation_button_text ?: 'Reservar en Booking',
+                'platform' => 'booking',
+            ];
+        }
+
         return view("public.{$plan}.index", [
             'hotel' => $hotel,
             'content' => $content,
             'plan' => $plan,
             'currentLocale' => $locale,
             'availableLocales' => $this->availableLocalesForHotel($hotel, $plan),
-            // URL final de Booking con el aid afiliado ya aplicado (si está configurado)
-            'bookingUrl' => BookingUrl::withAid($content->booking_url, $hotel),
+            // Botón Reservar como string (para vista basic, compatibilidad con código antiguo)
+            'bookingUrl' => $reserve['url'],
+            // Botón Reservar resuelto completo (premium usa array: url + text + platform)
+            'reserve' => $reserve,
         ]);
     }
 

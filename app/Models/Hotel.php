@@ -16,6 +16,7 @@ class Hotel extends Model
         'uuid',
         'slug',
         'nombre',
+        'property_type',
         'email_contacto',
         'telefono',
         'dominio_original',
@@ -47,6 +48,14 @@ class Hotel extends Model
         'contact_email',
         'contact_phone',
         'booking_affiliate_id',
+        'reservation_platform',
+        'reservation_url',
+        'reservation_button_text',
+        'google_place_id',
+        'capacity',
+        'bedrooms',
+        'beds',
+        'bathrooms',
     ];
 
     protected $casts = [
@@ -103,6 +112,19 @@ class Hotel extends Model
     public function subscriptions(): HasMany
     {
         return $this->hasMany(Subscription::class);
+    }
+
+    public function rooms(): HasMany
+    {
+        return $this->hasMany(Room::class)->orderBy('orden');
+    }
+
+    public function amenities()
+    {
+        return $this->belongsToMany(Amenity::class, 'hotel_amenity')
+            ->withPivot('disponible', 'orden')
+            ->withTimestamps()
+            ->orderBy('hotel_amenity.orden');
     }
 
     public function activeSubscription()

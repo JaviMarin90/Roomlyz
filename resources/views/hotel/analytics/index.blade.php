@@ -22,14 +22,32 @@
 @endsection
 
 @section('content')
-    <div id="analytics-body" data-base-url="{{ route('hotel.analytics.index') }}">
-        @include('admin.analytics.partials.detail-body')
+    @php $isBasic = ($hotel->plan_activo ?? null) === 'basic'; @endphp
 
-        <div style="margin-top:1rem">
-            <a href="{{ route('hotel.analytics.export', ['range' => $range]) }}"
-               class="btn btn--secondary" style="padding:0.5rem 0.9rem;font-size:0.85rem">
-                ⬇ Exportar a CSV
-            </a>
+    <div @class(['analytics-locked-wrap' => $isBasic])>
+        @if($isBasic)
+            <div class="analytics-locked">
+                <div class="analytics-locked__card">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <rect x="5" y="11" width="14" height="10" rx="2"/>
+                        <path d="M8 11V8a4 4 0 0 1 8 0v3"/>
+                    </svg>
+                    <h2>Estadísticas avanzadas — Premium</h2>
+                    <p>Las estadísticas detalladas (visitas, países, clics en Booking, conversión, dispositivos…) están disponibles solo en el plan Premium. Tu plan Basic te da web profesional con un solo clic, pero el análisis profundo necesita el Premium.</p>
+                    <a href="{{ route('hotel.billing.index') }}" class="btn btn--primary">Activar Premium</a>
+                </div>
+            </div>
+        @endif
+
+        <div id="analytics-body" data-base-url="{{ route('hotel.analytics.index') }}" @class(['analytics-locked-content' => $isBasic])>
+            @include('admin.analytics.partials.detail-body')
+
+            <div style="margin-top:1rem">
+                <a href="{{ route('hotel.analytics.export', ['range' => $range]) }}"
+                   class="btn btn--secondary" style="padding:0.5rem 0.9rem;font-size:0.85rem">
+                    ⬇ Exportar a CSV
+                </a>
+            </div>
         </div>
     </div>
 

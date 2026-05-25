@@ -1412,6 +1412,48 @@ strong { font-weight: 700; }
 .analytics-block__header .analytics-block__title { margin-bottom: 0; }
 #analytics-body { transition: opacity 180ms ease; }
 
+/* Overlay "Premium only" en panel hotel */
+.analytics-locked-wrap { position: relative; }
+.analytics-locked-content {
+  filter: blur(8px) saturate(0.6);
+  pointer-events: none;
+  user-select: none;
+  opacity: 0.6;
+}
+.analytics-locked {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 2rem;
+}
+.analytics-locked__card {
+  max-width: 480px;
+  background: var(--bg-card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 2rem 2.2rem;
+  text-align: center;
+  box-shadow: 0 30px 60px -30px rgba(14,58,95,0.25);
+  position: sticky;
+  top: 1rem;
+}
+.analytics-locked__card svg { color: var(--ochre); margin-bottom: 0.8rem; }
+.analytics-locked__card h2 {
+  font-size: 1.25rem;
+  margin: 0 0 0.6rem;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.analytics-locked__card p {
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+  line-height: 1.55;
+  margin: 0 0 1.4rem;
+}
+
 .analytics-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;

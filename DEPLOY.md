@@ -1,3 +1,98 @@
+# Roomlyz · Deploy iteración del 25/05/2026 (parte 5 — Villa Dalias + Premium TOP)
+
+## Cambios de ESTA iteración (parte 5)
+
+- ✅ **Schema BD ampliado**: property_type (hotel/villa/apartment/rural), reservation_platform/url/button_text, google_place_id, capacity/bedrooms/beds/bathrooms, tablas rooms + room_translations, amenities + traducciones + pivot hotel_amenity, content_drafts y translation_jobs (para fase 4-5 del roadmap).
+- ✅ **Catálogo de amenities tipo Airbnb** seedeado: 13 categorías × 50+ servicios con iconos SVG inline y traducciones a 5 idiomas.
+- ✅ **Hotel demo nuevo Villa Dalias** (Calp, Alicante) tipo `villa`, plan premium, con ~50 amenities asignados, 1 room ("Villa completa") con traducciones ES+EN.
+- ✅ **Diseño Premium TOP totalmente nuevo** (editorial estilo "Mr & Mrs Smith"):
+  - Hero cinematográfico con slow-zoom, título Fraunces serif italic, eyebrow con ciudad/país
+  - Sticky header transparente → blanco al scroll
+  - Sumario / índice numerado en numerales romanos (I, II, III...)
+  - Secciones: El lugar, El espacio/Habitaciones, Detalles (amenities por categoría), Huéspedes (reseñas), Restaurante (opcional), Ubicación (mapa Leaflet + OSM), Contacto
+  - Dropcap editorial en primer párrafo, cards de habitaciones alternando lado, mapa con pin pulsante, formulario underline-only
+  - Selector idiomas en header
+  - Botón "Reservar" sticky bottom-right que aparece tras 70% scroll
+  - Tipografías: Fraunces (display variable, opsz dramático) + Inter Tight (body)
+- ✅ **Botón Reservar configurable**: plataforma (booking/airbnb/hotelescom/expedia/vrbo/direct/other), URL libre, texto del botón personalizable. AID afiliado **solo se aplica si platform=booking**. Defensa anti-open-redirect: la URL debe coincidir con el dominio esperado de la plataforma.
+- ✅ **Overlay "Solo Premium" en analytics del panel hotel** cuando plan=basic. Las stats se ven difuminadas + tarjeta con CTA "Activar Premium".
+- ✅ **CSP actualizado** para permitir Leaflet (style-src cdn.jsdelivr.net) y tiles base64 (img-src blob:).
+
+### Pasos de deploy
+
+```bash
+# Local
+git add . ; git commit -m "feat: Villa Dalias + diseño Premium editorial + amenities catálogo + rooms + workflow drafts schema"
+git push origin main
+```
+
+```bash
+# Servidor — pull + migraciones + seeders
+cd /var/www/roomlyz
+git pull origin main
+php artisan migrate --force
+
+# Sembrar catálogo amenities + Villa Dalias (idempotente, se puede repetir)
+php artisan db:seed --class=AmenitiesCatalogSeeder --force
+php artisan db:seed --class=VillaDaliasSeeder --force
+
+php artisan optimize:clear && php artisan optimize
+```
+
+### Configurar Nginx para villadalias.com
+
+Villa Dalias ya tiene el dominio apuntando al servidor (a otra carpeta del proyecto antiguo, según me dijiste). Hay dos formas de publicarla:
+
+**Opción A — desde el panel admin (recomendada, automático)**:
+
+1. Asegúrate de que el script publish-hotel actualizado está instalado:
+   ```bash
+   sudo cp /var/www/roomlyz/bin/roomlyz-publish-hotel.sh /usr/local/sbin/roomlyz-publish-hotel
+   sudo chmod 700 /usr/local/sbin/roomlyz-publish-hotel
+   sudo mkdir -p /etc/nginx/sites-available/ARCHIVED
+   ```
+2. Entra a `https://app.roomlyz.com/hoteles` → busca **Villa Dalias** → editar → botón "Publicar".
+3. El script automáticamente:
+   - Detecta el .conf antiguo de villadalias.com (la otra web que tenías)
+   - Lo mueve a `/etc/nginx/sites-available/ARCHIVED/` con timestamp
+   - Crea el vhost de Roomlyz
+   - Emite cert SSL Let's Encrypt para `villadalias.com` y `www.villadalias.com`
+   - Reload nginx
+
+**Opción B — manual** (si no te fías o el script no funciona):
+
+```bash
+sudo cp /var/www/roomlyz/nginx/hotel-villa-dalias.conf /etc/nginx/sites-available/roomlyz-hotel-villa-dalias.conf
+# Archiva el .conf antiguo si lo tienes (no lo borres, por si acaso)
+sudo mv /etc/nginx/sites-enabled/<el-conf-viejo>.conf /etc/nginx/sites-available/ARCHIVED/ 2>/dev/null
+# Cert SSL
+sudo certbot certonly --webroot -w /var/www/letsencrypt -d villadalias.com -d www.villadalias.com --non-interactive --agree-tos --email javier@roomlyz.com
+# Habilitar y testear
+sudo ln -sf /etc/nginx/sites-available/roomlyz-hotel-villa-dalias.conf /etc/nginx/sites-enabled/roomlyz-hotel-villa-dalias.conf
+sudo nginx -t && sudo systemctl reload nginx
+```
+
+### Test del flujo
+
+| URL | Qué debe verse |
+|---|---|
+| `https://villadalias.com` | Web Premium editorial: hero con Peñón de Ifach, secciones con numerales romanos, amenities con iconos por categoría, mapa de Calp, reseñas placeholder |
+| `https://villadalias.com/basico` | Versión Basic minimalista de Villa Dalias (1 página, sin amenities elaborados) |
+| `https://acquazzurraholidays.com` | Sigue funcionando como Premium (hotel) — el diseño nuevo también se aplica |
+| `https://app.roomlyz.com/hoteles` | Villa Dalias aparece en el listado con badge "Premium" |
+| `https://panel.roomlyz.com/estadisticas` (login con cuenta Basic) | Stats DIFUMINADAS + tarjeta "Activar Premium" |
+
+### Pendiente para próximas iteraciones (Fases 4 y 5 del roadmap)
+
+- **Editor admin para rooms + amenities**: UI en el panel admin para CRUD de habitaciones y selección de amenities por hotel. Tabla `rooms` y modelo ya están listos, falta la UI.
+- **Workflow draft del propietario**: el cliente del hotel solo puede editar (no publicar). Cambios van a `content_drafts`. Tu como admin ves panel con diff visual antes/después y apruebas → publica + dispara traducciones.
+- **Importador wizard rápido**: pegas URL de Booking/Airbnb + datos clave, parser OG/Schema.org, descarga de imágenes, todo se rellena automáticamente.
+- **OpenAI translation**: cuando apruebas un cambio, automáticamente se traduce a los demás idiomas con OpenAI API. Cola `translation_jobs` ya creada.
+- **Google Places reseñas**: place_id en cada hotel → API Places → top 5★ últimas con fotos. Estructura visual de reseñas ya lista, falta solo la fuente real.
+- **Formulario contacto wiring**: el form de la Premium tiene `action="#"` por ahora. Falta endpoint `POST /contacto` con email al hotel.
+
+---
+
 # Roomlyz · Deploy iteración del 25/05/2026 (parte 4 — Analytics: UX, export, retención)
 
 ## Cambios de ESTA iteración (parte 4)

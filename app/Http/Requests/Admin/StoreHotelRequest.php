@@ -36,6 +36,21 @@ class StoreHotelRequest extends FormRequest
             'demo_expires_at' => ['nullable', 'date', 'after_or_equal:today'],
             'notas_internas' => ['nullable', 'string', 'max:2000'],
             'recovery_offer_enabled' => ['nullable', 'boolean'],
+
+            // Tipo de alojamiento + capacidad general
+            'property_type' => ['nullable', Rule::in(['hotel', 'villa', 'apartment', 'rural'])],
+            'capacity' => ['nullable', 'integer', 'min:1', 'max:200'],
+            'bedrooms' => ['nullable', 'integer', 'min:0', 'max:50'],
+            'beds' => ['nullable', 'integer', 'min:0', 'max:100'],
+            'bathrooms' => ['nullable', 'integer', 'min:0', 'max:50'],
+
+            // Botón Reservar
+            'reservation_platform' => ['nullable', Rule::in(['booking', 'airbnb', 'hotelescom', 'expedia', 'vrbo', 'direct', 'other'])],
+            'reservation_url' => ['nullable', 'url', 'max:500'],
+            'reservation_button_text' => ['nullable', 'string', 'max:80'],
+
+            // Google Places
+            'google_place_id' => ['nullable', 'string', 'max:191', 'regex:/^[A-Za-z0-9_\-]+$/'],
         ];
     }
 

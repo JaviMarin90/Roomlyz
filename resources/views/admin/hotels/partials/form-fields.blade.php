@@ -111,6 +111,81 @@
 </div>
 
 <div class="form-section">
+    <h2 class="form-section__title">Tipo de alojamiento</h2>
+
+    <div class="form-grid">
+        <div class="field">
+            <label for="property_type">Tipo</label>
+            <select id="property_type" name="property_type">
+                @foreach(['hotel' => 'Hotel', 'villa' => 'Villa', 'apartment' => 'Apartamento', 'rural' => 'Casa rural'] as $val => $lbl)
+                    <option value="{{ $val }}" @selected(old('property_type', $hotel->property_type ?? 'hotel') === $val)>{{ $lbl }}</option>
+                @endforeach
+            </select>
+            <span class="field__hint">Adapta el formato de la web: hoteles muestran habitaciones, villas muestran capacidad global.</span>
+        </div>
+        <div class="field">
+            <label for="capacity">Capacidad (huéspedes)</label>
+            <input id="capacity" name="capacity" type="number" min="1" max="200"
+                   value="{{ old('capacity', $hotel->capacity) }}">
+        </div>
+        <div class="field">
+            <label for="bedrooms">Dormitorios</label>
+            <input id="bedrooms" name="bedrooms" type="number" min="0" max="50"
+                   value="{{ old('bedrooms', $hotel->bedrooms) }}">
+        </div>
+        <div class="field">
+            <label for="beds">Camas</label>
+            <input id="beds" name="beds" type="number" min="0" max="100"
+                   value="{{ old('beds', $hotel->beds) }}">
+        </div>
+        <div class="field">
+            <label for="bathrooms">Baños</label>
+            <input id="bathrooms" name="bathrooms" type="number" min="0" max="50"
+                   value="{{ old('bathrooms', $hotel->bathrooms) }}">
+        </div>
+        <div class="field">
+            <label for="google_place_id">Google Place ID</label>
+            <input id="google_place_id" name="google_place_id" type="text" maxlength="191"
+                   value="{{ old('google_place_id', $hotel->google_place_id) }}"
+                   placeholder="ChIJN1t_tDeuEmsRUsoyG83frY4">
+            <span class="field__hint">Para mostrar reseñas Google. Búscalo en developers.google.com/places-api/place-id-finder.</span>
+            @error('google_place_id')<span class="field__error">{{ $message }}</span>@enderror
+        </div>
+    </div>
+</div>
+
+<div class="form-section">
+    <h2 class="form-section__title">Botón Reservar</h2>
+    <p class="field__hint" style="margin-bottom:1rem">El AID afiliado solo se aplica si plataforma = Booking.</p>
+
+    <div class="form-grid">
+        <div class="field">
+            <label for="reservation_platform">Plataforma</label>
+            <select id="reservation_platform" name="reservation_platform">
+                <option value="">— sin reserva online —</option>
+                @foreach(['booking' => 'Booking.com', 'airbnb' => 'Airbnb', 'hotelescom' => 'Hoteles.com', 'expedia' => 'Expedia', 'vrbo' => 'Vrbo', 'direct' => 'Reserva directa', 'other' => 'Otra'] as $val => $lbl)
+                    <option value="{{ $val }}" @selected(old('reservation_platform', $hotel->reservation_platform) === $val)>{{ $lbl }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div class="field">
+            <label for="reservation_url">URL de reserva</label>
+            <input id="reservation_url" name="reservation_url" type="url" maxlength="500"
+                   value="{{ old('reservation_url', $hotel->reservation_url) }}"
+                   placeholder="https://www.booking.com/hotel/...">
+            @error('reservation_url')<span class="field__error">{{ $message }}</span>@enderror
+        </div>
+        <div class="field field--col-2">
+            <label for="reservation_button_text">Texto del botón</label>
+            <input id="reservation_button_text" name="reservation_button_text" type="text" maxlength="80"
+                   value="{{ old('reservation_button_text', $hotel->reservation_button_text) }}"
+                   placeholder="Reservar en Booking">
+            <span class="field__hint">Si lo dejas vacío, se usa el texto por defecto según la plataforma.</span>
+        </div>
+    </div>
+</div>
+
+<div class="form-section">
     <h2 class="form-section__title">{{ __('admin.hotel_section_meta') }}</h2>
 
     <div class="form-grid">
