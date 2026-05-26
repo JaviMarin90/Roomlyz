@@ -70,7 +70,8 @@ return [
     'paths_eyebrow' => 'Your plan, based on the size of your property',
     'paths_h2' => 'Two plans. Booking stays as your booking engine — we take care of the brand.',
     'paths_a_label' => 'Basic plan',
-    'paths_a_price' => '€49/month (VAT incl.)',
+    'paths_a_price' => '€49/month',
+    'paths_vat_note' => '+ VAT',
     'paths_a_title' => 'One-page website for B&Bs and rural houses.',
     'paths_a_text' => 'If you run a small property and just need a professional website with your domain, your photos and a clear "Book on Booking" button, this is for you. Simple, fast, Google-friendly.',
     'paths_a_bullet_1' => 'A single page with everything that matters in view',
@@ -79,7 +80,7 @@ return [
     'paths_a_cta' => 'View Basic plan demo',
 
     'paths_b_label' => 'Premium plan',
-    'paths_b_price' => '€99/month (VAT incl.)',
+    'paths_b_price' => '€99/month',
     'paths_b_title' => 'Multi-page website for hotels that want a real brand.',
     'paths_b_text' => 'Everything in Basic and a lot more: multiple pages, all 7 languages, unlimited gallery, map, contact form, advanced SEO and your own email account name@yourdomain.com. Made for hotels that want to compete organically and look professional.',
     'paths_b_bullet_1' => 'Multiple pages · 7 languages · unlimited gallery',
@@ -102,7 +103,8 @@ return [
     'pricing_per_month' => '/month',
     'pricing_recommended' => 'Most popular',
     'pricing_choose' => 'Start with this plan',
-    'pricing_tax_note' => 'VAT included · No lock-in · You only pay for months your website is active',
+    'pricing_tax_note' => 'Prices excl. VAT · VAT is calculated automatically at checkout based on your country · No lock-in',
+    'pricing_vat_note' => '+ VAT',
     'plan_subtitle_basic' => 'One page, two languages. For small properties.',
     'plan_subtitle_premium' => 'Full website with custom email. For hotels that want a brand.',
 

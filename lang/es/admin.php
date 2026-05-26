@@ -8,6 +8,7 @@ return [
     'login_sub' => 'Solo para administradores. Se requiere 2FA en cada inicio de sesión.',
     'login_email' => 'Email',
     'login_password' => 'Contraseña',
+    'login_remember' => 'Recuérdame 15 días en este dispositivo',
     'login_submit' => 'Continuar',
     'login_error_credentials' => 'Email o contraseña incorrectos.',
     'login_error_disabled' => 'Tu cuenta está desactivada.',

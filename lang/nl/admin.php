@@ -8,6 +8,7 @@ return [
     'login_sub' => 'Alleen voor admins. 2FA vereist bij elke aanmelding.',
     'login_email' => 'E-mail',
     'login_password' => 'Wachtwoord',
+    'login_remember' => 'Onthoud mij 15 dagen op dit apparaat',
     'login_submit' => 'Doorgaan',
     'login_error_credentials' => 'Onjuist e-mailadres of wachtwoord.',
     'login_error_disabled' => 'Je account is gedeactiveerd.',

@@ -8,6 +8,7 @@ return [
     'login_sub' => 'Solo amministratori. Richiesto 2FA a ogni accesso.',
     'login_email' => 'Email',
     'login_password' => 'Password',
+    'login_remember' => 'Ricordami per 15 giorni su questo dispositivo',
     'login_submit' => 'Continua',
     'login_error_credentials' => 'Email o password errate.',
     'login_error_disabled' => 'Il tuo account è disattivato.',

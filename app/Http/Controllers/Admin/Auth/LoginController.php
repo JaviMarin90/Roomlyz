@@ -27,6 +27,7 @@ class LoginController extends Controller
         $data = $request->validate([
             'email' => 'required|email|max:191',
             'password' => 'required|string|max:191',
+            'remember' => 'sometimes|boolean',
         ]);
 
         $throttleKey = 'admin_login:'.strtolower($data['email']).'|'.$request->ip();
@@ -65,6 +66,10 @@ class LoginController extends Controller
         // Login pero MARCA 2FA pendiente — el middleware bloqueará el panel hasta que pase
         Auth::guard('admin')->login($admin, false);
         $request->session()->put('admin.two_factor_passed', false);
+        // Guardamos la intención de "recuérdame" para aplicar la cookie de 15 días tras pasar 2FA
+        if ($request->boolean('remember')) {
+            $request->session()->put('admin.remember_15d', true);
+        }
         $request->session()->regenerate();
 
         AuditService::log('admin.login.password_ok', null, null, ['email' => $data['email']]);

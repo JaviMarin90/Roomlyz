@@ -8,6 +8,7 @@ return [
     'login_sub' => 'Admins only. 2FA required on every sign in.',
     'login_email' => 'Email',
     'login_password' => 'Password',
+    'login_remember' => 'Remember me for 15 days on this device',
     'login_submit' => 'Continue',
     'login_error_credentials' => 'Wrong email or password.',
     'login_error_disabled' => 'Your account is disabled.',

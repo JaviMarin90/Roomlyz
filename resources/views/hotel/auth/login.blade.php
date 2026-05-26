@@ -26,6 +26,10 @@
             <label for="password">Contraseña</label>
             <input id="password" type="password" name="password" required autocomplete="current-password">
         </div>
+        <label class="auth__remember" style="display:flex;align-items:center;gap:.55rem;margin:.2rem 0 1.1rem;font-size:.88rem;color:#3a4a5c;cursor:pointer;user-select:none">
+            <input type="checkbox" name="remember" value="1" {{ old('remember') ? 'checked' : '' }} style="width:1rem;height:1rem;accent-color:#0071c2">
+            <span>Recuérdame 15 días en este dispositivo</span>
+        </label>
         <button type="submit" class="auth__submit">Entrar</button>
         <p style="margin-top:1.2rem;text-align:center;font-size:0.9rem">
             <a href="{{ route('hotel.password.forgot') }}" style="color:#0071c2">¿Olvidaste tu contraseña?</a>

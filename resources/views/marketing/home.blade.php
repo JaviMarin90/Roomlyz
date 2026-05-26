@@ -183,7 +183,7 @@
                 <a href="{{ $demoBasicUrl }}" target="_blank" rel="noopener" class="path path--clickable">
                     <header class="path__header">
                         <span class="path__label">{{ __('marketing.paths_a_label') }}</span>
-                        <span class="path__price">{{ __('marketing.paths_a_price') }}</span>
+                        <span class="path__price">{{ __('marketing.paths_a_price') }} <small class="path__vat">{{ __('marketing.paths_vat_note') }}</small></span>
                     </header>
                     <h3 class="path__title">{{ __('marketing.paths_a_title') }}</h3>
                     <p class="path__text">{{ __('marketing.paths_a_text') }}</p>
@@ -197,7 +197,7 @@
                 <a href="{{ $demoPremiumUrl }}" target="_blank" rel="noopener" class="path path--clickable path--featured">
                     <header class="path__header">
                         <span class="path__label">{{ __('marketing.paths_b_label') }}</span>
-                        <span class="path__price">{{ __('marketing.paths_b_price') }}</span>
+                        <span class="path__price">{{ __('marketing.paths_b_price') }} <small class="path__vat">{{ __('marketing.paths_vat_note') }}</small></span>
                     </header>
                     <h3 class="path__title">{{ __('marketing.paths_b_title') }}</h3>
                     <p class="path__text">{{ __('marketing.paths_b_text') }}</p>
@@ -264,6 +264,7 @@
                 <span class="eyebrow">{{ __('marketing.pricing_eyebrow') }}</span>
                 <h2 class="pricing__h2">{{ __('marketing.pricing_h2') }}</h2>
                 <p class="pricing__sub">{{ __('marketing.pricing_sub') }}</p>
+                <p class="pricing__taxnote">{{ __('marketing.pricing_tax_note') }}</p>
             </div>
             <div class="pricing__grid">
                 @foreach($plans as $key => $plan)
@@ -275,6 +276,7 @@
                             <div class="plan__price">
                                 <strong>{{ $plan['price'] }}€</strong>
                                 <span>{{ __('marketing.pricing_per_month') }}</span>
+                                <small class="plan__vat">{{ __('marketing.pricing_vat_note') }}</small>
                             </div>
                             <ul class="plan__features">
                                 @foreach($plan['features'] as $feature)

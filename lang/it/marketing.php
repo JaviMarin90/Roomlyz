@@ -70,7 +70,8 @@ return [
     'paths_eyebrow' => 'Il tuo piano, in base alla dimensione della struttura',
     'paths_h2' => 'Due piani. Booking resta il tuo motore di prenotazione — noi ci occupiamo del brand.',
     'paths_a_label' => 'Piano Basic',
-    'paths_a_price' => '49€/mese (IVA incl.)',
+    'paths_a_price' => '49€/mese',
+    'paths_vat_note' => '+ IVA',
     'paths_a_title' => 'Sito di una pagina per B&B e case rurali.',
     'paths_a_text' => 'Se gestisci una struttura piccola e ti serve solo un sito professionale con il tuo dominio, le tue foto e un bottone "Prenota su Booking" ben visibile, questo fa per te. Semplice, veloce, ottimizzato per Google.',
     'paths_a_bullet_1' => 'Una sola pagina, tutto l\'importante in vista',
@@ -79,7 +80,7 @@ return [
     'paths_a_cta' => 'Vedi demo piano Basic',
 
     'paths_b_label' => 'Piano Premium',
-    'paths_b_price' => '99€/mese (IVA incl.)',
+    'paths_b_price' => '99€/mese',
     'paths_b_title' => 'Sito multipagina per hotel che vogliono un brand proprio.',
     'paths_b_text' => 'Tutto il Basic e molto di più: più pagine, le 7 lingue, galleria illimitata, mappa, modulo contatti, SEO avanzato e il tuo account email nome@tuodominio.com. Pensato per hotel che vogliono competere organicamente e dare immagine professionale.',
     'paths_b_bullet_1' => 'Più pagine · 7 lingue · galleria illimitata',
@@ -102,7 +103,8 @@ return [
     'pricing_per_month' => '/mese',
     'pricing_recommended' => 'Il più scelto',
     'pricing_choose' => 'Inizia con questo piano',
-    'pricing_tax_note' => 'Prezzi IVA inclusa · Senza vincoli · Paghi il mese in cui il tuo sito è attivo',
+    'pricing_tax_note' => 'Prezzi IVA esclusa · L\'IVA viene calcolata automaticamente al pagamento in base al tuo paese · Senza vincoli',
+    'pricing_vat_note' => '+ IVA',
     'plan_subtitle_basic' => 'Una pagina, due lingue. Per strutture piccole.',
     'plan_subtitle_premium' => 'Sito completo con email propria. Per hotel che vogliono un brand.',
 

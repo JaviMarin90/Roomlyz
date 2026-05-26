@@ -70,7 +70,8 @@ return [
     'paths_eyebrow' => 'Dein Tarif, je nach Größe deiner Unterkunft',
     'paths_h2' => 'Zwei Tarife. Booking bleibt deine Buchungsmaschine — wir kümmern uns um die Marke.',
     'paths_a_label' => 'Tarif Basic',
-    'paths_a_price' => '49€/Monat (inkl. MwSt.)',
+    'paths_a_price' => '49€/Monat',
+    'paths_vat_note' => 'zzgl. MwSt.',
     'paths_a_title' => 'One-Page-Website für B&Bs und Landhäuser.',
     'paths_a_text' => 'Wenn du eine kleine Unterkunft führst und nur eine professionelle Website mit deiner Domain, deinen Fotos und einem klaren "Auf Booking buchen"-Button brauchst, ist das hier richtig. Einfach, schnell, Google-freundlich.',
     'paths_a_bullet_1' => 'Eine einzige Seite, alles Wichtige im Blick',
@@ -79,7 +80,7 @@ return [
     'paths_a_cta' => 'Basic-Demo ansehen',
 
     'paths_b_label' => 'Tarif Premium',
-    'paths_b_price' => '99€/Monat (inkl. MwSt.)',
+    'paths_b_price' => '99€/Monat',
     'paths_b_title' => 'Multi-Page-Website für Hotels, die eine echte Marke wollen.',
     'paths_b_text' => 'Alles aus Basic und viel mehr: mehrere Seiten, alle 7 Sprachen, unbegrenzte Galerie, Karte, Kontaktformular, fortgeschrittenes SEO und dein eigenes E-Mail-Konto name@deinedomain.com. Gemacht für Hotels, die organisch konkurrieren und professionell aussehen wollen.',
     'paths_b_bullet_1' => 'Mehrere Seiten · 7 Sprachen · unbegrenzte Galerie',
@@ -102,7 +103,8 @@ return [
     'pricing_per_month' => '/Monat',
     'pricing_recommended' => 'Am häufigsten gewählt',
     'pricing_choose' => 'Mit diesem Tarif starten',
-    'pricing_tax_note' => 'Preise inkl. MwSt. · Keine Bindung · Du zahlst die Monate, in denen deine Website aktiv ist',
+    'pricing_tax_note' => 'Preise zzgl. MwSt. · Die MwSt. wird beim Bezahlen automatisch nach deinem Land berechnet · Keine Bindung',
+    'pricing_vat_note' => 'zzgl. MwSt.',
     'plan_subtitle_basic' => 'Eine Seite, zwei Sprachen. Für kleine Unterkünfte.',
     'plan_subtitle_premium' => 'Komplette Website mit eigener E-Mail. Für Hotels, die eine Marke wollen.',
 

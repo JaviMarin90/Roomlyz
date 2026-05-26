@@ -21,6 +21,10 @@
             <input id="login-password" type="password" name="password" required
                    autocomplete="current-password">
         </div>
+        <label class="auth__remember" style="display:flex;align-items:center;gap:.55rem;margin:.2rem 0 1.1rem;font-size:.88rem;color:#3a4a5c;cursor:pointer;user-select:none">
+            <input type="checkbox" name="remember" value="1" {{ old('remember') ? 'checked' : '' }} style="width:1rem;height:1rem;accent-color:#0071c2">
+            <span>{{ __('admin.login_remember') }}</span>
+        </label>
         <button type="submit" class="auth__submit">
             {{ __('admin.login_submit') }}
         </button>

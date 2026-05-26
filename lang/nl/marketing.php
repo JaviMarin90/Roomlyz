@@ -70,7 +70,8 @@ return [
     'paths_eyebrow' => 'Jouw plan op maat van je accommodatie',
     'paths_h2' => 'Twee plannen. Booking blijft je boekingsmotor — wij zorgen voor het merk.',
     'paths_a_label' => 'Plan Basic',
-    'paths_a_price' => '€49/mnd (BTW incl.)',
+    'paths_a_price' => '€49/mnd',
+    'paths_vat_note' => 'excl. btw',
     'paths_a_title' => 'Eenvoudige eenpagina-website voor B&Bs en vakantiewoningen.',
     'paths_a_text' => 'Voor kleine accommodaties die een professionele site met eigen domein willen, foto\'s en een opvallende "Boeken op Booking"-knop.',
     'paths_a_bullet_1' => 'Eén pagina, alles wat telt direct zichtbaar',
@@ -79,7 +80,7 @@ return [
     'paths_a_cta' => 'Bekijk Basic-demo',
 
     'paths_b_label' => 'Plan Premium',
-    'paths_b_price' => '€99/mnd (BTW incl.)',
+    'paths_b_price' => '€99/mnd',
     'paths_b_title' => 'Meerpagina-site voor hotels die een echt merk willen.',
     'paths_b_text' => 'Alles van Basic en veel meer: meerdere pagina\'s, 7 talen, onbeperkte galerij, kaart, contactformulier, geavanceerde SEO en eigen e-mailaccount naam@jouwdomein.com.',
     'paths_b_bullet_1' => 'Meerdere pagina\'s · 7 talen · onbeperkte galerij',
@@ -102,7 +103,8 @@ return [
     'pricing_per_month' => '/mnd',
     'pricing_recommended' => 'Meest gekozen',
     'pricing_choose' => 'Begin met dit plan',
-    'pricing_tax_note' => 'Prijzen incl. BTW · Zonder vastzitten',
+    'pricing_tax_note' => 'Prijzen excl. btw · De btw wordt automatisch berekend bij het afrekenen op basis van je land · Geen vastzitten',
+    'pricing_vat_note' => 'excl. btw',
     'plan_subtitle_basic' => 'Eén pagina, twee talen. Voor kleine accommodaties.',
     'plan_subtitle_premium' => 'Volledige site met eigen e-mail. Voor hotels die een merk willen.',
 

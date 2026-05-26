@@ -70,7 +70,8 @@ return [
     'paths_eyebrow' => 'Ton plan, selon la taille de ton logement',
     'paths_h2' => 'Deux plans. Booking reste ton moteur de réservation — nous nous occupons de la marque.',
     'paths_a_label' => 'Plan Basic',
-    'paths_a_price' => '49€/mois (TVA incl.)',
+    'paths_a_price' => '49€/mois',
+    'paths_vat_note' => '+ TVA',
     'paths_a_title' => 'Site une page pour chambres d\'hôtes et gîtes.',
     'paths_a_text' => 'Si tu gères un petit logement et qu\'il te faut juste un site professionnel avec ton domaine, tes photos et un bouton "Réserver sur Booking" bien visible, c\'est pour toi. Simple, rapide, optimisé pour Google.',
     'paths_a_bullet_1' => 'Une seule page, tout l\'essentiel en vue',
@@ -79,7 +80,7 @@ return [
     'paths_a_cta' => 'Voir démo plan Basic',
 
     'paths_b_label' => 'Plan Premium',
-    'paths_b_price' => '99€/mois (TVA incl.)',
+    'paths_b_price' => '99€/mois',
     'paths_b_title' => 'Site multi-pages pour hôtels qui veulent une vraie marque.',
     'paths_b_text' => 'Tout le Basic et bien plus : plusieurs pages, les 7 langues, galerie illimitée, carte, formulaire de contact, SEO avancé et ton propre compte mail nom@tondomaine.com. Conçu pour les hôtels qui veulent concurrencer en organique et donner une image pro.',
     'paths_b_bullet_1' => 'Plusieurs pages · 7 langues · galerie illimitée',
@@ -102,7 +103,8 @@ return [
     'pricing_per_month' => '/mois',
     'pricing_recommended' => 'Le plus choisi',
     'pricing_choose' => 'Commencer avec ce plan',
-    'pricing_tax_note' => 'Prix TVA incluse · Sans engagement · Tu payes les mois où ton site est actif',
+    'pricing_tax_note' => 'Prix HT · La TVA est calculée automatiquement au paiement selon ton pays · Sans engagement',
+    'pricing_vat_note' => '+ TVA',
     'plan_subtitle_basic' => 'Une page, deux langues. Pour petits logements.',
     'plan_subtitle_premium' => 'Site complet avec mail propre. Pour hôtels qui veulent une marque.',
 

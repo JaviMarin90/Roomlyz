@@ -8,6 +8,7 @@ return [
     'login_sub' => 'Admins uniquement. 2FA requis à chaque connexion.',
     'login_email' => 'Email',
     'login_password' => 'Mot de passe',
+    'login_remember' => 'Se souvenir de moi 15 jours sur cet appareil',
     'login_submit' => 'Continuer',
     'login_error_credentials' => 'Email ou mot de passe incorrect.',
     'login_error_disabled' => 'Ton compte est désactivé.',

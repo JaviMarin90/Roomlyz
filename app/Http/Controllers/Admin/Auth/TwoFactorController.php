@@ -7,6 +7,7 @@ use App\Services\AuditService;
 use App\Services\TwoFactorService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Validation\ValidationException;
 
 class TwoFactorController extends Controller
@@ -68,6 +69,8 @@ class TwoFactorController extends Controller
             'ip_ultimo_login' => $request->ip(),
         ])->save();
 
+        $this->applyRememberCookieIfRequested($request, $admin);
+
         AuditService::log('admin.2fa.activated');
 
         return redirect()->route('admin.dashboard');
@@ -113,8 +116,32 @@ class TwoFactorController extends Controller
             'ip_ultimo_login' => $request->ip(),
         ])->save();
 
+        $this->applyRememberCookieIfRequested($request, $admin);
+
         AuditService::log('admin.2fa.passed');
 
         return redirect()->route('admin.dashboard');
+    }
+
+    /**
+     * Aplica una cookie "remember me" de 15 días si el usuario marcó la casilla
+     * al introducir email+contraseña. Sobrescribe la cookie por defecto de Laravel
+     * (que dura 5 años) por una de 15 días, usando el guard 'admin'.
+     */
+    private function applyRememberCookieIfRequested(Request $request, $admin): void
+    {
+        if (! $request->session()->pull('admin.remember_15d')) {
+            return;
+        }
+
+        // Auth::login(true) genera/persiste remember_token en la BD
+        Auth::guard('admin')->login($admin, true);
+        $admin->refresh();
+
+        $cookieName = Auth::guard('admin')->getRecallerName();
+        $value = $admin->getAuthIdentifier().'|'.$admin->getRememberToken().'|'.$admin->getAuthPassword();
+
+        // 15 días en minutos
+        Cookie::queue($cookieName, $value, 60 * 24 * 15);
     }
 }

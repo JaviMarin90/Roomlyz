@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Services\AuditService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
@@ -27,9 +28,12 @@ class LoginController extends Controller
         $data = $request->validate([
             'username' => 'required|string|max:191',
             'password' => 'required|string|max:191',
+            'remember' => 'sometimes|boolean',
         ], [
             'username.required' => 'Introduce el dominio de tu hotel.',
         ]);
+
+        $rememberRequested = $request->boolean('remember');
 
         // El propietario hace login con su dominio (ej. villadalias.com).
         // Limpiamos http(s):// y www. por si lo escribe el usuario completo.
@@ -80,10 +84,17 @@ class LoginController extends Controller
         // guardamos el id pendiente y redirigimos al challenge.
         if ($user->two_factor_enabled && $user->two_factor_secret) {
             $request->session()->put('hotel.2fa.pending_user', $user->id);
+            if ($rememberRequested) {
+                $request->session()->put('hotel.remember_15d', true);
+            }
             return redirect()->route('hotel.2fa.challenge');
         }
 
-        Auth::guard('hotel')->login($user, false);
+        if ($rememberRequested) {
+            $this->applyRememberCookie($user);
+        } else {
+            Auth::guard('hotel')->login($user, false);
+        }
         $request->session()->regenerate();
 
         $user->forceFill([
@@ -117,7 +128,11 @@ class LoginController extends Controller
             return back()->withErrors(['code' => __('admin.tfa_challenge_error')]);
         }
 
-        Auth::guard('hotel')->login($user, false);
+        if ($request->session()->pull('hotel.remember_15d')) {
+            $this->applyRememberCookie($user);
+        } else {
+            Auth::guard('hotel')->login($user, false);
+        }
         $request->session()->forget('hotel.2fa.pending_user');
         $request->session()->regenerate();
 
@@ -129,6 +144,21 @@ class LoginController extends Controller
         AuditService::log('hotel.login.ok.2fa', $user->hotel_id);
 
         return redirect()->route('hotel.dashboard');
+    }
+
+    /**
+     * Inicia sesión con remember y sobrescribe la cookie de Laravel (5 años por
+     * defecto) por una de 15 días en minutos para el guard 'hotel'.
+     */
+    private function applyRememberCookie(User $user): void
+    {
+        Auth::guard('hotel')->login($user, true);
+        $user->refresh();
+
+        $cookieName = Auth::guard('hotel')->getRecallerName();
+        $value = $user->getAuthIdentifier().'|'.$user->getRememberToken().'|'.$user->getAuthPassword();
+
+        Cookie::queue($cookieName, $value, 60 * 24 * 15);
     }
 
     public function logout(Request $request)

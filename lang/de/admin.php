@@ -8,6 +8,7 @@ return [
     'login_sub' => 'Nur für Administratoren. 2FA bei jeder Anmeldung erforderlich.',
     'login_email' => 'E-Mail',
     'login_password' => 'Passwort',
+    'login_remember' => 'Auf diesem Gerät 15 Tage angemeldet bleiben',
     'login_submit' => 'Weiter',
     'login_error_credentials' => 'Falsche E-Mail oder falsches Passwort.',
     'login_error_disabled' => 'Dein Konto ist deaktiviert.',

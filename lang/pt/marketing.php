@@ -62,7 +62,8 @@ return [
     'paths_eyebrow' => 'O teu plano conforme o tamanho da tua acomodação',
     'paths_h2' => 'Dois planos. Booking continua a ser o teu motor de reservas — nós tratamos da marca.',
     'paths_a_label' => 'Plano Basic',
-    'paths_a_price' => '€49/mês (IVA incl.)',
+    'paths_a_price' => '€49/mês',
+    'paths_vat_note' => '+ IVA',
     'paths_a_title' => 'Site de uma página para B&Bs e casas rurais.',
     'paths_a_text' => 'Para acomodações pequenas que só precisam de um site profissional com domínio próprio, fotos e um botão "Reservar no Booking" bem visível.',
     'paths_a_bullet_1' => 'Uma só página, tudo o que importa à vista',
@@ -71,7 +72,7 @@ return [
     'paths_a_cta' => 'Ver demo plano Basic',
 
     'paths_b_label' => 'Plano Premium',
-    'paths_b_price' => '€99/mês (IVA incl.)',
+    'paths_b_price' => '€99/mês',
     'paths_b_title' => 'Site multipágina para hotéis que querem marca própria.',
     'paths_b_text' => 'Tudo do Basic e muito mais: várias páginas, os 7 idiomas, galeria ilimitada, mapa, formulário, SEO avançado e e-mail próprio nome@teudominio.com.',
     'paths_b_bullet_1' => 'Várias páginas · 7 idiomas · galeria ilimitada',
@@ -92,7 +93,8 @@ return [
     'pricing_per_month' => '/mês',
     'pricing_recommended' => 'O mais escolhido',
     'pricing_choose' => 'Começar com este plano',
-    'pricing_tax_note' => 'Preços IVA incl. · Sem fidelização',
+    'pricing_tax_note' => 'Preços sem IVA · O IVA é calculado automaticamente no pagamento conforme o teu país · Sem fidelização',
+    'pricing_vat_note' => '+ IVA',
     'plan_subtitle_basic' => 'Uma página, dois idiomas. Para acomodações pequenas.',
     'plan_subtitle_premium' => 'Site completo com e-mail próprio. Para hotéis que querem marca.',
 
