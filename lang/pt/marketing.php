@@ -114,6 +114,7 @@ return [
     'plan_feature_seo_advanced' => 'SEO avançado para Google',
     'plan_feature_schema_markup' => 'Dados estruturados Google',
     'plan_feature_custom_email' => 'E-mail próprio (nome@teudominio.com)',
+    'plan_feature_social_links' => 'Ligações às tuas redes sociais (Instagram, Facebook, TikTok)',
 
     'faq_eyebrow' => 'Perguntas frequentes',
     'faq_h2' => 'O que nos perguntam habitualmente.',

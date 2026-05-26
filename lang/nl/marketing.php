@@ -125,6 +125,7 @@ return [
     'plan_feature_seo_advanced' => 'Geavanceerde SEO voor Google',
     'plan_feature_schema_markup' => 'Gestructureerde Google-data',
     'plan_feature_custom_email' => 'Eigen e-mailaccount (naam@jouwdomein.com)',
+    'plan_feature_social_links' => 'Links naar je social media (Instagram, Facebook, TikTok)',
 
     // FAQ
     'faq_eyebrow' => 'Veelgestelde vragen',

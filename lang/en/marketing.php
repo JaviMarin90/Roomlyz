@@ -125,6 +125,7 @@ return [
     'plan_feature_seo_advanced' => 'Advanced Google SEO',
     'plan_feature_schema_markup' => 'Google structured data',
     'plan_feature_custom_email' => 'Your own email account (name@yourdomain.com)',
+    'plan_feature_social_links' => 'Links to your social media (Instagram, Facebook, TikTok)',
 
     // ===== FAQ =====
     'faq_eyebrow' => 'Frequently asked questions',

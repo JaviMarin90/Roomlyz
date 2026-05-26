@@ -125,6 +125,7 @@ return [
     'plan_feature_seo_advanced' => 'SEO avanzado para Google',
     'plan_feature_schema_markup' => 'Datos estructurados de Google',
     'plan_feature_custom_email' => 'Cuenta de email propia (nombre@tudominio.com)',
+    'plan_feature_social_links' => 'Enlaces a tus redes sociales (Instagram, Facebook, TikTok)',
 
     // ===== FAQ (BOFU — resuelve objeciones) =====
     'faq_eyebrow' => 'Preguntas frecuentes',

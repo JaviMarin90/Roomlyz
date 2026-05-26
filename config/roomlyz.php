@@ -54,6 +54,7 @@ return [
                 'seo_advanced',
                 'schema_markup',
                 'custom_email',
+                'social_links',
             ],
             'limits' => [
                 'images' => 0,       // 0 = ilimitado

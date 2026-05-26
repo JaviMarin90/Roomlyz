@@ -125,6 +125,7 @@ return [
     'plan_feature_seo_advanced' => 'Fortgeschrittenes Google SEO',
     'plan_feature_schema_markup' => 'Google strukturierte Daten',
     'plan_feature_custom_email' => 'Eigenes E-Mail-Konto (name@deinedomain.com)',
+    'plan_feature_social_links' => 'Links zu deinen Social-Media-Profilen (Instagram, Facebook, TikTok)',
 
     // ===== FAQ =====
     'faq_eyebrow' => 'Häufige Fragen',

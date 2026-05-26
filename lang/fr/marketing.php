@@ -125,6 +125,7 @@ return [
     'plan_feature_seo_advanced' => 'SEO avancé pour Google',
     'plan_feature_schema_markup' => 'Données structurées Google',
     'plan_feature_custom_email' => 'Compte mail propre (nom@tondomaine.com)',
+    'plan_feature_social_links' => 'Liens vers tes réseaux sociaux (Instagram, Facebook, TikTok)',
 
     // ===== FAQ =====
     'faq_eyebrow' => 'Questions fréquentes',
