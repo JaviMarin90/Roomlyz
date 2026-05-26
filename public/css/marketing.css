@@ -537,7 +537,7 @@ em { font-style: italic; }
   color: var(--mute);
   letter-spacing: 0.03em;
 }
-.plan--featured .plan__vat { color: rgba(250,246,238,0.55); }
+.plan--featured .plan__vat { color: rgba(250,246,238,0.85); }
 .path__title {
   font-size: clamp(1.25rem, 2vw, 1.55rem);
   font-weight: 700;
@@ -739,7 +739,7 @@ em { font-style: italic; }
 .plan--featured .plan__name { color: var(--ochre); }
 .plan--featured .plan__subtitle { color: rgba(250,246,238,0.78); }
 .plan--featured .plan__price strong { color: var(--bg); }
-.plan--featured .plan__price span { color: rgba(250,246,238,0.6); }
+.plan--featured .plan__price span { color: rgba(250,246,238,0.82); }
 .plan--featured .plan__features li { color: rgba(250,246,238,0.92); }
 .plan--featured .plan__features li::before { background: var(--ochre); }
 .plan--featured .btn--primary { background: var(--ochre); color: var(--navy-deep); }
@@ -762,6 +762,7 @@ em { font-style: italic; }
 }
 .plan__price {
   display: flex; align-items: baseline; gap: 0.4rem;
+  flex-wrap: wrap;
   margin: 1.4rem 0 1.6rem;
   padding-bottom: 1.4rem;
   border-bottom: 1px solid var(--line);
@@ -775,6 +776,7 @@ em { font-style: italic; }
   line-height: 1;
 }
 .plan__price span { font-size: 0.9rem; color: var(--mute); font-weight: 500; }
+.plan__price .plan__vat { flex-basis: 100%; }
 
 .plan__features {
   list-style: none; padding: 0; margin: 0 0 2rem;
