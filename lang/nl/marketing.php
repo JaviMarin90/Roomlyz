@@ -39,6 +39,9 @@ return [
     'whatsapp_banner_title' => 'Schrijf ons op WhatsApp in jouw taal',
     'whatsapp_banner_text' => 'We spreken Spaans, Engels, Italiaans, Frans, Duits, Nederlands en Portugees. Schrijf ons in de taal die je prefereert — we antwoorden in dezelfde taal binnen 24 werkuur.',
     'whatsapp_banner_cta' => 'Open WhatsApp',
+    'whatsapp_preset_message' => 'Hoi Javi, ik ben geïnteresseerd in Roomlyz voor mijn hotel.',
+    'whatsapp_not_configured' => 'WhatsApp is nog niet ingesteld.',
+    'whatsapp_message_template' => "Hoi, ik ben :nombre en ik beheer :hotel.\nMijn e-mail: :email.",
 
     // Audience
     'audience_eyebrow' => 'Het verkeer dat je nu verliest',
@@ -52,6 +55,7 @@ return [
     'audience_amount' => '75%',
     'audience_amount_label' => 'zoekt je hotel op Google voor het boeken',
     'audience_amount_note' => 'Sectorgegevens (Phocuswright, Skift).',
+    'audience_amount_badge' => 'Sectorgegeven',
 
     // How
     'how_eyebrow' => 'Hoe het werkt',
@@ -96,6 +100,9 @@ return [
     'case_quote' => '«Mensen zochten ons op Google en landden direct op Booking. We betaalden commissie voor gasten die ons al kenden. Nu komen ze op onze site, zien onze foto\'s, lezen ons verhaal.»',
     'case_attribution' => 'Fabiola — Acquazzurra Guest House',
     'case_url_live_label' => 'Live site',
+    'case_stat_rating' => 'Booking-score',
+    'case_stat_rooms' => 'Kamers',
+    'case_stat_reviews' => 'Geverifieerde reviews',
 
     // Pricing
     'pricing_eyebrow' => 'Prijzen',

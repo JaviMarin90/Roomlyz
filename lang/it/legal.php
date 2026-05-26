@@ -75,6 +75,8 @@ return [
 
     'privacy_h_controller' => 'Titolare del trattamento',
     'privacy_p_controller_1' => 'Il titolare del trattamento è:',
+    'privacy_nif_label' => 'Codice fiscale',
+    'privacy_email_label' => 'Email',
     'privacy_dpo_label' => 'Contatto privacy',
 
     'privacy_h_data' => 'Quali dati trattiamo',

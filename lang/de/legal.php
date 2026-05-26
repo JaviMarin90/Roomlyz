@@ -75,6 +75,8 @@ return [
 
     'privacy_h_controller' => 'Verantwortlicher',
     'privacy_p_controller_1' => 'Verantwortlich für die Datenverarbeitung ist:',
+    'privacy_nif_label' => 'Steuernummer',
+    'privacy_email_label' => 'E-Mail',
     'privacy_dpo_label' => 'Datenschutz-Kontakt',
 
     'privacy_h_data' => 'Welche Daten wir verarbeiten',

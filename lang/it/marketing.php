@@ -39,6 +39,9 @@ return [
     'whatsapp_banner_title' => 'Scrivici su WhatsApp nella tua lingua',
     'whatsapp_banner_text' => 'Parliamo spagnolo, inglese, italiano, francese, tedesco, olandese e portoghese. Scrivici nella lingua che preferisci — rispondiamo nella stessa in meno di 24 ore lavorative.',
     'whatsapp_banner_cta' => 'Apri WhatsApp',
+    'whatsapp_preset_message' => 'Ciao Javi, mi interessa Roomlyz per il mio hotel.',
+    'whatsapp_not_configured' => 'WhatsApp non è ancora configurato.',
+    'whatsapp_message_template' => "Ciao, sono :nombre e gestisco :hotel.\nLa mia email: :email.",
 
     // ===== AUDIENCE =====
     'audience_eyebrow' => 'Il traffico che stai perdendo',
@@ -52,6 +55,7 @@ return [
     'audience_amount' => '75%',
     'audience_amount_label' => 'cerca il tuo hotel su Google prima di prenotare',
     'audience_amount_note' => 'Dati del settore turistico (Phocuswright, Skift). Il tuo hotel ha già visite — la questione è se le catturi tu o le cattura Booking.',
+    'audience_amount_badge' => 'Dato del settore',
 
     // ===== HOW =====
     'how_eyebrow' => 'Come funziona',
@@ -96,6 +100,9 @@ return [
     'case_quote' => '«La gente ci cercava su Google e atterrava direttamente su Booking. Pagavamo commissioni per ospiti che già ci conoscevano. Ora arrivano sul nostro sito, vedono le nostre foto, leggono la nostra storia. Alcuni prenotano diretti, altri tramite Booking — ma sanno già chi siamo prima di scegliere.»',
     'case_attribution' => 'Fabiola — Acquazzurra Guest House',
     'case_url_live_label' => 'Sito online',
+    'case_stat_rating' => 'Valutazione Booking',
+    'case_stat_rooms' => 'Camere',
+    'case_stat_reviews' => 'Recensioni verificate',
 
     // ===== PRICING =====
     'pricing_eyebrow' => 'Prezzi',

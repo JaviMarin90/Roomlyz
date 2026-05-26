@@ -132,7 +132,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="cost__display" data-badge="Dato del sector">
+                <div class="cost__display" data-badge="{{ __('marketing.audience_amount_badge') }}">
                     <div class="cost__amount">{{ __('marketing.audience_amount') }}</div>
                     <div class="cost__amount-bar" aria-hidden="true"></div>
                     <span class="cost__amount-label">{{ __('marketing.audience_amount_label') }}</span>
@@ -230,15 +230,15 @@
                     <div class="case__stats">
                         <div class="case__stat">
                             <span class="case__stat-value">{{ $demoHotel['rating'] }}<span class="star"> ★</span></span>
-                            <span class="case__stat-label">Valoración Booking</span>
+                            <span class="case__stat-label">{{ __('marketing.case_stat_rating') }}</span>
                         </div>
                         <div class="case__stat">
                             <span class="case__stat-value">{{ $demoHotel['rooms'] }}</span>
-                            <span class="case__stat-label">Habitaciones</span>
+                            <span class="case__stat-label">{{ __('marketing.case_stat_rooms') }}</span>
                         </div>
                         <div class="case__stat">
                             <span class="case__stat-value">{{ $demoHotel['reviews'] }}</span>
-                            <span class="case__stat-label">Reseñas verificadas</span>
+                            <span class="case__stat-label">{{ __('marketing.case_stat_reviews') }}</span>
                         </div>
                     </div>
 

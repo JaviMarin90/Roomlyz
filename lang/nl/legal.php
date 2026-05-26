@@ -75,6 +75,8 @@ return [
 
     'privacy_h_controller' => 'Verwerkingsverantwoordelijke',
     'privacy_p_controller_1' => 'De verwerkingsverantwoordelijke is:',
+    'privacy_nif_label' => 'Fiscaal nummer',
+    'privacy_email_label' => 'E-mail',
     'privacy_dpo_label' => 'Privacy-contact',
 
     'privacy_h_data' => 'Welke gegevens we verwerken',

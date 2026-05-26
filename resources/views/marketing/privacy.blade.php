@@ -17,8 +17,8 @@
                 <p>{{ __('legal.privacy_p_controller_1') }}</p>
                 <ul>
                     <li><strong>{{ __('legal.terms_owner_label') }}:</strong> Javier Marín Lara</li>
-                    <li><strong>NIF:</strong> 23306390X</li>
-                    <li><strong>Email:</strong> hola@roomlyz.com</li>
+                    <li><strong>{{ __('legal.privacy_nif_label') }}:</strong> 23306390X</li>
+                    <li><strong>{{ __('legal.privacy_email_label') }}:</strong> hola@roomlyz.com</li>
                     <li><strong>{{ __('legal.privacy_dpo_label') }}:</strong> hola@roomlyz.com</li>
                 </ul>
 

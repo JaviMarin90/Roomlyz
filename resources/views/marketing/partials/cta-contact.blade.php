@@ -16,7 +16,7 @@
                 <h2 class="thanks__title">{{ __('marketing.final_form_thanks_title') }}</h2>
                 <p class="thanks__text">{{ __('marketing.final_form_thanks_text') }}</p>
                 @if($whatsapp)
-                    <a href="https://wa.me/{{ $whatsapp }}?text={{ urlencode('Hola Javi, me interesa Roomlyz para mi hotel.') }}"
+                    <a href="https://wa.me/{{ $whatsapp }}?text={{ urlencode(__('marketing.whatsapp_preset_message')) }}"
                        target="_blank" rel="noopener" class="btn btn--primary thanks__cta">
                         {{ __('marketing.final_form_whatsapp_direct') }}
                     </a>
@@ -104,32 +104,46 @@
 
 @once
     @push('scripts')
+    <script type="application/json" id="whatsapp-i18n">
+        {!! json_encode([
+            'empty_warn' => __('marketing.whatsapp_not_configured'),
+            'template' => __('marketing.whatsapp_message_template'),
+        ], JSON_UNESCAPED_UNICODE) !!}
+    </script>
     <script @nonce>
         // Botón WhatsApp: valida form nativo + abre wa.me con datos prerrellenados
-        document.querySelectorAll('[data-whatsapp-trigger]').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const form = btn.closest('form');
-                if (!form) return;
-                if (!form.reportValidity()) return;
+        (function () {
+            const i18nEl = document.getElementById('whatsapp-i18n');
+            const i18n = i18nEl ? JSON.parse(i18nEl.textContent) : { empty_warn: 'WhatsApp', template: '' };
 
-                const number = form.getAttribute('data-whatsapp-number');
-                if (!number) {
-                    alert('WhatsApp aún no configurado.');
-                    return;
-                }
+            document.querySelectorAll('[data-whatsapp-trigger]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const form = btn.closest('form');
+                    if (!form) return;
+                    if (!form.reportValidity()) return;
 
-                const fd = new FormData(form);
-                const nombre = (fd.get('nombre') || '').toString().trim();
-                const hotel = (fd.get('hotel') || '').toString().trim();
-                const email = (fd.get('email') || '').toString().trim();
-                const mensaje = (fd.get('mensaje') || '').toString().trim();
+                    const number = form.getAttribute('data-whatsapp-number');
+                    if (!number) {
+                        alert(i18n.empty_warn);
+                        return;
+                    }
 
-                let text = `Hola, soy ${nombre} y gestiono ${hotel}.\nMi email: ${email}.`;
-                if (mensaje) text += `\n\n${mensaje}`;
+                    const fd = new FormData(form);
+                    const nombre = (fd.get('nombre') || '').toString().trim();
+                    const hotel = (fd.get('hotel') || '').toString().trim();
+                    const email = (fd.get('email') || '').toString().trim();
+                    const mensaje = (fd.get('mensaje') || '').toString().trim();
 
-                window.open('https://wa.me/' + number + '?text=' + encodeURIComponent(text), '_blank', 'noopener');
+                    let text = (i18n.template || '')
+                        .replace(':nombre', nombre)
+                        .replace(':hotel', hotel)
+                        .replace(':email', email);
+                    if (mensaje) text += '\n\n' + mensaje;
+
+                    window.open('https://wa.me/' + number + '?text=' + encodeURIComponent(text), '_blank', 'noopener');
+                });
             });
-        });
+        })();
     </script>
     @endpush
 @endonce

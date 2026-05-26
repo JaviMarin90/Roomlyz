@@ -76,6 +76,8 @@ return [
 
     'privacy_h_controller' => 'Responsable del tratamiento',
     'privacy_p_controller_1' => 'El responsable del tratamiento de tus datos personales es:',
+    'privacy_nif_label' => 'NIF',
+    'privacy_email_label' => 'Email',
     'privacy_dpo_label' => 'Delegado de Protección de Datos',
 
     'privacy_h_data' => 'Qué datos tratamos',

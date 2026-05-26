@@ -75,6 +75,8 @@ return [
 
     'privacy_h_controller' => 'Data controller',
     'privacy_p_controller_1' => 'The controller of your personal data is:',
+    'privacy_nif_label' => 'Tax ID',
+    'privacy_email_label' => 'Email',
     'privacy_dpo_label' => 'Data Protection Contact',
 
     'privacy_h_data' => 'What data we process',
