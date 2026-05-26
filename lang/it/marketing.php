@@ -86,6 +86,7 @@ return [
     'paths_b_bullet_1' => 'Più pagine · 7 lingue · galleria illimitata',
     'paths_b_bullet_2' => 'Mappa, modulo, SEO avanzato e dati strutturati',
     'paths_b_bullet_3' => 'Email propria: nome@tuodominio.com',
+    'paths_b_bullet_4' => 'Link ai tuoi social (Instagram, Facebook, TikTok)',
     'paths_b_cta' => 'Vedi demo piano Premium',
 
     // ===== CASE =====

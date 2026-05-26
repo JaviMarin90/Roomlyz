@@ -86,6 +86,7 @@ return [
     'paths_b_bullet_1' => 'Mehrere Seiten · 7 Sprachen · unbegrenzte Galerie',
     'paths_b_bullet_2' => 'Karte, Formular, fortgeschrittenes SEO und strukturierte Daten',
     'paths_b_bullet_3' => 'Eigene E-Mail: name@deinedomain.com',
+    'paths_b_bullet_4' => 'Links zu deinen Social-Media-Profilen (Instagram, Facebook, TikTok)',
     'paths_b_cta' => 'Premium-Demo ansehen',
 
     // ===== CASE =====

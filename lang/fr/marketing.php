@@ -86,6 +86,7 @@ return [
     'paths_b_bullet_1' => 'Plusieurs pages · 7 langues · galerie illimitée',
     'paths_b_bullet_2' => 'Carte, formulaire, SEO avancé et données structurées',
     'paths_b_bullet_3' => 'Compte mail propre : nom@tondomaine.com',
+    'paths_b_bullet_4' => 'Liens vers tes réseaux sociaux (Instagram, Facebook, TikTok)',
     'paths_b_cta' => 'Voir démo plan Premium',
 
     // ===== CASE =====

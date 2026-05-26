@@ -86,6 +86,7 @@ return [
     'paths_b_bullet_1' => 'Meerdere pagina\'s · 7 talen · onbeperkte galerij',
     'paths_b_bullet_2' => 'Kaart, formulier, geavanceerde SEO en gestructureerde data',
     'paths_b_bullet_3' => 'Eigen e-mailaccount: naam@jouwdomein.com',
+    'paths_b_bullet_4' => 'Links naar je social media (Instagram, Facebook, TikTok)',
     'paths_b_cta' => 'Bekijk Premium-demo',
 
     // Case

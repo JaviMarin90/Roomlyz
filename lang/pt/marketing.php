@@ -78,6 +78,7 @@ return [
     'paths_b_bullet_1' => 'Várias páginas · 7 idiomas · galeria ilimitada',
     'paths_b_bullet_2' => 'Mapa, formulário, SEO avançado e dados estruturados',
     'paths_b_bullet_3' => 'Conta de e-mail própria: nome@teudominio.com',
+    'paths_b_bullet_4' => 'Ligações às tuas redes sociais (Instagram, Facebook, TikTok)',
     'paths_b_cta' => 'Ver demo plano Premium',
 
     'case_eyebrow' => 'Um site real, em produção',

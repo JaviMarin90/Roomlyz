@@ -497,6 +497,8 @@ em { font-style: italic; }
 .path--featured .path__header { border-bottom-color: rgba(250,246,238,0.18); }
 .path--featured .btn--link { color: var(--ochre); border-bottom-color: var(--ochre); }
 .path--featured .btn--link:hover { color: var(--bg); border-bottom-color: var(--bg); }
+.path--featured .path__price { color: var(--bg); opacity: 0.95; }
+.path--featured .path__vat { color: rgba(250,246,238,0.72); opacity: 1; }
 
 .path__header {
   display: flex; justify-content: space-between; align-items: baseline;

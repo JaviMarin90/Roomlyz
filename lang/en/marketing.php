@@ -86,6 +86,7 @@ return [
     'paths_b_bullet_1' => 'Multiple pages · 7 languages · unlimited gallery',
     'paths_b_bullet_2' => 'Map, form, advanced SEO and structured data',
     'paths_b_bullet_3' => 'Your own email: name@yourdomain.com',
+    'paths_b_bullet_4' => 'Links to your social media (Instagram, Facebook, TikTok)',
     'paths_b_cta' => 'View Premium plan demo',
 
     // ===== CASE =====

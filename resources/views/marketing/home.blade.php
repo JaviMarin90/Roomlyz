@@ -205,6 +205,7 @@
                         <li>{{ __('marketing.paths_b_bullet_1') }}</li>
                         <li>{{ __('marketing.paths_b_bullet_2') }}</li>
                         <li>{{ __('marketing.paths_b_bullet_3') }}</li>
+                        <li>{{ __('marketing.paths_b_bullet_4') }}</li>
                     </ul>
                     <span class="path__cta-btn path__cta-btn--primary">{{ __('marketing.paths_b_cta') }} →</span>
                 </a>

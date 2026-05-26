@@ -86,6 +86,7 @@ return [
     'paths_b_bullet_1' => 'Varias páginas · 5 idiomas · galería ilimitada',
     'paths_b_bullet_2' => 'Mapa, formulario, SEO avanzado y datos estructurados',
     'paths_b_bullet_3' => 'Cuenta de email propia: nombre@tudominio.com',
+    'paths_b_bullet_4' => 'Enlaces a tus redes sociales (Instagram, Facebook, TikTok)',
     'paths_b_cta' => 'Ver demo de plan Premium',
 
     // ===== CASE (Acquazzurra) =====
