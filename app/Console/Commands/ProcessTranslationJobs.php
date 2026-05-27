@@ -93,6 +93,23 @@ class ProcessTranslationJobs extends Command
             $translated[$f] = $openai->translate((string) $value, $job->source_locale, $job->target_locale);
         }
 
+        // Características (hero_features / features): traducimos el texto de cada
+        // item y mantenemos el icono tal cual.
+        foreach (['hero_features', 'features'] as $listField) {
+            $list = $source->{$listField};
+            if (! is_array($list) || empty($list)) continue;
+            $items = [];
+            foreach ($list as $item) {
+                if (! is_array($item)) continue;
+                $text = trim((string) ($item['text'] ?? ''));
+                $items[] = [
+                    'icon' => $item['icon'] ?? null,
+                    'text' => $text !== '' ? $openai->translate($text, $job->source_locale, $job->target_locale) : '',
+                ];
+            }
+            $translated[$listField] = $items;
+        }
+
         // Crea/actualiza el target manteniendo campos compartidos (galería, colores, lat/lng, etc.)
         $shared = $source->only([
             'galeria_fotos', 'color_primario', 'color_acento', 'schema_markup', 'restaurant_info',

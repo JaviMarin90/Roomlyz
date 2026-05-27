@@ -267,8 +267,8 @@ class HotelContentController extends Controller
                     'idioma' => $dest,
                 ]);
                 $clone->fill($source->only([
-                    'hero_titulo', 'hero_subtitulo', 'descripcion', 'booking_url',
-                    'servicios', 'galeria_fotos', 'color_primario', 'color_acento',
+                    'hero_titulo', 'hero_subtitulo', 'hero_features', 'descripcion', 'booking_url',
+                    'servicios', 'features', 'galeria_fotos', 'color_primario', 'color_acento',
                     'meta_title', 'meta_description', 'schema_markup',
                     'direccion', 'ciudad', 'codigo_postal', 'latitud', 'longitud',
                 ]));

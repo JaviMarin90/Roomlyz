@@ -64,6 +64,7 @@ Route::domain('app.'.config('roomlyz.base_domain'))->group(function () {
         Route::post('/hoteles/importar', [HotelImporterController::class, 'store'])->name('admin.hotels.importer.store');
         Route::get('/hoteles/{hotel}', [HotelController::class, 'edit'])->name('admin.hotels.edit');
         Route::put('/hoteles/{hotel}', [HotelController::class, 'update'])->name('admin.hotels.update');
+        Route::put('/hoteles/{hotel}/branding', [HotelController::class, 'updateBranding'])->name('admin.hotels.branding.update');
         Route::delete('/hoteles/{hotel}', [HotelController::class, 'destroy'])->name('admin.hotels.destroy');
 
         // Editor de contenidos (por hotel × plan × idioma)

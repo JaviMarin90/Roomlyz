@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Support\Icons;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateHotelContentRequest extends FormRequest
 {
@@ -31,6 +33,14 @@ class UpdateHotelContentRequest extends FormRequest
             'servicios' => ['nullable', 'array', 'max:30'],
             'servicios.*.nombre' => ['required_with:servicios', 'string', 'max:80'],
             'servicios.*.descripcion' => ['nullable', 'string', 'max:300'],
+
+            // Características de la plantilla Básica (icono + texto)
+            'hero_features' => ['nullable', 'array', 'max:5'],
+            'hero_features.*.icon' => ['nullable', 'string', Rule::in(Icons::AMENITY_KEYS)],
+            'hero_features.*.text' => ['required_with:hero_features', 'string', 'max:60'],
+            'features' => ['nullable', 'array', 'max:8'],
+            'features.*.icon' => ['nullable', 'string', Rule::in(Icons::AMENITY_KEYS)],
+            'features.*.text' => ['required_with:features', 'string', 'max:60'],
 
             'color_primario' => ['required', 'string', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'color_acento' => ['required', 'string', 'regex:/^#[0-9a-fA-F]{6}$/'],
@@ -90,7 +100,38 @@ class UpdateHotelContentRequest extends FormRequest
 
         $this->merge([
             'servicios' => $clean,
+            'hero_features' => $this->cleanFeatures($this->input('hero_features')),
+            'features' => $this->cleanFeatures($this->input('features')),
             'publicado' => $this->boolean('publicado'),
         ]);
+    }
+
+    /**
+     * Limpia una lista de características (icono + texto): descarta filas sin texto
+     * y convierte el icono vacío en null (para que pase la regla nullable).
+     */
+    private function cleanFeatures($raw): array
+    {
+        if (! is_array($raw)) {
+            return [];
+        }
+
+        $out = [];
+        foreach ($raw as $f) {
+            if (! is_array($f)) {
+                continue;
+            }
+            $text = isset($f['text']) ? trim((string) $f['text']) : '';
+            if ($text === '') {
+                continue;
+            }
+            $icon = isset($f['icon']) ? trim((string) $f['icon']) : '';
+            $out[] = [
+                'icon' => $icon === '' ? null : $icon,
+                'text' => $text,
+            ];
+        }
+
+        return $out;
     }
 }

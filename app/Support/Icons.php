@@ -105,4 +105,90 @@ class Icons
     {
         return isset(self::MAP[$name]);
     }
+
+    /**
+     * Mapa completo name => contenido interno del SVG.
+     * Útil para inyectarlo en JS y pintar previews en el panel.
+     */
+    public static function all(): array
+    {
+        return self::MAP;
+    }
+
+    /**
+     * Opciones para los selects de iconos del panel: clave => etiqueta legible (ES).
+     * Solo incluye los iconos pensados como características de alojamiento.
+     */
+    public static function amenityOptions(): array
+    {
+        $labels = [
+            'bed' => 'Cama / Dormitorio',
+            'shower' => 'Ducha / Baño',
+            'bathtub' => 'Bañera',
+            'wifi' => 'WiFi',
+            'parking' => 'Aparcamiento',
+            'pool' => 'Piscina',
+            'garden' => 'Jardín',
+            'beach' => 'Playa',
+            'mountains' => 'Montañas',
+            'house' => 'Casa',
+            'table-tennis' => 'Ping-pong',
+            'playground' => 'Zona infantil',
+            'bbq' => 'Barbacoa',
+            'ac' => 'Aire acondicionado',
+            'heating' => 'Calefacción',
+            'kitchen' => 'Cocina',
+            'tv' => 'TV',
+            'washer' => 'Lavadora',
+            'pets' => 'Mascotas',
+            'terrace' => 'Terraza',
+            'sun' => 'Sol / Solárium',
+            'key' => 'Check-in / Llave',
+            'coffee' => 'Café',
+            'fireplace' => 'Chimenea',
+            'elevator' => 'Ascensor',
+            'accessible' => 'Accesible',
+            'view' => 'Vistas',
+            'location' => 'Ubicación',
+            'wine' => 'Bodega / Vino',
+            'users' => 'Capacidad',
+            'star' => 'Destacado',
+            'ruler' => 'Tamaño (m²)',
+        ];
+
+        // Garantiza que solo devolvemos claves que existen realmente en el mapa.
+        $out = [];
+        foreach (self::AMENITY_KEYS as $key) {
+            $out[$key] = $labels[$key] ?? ucfirst($key);
+        }
+
+        return $out;
+    }
+
+    /**
+     * Opciones para el select del icono de marca (logotipo): clave => etiqueta ES.
+     */
+    public static function logoOptions(): array
+    {
+        $labels = [
+            'flower' => 'Flor',
+            'leaf' => 'Hoja',
+            'palm' => 'Palmera',
+            'wave' => 'Ola',
+            'house' => 'Casa',
+            'mountains' => 'Montañas',
+            'key' => 'Llave',
+            'sun' => 'Sol',
+            'anchor' => 'Ancla',
+            'building' => 'Edificio',
+            'star' => 'Estrella',
+        ];
+
+        $out = [];
+        foreach (self::LOGO_KEYS as $key) {
+            $out[$key] = $labels[$key] ?? ucfirst($key);
+        }
+
+        return $out;
+    }
 }

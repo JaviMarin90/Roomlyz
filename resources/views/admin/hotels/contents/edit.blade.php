@@ -27,6 +27,21 @@
     if (empty($servicios)) {
         $servicios = [['nombre' => '', 'descripcion' => '']];
     }
+
+    // Características: catálogo de iconos + listas (destacados del hero y tarjetas).
+    $iconOptions = \App\Support\Icons::amenityOptions();   // key => etiqueta ES
+    $iconSvgs = \App\Support\Icons::all();                  // key => SVG interno (para preview)
+
+    $normalizeFeatures = function ($raw) {
+        $out = [];
+        foreach ((array) $raw as $f) {
+            if (! is_array($f)) continue;
+            $out[] = ['icon' => $f['icon'] ?? '', 'text' => $f['text'] ?? ''];
+        }
+        return $out ?: [['icon' => '', 'text' => '']];
+    };
+    $heroFeatures = $normalizeFeatures(old('hero_features', $content->hero_features ?? []));
+    $featureCards = $normalizeFeatures(old('features', $content->features ?? []));
 @endphp
 
 @section('topbar')
@@ -76,6 +91,54 @@
                     @error('hero_subtitulo')<span class="field__error">{{ $message }}</span>@enderror
                 </div>
             </div>
+        </div>
+
+        {{-- Destacados del hero (3-5) --}}
+        <div class="form-section">
+            <h2 class="form-section__title">Destacados del hero</h2>
+            <p class="field__hint" style="margin-bottom:1rem">De 3 a 5 destacados con icono. Aparecen debajo del subtítulo, sobre la imagen del hero. (Plantilla Básica)</p>
+            <div class="feat-list" id="hero-features-list" data-feat-list data-feat-name="hero_features">
+                @foreach($heroFeatures as $i => $f)
+                    <div class="feat__row">
+                        <span class="feat__preview" data-feat-preview>{!! \App\Support\Icons::svg($f['icon']) !!}</span>
+                        <select name="hero_features[{{ $i }}][icon]" data-feat-icon>
+                            <option value="">— icono —</option>
+                            @foreach($iconOptions as $key => $label)
+                                <option value="{{ $key }}" @selected($f['icon'] === $key)>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                        <input type="text" name="hero_features[{{ $i }}][text]" value="{{ $f['text'] }}"
+                               placeholder="Ej: Piscina climatizada" maxlength="60">
+                        <button type="button" class="feat__remove" aria-label="quitar">×</button>
+                    </div>
+                @endforeach
+            </div>
+            <button type="button" class="btn btn--ghost" data-feat-add="hero-features-list">+ Añadir destacado</button>
+            @error('hero_features.*.text')<span class="field__error">{{ $message }}</span>@enderror
+        </div>
+
+        {{-- Características en tarjetas (4-8) --}}
+        <div class="form-section">
+            <h2 class="form-section__title">Características</h2>
+            <p class="field__hint" style="margin-bottom:1rem">De 4 a 8 características con icono. Aparecen en tarjetas justo debajo del hero. (Plantilla Básica)</p>
+            <div class="feat-list" id="features-list" data-feat-list data-feat-name="features">
+                @foreach($featureCards as $i => $f)
+                    <div class="feat__row">
+                        <span class="feat__preview" data-feat-preview>{!! \App\Support\Icons::svg($f['icon']) !!}</span>
+                        <select name="features[{{ $i }}][icon]" data-feat-icon>
+                            <option value="">— icono —</option>
+                            @foreach($iconOptions as $key => $label)
+                                <option value="{{ $key }}" @selected($f['icon'] === $key)>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                        <input type="text" name="features[{{ $i }}][text]" value="{{ $f['text'] }}"
+                               placeholder="Ej: 6 habitaciones dobles" maxlength="60">
+                        <button type="button" class="feat__remove" aria-label="quitar">×</button>
+                    </div>
+                @endforeach
+            </div>
+            <button type="button" class="btn btn--ghost" data-feat-add="features-list">+ Añadir característica</button>
+            @error('features.*.text')<span class="field__error">{{ $message }}</span>@enderror
         </div>
 
         {{-- Descripción --}}
@@ -418,5 +481,89 @@
             });
             text.addEventListener('blur', () => { text.value = color.value; });
         });
+    </script>
+
+    <style>
+        .feat-list { display: flex; flex-direction: column; gap: 0.6rem; margin-bottom: 1rem; }
+        .feat__row { display: flex; align-items: center; gap: 0.6rem; }
+        .feat__preview {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 40px; height: 40px; flex: 0 0 40px;
+            border: 1px solid #e6e3da; border-radius: 8px;
+            color: #6d7b43; background: #fafaf7;
+        }
+        .feat__preview svg { width: 22px; height: 22px; }
+        .feat__row select { flex: 0 0 210px; max-width: 210px; }
+        .feat__row input[type="text"] { flex: 1 1 auto; }
+        .feat__remove {
+            flex: 0 0 auto; width: 36px; height: 36px; border-radius: 8px;
+            background: #f3f0ea; color: #9a3b3b; font-size: 1.2rem; line-height: 1;
+        }
+        .feat__remove:hover { background: #ecdede; }
+        @media (max-width: 640px) {
+            .feat__row { flex-wrap: wrap; }
+            .feat__row select, .feat__row input[type="text"] { flex: 1 1 100%; max-width: none; }
+        }
+    </style>
+
+    <script>
+        // Características (destacados del hero + tarjetas): filas dinámicas icono+texto
+        (function () {
+            const ICON_SVGS = @json($iconSvgs);
+            const ICON_OPTIONS = @json($iconOptions);
+
+            const wrap = (inner) => inner
+                ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>'
+                : '';
+
+            const optionsHtml = () => {
+                let h = '<option value="">— icono —</option>';
+                Object.keys(ICON_OPTIONS).forEach((k) => {
+                    h += '<option value="' + k + '">' + ICON_OPTIONS[k] + '</option>';
+                });
+                return h;
+            };
+
+            const buildRow = (name, idx) => {
+                const row = document.createElement('div');
+                row.className = 'feat__row';
+                row.innerHTML =
+                    '<span class="feat__preview" data-feat-preview></span>' +
+                    '<select name="' + name + '[' + idx + '][icon]" data-feat-icon>' + optionsHtml() + '</select>' +
+                    '<input type="text" name="' + name + '[' + idx + '][text]" placeholder="Texto a mostrar" maxlength="60">' +
+                    '<button type="button" class="feat__remove" aria-label="quitar">×</button>';
+                return row;
+            };
+
+            document.querySelectorAll('[data-feat-list]').forEach((list) => {
+                // Preview al cambiar el icono
+                list.addEventListener('change', (e) => {
+                    if (!e.target.matches('[data-feat-icon]')) return;
+                    const prev = e.target.closest('.feat__row').querySelector('[data-feat-preview]');
+                    prev.innerHTML = wrap(ICON_SVGS[e.target.value] || '');
+                });
+                // Quitar fila (deja siempre al menos una vacía)
+                list.addEventListener('click', (e) => {
+                    if (!e.target.matches('.feat__remove')) return;
+                    const rows = list.querySelectorAll('.feat__row');
+                    if (rows.length > 1) {
+                        e.target.closest('.feat__row').remove();
+                    } else {
+                        const row = e.target.closest('.feat__row');
+                        row.querySelectorAll('input, select').forEach((i) => { i.value = ''; });
+                        row.querySelector('[data-feat-preview]').innerHTML = '';
+                    }
+                });
+            });
+
+            document.querySelectorAll('[data-feat-add]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const list = document.getElementById(btn.getAttribute('data-feat-add'));
+                    const name = list.getAttribute('data-feat-name');
+                    const idx = list.querySelectorAll('.feat__row').length;
+                    list.appendChild(buildRow(name, idx));
+                });
+            });
+        })();
     </script>
 @endsection
