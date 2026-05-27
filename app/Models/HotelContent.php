@@ -18,9 +18,11 @@ class HotelContent extends Model
         'idioma',
         'hero_titulo',
         'hero_subtitulo',
+        'hero_features',
         'descripcion',
         'booking_url',
         'servicios',
+        'features',
         'galeria_fotos',
         'color_primario',
         'color_acento',
@@ -38,6 +40,8 @@ class HotelContent extends Model
 
     protected $casts = [
         'servicios' => 'array',
+        'hero_features' => 'array',
+        'features' => 'array',
         'galeria_fotos' => 'array',
         'schema_markup' => 'array',
         'restaurant_info' => 'array',
@@ -49,6 +53,53 @@ class HotelContent extends Model
     public function hotel(): BelongsTo
     {
         return $this->belongsTo(Hotel::class);
+    }
+
+    /**
+     * Destacados del hero (3-5): array normalizado de ['icon' => ..., 'text' => ...].
+     */
+    public function heroFeatures(): array
+    {
+        return $this->normalizeFeatureList($this->hero_features, 5);
+    }
+
+    /**
+     * Características en tarjetas (4-8): array normalizado de ['icon' => ..., 'text' => ...].
+     */
+    public function featureCards(): array
+    {
+        return $this->normalizeFeatureList($this->features, 8);
+    }
+
+    /**
+     * Limpia una lista de características: descarta las que no tienen texto,
+     * garantiza las claves icon/text y limita la cantidad.
+     */
+    private function normalizeFeatureList(mixed $list, int $max): array
+    {
+        if (! is_array($list)) {
+            return [];
+        }
+
+        $out = [];
+        foreach ($list as $item) {
+            if (! is_array($item)) {
+                continue;
+            }
+            $text = trim((string) ($item['text'] ?? ''));
+            if ($text === '') {
+                continue;
+            }
+            $out[] = [
+                'icon' => (string) ($item['icon'] ?? ''),
+                'text' => $text,
+            ];
+            if (count($out) >= $max) {
+                break;
+            }
+        }
+
+        return $out;
     }
 
     public function heroImage(): ?string

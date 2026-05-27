@@ -1,157 +1,204 @@
 @include('public.layouts.head')
 
 @php
-    use App\Support\TenantUrl;
+    use App\Support\Icons;
 
     $locale = $currentLocale ?? 'es';
+
+    // Textos fijos del interfaz (nav, botones) en los 7 idiomas.
     $T = [
-        'es' => ['book' => 'Reservar', 'about' => 'Sobre el alojamiento', 'contact' => 'Contacto', 'rights' => 'Todos los derechos reservados', 'powered' => 'Web por Roomlyz', 'see_more' => 'Más información', 'check_availability' => 'Comprueba disponibilidad'],
-        'en' => ['book' => 'Book now', 'about' => 'About this place', 'contact' => 'Contact', 'rights' => 'All rights reserved', 'powered' => 'Site by Roomlyz', 'see_more' => 'Learn more', 'check_availability' => 'Check availability'],
-        'it' => ['book' => 'Prenota', 'about' => 'La struttura', 'contact' => 'Contatti', 'rights' => 'Tutti i diritti riservati', 'powered' => 'Sito da Roomlyz', 'see_more' => 'Maggiori informazioni', 'check_availability' => 'Verifica disponibilità'],
-        'fr' => ['book' => 'Réserver', 'about' => "L'hébergement", 'contact' => 'Contact', 'rights' => 'Tous droits réservés', 'powered' => 'Site par Roomlyz', 'see_more' => "Plus d'informations", 'check_availability' => 'Disponibilité'],
-        'de' => ['book' => 'Buchen', 'about' => 'Über die Unterkunft', 'contact' => 'Kontakt', 'rights' => 'Alle Rechte vorbehalten', 'powered' => 'Website von Roomlyz', 'see_more' => 'Mehr erfahren', 'check_availability' => 'Verfügbarkeit'],
-        'nl' => ['book' => 'Boeken', 'about' => 'Over de accommodatie', 'contact' => 'Contact', 'rights' => 'Alle rechten voorbehouden', 'powered' => 'Website door Roomlyz', 'see_more' => 'Meer informatie', 'check_availability' => 'Beschikbaarheid'],
-        'pt' => ['book' => 'Reservar', 'about' => 'Sobre o alojamento', 'contact' => 'Contacto', 'rights' => 'Todos os direitos reservados', 'powered' => 'Site por Roomlyz', 'see_more' => 'Mais informações', 'check_availability' => 'Verificar disponibilidade'],
+        'es' => ['inicio' => 'Inicio', 'galeria' => 'Galería', 'servicios' => 'Servicios', 'contacto' => 'Contacto', 'availability' => 'Consultar disponibilidad', 'book' => 'Reservar', 'menu' => 'Menú', 'rights' => 'Todos los derechos reservados', 'powered' => 'Web creada con Roomlyz'],
+        'en' => ['inicio' => 'Home', 'galeria' => 'Gallery', 'servicios' => 'Amenities', 'contacto' => 'Contact', 'availability' => 'Check availability', 'book' => 'Book now', 'menu' => 'Menu', 'rights' => 'All rights reserved', 'powered' => 'Website by Roomlyz'],
+        'it' => ['inicio' => 'Home', 'galeria' => 'Galleria', 'servicios' => 'Servizi', 'contacto' => 'Contatti', 'availability' => 'Verifica disponibilità', 'book' => 'Prenota', 'menu' => 'Menu', 'rights' => 'Tutti i diritti riservati', 'powered' => 'Sito creato con Roomlyz'],
+        'fr' => ['inicio' => 'Accueil', 'galeria' => 'Galerie', 'servicios' => 'Services', 'contacto' => 'Contact', 'availability' => 'Vérifier la disponibilité', 'book' => 'Réserver', 'menu' => 'Menu', 'rights' => 'Tous droits réservés', 'powered' => 'Site créé avec Roomlyz'],
+        'de' => ['inicio' => 'Start', 'galeria' => 'Galerie', 'servicios' => 'Ausstattung', 'contacto' => 'Kontakt', 'availability' => 'Verfügbarkeit prüfen', 'book' => 'Buchen', 'menu' => 'Menü', 'rights' => 'Alle Rechte vorbehalten', 'powered' => 'Website mit Roomlyz'],
+        'nl' => ['inicio' => 'Start', 'galeria' => 'Galerij', 'servicios' => 'Voorzieningen', 'contacto' => 'Contact', 'availability' => 'Beschikbaarheid bekijken', 'book' => 'Boeken', 'menu' => 'Menu', 'rights' => 'Alle rechten voorbehouden', 'powered' => 'Website door Roomlyz'],
+        'pt' => ['inicio' => 'Início', 'galeria' => 'Galeria', 'servicios' => 'Serviços', 'contacto' => 'Contacto', 'availability' => 'Ver disponibilidade', 'book' => 'Reservar', 'menu' => 'Menu', 'rights' => 'Todos os direitos reservados', 'powered' => 'Site criado com Roomlyz'],
     ];
     $L = $T[$locale] ?? $T['es'];
 
-    $gallery = is_array($content->galeria_fotos) ? array_values($content->galeria_fotos) : [];
-    $heroImg = $gallery[0] ?? null;
+    // Etiqueta del nav equivalente a "La casa", según el tipo de alojamiento.
+    $HOUSE = [
+        'la_casa'        => ['es' => 'La casa', 'en' => 'The house', 'it' => 'La casa', 'fr' => 'La maison', 'de' => 'Das Haus', 'nl' => 'Het huis', 'pt' => 'A casa'],
+        'el_apartamento' => ['es' => 'El apartamento', 'en' => 'The apartment', 'it' => "L'appartamento", 'fr' => "L'appartement", 'de' => 'Die Wohnung', 'nl' => 'Het appartement', 'pt' => 'O apartamento'],
+        'el_hotel'       => ['es' => 'El hotel', 'en' => 'The hotel', 'it' => "L'hotel", 'fr' => "L'hôtel", 'de' => 'Das Hotel', 'nl' => 'Het hotel', 'pt' => 'O hotel'],
+        'la_casa_rural'  => ['es' => 'La casa rural', 'en' => 'The country house', 'it' => "L'agriturismo", 'fr' => 'Le gîte rural', 'de' => 'Das Landhaus', 'nl' => 'Het landhuis', 'pt' => 'A casa rural'],
+        'el_alojamiento' => ['es' => 'El alojamiento', 'en' => 'The property', 'it' => 'La struttura', 'fr' => "L'hébergement", 'de' => 'Die Unterkunft', 'nl' => 'De accommodatie', 'pt' => 'O alojamento'],
+    ];
+    $houseKey = $hotel->navHouseLabelKey();
+    $houseLabel = $HOUSE[$houseKey][$locale] ?? $HOUSE['la_casa'][$locale] ?? 'La casa';
+
+    // Branding del logo
+    $logoUrl = $hotel->logoUrl();
+    $logoIcon = $hotel->logo_icon ?: 'flower';
+
+    // Imagen de fondo del hero (primera foto de la galería; fallback genérico)
+    $heroImg = $content->imageUrl($content->heroImage())
+        ?? 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=2000&q=80&auto=format';
+
+    $heroFeatures = $content->heroFeatures();
+    $featureCards = $content->featureCards();
+
     $reserve = $reserve ?? ['url' => null, 'text' => null, 'platform' => null];
+    $reserveText = $reserve['text'] ?: $L['book'];
 @endphp
 
 <body class="plan-basic">
 
-<header class="b-topbar">
-    <div class="b-topbar__inner">
-        <a href="{{ TenantUrl::premium($hotel, $currentLocale) }}" class="b-topbar__brand">{{ $hotel->nombre }}</a>
-        <div class="b-topbar__right">
+{{-- ============================ HEADER ============================ --}}
+<header class="b-header" data-header>
+    <div class="b-header__inner">
+
+        {{-- Marca: logo subido o icono SVG + nombre --}}
+        <a href="#inicio" class="b-brand" aria-label="{{ $hotel->nombre }}">
+            @if($logoUrl)
+                <img class="b-brand__img" src="{{ $logoUrl }}" alt="{{ $hotel->nombre }}"
+                     @if($hotel->logo_width) style="width: {{ (int) $hotel->logo_width }}px" @endif>
+            @else
+                <span class="b-brand__icon" @if($hotel->logo_icon_color) style="color: {{ $hotel->logo_icon_color }}" @endif>
+                    {!! Icons::svg($logoIcon) !!}
+                </span>
+                <span class="b-brand__name" @if($hotel->logo_text_color) style="color: {{ $hotel->logo_text_color }}" @endif>{{ $hotel->nombre }}</span>
+            @endif
+        </a>
+
+        {{-- Navegación (anclas a las secciones de la landing) --}}
+        <nav class="b-nav" data-nav aria-label="{{ $L['menu'] }}">
+            <a href="#inicio" class="b-nav__link is-active">{{ $L['inicio'] }}</a>
+            <a href="#la-casa" class="b-nav__link">{{ $houseLabel }}</a>
+            <a href="#galeria" class="b-nav__link">{{ $L['galeria'] }}</a>
+            <a href="#servicios" class="b-nav__link">{{ $L['servicios'] }}</a>
+            <a href="#contacto" class="b-nav__link">{{ $L['contacto'] }}</a>
+        </nav>
+
+        {{-- Acciones derecha: botón reservar + selector de idioma --}}
+        <div class="b-header__actions">
+            @if(! empty($reserve['url']))
+                <a href="{{ $reserve['url'] }}" target="_blank" rel="nofollow noopener"
+                   data-track="booking_click" class="b-btn b-btn--book">{{ $reserveText }}</a>
+            @endif
+
             @include('public.components.lang-switch', ['variant' => 'light'])
+
+            <button type="button" class="b-burger" data-burger aria-expanded="false" aria-label="{{ $L['menu'] }}">
+                <span></span><span></span><span></span>
+            </button>
         </div>
     </div>
 </header>
 
 <main>
 
-    {{-- HERO --}}
-    <section class="b-hero">
-        @if($heroImg)
-            <img class="b-hero__img" src="{{ $heroImg }}" alt="{{ $hotel->nombre }}" loading="eager" fetchpriority="high">
-        @endif
+    {{-- ============================ HERO ============================ --}}
+    <section class="b-hero" id="inicio">
+        <img class="b-hero__bg" src="{{ $heroImg }}" alt="{{ $hotel->nombre }}" loading="eager" fetchpriority="high">
         <div class="b-hero__veil"></div>
-        <div class="b-hero__content">
-            <div class="b-container">
-                @if($content->ciudad)
-                    <span class="b-hero__eyebrow">{{ $content->ciudad }}, {{ $hotel->pais }}</span>
-                @endif
-                <h1 class="b-hero__title">{{ $content->hero_titulo ?: $hotel->nombre }}</h1>
-                @if($content->hero_subtitulo)
-                    <p class="b-hero__sub">{{ $content->hero_subtitulo }}</p>
-                @endif
+
+        <div class="b-hero__inner">
+            <h1 class="b-hero__title">{{ $content->hero_titulo ?: $hotel->nombre }}</h1>
+
+            @if($content->hero_subtitulo)
+                <p class="b-hero__sub">{{ $content->hero_subtitulo }}</p>
+            @endif
+
+            {{-- Destacados del hero (3-5) --}}
+            @if(count($heroFeatures))
+                <ul class="b-highlights">
+                    @foreach($heroFeatures as $f)
+                        <li class="b-highlight">
+                            @if($f['icon'])
+                                <span class="b-highlight__icon">{!! Icons::svg($f['icon']) !!}</span>
+                            @endif
+                            <span class="b-highlight__text">{{ $f['text'] }}</span>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+
+            {{-- Botones --}}
+            <div class="b-hero__cta">
                 @if(! empty($reserve['url']))
                     <a href="{{ $reserve['url'] }}" target="_blank" rel="nofollow noopener"
-                       data-track="booking_click" class="b-btn b-btn--primary">
-                        {{ $reserve['text'] ?: $L['book'] }} →
-                    </a>
+                       data-track="booking_click" class="b-btn b-btn--primary b-btn--lg">{{ $reserveText }}</a>
                 @endif
+                <a href="#contacto" class="b-btn b-btn--outline b-btn--lg">{{ $L['availability'] }}</a>
             </div>
         </div>
     </section>
 
-    {{-- DESCRIPCIÓN --}}
-    @if($content->descripcion)
-        <section class="b-about" id="about">
-            <div class="b-container b-container--narrow">
-                <h2 class="b-section-title">{{ $L['about'] }}</h2>
-                <div class="b-prose">
-                    @foreach(preg_split('/\n\n+/', trim($content->descripcion)) as $p)
-                        <p>{{ $p }}</p>
-                    @endforeach
-                </div>
-                @if(! empty($reserve['url']))
-                    <div class="b-cta-row">
-                        <a href="{{ $reserve['url'] }}" target="_blank" rel="nofollow noopener"
-                           data-track="booking_click" class="b-btn b-btn--primary">
-                            {{ $reserve['text'] ?: $L['book'] }} →
-                        </a>
-                    </div>
-                @endif
-            </div>
-        </section>
-    @endif
-
-    {{-- GALERÍA (max 5 fotos en basic) --}}
-    @if(count($gallery) > 1)
-        <section class="b-gallery">
+    {{-- ===================== CARACTERÍSTICAS (tarjetas) ===================== --}}
+    @if(count($featureCards))
+        <section class="b-features" id="caracteristicas">
             <div class="b-container">
-                <div class="b-gallery__grid">
-                    @foreach(array_slice($gallery, 0, 5) as $img)
-                        <figure class="b-gallery__cell">
-                            <img src="{{ $img }}" alt="" loading="lazy">
-                        </figure>
+                <ul class="b-features__grid">
+                    @foreach($featureCards as $f)
+                        <li class="b-feature-card">
+                            @if($f['icon'])
+                                <span class="b-feature-card__icon">{!! Icons::svg($f['icon']) !!}</span>
+                            @endif
+                            <span class="b-feature-card__text">{{ $f['text'] }}</span>
+                        </li>
                     @endforeach
-                </div>
+                </ul>
             </div>
         </section>
     @endif
 
-    {{-- CONTACTO + CTA --}}
-    <section class="b-contact" id="contact">
-        <div class="b-container b-container--narrow">
-            <h2 class="b-section-title b-section-title--light">{{ $L['check_availability'] }}</h2>
-            <div class="b-contact__meta">
-                @if($content->direccion || $content->ciudad)
-                    <p>{{ trim(($content->direccion ?? '').' '.($content->ciudad ?? '')) }}, {{ $hotel->pais }}</p>
-                @endif
-                @if($hotel->telefono)
-                    <p><a href="tel:{{ $hotel->telefono }}" data-track="phone_click">{{ $hotel->telefono }}</a></p>
-                @endif
-                @if($hotel->email_contacto)
-                    <p><a href="mailto:{{ $hotel->email_contacto }}" data-track="email_click">{{ $hotel->email_contacto }}</a></p>
-                @endif
-            </div>
-            @if(! empty($reserve['url']))
-                <a href="{{ $reserve['url'] }}" target="_blank" rel="nofollow noopener"
-                   data-track="booking_click" class="b-btn b-btn--primary b-btn--lg">
-                    {{ $reserve['text'] ?: $L['book'] }} →
-                </a>
-            @endif
-        </div>
-    </section>
+    {{-- El resto de secciones (La casa, Galería, Servicios, Contacto) se irán
+         construyendo en los siguientes pasos. --}}
 
 </main>
 
+{{-- ============================ FOOTER (provisional) ============================ --}}
 <footer class="b-footer">
     <div class="b-container b-footer__row">
         <span>© {{ date('Y') }} {{ $hotel->nombre }} · {{ $L['rights'] }}</span>
-        <span>{{ $L['powered'] }}</span>
+        <span class="b-footer__powered">{{ $L['powered'] }}</span>
     </div>
 </footer>
 
-@if(! empty($reserve['url']))
-    <a class="b-reserve-fab"
-       href="{{ $reserve['url'] }}"
-       target="_blank" rel="nofollow noopener"
-       data-track="booking_click">
-        {{ $reserve['text'] ?: $L['book'] }}
-    </a>
-@endif
-
 <script @nonce>
-document.addEventListener('click', function (e) {
-    var trigger = e.target.closest('[data-lang-trigger]');
-    var menu = document.querySelector('[data-lang-menu]');
-    if (!menu) return;
-    if (trigger) {
-        var open = trigger.getAttribute('aria-expanded') === 'true';
-        trigger.setAttribute('aria-expanded', !open);
-        menu.hidden = open;
-    } else if (!menu.contains(e.target)) {
-        var t = document.querySelector('[data-lang-trigger]');
-        if (t) t.setAttribute('aria-expanded', 'false');
-        menu.hidden = true;
+(function () {
+    // Selector de idioma (desplegable con bandera)
+    document.addEventListener('click', function (e) {
+        var trigger = e.target.closest('[data-lang-trigger]');
+        var menu = document.querySelector('[data-lang-menu]');
+        if (menu) {
+            if (trigger) {
+                var open = trigger.getAttribute('aria-expanded') === 'true';
+                trigger.setAttribute('aria-expanded', String(!open));
+                menu.hidden = open;
+            } else if (!menu.contains(e.target)) {
+                var t = document.querySelector('[data-lang-trigger]');
+                if (t) t.setAttribute('aria-expanded', 'false');
+                menu.hidden = true;
+            }
+        }
+    });
+
+    // Menú móvil (hamburguesa)
+    var burger = document.querySelector('[data-burger]');
+    var header = document.querySelector('[data-header]');
+    if (burger && header) {
+        burger.addEventListener('click', function () {
+            var open = header.classList.toggle('is-nav-open');
+            burger.setAttribute('aria-expanded', String(open));
+        });
+        document.querySelectorAll('[data-nav] a').forEach(function (a) {
+            a.addEventListener('click', function () {
+                header.classList.remove('is-nav-open');
+                burger.setAttribute('aria-expanded', 'false');
+            });
+        });
     }
-});
+
+    // Sombra del header al hacer scroll
+    if (header) {
+        var onScroll = function () { header.classList.toggle('is-scrolled', window.scrollY > 8); };
+        onScroll();
+        window.addEventListener('scroll', onScroll, { passive: true });
+    }
+})();
 </script>
 
 @include('public.partials.tracking-script')

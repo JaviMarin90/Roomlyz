@@ -89,6 +89,12 @@ class PublicSiteController extends Controller
             return $this->placeholderResponse($hotel, $plan);
         }
 
+        // Si la plantilla del plan aún no existe (p. ej. premium en reconstrucción),
+        // mostramos el placeholder en vez de reventar con un error 500.
+        if (! view()->exists("public.{$plan}.index")) {
+            return $this->placeholderResponse($hotel, $plan);
+        }
+
         if ($plan === 'premium') {
             $hotel->load([
                 'rooms' => fn ($q) => $q->where('publicado', true)->orderBy('orden'),

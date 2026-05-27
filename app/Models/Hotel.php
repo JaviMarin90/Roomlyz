@@ -17,6 +17,13 @@ class Hotel extends Model
         'slug',
         'nombre',
         'property_type',
+        'logo_type',
+        'logo_path',
+        'logo_width',
+        'logo_icon',
+        'logo_icon_color',
+        'logo_text_color',
+        'nav_house_label',
         'email_contacto',
         'telefono',
         'dominio_original',
@@ -144,6 +151,43 @@ class Hotel extends Model
             ->where('plan', $plan)
             ->where('idioma', $idioma)
             ->first();
+    }
+
+    /**
+     * URL pública del logo subido (o null si usa icono SVG).
+     * Acepta ruta /storage/... ya formada o ruta relativa.
+     */
+    public function logoUrl(): ?string
+    {
+        if ($this->logo_type !== 'image' || ! $this->logo_path) {
+            return null;
+        }
+
+        $path = $this->logo_path;
+
+        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://') || str_starts_with($path, '/')) {
+            return $path;
+        }
+
+        return asset('storage/'.ltrim($path, '/'));
+    }
+
+    /**
+     * Clave de la etiqueta del nav equivalente a "La casa". Si el hotel no la ha
+     * fijado, la deriva del tipo de propiedad. La traducción vive en la plantilla.
+     */
+    public function navHouseLabelKey(): string
+    {
+        if ($this->nav_house_label) {
+            return $this->nav_house_label;
+        }
+
+        return match ($this->property_type) {
+            'apartment' => 'el_apartamento',
+            'hotel' => 'el_hotel',
+            'rural' => 'la_casa_rural',
+            default => 'la_casa',
+        };
     }
 
     public function isDemo(): bool

@@ -52,6 +52,55 @@ class VillaDaliasSeeder extends Seeder
             ]
         );
 
+        // Branding del header de la básica (solo rellena lo que esté vacío,
+        // para no pisar la configuración real de Javier si re-ejecuta el seeder).
+        $hotel->logo_type = $hotel->logo_type ?: 'icon';
+        $hotel->logo_icon = $hotel->logo_icon ?: 'flower';
+        $hotel->logo_icon_color = $hotel->logo_icon_color ?: '#bf6a3a';
+        $hotel->logo_text_color = $hotel->logo_text_color ?: '#20232a';
+        $hotel->nav_house_label = $hotel->nav_house_label ?: 'la_casa';
+        $hotel->save();
+
+        // Destacados del hero (3-5) y tarjetas de características (4-8), por idioma.
+        $heroFeatures = [
+            'es' => [
+                ['icon' => 'pool', 'text' => 'Piscina privada'],
+                ['icon' => 'garden', 'text' => 'Jardín entre pinos'],
+                ['icon' => 'beach', 'text' => 'A 10 min de la playa'],
+                ['icon' => 'wifi', 'text' => 'WiFi fibra'],
+                ['icon' => 'parking', 'text' => 'Aparcamiento privado'],
+            ],
+            'en' => [
+                ['icon' => 'pool', 'text' => 'Private pool'],
+                ['icon' => 'garden', 'text' => 'Garden among pines'],
+                ['icon' => 'beach', 'text' => '10 min to the beach'],
+                ['icon' => 'wifi', 'text' => 'Fibre WiFi'],
+                ['icon' => 'parking', 'text' => 'Private parking'],
+            ],
+        ];
+        $featureCards = [
+            'es' => [
+                ['icon' => 'bed', 'text' => '4 dormitorios'],
+                ['icon' => 'shower', 'text' => '3 baños'],
+                ['icon' => 'pool', 'text' => 'Piscina privada'],
+                ['icon' => 'bbq', 'text' => 'Barbacoa'],
+                ['icon' => 'ac', 'text' => 'Aire acondicionado'],
+                ['icon' => 'fireplace', 'text' => 'Chimenea'],
+                ['icon' => 'mountains', 'text' => 'Vistas al Peñón'],
+                ['icon' => 'pets', 'text' => 'Mascotas bienvenidas'],
+            ],
+            'en' => [
+                ['icon' => 'bed', 'text' => '4 bedrooms'],
+                ['icon' => 'shower', 'text' => '3 bathrooms'],
+                ['icon' => 'pool', 'text' => 'Private pool'],
+                ['icon' => 'bbq', 'text' => 'Barbecue'],
+                ['icon' => 'ac', 'text' => 'Air conditioning'],
+                ['icon' => 'fireplace', 'text' => 'Fireplace'],
+                ['icon' => 'mountains', 'text' => 'Ifach views'],
+                ['icon' => 'pets', 'text' => 'Pets welcome'],
+            ],
+        ];
+
         // === Contenido por idioma (plan premium) ===
         $base = [
             'color_primario' => '#a8693f',   // terracota cálido
@@ -114,6 +163,8 @@ class VillaDaliasSeeder extends Seeder
                 ],
                 array_merge($base, $textos[$idioma], [
                     'servicios' => [],
+                    'hero_features' => $heroFeatures[$idioma] ?? [],
+                    'features' => $featureCards[$idioma] ?? [],
                     // Limitar galería a 5 fotos en basic
                     'galeria_fotos' => array_slice($base['galeria_fotos'], 0, 5),
                 ])

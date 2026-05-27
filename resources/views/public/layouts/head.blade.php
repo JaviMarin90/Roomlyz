@@ -45,10 +45,10 @@
     <link rel="apple-touch-icon" href="/img/icono.png">
     <meta name="theme-color" content="{{ $colorPrimary }}">
 
-    {{-- Montserrat (única fuente) --}}
+    {{-- Tipografías: Montserrat (texto) + Playfair Display (títulos/logo) --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     {{-- CSS --}}
     <link rel="stylesheet" href="/css/base.css">
