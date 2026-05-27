@@ -18,6 +18,7 @@ use App\Http\Controllers\Admin\RoomController;
 use App\Http\Controllers\Admin\HotelAmenityController;
 use App\Http\Controllers\Admin\ProfileController as AdminProfileController;
 use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\Admin\WebEditorController;
 use App\Http\Controllers\StripeWebhookController;
 use Illuminate\Support\Facades\Route;
 
@@ -64,7 +65,6 @@ Route::domain('app.'.config('roomlyz.base_domain'))->group(function () {
         Route::post('/hoteles/importar', [HotelImporterController::class, 'store'])->name('admin.hotels.importer.store');
         Route::get('/hoteles/{hotel}', [HotelController::class, 'edit'])->name('admin.hotels.edit');
         Route::put('/hoteles/{hotel}', [HotelController::class, 'update'])->name('admin.hotels.update');
-        Route::put('/hoteles/{hotel}/branding', [HotelController::class, 'updateBranding'])->name('admin.hotels.branding.update');
         Route::delete('/hoteles/{hotel}', [HotelController::class, 'destroy'])->name('admin.hotels.destroy');
 
         // Editor de contenidos (por hotel × plan × idioma)
@@ -88,6 +88,14 @@ Route::domain('app.'.config('roomlyz.base_domain'))->group(function () {
         Route::post('/hoteles/{hotel}/editor', [HotelEditorController::class, 'save'])->name('admin.hotels.editor.save');
         Route::post('/hoteles/{hotel}/editor/generate', [HotelEditorController::class, 'generateFromBrief'])->name('admin.hotels.editor.generate');
         Route::post('/hoteles/{hotel}/editor/translate', [HotelEditorController::class, 'translateAll'])->name('admin.hotels.editor.translateAll');
+
+        // Editor unificado de la web (Básica / Premium) — una sola página por plan
+        Route::get('/hoteles/{hotel}/web/{plan}', [WebEditorController::class, 'show'])
+            ->where('plan', 'basic|premium')->name('admin.hotels.web.show');
+        Route::post('/hoteles/{hotel}/web/{plan}', [WebEditorController::class, 'save'])
+            ->where('plan', 'basic|premium')->name('admin.hotels.web.save');
+        Route::post('/hoteles/{hotel}/web/{plan}/traducir', [WebEditorController::class, 'translateAll'])
+            ->where('plan', 'basic|premium')->name('admin.hotels.web.translate');
 
         // Habitaciones (rooms) por hotel
         Route::get('/hoteles/{hotel}/habitaciones', [RoomController::class, 'index'])->name('admin.hotels.rooms.index');

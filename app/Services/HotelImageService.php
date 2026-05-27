@@ -45,6 +45,45 @@ class HotelImageService
     }
 
     /**
+     * Procesa y guarda el logo del hotel: redimensiona a un máximo razonable y lo
+     * convierte a WebP (manteniendo transparencia). Devuelve la URL pública
+     * servible directamente (/hotels/{id}/logo-xxx.webp).
+     */
+    public function storeLogo(Hotel $hotel, UploadedFile $file): string
+    {
+        $img = @imagecreatefromstring(file_get_contents($file->getRealPath()));
+        if ($img === false) {
+            throw new \RuntimeException('Imagen de logo inválida');
+        }
+
+        $origW = imagesx($img);
+        $origH = imagesy($img);
+        $maxW = 480;                                  // suficiente para retina; el ancho mostrado lo fija logo_width
+        $newW = min($origW, $maxW);
+        $newH = (int) round($origH * ($newW / $origW));
+
+        $canvas = imagecreatetruecolor($newW, $newH);
+        imagealphablending($canvas, false);
+        imagesavealpha($canvas, true);
+        imagefill($canvas, 0, 0, imagecolorallocatealpha($canvas, 0, 0, 0, 127));
+        imagecopyresampled($canvas, $img, 0, 0, 0, 0, $newW, $newH, $origW, $origH);
+        imagedestroy($img);
+
+        $useWebp = function_exists('imagewebp');
+        $ext = $useWebp ? 'webp' : 'png';
+        $relative = $hotel->id.'/logo-'.Str::random(10).'.'.$ext;
+        $absolute = Storage::disk(self::DISK)->path($relative);
+        if (! is_dir(dirname($absolute))) {
+            @mkdir(dirname($absolute), 0755, true);
+        }
+
+        $useWebp ? imagewebp($canvas, $absolute, 90) : imagepng($canvas, $absolute);
+        imagedestroy($canvas);
+
+        return '/hotels/'.$relative;
+    }
+
+    /**
      * Borra una imagen del disco. Path relativo dentro del disco.
      * Devuelve true si se borró (o no existía).
      */

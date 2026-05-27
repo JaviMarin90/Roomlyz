@@ -8,12 +8,8 @@ use App\Http\Requests\Admin\UpdateHotelRequest;
 use App\Models\Hotel;
 use App\Services\AuditService;
 use App\Services\HotelOnboardingService;
-use App\Support\Icons;
 use Illuminate\Http\Request;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class HotelController extends Controller
@@ -156,101 +152,6 @@ class HotelController extends Controller
         return redirect()
             ->route('admin.hotels.edit', $hotel)
             ->with('flash_success', 'Cambios guardados.');
-    }
-
-    /**
-     * Guarda la apariencia de la cabecera (Básica): logotipo (icono SVG + colores
-     * o imagen subida optimizada a WebP), ancho del logo y etiqueta del menú "La casa".
-     */
-    public function updateBranding(Request $request, Hotel $hotel)
-    {
-        $data = $request->validate([
-            'logo_type' => ['required', Rule::in(['icon', 'image'])],
-            'logo' => ['nullable', 'file', 'image', 'mimes:jpeg,png,webp', 'max:4096'],
-            'logo_width' => ['nullable', 'integer', 'min:40', 'max:240'],
-            'logo_icon' => ['nullable', Rule::in(Icons::LOGO_KEYS)],
-            'logo_icon_color' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
-            'logo_text_color' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
-            'nav_house_label' => ['nullable', Rule::in([
-                'auto', 'la_casa', 'el_apartamento', 'el_hotel', 'la_casa_rural', 'el_alojamiento',
-            ])],
-        ], [
-            'logo.max' => 'El logo no puede superar 4 MB.',
-            'logo.mimes' => 'El logo debe ser JPG, PNG o WebP.',
-        ]);
-
-        $hotel->logo_type = $data['logo_type'];
-        $hotel->logo_width = $data['logo_width'] ?? null;
-        $hotel->logo_icon = $data['logo_icon'] ?? null;
-        $hotel->logo_icon_color = $data['logo_icon_color'] ?? null;
-        $hotel->logo_text_color = $data['logo_text_color'] ?? null;
-        $hotel->nav_house_label = ($data['nav_house_label'] ?? 'auto') === 'auto'
-            ? null
-            : $data['nav_house_label'];
-
-        if ($request->hasFile('logo')) {
-            $oldPath = $hotel->logo_path;
-            $hotel->logo_path = $this->processLogo($hotel, $request->file('logo'));
-
-            // Borra el logo anterior si vivía en el disco del hotel.
-            $prefix = '/hotels/'.$hotel->id.'/';
-            if ($oldPath && str_starts_with($oldPath, $prefix)) {
-                Storage::disk('hotels')->delete(ltrim(substr($oldPath, strlen('/hotels/')), '/'));
-            }
-        }
-
-        $hotel->save();
-
-        AuditService::log(
-            accion: 'hotel.branding.update',
-            hotelId: $hotel->id,
-            datosNuevos: [
-                'logo_type' => $hotel->logo_type,
-                'logo_icon' => $hotel->logo_icon,
-                'nav_house_label' => $hotel->nav_house_label,
-                'has_logo' => (bool) $hotel->logo_path,
-            ],
-        );
-
-        return redirect()
-            ->route('admin.hotels.edit', $hotel)
-            ->with('flash_success', 'Apariencia de la cabecera guardada.');
-    }
-
-    /**
-     * Optimiza el logo: redimensiona a un máximo razonable y lo guarda en WebP
-     * (manteniendo transparencia). Devuelve la URL pública (/hotels/{id}/...).
-     */
-    private function processLogo(Hotel $hotel, UploadedFile $file): string
-    {
-        $img = @imagecreatefromstring(file_get_contents($file->getRealPath()));
-        abort_if($img === false, 422, 'Imagen inválida');
-
-        $origW = imagesx($img);
-        $origH = imagesy($img);
-        $maxW = 480;                                  // suficiente para retina; el ancho mostrado lo fija logo_width
-        $newW = min($origW, $maxW);
-        $newH = (int) round($origH * ($newW / $origW));
-
-        $canvas = imagecreatetruecolor($newW, $newH);
-        imagealphablending($canvas, false);
-        imagesavealpha($canvas, true);
-        imagefill($canvas, 0, 0, imagecolorallocatealpha($canvas, 0, 0, 0, 127));
-        imagecopyresampled($canvas, $img, 0, 0, 0, 0, $newW, $newH, $origW, $origH);
-        imagedestroy($img);
-
-        $useWebp = function_exists('imagewebp');
-        $ext = $useWebp ? 'webp' : 'png';
-        $relative = $hotel->id.'/logo-'.Str::random(10).'.'.$ext;
-        $absolute = Storage::disk('hotels')->path($relative);
-        if (! is_dir(dirname($absolute))) {
-            @mkdir(dirname($absolute), 0755, true);
-        }
-
-        $useWebp ? imagewebp($canvas, $absolute, 90) : imagepng($canvas, $absolute);
-        imagedestroy($canvas);
-
-        return '/hotels/'.$relative;
     }
 
     public function destroy(Request $request, Hotel $hotel)

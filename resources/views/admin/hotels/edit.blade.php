@@ -101,19 +101,33 @@
         @endif
     </div>
 
-    {{-- ── Hub visual: mismas opciones que el panel del propietario ── --}}
-    <h2 style="margin:2rem 0 1rem">Edición del contenido</h2>
+    {{-- ── Edición de contenido: las dos webs ── --}}
+    <h2 style="margin:2rem 0 1rem">Edición de contenido</h2>
     <div class="hub-grid">
-        <a href="{{ route('admin.hotels.editor.show', $hotel) }}" class="hub-card">
+        <a href="{{ route('admin.hotels.web.show', [$hotel, 'basic']) }}" class="hub-card">
             <div class="hub-card__icon">
                 <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-                    <path d="M4 4h16v16H4z"/><path d="M4 9h16M9 4v16"/>
+                    <rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><path d="M7 6.5h.01M10 6.5h.01"/>
                 </svg>
             </div>
-            <h3>Textos y portada</h3>
-            <p>Título, descripción, datos básicos y traducciones de la web pública.</p>
+            <h3>Web básica</h3>
+            <p>Landing de una página: cabecera, hero, características, descripción y contacto. Todo en una pantalla, con traducción a los 7 idiomas.</p>
         </a>
 
+        <a href="{{ route('admin.hotels.web.show', [$hotel, 'premium']) }}" class="hub-card">
+            <div class="hub-card__icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                    <path d="m12 3 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.2l1-5.8L3.5 9.2l5.9-.9z"/>
+                </svg>
+            </div>
+            <h3>Web premium</h3>
+            <p>Web completa: hereda los datos de la básica y añade galería ampliada, habitaciones, servicios y más.</p>
+        </a>
+    </div>
+
+    {{-- ── Avanzado y técnico ── --}}
+    <h2 style="margin:2.5rem 0 1rem">Avanzado y técnico</h2>
+    <div class="hub-grid">
         <a href="{{ route('admin.hotels.rooms.index', $hotel) }}" class="hub-card">
             <div class="hub-card__icon">
                 <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
@@ -121,7 +135,7 @@
                 </svg>
             </div>
             <h3>Habitaciones</h3>
-            <p>Habitaciones, capacidades, camas, baños y descripción.</p>
+            <p>Habitaciones, capacidades, camas, baños y descripción (premium).</p>
         </a>
 
         <a href="{{ route('admin.hotels.amenities.edit', $hotel) }}" class="hub-card">
@@ -130,8 +144,8 @@
                     <path d="M20 6L9 17l-5-5"/>
                 </svg>
             </div>
-            <h3>Servicios</h3>
-            <p>Amenities: WiFi, piscina, parking, aire acondicionado…</p>
+            <h3>Servicios (amenities)</h3>
+            <p>Catálogo de amenities para la web premium.</p>
         </a>
 
         <a href="{{ route('admin.hotels.contents.index', $hotel) }}" class="hub-card">
@@ -140,8 +154,8 @@
                     <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/>
                 </svg>
             </div>
-            <h3>Galería e idiomas</h3>
-            <p>Gestiona las fotos y las versiones por idioma del contenido.</p>
+            <h3>Galería e idiomas (clásico)</h3>
+            <p>Editor antiguo por plan/idioma. Útil para gestionar fotos mientras integramos la galería en las webs.</p>
         </a>
 
         <a href="{{ route('admin.analytics.hotel', $hotel) }}" class="hub-card">
@@ -164,158 +178,6 @@
             <p>Plan, dominio, slug, idiomas, estado, capacidad, geolocalización…</p>
         </a>
     </div>
-
-    {{-- ── Apariencia de la cabecera (Básica) ── --}}
-    @php
-        $logoOptions = \App\Support\Icons::logoOptions();
-        $logoSvgs = \App\Support\Icons::all();
-        $lt = old('logo_type', $hotel->logo_type ?? 'icon');
-        $selIcon = old('logo_icon', $hotel->logo_icon ?: 'flower');
-        $iconColor = old('logo_icon_color', $hotel->logo_icon_color ?: '#bf6a3a');
-        $textColor = old('logo_text_color', $hotel->logo_text_color ?: '#20232a');
-        $navSel = old('nav_house_label', $hotel->nav_house_label ?: 'auto');
-    @endphp
-    <h2 style="margin:2.5rem 0 1rem">Apariencia de la cabecera</h2>
-    <form method="POST" action="{{ route('admin.hotels.branding.update', $hotel) }}"
-          class="form" enctype="multipart/form-data" id="branding-form">
-        @csrf
-        @method('PUT')
-
-        <div class="form-section">
-            <h2 class="form-section__title">Logotipo</h2>
-            <div style="display:flex;gap:1.5rem;flex-wrap:wrap;margin-bottom:0.6rem">
-                <label class="check">
-                    <input type="radio" name="logo_type" value="icon" @checked($lt === 'icon') data-brand-type>
-                    <span>Icono + nombre del hotel</span>
-                </label>
-                <label class="check">
-                    <input type="radio" name="logo_type" value="image" @checked($lt === 'image') data-brand-type>
-                    <span>Imagen (logo subido)</span>
-                </label>
-            </div>
-
-            {{-- Opción A: icono SVG + colores --}}
-            <div data-brand-pane="icon" @if($lt !== 'icon') hidden @endif>
-                <div class="form-grid">
-                    <div class="field">
-                        <label for="logo_icon">Icono</label>
-                        <div style="display:flex;align-items:center;gap:0.6rem">
-                            <span data-brand-preview style="display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;flex:0 0 46px;border:1px solid #e6e3da;border-radius:10px;color:{{ $iconColor }};background:#fff">{!! \App\Support\Icons::svg($selIcon) !!}</span>
-                            <select id="logo_icon" name="logo_icon" data-brand-icon>
-                                @foreach($logoOptions as $key => $label)
-                                    <option value="{{ $key }}" @selected($selIcon === $key)>{{ $label }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                    </div>
-                    <div class="field">
-                        <label for="logo_icon_color">Color del icono</label>
-                        <div class="color-row">
-                            <input id="logo_icon_color" name="logo_icon_color" type="color" value="{{ $iconColor }}" data-brand-iconcolor>
-                            <input type="text" value="{{ $iconColor }}" data-mirror="logo_icon_color" maxlength="7">
-                        </div>
-                    </div>
-                    <div class="field">
-                        <label for="logo_text_color">Color del nombre</label>
-                        <div class="color-row">
-                            <input id="logo_text_color" name="logo_text_color" type="color" value="{{ $textColor }}">
-                            <input type="text" value="{{ $textColor }}" data-mirror="logo_text_color" maxlength="7">
-                        </div>
-                    </div>
-                </div>
-                <p class="field__hint">El nombre del hotel («{{ $hotel->nombre }}») se muestra junto al icono.</p>
-            </div>
-
-            {{-- Opción B: imagen subida (se optimiza a WebP) --}}
-            <div data-brand-pane="image" @if($lt !== 'image') hidden @endif>
-                <div class="form-grid">
-                    <div class="field field--col-2">
-                        @if($hotel->logoUrl())
-                            <label>Logo actual</label>
-                            <div style="margin-bottom:0.6rem">
-                                <img src="{{ $hotel->logoUrl() }}" alt="Logo {{ $hotel->nombre }}"
-                                     style="max-height:60px;background:#fff;border:1px solid #e6e3da;border-radius:8px;padding:6px">
-                            </div>
-                        @endif
-                        <label for="logo">Subir logo</label>
-                        <input id="logo" name="logo" type="file" accept="image/jpeg,image/png,image/webp">
-                        <span class="field__hint">JPG, PNG o WebP (máx 4 MB). Se optimiza y convierte a WebP automáticamente.</span>
-                        @error('logo')<span class="field__error">{{ $message }}</span>@enderror
-                    </div>
-                    <div class="field">
-                        <label for="logo_width">Ancho en el header (px)</label>
-                        <input id="logo_width" name="logo_width" type="number" min="40" max="240"
-                               value="{{ old('logo_width', $hotel->logo_width ?: 130) }}">
-                        <span class="field__hint">Entre 40 y 240 px. Recomendado 120-160.</span>
-                        @error('logo_width')<span class="field__error">{{ $message }}</span>@enderror
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="form-section">
-            <h2 class="form-section__title">Etiqueta del menú</h2>
-            <div class="field">
-                <label for="nav_house_label">Sección equivalente a «La casa»</label>
-                <select id="nav_house_label" name="nav_house_label">
-                    <option value="auto" @selected($navSel === 'auto')>Automático según tipo ({{ ucfirst($hotel->property_type ?? 'hotel') }})</option>
-                    <option value="la_casa" @selected($navSel === 'la_casa')>La casa</option>
-                    <option value="el_apartamento" @selected($navSel === 'el_apartamento')>El apartamento</option>
-                    <option value="el_hotel" @selected($navSel === 'el_hotel')>El hotel</option>
-                    <option value="la_casa_rural" @selected($navSel === 'la_casa_rural')>La casa rural</option>
-                    <option value="el_alojamiento" @selected($navSel === 'el_alojamiento')>El alojamiento</option>
-                </select>
-                <span class="field__hint">Se traduce automáticamente a los 7 idiomas en la web.</span>
-            </div>
-        </div>
-
-        <div class="form-footer">
-            <button type="submit" class="btn btn--primary">Guardar apariencia</button>
-        </div>
-    </form>
-
-    <script>
-        (function () {
-            const form = document.getElementById('branding-form');
-            if (!form) return;
-            const ICON_SVGS = @json($logoSvgs);
-
-            // Mostrar/ocultar panel según tipo de logo
-            const panes = form.querySelectorAll('[data-brand-pane]');
-            form.querySelectorAll('[data-brand-type]').forEach((radio) => {
-                radio.addEventListener('change', () => {
-                    panes.forEach((p) => { p.hidden = (p.getAttribute('data-brand-pane') !== radio.value); });
-                });
-            });
-
-            // Vista previa del icono al cambiar el select / color
-            const preview = form.querySelector('[data-brand-preview]');
-            const iconSel = form.querySelector('[data-brand-icon]');
-            const iconColor = form.querySelector('[data-brand-iconcolor]');
-            const wrap = (inner) => inner
-                ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>'
-                : '';
-            if (iconSel && preview) {
-                iconSel.addEventListener('change', () => { preview.innerHTML = wrap(ICON_SVGS[iconSel.value] || ''); });
-            }
-            if (iconColor && preview) {
-                iconColor.addEventListener('input', () => { preview.style.color = iconColor.value; });
-            }
-
-            // Espejo entre color picker y texto hex
-            form.querySelectorAll('input[type="color"]').forEach((color) => {
-                const text = form.querySelector('input[data-mirror="' + color.name + '"]');
-                if (!text) return;
-                color.addEventListener('input', () => { text.value = color.value; });
-                text.addEventListener('input', () => {
-                    if (/^#[0-9a-fA-F]{6}$/.test(text.value)) {
-                        color.value = text.value;
-                        color.dispatchEvent(new Event('input'));
-                    }
-                });
-            });
-        })();
-    </script>
 
     {{-- ── Datos técnicos (form clásico, abajo) ── --}}
     <h2 id="datos-tecnicos" style="margin:2.5rem 0 1rem;scroll-margin-top:1rem">Datos técnicos</h2>

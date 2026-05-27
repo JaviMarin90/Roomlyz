@@ -1,0 +1,277 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Hotel;
+use App\Models\HotelContent;
+use App\Services\AuditService;
+use App\Services\HotelImageService;
+use App\Services\OpenAiService;
+use App\Support\Icons;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+
+/**
+ * Editor unificado de una web (Básica o Premium) en UNA sola página.
+ *
+ * Estructura de la página:
+ *   - Zona A · Ajustes de la web (compartidos, iguales en todos los idiomas):
+ *       branding de la cabecera (logo/icono + colores + etiqueta "La casa"),
+ *       botón de reserva, colores y ubicación.
+ *   - Zona B · Textos (pestañas por idioma): hero, destacados, características,
+ *       descripción y SEO, con botón "Traducir a todos los idiomas" (IA, inline).
+ *
+ * Todo se guarda con un único submit. Premium hereda los datos de la Básica
+ * (la precarga se resuelve al renderizar, fase posterior).
+ */
+class WebEditorController extends Controller
+{
+    private const PLANS = ['basic', 'premium'];
+
+    public function __construct(
+        private OpenAiService $openai,
+        private HotelImageService $images,
+    ) {
+    }
+
+    public function show(Hotel $hotel, string $plan)
+    {
+        abort_unless(in_array($plan, self::PLANS, true), 404);
+
+        $enabled = $this->enabledLocales($hotel);
+        $default = $hotel->idioma_default ?? 'es';
+
+        $contents = HotelContent::where('hotel_id', $hotel->id)
+            ->where('plan', $plan)
+            ->whereIn('idioma', $enabled)
+            ->get()
+            ->keyBy('idioma');
+
+        $byLocale = [];
+        foreach ($enabled as $loc) {
+            $byLocale[$loc] = $contents->get($loc) ?? new HotelContent([
+                'hotel_id' => $hotel->id, 'plan' => $plan, 'idioma' => $loc,
+            ]);
+        }
+
+        // Datos compartidos: tomamos los del idioma por defecto como referencia.
+        $shared = $byLocale[$default] ?? reset($byLocale);
+
+        return view('admin.hotels.web.basic', [
+            'hotel' => $hotel,
+            'plan' => $plan,
+            'enabled' => $enabled,
+            'defaultLocale' => $default,
+            'byLocale' => $byLocale,
+            'shared' => $shared,
+            'localeMeta' => config('roomlyz.locales'),
+            'iconOptions' => Icons::amenityOptions(),
+            'logoOptions' => Icons::logoOptions(),
+            'iconSvgs' => Icons::all(),
+            'aiAvailable' => $this->openai->isConfigured(),
+        ]);
+    }
+
+    public function save(Request $request, Hotel $hotel, string $plan)
+    {
+        abort_unless(in_array($plan, self::PLANS, true), 404);
+        $enabled = $this->enabledLocales($hotel);
+
+        $rules = [
+            // Cabecera (hotel)
+            'logo_type' => ['required', Rule::in(['icon', 'image'])],
+            'logo' => ['nullable', 'file', 'image', 'mimes:jpeg,png,webp', 'max:4096'],
+            'logo_width' => ['nullable', 'integer', 'min:40', 'max:240'],
+            'logo_icon' => ['nullable', Rule::in(Icons::LOGO_KEYS)],
+            'logo_icon_color' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
+            'logo_text_color' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
+            'nav_house_label' => ['nullable', Rule::in(['auto', 'la_casa', 'el_apartamento', 'el_hotel', 'la_casa_rural', 'el_alojamiento'])],
+            // Botón de reserva (hotel)
+            'reservation_platform' => ['nullable', Rule::in(['booking', 'airbnb', 'hotelescom', 'expedia', 'vrbo', 'direct', 'other'])],
+            'reservation_url' => ['nullable', 'url', 'max:500'],
+            'reservation_button_text' => ['nullable', 'string', 'max:80'],
+            // Compartidos (content, iguales en todos los idiomas)
+            'direccion' => ['nullable', 'string', 'max:255'],
+            'ciudad' => ['nullable', 'string', 'max:100'],
+            'codigo_postal' => ['nullable', 'string', 'max:20'],
+            'latitud' => ['nullable', 'numeric', 'between:-90,90'],
+            'longitud' => ['nullable', 'numeric', 'between:-180,180'],
+        ];
+        foreach ($enabled as $loc) {
+            $rules["t.$loc.hero_titulo"] = ['nullable', 'string', 'max:200'];
+            $rules["t.$loc.hero_subtitulo"] = ['nullable', 'string', 'max:300'];
+            $rules["t.$loc.descripcion"] = ['nullable', 'string', 'max:20000'];
+            $rules["t.$loc.meta_title"] = ['nullable', 'string', 'max:70'];
+            $rules["t.$loc.meta_description"] = ['nullable', 'string', 'max:160'];
+            $rules["t.$loc.hero_features"] = ['nullable', 'array', 'max:5'];
+            $rules["t.$loc.features"] = ['nullable', 'array', 'max:8'];
+        }
+
+        $data = $request->validate($rules);
+
+        DB::transaction(function () use ($request, $hotel, $plan, $enabled, $data) {
+            // 1) Cabecera + botón de reserva (en el hotel)
+            $hotel->logo_type = $data['logo_type'];
+            $hotel->logo_width = $data['logo_width'] ?? null;
+            $hotel->logo_icon = $data['logo_icon'] ?? null;
+            $hotel->logo_icon_color = $data['logo_icon_color'] ?? null;
+            $hotel->logo_text_color = $data['logo_text_color'] ?? null;
+            $hotel->nav_house_label = ($data['nav_house_label'] ?? 'auto') === 'auto' ? null : $data['nav_house_label'];
+            $hotel->reservation_platform = $data['reservation_platform'] ?? null;
+            $hotel->reservation_url = $data['reservation_url'] ?? null;
+            $hotel->reservation_button_text = $data['reservation_button_text'] ?? null;
+
+            if ($request->hasFile('logo')) {
+                $old = $hotel->logo_path;
+                $hotel->logo_path = $this->images->storeLogo($hotel, $request->file('logo'));
+                $prefix = '/hotels/'.$hotel->id.'/';
+                if ($old && str_starts_with($old, $prefix)) {
+                    $this->images->delete($hotel, ltrim(substr($old, strlen('/hotels/')), '/'));
+                }
+            }
+            $hotel->save();
+
+            // 2) Datos compartidos del contenido (iguales en todos los idiomas).
+            // Los colores no se tocan aquí: la Básica usa una paleta fija.
+            $sharedContent = [
+                'direccion' => $data['direccion'] ?? null,
+                'ciudad' => $data['ciudad'] ?? null,
+                'codigo_postal' => $data['codigo_postal'] ?? null,
+                'latitud' => $data['latitud'] ?? null,
+                'longitud' => $data['longitud'] ?? null,
+            ];
+
+            // 3) Contenido por idioma
+            foreach ($enabled as $loc) {
+                $t = $data['t'][$loc] ?? [];
+                $heroFeatures = $this->cleanFeatures($t['hero_features'] ?? null);
+                $features = $this->cleanFeatures($t['features'] ?? null);
+
+                $hasContent = ! empty($t['hero_titulo']) || ! empty($t['descripcion'])
+                    || ! empty($heroFeatures) || ! empty($features);
+                if (! $hasContent) {
+                    continue; // idioma sin rellenar: no creamos fila vacía
+                }
+
+                HotelContent::updateOrCreate(
+                    ['hotel_id' => $hotel->id, 'plan' => $plan, 'idioma' => $loc],
+                    array_merge($sharedContent, [
+                        'hero_titulo' => $t['hero_titulo'] ?: $hotel->nombre,
+                        'hero_subtitulo' => $t['hero_subtitulo'] ?? null,
+                        'hero_features' => $heroFeatures,
+                        'descripcion' => $t['descripcion'] ?? null,
+                        'features' => $features,
+                        'meta_title' => $t['meta_title'] ?? null,
+                        'meta_description' => $t['meta_description'] ?? null,
+                        'publicado' => true,
+                    ])
+                );
+            }
+
+            AuditService::log('hotel.web.save', $hotel->id, datosNuevos: ['plan' => $plan, 'idiomas' => $enabled]);
+        });
+
+        return redirect()
+            ->route('admin.hotels.web.show', [$hotel, $plan])
+            ->with('flash_success', 'Web '.($plan === 'basic' ? 'básica' : 'premium').' guardada.');
+    }
+
+    /**
+     * AJAX: traduce los textos del idioma origen a todos los demás habilitados,
+     * incluyendo el texto de destacados y características (manteniendo el icono).
+     */
+    public function translateAll(Request $request, Hotel $hotel, string $plan)
+    {
+        abort_unless(in_array($plan, self::PLANS, true), 404);
+
+        $data = $request->validate([
+            'source_locale' => ['required', Rule::in(array_keys(config('roomlyz.locales')))],
+            'fields' => ['required', 'array'],
+            'fields.hero_titulo' => ['nullable', 'string', 'max:200'],
+            'fields.hero_subtitulo' => ['nullable', 'string', 'max:300'],
+            'fields.descripcion' => ['nullable', 'string', 'max:20000'],
+            'fields.meta_title' => ['nullable', 'string', 'max:70'],
+            'fields.meta_description' => ['nullable', 'string', 'max:160'],
+            'fields.hero_features' => ['nullable', 'array', 'max:5'],
+            'fields.features' => ['nullable', 'array', 'max:8'],
+        ]);
+
+        if (! $this->openai->isConfigured()) {
+            return response()->json(['error' => 'OpenAI no configurado'], 503);
+        }
+
+        $src = $data['source_locale'];
+        $targets = array_values(array_filter($this->enabledLocales($hotel), fn ($l) => $l !== $src));
+        $flat = ['hero_titulo', 'hero_subtitulo', 'descripcion', 'meta_title', 'meta_description'];
+        $out = [];
+
+        try {
+            foreach ($targets as $target) {
+                $row = [];
+                foreach ($flat as $field) {
+                    $val = $data['fields'][$field] ?? '';
+                    $row[$field] = $val ? $this->openai->translate((string) $val, $src, $target) : '';
+                }
+                foreach (['hero_features', 'features'] as $listField) {
+                    $row[$listField] = $this->translateFeatures($data['fields'][$listField] ?? [], $src, $target);
+                }
+                $out[$target] = $row;
+            }
+
+            return response()->json(['translations' => $out]);
+        } catch (\Throwable $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+
+    private function translateFeatures(mixed $list, string $src, string $target): array
+    {
+        if (! is_array($list)) {
+            return [];
+        }
+        $out = [];
+        foreach ($list as $item) {
+            if (! is_array($item)) {
+                continue;
+            }
+            $text = trim((string) ($item['text'] ?? ''));
+            if ($text === '') {
+                continue;
+            }
+            $out[] = [
+                'icon' => $item['icon'] ?? null,
+                'text' => $this->openai->translate($text, $src, $target),
+            ];
+        }
+        return $out;
+    }
+
+    private function cleanFeatures(mixed $list): array
+    {
+        if (! is_array($list)) {
+            return [];
+        }
+        $out = [];
+        foreach ($list as $item) {
+            if (! is_array($item)) {
+                continue;
+            }
+            $text = isset($item['text']) ? trim((string) $item['text']) : '';
+            if ($text === '') {
+                continue;
+            }
+            $icon = isset($item['icon']) ? trim((string) $item['icon']) : '';
+            $out[] = ['icon' => ($icon !== '' && Icons::exists($icon)) ? $icon : null, 'text' => $text];
+        }
+        return $out;
+    }
+
+    private function enabledLocales(Hotel $hotel): array
+    {
+        return is_array($hotel->languages_enabled) && ! empty($hotel->languages_enabled)
+            ? $hotel->languages_enabled
+            : [$hotel->idioma_default ?? 'es'];
+    }
+}

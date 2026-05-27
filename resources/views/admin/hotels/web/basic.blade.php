@@ -1,0 +1,494 @@
+@extends('admin.layouts.app', [
+    'title' => 'Web básica · '.$hotel->nombre,
+    'currentRoute' => 'hotels',
+])
+
+@php
+    $planLabel = $plan === 'basic' ? 'básica' : 'premium';
+    $webUrl = $plan === 'basic'
+        ? \App\Support\TenantUrl::basic($hotel, $defaultLocale)
+        : \App\Support\TenantUrl::premium($hotel, $defaultLocale);
+
+    // Branding (cabecera)
+    $lt = old('logo_type', $hotel->logo_type ?? 'icon');
+    $selIcon = old('logo_icon', $hotel->logo_icon ?: 'flower');
+    $iconColor = old('logo_icon_color', $hotel->logo_icon_color ?: '#bf6a3a');
+    $textColor = old('logo_text_color', $hotel->logo_text_color ?: '#20232a');
+    $navSel = old('nav_house_label', $hotel->nav_house_label ?: 'auto');
+
+    // Botón de reserva
+    $resPlat = old('reservation_platform', $hotel->reservation_platform);
+    $platforms = [
+        '' => '— sin botón —', 'booking' => 'Booking', 'airbnb' => 'Airbnb',
+        'hotelescom' => 'Hoteles.com', 'expedia' => 'Expedia', 'vrbo' => 'Vrbo',
+        'direct' => 'Reserva directa', 'other' => 'Otra',
+    ];
+
+    // Normaliza filas de características (icono + texto) con una fila vacía mínima
+    $featRows = function ($raw) {
+        $out = [];
+        foreach ((array) $raw as $f) {
+            if (is_array($f)) $out[] = ['icon' => $f['icon'] ?? '', 'text' => $f['text'] ?? ''];
+        }
+        return $out ?: [['icon' => '', 'text' => '']];
+    };
+@endphp
+
+@section('topbar')
+    <div class="topbar__row">
+        <div>
+            <a href="{{ route('admin.hotels.edit', $hotel) }}" class="topbar__back">← {{ $hotel->nombre }}</a>
+            <h1>Web {{ $planLabel }}</h1>
+            <p class="topbar__sub">Toda la web {{ $planLabel }} en una página. Rellena un idioma y pulsa «Traducir» para los demás.</p>
+        </div>
+        <div class="topbar__actions" style="display:flex;gap:0.5rem;flex-wrap:wrap">
+            <a href="{{ $webUrl }}" target="_blank" rel="noopener" class="btn btn--ghost">Ver web {{ $planLabel }} →</a>
+        </div>
+    </div>
+@endsection
+
+@section('content')
+    @if(session('flash_success'))
+        <div class="flash flash--success">{{ session('flash_success') }}</div>
+    @endif
+    @if($errors->any())
+        <div class="flash flash--error">Revisa los campos: {{ $errors->first() }}</div>
+    @endif
+
+    <form method="POST" action="{{ route('admin.hotels.web.save', [$hotel, $plan]) }}"
+          class="form" enctype="multipart/form-data" id="web-form">
+        @csrf
+
+        {{-- ===================== ZONA A · AJUSTES DE LA WEB ===================== --}}
+        <div class="editor-card">
+            <div class="editor-card__head">
+                <h2>Ajustes de la web</h2>
+                <p>Estos datos son iguales en todos los idiomas.</p>
+            </div>
+
+            {{-- Cabecera / logo --}}
+            <div class="form-section">
+                <h2 class="form-section__title">Cabecera</h2>
+                <div style="display:flex;gap:1.5rem;flex-wrap:wrap;margin-bottom:0.6rem">
+                    <label class="check">
+                        <input type="radio" name="logo_type" value="icon" @checked($lt === 'icon') data-brand-type>
+                        <span>Icono + nombre del hotel</span>
+                    </label>
+                    <label class="check">
+                        <input type="radio" name="logo_type" value="image" @checked($lt === 'image') data-brand-type>
+                        <span>Imagen (logo subido)</span>
+                    </label>
+                </div>
+
+                <div data-brand-pane="icon" @if($lt !== 'icon') hidden @endif>
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="logo_icon">Icono</label>
+                            <div style="display:flex;align-items:center;gap:0.6rem">
+                                <span data-brand-preview style="display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;flex:0 0 46px;border:1px solid #e6e3da;border-radius:10px;color:{{ $iconColor }};background:#fff">{!! \App\Support\Icons::svg($selIcon) !!}</span>
+                                <select id="logo_icon" name="logo_icon" data-brand-icon>
+                                    @foreach($logoOptions as $key => $label)
+                                        <option value="{{ $key }}" @selected($selIcon === $key)>{{ $label }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label for="logo_icon_color">Color del icono</label>
+                            <div class="color-row">
+                                <input id="logo_icon_color" name="logo_icon_color" type="color" value="{{ $iconColor }}" data-brand-iconcolor>
+                                <input type="text" value="{{ $iconColor }}" data-mirror="logo_icon_color" maxlength="7">
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label for="logo_text_color">Color del nombre</label>
+                            <div class="color-row">
+                                <input id="logo_text_color" name="logo_text_color" type="color" value="{{ $textColor }}">
+                                <input type="text" value="{{ $textColor }}" data-mirror="logo_text_color" maxlength="7">
+                            </div>
+                        </div>
+                    </div>
+                    <p class="field__hint">El nombre del hotel («{{ $hotel->nombre }}») se muestra junto al icono.</p>
+                </div>
+
+                <div data-brand-pane="image" @if($lt !== 'image') hidden @endif>
+                    <div class="form-grid">
+                        <div class="field field--col-2">
+                            @if($hotel->logoUrl())
+                                <label>Logo actual</label>
+                                <div style="margin-bottom:0.6rem">
+                                    <img src="{{ $hotel->logoUrl() }}" alt="Logo {{ $hotel->nombre }}" style="max-height:60px;background:#fff;border:1px solid #e6e3da;border-radius:8px;padding:6px">
+                                </div>
+                            @endif
+                            <label for="logo">Subir logo</label>
+                            <input id="logo" name="logo" type="file" accept="image/jpeg,image/png,image/webp">
+                            <span class="field__hint">JPG, PNG o WebP (máx 4 MB). Se optimiza y convierte a WebP.</span>
+                            @error('logo')<span class="field__error">{{ $message }}</span>@enderror
+                        </div>
+                        <div class="field">
+                            <label for="logo_width">Ancho en el header (px)</label>
+                            <input id="logo_width" name="logo_width" type="number" min="40" max="240" value="{{ old('logo_width', $hotel->logo_width ?: 130) }}">
+                            <span class="field__hint">Entre 40 y 240. Recomendado 120-160.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="field" style="margin-top:1rem">
+                    <label for="nav_house_label">Etiqueta del menú equivalente a «La casa»</label>
+                    <select id="nav_house_label" name="nav_house_label">
+                        <option value="auto" @selected($navSel === 'auto')>Automático según tipo ({{ ucfirst($hotel->property_type ?? 'hotel') }})</option>
+                        <option value="la_casa" @selected($navSel === 'la_casa')>La casa</option>
+                        <option value="el_apartamento" @selected($navSel === 'el_apartamento')>El apartamento</option>
+                        <option value="el_hotel" @selected($navSel === 'el_hotel')>El hotel</option>
+                        <option value="la_casa_rural" @selected($navSel === 'la_casa_rural')>La casa rural</option>
+                        <option value="el_alojamiento" @selected($navSel === 'el_alojamiento')>El alojamiento</option>
+                    </select>
+                    <span class="field__hint">Se traduce automáticamente a los 7 idiomas.</span>
+                </div>
+            </div>
+
+            {{-- Botón de reserva --}}
+            <div class="form-section">
+                <h2 class="form-section__title">Botón de reserva</h2>
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="reservation_platform">Plataforma</label>
+                        <select id="reservation_platform" name="reservation_platform">
+                            @foreach($platforms as $val => $lbl)
+                                <option value="{{ $val }}" @selected($resPlat === ($val ?: null))>{{ $lbl }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="field field--col-2">
+                        <label for="reservation_url">URL de reserva</label>
+                        <input id="reservation_url" name="reservation_url" type="url" maxlength="500"
+                               value="{{ old('reservation_url', $hotel->reservation_url) }}" placeholder="https://www.booking.com/hotel/...">
+                        @error('reservation_url')<span class="field__error">{{ $message }}</span>@enderror
+                    </div>
+                    <div class="field">
+                        <label for="reservation_button_text">Texto del botón</label>
+                        <input id="reservation_button_text" name="reservation_button_text" type="text" maxlength="80"
+                               value="{{ old('reservation_button_text', $hotel->reservation_button_text) }}" placeholder="Reservar en Booking">
+                    </div>
+                </div>
+                <p class="field__hint">El botón abre la URL en una pestaña nueva con <code>rel="nofollow"</code>.</p>
+            </div>
+
+            {{-- Ubicación --}}
+            <div class="form-section">
+                <h2 class="form-section__title">Ubicación</h2>
+                <div class="form-grid">
+                    <div class="field field--col-2">
+                        <label for="direccion">Dirección</label>
+                        <input id="direccion" name="direccion" type="text" maxlength="255" value="{{ old('direccion', $shared->direccion) }}">
+                    </div>
+                    <div class="field">
+                        <label for="ciudad">Ciudad</label>
+                        <input id="ciudad" name="ciudad" type="text" maxlength="100" value="{{ old('ciudad', $shared->ciudad) }}">
+                    </div>
+                    <div class="field">
+                        <label for="codigo_postal">Código postal</label>
+                        <input id="codigo_postal" name="codigo_postal" type="text" maxlength="20" value="{{ old('codigo_postal', $shared->codigo_postal) }}">
+                    </div>
+                    <div class="field">
+                        <label for="latitud">Latitud</label>
+                        <input id="latitud" name="latitud" type="number" step="0.0000001" min="-90" max="90" value="{{ old('latitud', $shared->latitud) }}">
+                    </div>
+                    <div class="field">
+                        <label for="longitud">Longitud</label>
+                        <input id="longitud" name="longitud" type="number" step="0.0000001" min="-180" max="180" value="{{ old('longitud', $shared->longitud) }}">
+                    </div>
+                </div>
+            </div>
+
+            {{-- Galería (gestión temporal, integración inline en el siguiente paso) --}}
+            <div class="form-section">
+                <h2 class="form-section__title">Galería e imagen del hero</h2>
+                <p class="field__hint">La gestión de fotos se integrará aquí en el siguiente paso. De momento puedes subir/ordenar las fotos en el gestor actual:</p>
+                <a href="{{ route('admin.hotels.contents.edit', [$hotel, $plan, $defaultLocale]) }}" class="btn btn--ghost btn--sm" style="margin-top:0.6rem">Gestionar galería →</a>
+            </div>
+        </div>
+
+        {{-- ===================== ZONA B · TEXTOS (por idioma) ===================== --}}
+        <div class="editor-card">
+            <div class="editor-card__head">
+                <h2>Textos de la web</h2>
+                <p>Rellena el idioma principal y pulsa «Traducir» para completar el resto.</p>
+            </div>
+
+            <nav class="editor-tabs" role="tablist">
+                @foreach($enabled as $loc)
+                    <button type="button" role="tab" class="editor-tab {{ $loc === $defaultLocale ? 'is-active' : '' }}"
+                            data-tab="{{ $loc }}" aria-selected="{{ $loc === $defaultLocale ? 'true' : 'false' }}">
+                        <img src="/img/flags/{{ $loc }}.svg" alt="" width="22" height="14">
+                        <span>{{ $localeMeta[$loc]['native'] ?? strtoupper($loc) }}</span>
+                    </button>
+                @endforeach
+            </nav>
+
+            @if($aiAvailable && count($enabled) > 1)
+                <div class="ai-card ai-card--translate" style="margin:1rem 0">
+                    <div>
+                        <strong>Traducir a TODOS los idiomas con IA</strong>
+                        <p>Coge el contenido de <strong>{{ $localeMeta[$defaultLocale]['native'] ?? $defaultLocale }}</strong> (hero, destacados, características, descripción y SEO) y lo traduce a los otros {{ count($enabled) - 1 }} idiomas.</p>
+                    </div>
+                    <button type="button" class="btn btn--primary" data-translate-all>🌐 Traducir a todos los idiomas</button>
+                </div>
+            @endif
+
+            @foreach($enabled as $loc)
+                @php $c = $byLocale[$loc]; @endphp
+                <div class="editor-panel {{ $loc === $defaultLocale ? 'is-active' : '' }}" role="tabpanel" data-panel="{{ $loc }}">
+
+                    <div class="ed-field">
+                        <div class="ed-field__head"><label>Título del hero ({{ strtoupper($loc) }})</label></div>
+                        <input type="text" name="t[{{ $loc }}][hero_titulo]" data-field-hero-titulo="{{ $loc }}"
+                               value="{{ old('t.'.$loc.'.hero_titulo', $c->hero_titulo) }}" maxlength="200">
+                    </div>
+
+                    <div class="ed-field">
+                        <div class="ed-field__head"><label>Subtítulo</label></div>
+                        <input type="text" name="t[{{ $loc }}][hero_subtitulo]" data-field-hero-subtitulo="{{ $loc }}"
+                               value="{{ old('t.'.$loc.'.hero_subtitulo', $c->hero_subtitulo) }}" maxlength="300">
+                    </div>
+
+                    <div class="ed-field">
+                        <div class="ed-field__head">
+                            <label>Destacados del hero</label>
+                            <span class="ed-field__hint">3-5, debajo del subtítulo. El icono se mantiene al traducir.</span>
+                        </div>
+                        @include('admin.hotels.web._feature-list', [
+                            'name' => "t[$loc][hero_features]",
+                            'listId' => "hero-features-$loc",
+                            'rows' => $featRows(old('t.'.$loc.'.hero_features', $c->hero_features)),
+                            'iconOptions' => $iconOptions,
+                        ])
+                    </div>
+
+                    <div class="ed-field">
+                        <div class="ed-field__head">
+                            <label>Características</label>
+                            <span class="ed-field__hint">4-8, en tarjetas debajo del hero.</span>
+                        </div>
+                        @include('admin.hotels.web._feature-list', [
+                            'name' => "t[$loc][features]",
+                            'listId' => "features-$loc",
+                            'rows' => $featRows(old('t.'.$loc.'.features', $c->features)),
+                            'iconOptions' => $iconOptions,
+                        ])
+                    </div>
+
+                    <div class="ed-field">
+                        <div class="ed-field__head">
+                            <label>Descripción («La casa»)</label>
+                            <span class="ed-field__hint">HTML: párrafos, negritas, listas, enlaces.</span>
+                        </div>
+                        <div class="quill-wrap" data-quill-locale="{{ $loc }}"></div>
+                        <textarea name="t[{{ $loc }}][descripcion]" data-field-descripcion="{{ $loc }}" hidden>{{ old('t.'.$loc.'.descripcion', $c->descripcion) }}</textarea>
+                    </div>
+
+                    <div class="ed-row">
+                        <div class="ed-field">
+                            <div class="ed-field__head"><label>Meta título (SEO)</label><span class="ed-field__hint">Máx 60</span></div>
+                            <input type="text" name="t[{{ $loc }}][meta_title]" data-field-meta-title="{{ $loc }}"
+                                   value="{{ old('t.'.$loc.'.meta_title', $c->meta_title) }}" maxlength="70">
+                        </div>
+                        <div class="ed-field">
+                            <div class="ed-field__head"><label>Meta description (SEO)</label><span class="ed-field__hint">Máx 160</span></div>
+                            <input type="text" name="t[{{ $loc }}][meta_description]" data-field-meta-description="{{ $loc }}"
+                                   value="{{ old('t.'.$loc.'.meta_description', $c->meta_description) }}" maxlength="160">
+                        </div>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+
+        <div class="form-footer">
+            <a href="{{ route('admin.hotels.edit', $hotel) }}" class="btn btn--ghost">Cancelar</a>
+            <button type="submit" class="btn btn--primary">Guardar web {{ $planLabel }}</button>
+        </div>
+    </form>
+
+    <style>
+        .feat-list { display: flex; flex-direction: column; gap: 0.6rem; margin-bottom: 0.6rem; }
+        .feat__row { display: flex; align-items: center; gap: 0.6rem; }
+        .feat__preview { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex: 0 0 40px; border: 1px solid #e6e3da; border-radius: 8px; color: #6d7b43; background: #fafaf7; }
+        .feat__preview svg { width: 22px; height: 22px; }
+        .feat__row select { flex: 0 0 200px; max-width: 200px; }
+        .feat__row input[type="text"] { flex: 1 1 auto; }
+        .feat__remove { flex: 0 0 auto; width: 36px; height: 36px; border-radius: 8px; background: #f3f0ea; color: #9a3b3b; font-size: 1.2rem; line-height: 1; }
+        .feat__remove:hover { background: #ecdede; }
+        .btn--sm { padding: 0.45rem 0.9rem; font-size: 0.85rem; }
+        @media (max-width: 640px) {
+            .feat__row { flex-wrap: wrap; }
+            .feat__row select, .feat__row input[type="text"] { flex: 1 1 100%; max-width: none; }
+        }
+    </style>
+
+    <link href="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.snow.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.js"></script>
+
+    <script @nonce>
+    (function () {
+        const ICON_SVGS = @json($iconSvgs);
+        const ICON_OPTIONS = @json($iconOptions);
+        const TRANSLATE_URL = @json(route('admin.hotels.web.translate', [$hotel, $plan]));
+        const SRC = @json($defaultLocale);
+
+        const token = () => document.querySelector('input[name="_token"]').value;
+        const wrap = (inner) => inner
+            ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>'
+            : '';
+        const esc = (s) => (s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
+        // ---- Quill por idioma ----
+        const quills = {};
+        document.querySelectorAll('[data-quill-locale]').forEach((el) => {
+            const loc = el.dataset.quillLocale;
+            const hidden = document.querySelector('[data-field-descripcion="' + loc + '"]');
+            const q = new Quill(el, { theme: 'snow', modules: { toolbar: [
+                [{ 'header': [2, 3, false] }], ['bold', 'italic'],
+                [{ 'list': 'ordered' }, { 'list': 'bullet' }], ['link'], ['clean'],
+            ] } });
+            if (hidden && hidden.value) q.root.innerHTML = hidden.value;
+            q.on('text-change', () => { if (hidden) hidden.value = q.root.innerHTML; });
+            quills[loc] = q;
+        });
+
+        // ---- Tabs idioma ----
+        document.querySelectorAll('.editor-tab').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const tab = btn.dataset.tab;
+                document.querySelectorAll('.editor-tab').forEach((b) => {
+                    const on = b.dataset.tab === tab;
+                    b.classList.toggle('is-active', on);
+                    b.setAttribute('aria-selected', on ? 'true' : 'false');
+                });
+                document.querySelectorAll('.editor-panel').forEach((p) => p.classList.toggle('is-active', p.dataset.panel === tab));
+            });
+        });
+
+        // ---- Características (icono + texto) ----
+        const optionsHtml = (sel) => {
+            let h = '<option value="">— icono —</option>';
+            Object.keys(ICON_OPTIONS).forEach((k) => { h += '<option value="' + k + '"' + (k === sel ? ' selected' : '') + '>' + ICON_OPTIONS[k] + '</option>'; });
+            return h;
+        };
+        const buildRow = (name, idx, icon, text) => {
+            const row = document.createElement('div');
+            row.className = 'feat__row';
+            row.innerHTML =
+                '<span class="feat__preview" data-feat-preview>' + wrap(ICON_SVGS[icon] || '') + '</span>' +
+                '<select name="' + name + '[' + idx + '][icon]" data-feat-icon>' + optionsHtml(icon || '') + '</select>' +
+                '<input type="text" name="' + name + '[' + idx + '][text]" value="' + esc(text) + '" placeholder="Texto a mostrar" maxlength="60">' +
+                '<button type="button" class="feat__remove" aria-label="quitar">×</button>';
+            return row;
+        };
+        const readFeatures = (listEl) => {
+            const items = [];
+            listEl.querySelectorAll('.feat__row').forEach((r) => {
+                const icon = r.querySelector('[data-feat-icon]').value;
+                const text = r.querySelector('input[type="text"]').value.trim();
+                if (text) items.push({ icon: icon || null, text: text });
+            });
+            return items;
+        };
+        const setFeatures = (listEl, items) => {
+            const name = listEl.getAttribute('data-feat-name');
+            listEl.innerHTML = '';
+            const list = (items && items.length) ? items : [{ icon: '', text: '' }];
+            list.forEach((it, idx) => listEl.appendChild(buildRow(name, idx, it.icon || '', it.text || '')));
+        };
+
+        document.querySelectorAll('[data-feat-list]').forEach((list) => {
+            list.addEventListener('change', (e) => {
+                if (!e.target.matches('[data-feat-icon]')) return;
+                e.target.closest('.feat__row').querySelector('[data-feat-preview]').innerHTML = wrap(ICON_SVGS[e.target.value] || '');
+            });
+            list.addEventListener('click', (e) => {
+                if (!e.target.matches('.feat__remove')) return;
+                const rows = list.querySelectorAll('.feat__row');
+                if (rows.length > 1) { e.target.closest('.feat__row').remove(); }
+                else {
+                    const row = e.target.closest('.feat__row');
+                    row.querySelectorAll('input, select').forEach((i) => { i.value = ''; });
+                    row.querySelector('[data-feat-preview]').innerHTML = '';
+                }
+            });
+        });
+        document.querySelectorAll('[data-feat-add]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const list = document.getElementById(btn.getAttribute('data-feat-add'));
+                const name = list.getAttribute('data-feat-name');
+                list.appendChild(buildRow(name, list.querySelectorAll('.feat__row').length, '', ''));
+            });
+        });
+
+        // ---- Cabecera: tipo de logo + preview + color mirror ----
+        const panes = document.querySelectorAll('[data-brand-pane]');
+        document.querySelectorAll('[data-brand-type]').forEach((r) => r.addEventListener('change', () => {
+            panes.forEach((p) => { p.hidden = (p.getAttribute('data-brand-pane') !== r.value); });
+        }));
+        const brandPrev = document.querySelector('[data-brand-preview]');
+        const brandIcon = document.querySelector('[data-brand-icon]');
+        const brandIconColor = document.querySelector('[data-brand-iconcolor]');
+        if (brandIcon && brandPrev) brandIcon.addEventListener('change', () => { brandPrev.innerHTML = wrap(ICON_SVGS[brandIcon.value] || ''); });
+        if (brandIconColor && brandPrev) brandIconColor.addEventListener('input', () => { brandPrev.style.color = brandIconColor.value; });
+
+        document.querySelectorAll('#web-form input[type="color"]').forEach((color) => {
+            const text = document.querySelector('input[data-mirror="' + color.name + '"]');
+            if (!text) return;
+            color.addEventListener('input', () => { text.value = color.value; });
+            text.addEventListener('input', () => {
+                if (/^#[0-9a-fA-F]{6}$/.test(text.value)) { color.value = text.value; color.dispatchEvent(new Event('input')); }
+            });
+        });
+
+        // ---- Traducir a todos los idiomas ----
+        const tbtn = document.querySelector('[data-translate-all]');
+        if (tbtn) {
+            tbtn.addEventListener('click', () => {
+                const fields = {
+                    hero_titulo: (document.querySelector('[data-field-hero-titulo="' + SRC + '"]') || {}).value || '',
+                    hero_subtitulo: (document.querySelector('[data-field-hero-subtitulo="' + SRC + '"]') || {}).value || '',
+                    descripcion: quills[SRC] ? quills[SRC].root.innerHTML : '',
+                    meta_title: (document.querySelector('[data-field-meta-title="' + SRC + '"]') || {}).value || '',
+                    meta_description: (document.querySelector('[data-field-meta-description="' + SRC + '"]') || {}).value || '',
+                    hero_features: readFeatures(document.getElementById('hero-features-' + SRC)),
+                    features: readFeatures(document.getElementById('features-' + SRC)),
+                };
+                if (!fields.hero_titulo && !fields.descripcion) { alert('Rellena al menos el título o la descripción en ' + SRC.toUpperCase() + '.'); return; }
+
+                tbtn.disabled = true; const orig = tbtn.innerHTML; tbtn.innerHTML = 'Traduciendo...';
+                fetch(TRANSLATE_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': token() },
+                    body: JSON.stringify({ source_locale: SRC, fields: fields }),
+                })
+                .then((r) => r.json())
+                .then((j) => {
+                    if (j.error) { alert('Error: ' + j.error); return; }
+                    const tr = j.translations || {};
+                    const set = (sel, val) => { const el = document.querySelector(sel); if (el && val != null) el.value = val; };
+                    Object.keys(tr).forEach((loc) => {
+                        const t = tr[loc];
+                        set('[data-field-hero-titulo="' + loc + '"]', t.hero_titulo);
+                        set('[data-field-hero-subtitulo="' + loc + '"]', t.hero_subtitulo);
+                        set('[data-field-meta-title="' + loc + '"]', t.meta_title);
+                        set('[data-field-meta-description="' + loc + '"]', t.meta_description);
+                        if (t.descripcion && quills[loc]) {
+                            quills[loc].root.innerHTML = t.descripcion;
+                            const h = document.querySelector('[data-field-descripcion="' + loc + '"]'); if (h) h.value = t.descripcion;
+                        }
+                        const hf = document.getElementById('hero-features-' + loc); if (hf) setFeatures(hf, t.hero_features || []);
+                        const ff = document.getElementById('features-' + loc); if (ff) setFeatures(ff, t.features || []);
+                    });
+                    alert('✓ Traducido a ' + Object.keys(tr).length + ' idiomas. Revisa y guarda.');
+                })
+                .catch((e) => alert('Error: ' + e.message))
+                .finally(() => { tbtn.disabled = false; tbtn.innerHTML = orig; });
+            });
+        }
+    })();
+    </script>
+@endsection
