@@ -113,6 +113,12 @@ return [
     'pricing_choose' => 'Commencer avec ce plan',
     'pricing_tax_note' => 'Prix HT · La TVA est calculée automatiquement au paiement selon ton pays · Sans engagement',
     'pricing_vat_note' => '+ TVA',
+    'pricing_toggle_aria' => 'Mode de facturation',
+    'pricing_toggle_monthly' => 'Mensuel',
+    'pricing_toggle_yearly' => 'Annuel',
+    'pricing_toggle_save_badge' => 'Économise 2 mois',
+    'pricing_per_month_billed_yearly' => '/mois · facturé annuellement',
+    'pricing_yearly_breakdown' => ':yearly€/an · tu économises :savings€',
     'plan_subtitle_basic' => 'Une page, deux langues. Pour petits logements.',
     'plan_subtitle_premium' => 'Site complet avec mail propre. Pour hôtels qui veulent une marque.',
 

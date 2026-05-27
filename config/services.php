@@ -10,8 +10,14 @@ return [
             'tolerance' => 300,
         ],
         'prices' => [
-            'basic' => env('STRIPE_PRICE_BASIC'),
-            'premium' => env('STRIPE_PRICE_PREMIUM'),
+            'basic' => [
+                'monthly' => env('STRIPE_PRICE_BASIC_MONTHLY'),
+                'yearly' => env('STRIPE_PRICE_BASIC_YEARLY'),
+            ],
+            'premium' => [
+                'monthly' => env('STRIPE_PRICE_PREMIUM_MONTHLY'),
+                'yearly' => env('STRIPE_PRICE_PREMIUM_YEARLY'),
+            ],
             'recovery' => env('STRIPE_PRICE_RECOVERY'),
         ],
     ],

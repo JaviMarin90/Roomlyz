@@ -2362,6 +2362,53 @@ strong { font-weight: 700; }
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 1.4rem;
 }
+.billing-toggle {
+  margin: 1rem 0 1.6rem;
+  display: inline-flex;
+  background: #f4f1e8;
+  border: 1px solid #e6dfcd;
+  border-radius: 999px;
+  padding: 0.3rem;
+  gap: 0.2rem;
+}
+.billing-toggle__btn {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  padding: 0.5rem 1.1rem;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #5a6b80;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 180ms ease, color 180ms ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+}
+.billing-toggle__btn:hover { color: #1a2434; }
+.billing-toggle__btn.is-active {
+  background: #1a2434;
+  color: #fff;
+}
+.billing-toggle__badge {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: #f5c451;
+  color: #1a2434;
+}
+.plan-card__savings {
+  display: block;
+  margin-top: 0.4rem;
+  font-size: 0.78rem;
+  color: #5a6b80;
+}
 .plan-card {
   position: relative;
   background: #fff;

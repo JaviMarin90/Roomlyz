@@ -34,3 +34,15 @@ Schedule::command('translate:process --limit=5')
     ->withoutOverlapping(10)
     ->onOneServer()
     ->runInBackground();
+
+// Marca como "suspendido" hoteles cuyo trial de 14 días ha vencido.
+Schedule::command('trial:expire')
+    ->dailyAt('02:30')
+    ->withoutOverlapping()
+    ->onOneServer();
+
+// Email recordatorio 3 días antes de que termine el trial.
+Schedule::command('trial:reminder')
+    ->dailyAt('09:00')
+    ->withoutOverlapping()
+    ->onOneServer();

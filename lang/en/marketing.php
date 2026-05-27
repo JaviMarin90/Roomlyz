@@ -113,6 +113,12 @@ return [
     'pricing_choose' => 'Start with this plan',
     'pricing_tax_note' => 'Prices excl. VAT · VAT is calculated automatically at checkout based on your country · No lock-in',
     'pricing_vat_note' => '+ VAT',
+    'pricing_toggle_aria' => 'Billing mode',
+    'pricing_toggle_monthly' => 'Monthly',
+    'pricing_toggle_yearly' => 'Yearly',
+    'pricing_toggle_save_badge' => 'Save 2 months',
+    'pricing_per_month_billed_yearly' => '/month · billed annually',
+    'pricing_yearly_breakdown' => '€:yearly/year · save €:savings',
     'plan_subtitle_basic' => 'One page, two languages. For small properties.',
     'plan_subtitle_premium' => 'Full website with custom email. For hotels that want a brand.',
 

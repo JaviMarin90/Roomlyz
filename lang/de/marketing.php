@@ -113,6 +113,12 @@ return [
     'pricing_choose' => 'Mit diesem Tarif starten',
     'pricing_tax_note' => 'Preise zzgl. MwSt. · Die MwSt. wird beim Bezahlen automatisch nach deinem Land berechnet · Keine Bindung',
     'pricing_vat_note' => 'zzgl. MwSt.',
+    'pricing_toggle_aria' => 'Abrechnungsmodus',
+    'pricing_toggle_monthly' => 'Monatlich',
+    'pricing_toggle_yearly' => 'Jährlich',
+    'pricing_toggle_save_badge' => '2 Monate sparen',
+    'pricing_per_month_billed_yearly' => '/Monat · jährliche Abrechnung',
+    'pricing_yearly_breakdown' => ':yearly€/Jahr · du sparst :savings€',
     'plan_subtitle_basic' => 'Eine Seite, zwei Sprachen. Für kleine Unterkünfte.',
     'plan_subtitle_premium' => 'Komplette Website mit eigener E-Mail. Für Hotels, die eine Marke wollen.',
 

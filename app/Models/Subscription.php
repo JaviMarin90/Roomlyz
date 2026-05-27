@@ -15,6 +15,7 @@ class Subscription extends Model
         'stripe_subscription_id',
         'stripe_price_id',
         'plan',
+        'plan_interval',
         'estado',
         'trial_ends_at',
         'current_period_start',

@@ -23,10 +23,10 @@
 
     @php
         $activePlan = $subscription?->plan;
+        $activeInterval = $subscription?->plan_interval ?? 'monthly';
         $plans = [
             'basic' => [
                 'name' => 'Basic',
-                'price' => (int) config('roomlyz.plans.basic.price', 49),
                 'tagline' => 'Web profesional simple y elegante',
                 'features' => [
                     'Web en tu dominio propio',
@@ -42,7 +42,6 @@
             ],
             'premium' => [
                 'name' => 'Premium',
-                'price' => (int) config('roomlyz.plans.premium.price', 99),
                 'tagline' => 'Todo lo que necesitas para reservas directas',
                 'features' => [
                     'Web en tu dominio propio',
@@ -53,6 +52,7 @@
                     'Amenities completos',
                     'Mapa interactivo + restaurante',
                     'Reseñas de Google integradas',
+                    'Enlaces a tus redes sociales',
                     'Estadísticas de visitas y conversión',
                     'SEO avanzado por idioma',
                     'Soporte prioritario',
@@ -60,6 +60,7 @@
                 'highlight' => true,
             ],
         ];
+        $fmt = fn ($n) => rtrim(rtrim(number_format((float) $n, 2, ',', '.'), '0'), ',');
     @endphp
 
     {{-- ──────── Plan activo (si lo tiene) ──────── --}}
@@ -76,8 +77,14 @@
             </div>
             <div class="active-plan__grid">
                 <div>
-                    <span class="active-plan__label">Cuota mensual</span>
-                    <strong>{{ $plans[$activePlan]['price'] ?? '—' }}€<small>/mes + IVA</small></strong>
+                    <span class="active-plan__label">{{ $activeInterval === 'yearly' ? 'Cuota anual' : 'Cuota mensual' }}</span>
+                    <strong>
+                        @if($activeInterval === 'yearly')
+                            {{ $fmt($planPricing[$activePlan]['yearly'] ?? 0) }}€<small>/año + IVA</small>
+                        @else
+                            {{ $fmt($planPricing[$activePlan]['monthly'] ?? 0) }}€<small>/mes + IVA</small>
+                        @endif
+                    </strong>
                 </div>
                 <div>
                     <span class="active-plan__label">Próximo cobro</span>
@@ -117,9 +124,20 @@
         @if($subscription) Cambiar de plan @else Elige tu plan @endif
     </h2>
 
+    <div class="billing-toggle" data-billing-toggle>
+        <button type="button" class="billing-toggle__btn is-active" data-billing-mode="monthly">Mensual</button>
+        <button type="button" class="billing-toggle__btn" data-billing-mode="yearly">
+            Anual
+            <span class="billing-toggle__badge">2 meses gratis</span>
+        </button>
+    </div>
+
     <div class="plan-grid">
         @foreach($plans as $key => $plan)
-            @php $isCurrent = $activePlan === $key; @endphp
+            @php
+                $isCurrent = $activePlan === $key;
+                $pp = $planPricing[$key] ?? ['monthly' => 0, 'yearly' => 0, 'monthly_equivalent' => 0, 'savings' => 0];
+            @endphp
             <div class="plan-card {{ $plan['highlight'] ? 'plan-card--featured' : '' }} {{ $isCurrent ? 'plan-card--current' : '' }}">
                 @if($plan['highlight'])
                     <span class="plan-card__ribbon">Más popular</span>
@@ -131,9 +149,14 @@
                 <h3 class="plan-card__name">{{ $plan['name'] }}</h3>
                 <p class="plan-card__tagline">{{ $plan['tagline'] }}</p>
 
-                <div class="plan-card__price">
-                    <span class="plan-card__amount">{{ $plan['price'] }}€</span>
+                <div class="plan-card__price" data-billing-mode="monthly">
+                    <span class="plan-card__amount">{{ $fmt($pp['monthly']) }}€</span>
                     <span class="plan-card__period">/mes + IVA</span>
+                </div>
+                <div class="plan-card__price" data-billing-mode="yearly" hidden>
+                    <span class="plan-card__amount">{{ $fmt($pp['monthly_equivalent']) }}€</span>
+                    <span class="plan-card__period">/mes · facturado anualmente</span>
+                    <small class="plan-card__savings">{{ $fmt($pp['yearly']) }}€/año · ahorras {{ $fmt($pp['savings']) }}€</small>
                 </div>
 
                 <ul class="plan-card__features">
@@ -152,9 +175,10 @@
                         ✓ Plan actual
                     </button>
                 @else
-                    <form method="POST" action="{{ route('hotel.billing.checkout') }}">
+                    <form method="POST" action="{{ route('hotel.billing.checkout') }}" data-plan-form>
                         @csrf
                         <input type="hidden" name="plan" value="{{ $key }}">
+                        <input type="hidden" name="interval" value="monthly" data-billing-interval>
                         <button type="submit" class="plan-card__cta {{ $plan['highlight'] ? 'plan-card__cta--primary' : '' }}">
                             @if($subscription)
                                 Cambiar a {{ $plan['name'] }} →
@@ -176,8 +200,8 @@
                 <p class="plan-card__tagline">Llévate tu dominio en propiedad</p>
 
                 <div class="plan-card__price">
-                    <span class="plan-card__amount">{{ (int) config('roomlyz.recovery_plan.price', 39) }}€</span>
-                    <span class="plan-card__period">pago único · IVA incluido</span>
+                    <span class="plan-card__amount">{{ $fmt($planPricing['recovery']['one_time'] ?? 149) }}€</span>
+                    <span class="plan-card__period">pago único + IVA</span>
                 </div>
 
                 <ul class="plan-card__features">
@@ -206,7 +230,7 @@
                 <form method="POST" action="{{ route('hotel.recovery.checkout') }}">
                     @csrf
                     <button type="submit" class="plan-card__cta plan-card__cta--gold">
-                        Pagar {{ (int) config('roomlyz.recovery_plan.price', 39) }}€ ahora →
+                        Pagar {{ $fmt($planPricing['recovery']['one_time'] ?? 149) }}€ ahora →
                     </button>
                 </form>
                 <p class="plan-card__small">
@@ -281,4 +305,25 @@
             Tu suscripción está pendiente de cancelarse @if($subscription->current_period_end) el <strong>{{ $subscription->current_period_end->format('d/m/Y') }}</strong>@endif.
         </div>
     @endif
+
+    <script @nonce>
+    (function () {
+        var toggle = document.querySelector('[data-billing-toggle]');
+        if (!toggle) return;
+        toggle.addEventListener('click', function (e) {
+            var btn = e.target.closest('[data-billing-mode]');
+            if (!btn) return;
+            var mode = btn.getAttribute('data-billing-mode');
+            toggle.querySelectorAll('.billing-toggle__btn').forEach(function (b) {
+                b.classList.toggle('is-active', b === btn);
+            });
+            document.querySelectorAll('.plan-card__price[data-billing-mode]').forEach(function (el) {
+                el.hidden = el.getAttribute('data-billing-mode') !== mode;
+            });
+            document.querySelectorAll('[data-billing-interval]').forEach(function (input) {
+                input.value = mode;
+            });
+        });
+    })();
+    </script>
 @endsection

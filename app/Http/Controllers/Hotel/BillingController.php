@@ -6,14 +6,17 @@ use App\Http\Controllers\Controller;
 use App\Models\Hotel;
 use App\Models\Subscription;
 use App\Services\AuditService;
+use App\Services\StripePricingService;
 use App\Services\StripeService;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 class BillingController extends Controller
 {
-    public function __construct(private StripeService $stripe)
-    {
+    public function __construct(
+        private StripeService $stripe,
+        private StripePricingService $pricing,
+    ) {
     }
 
     /**
@@ -41,9 +44,28 @@ class BillingController extends Controller
             ->latest('current_period_start')
             ->first();
 
+        $planPricing = [
+            'basic' => [
+                'monthly' => $this->pricing->amount('basic', 'monthly') ?? 29,
+                'yearly' => $this->pricing->amount('basic', 'yearly') ?? 290,
+                'monthly_equivalent' => $this->pricing->monthlyEquivalent('basic') ?? 24.17,
+                'savings' => $this->pricing->annualSavings('basic') ?? 58,
+            ],
+            'premium' => [
+                'monthly' => $this->pricing->amount('premium', 'monthly') ?? 59,
+                'yearly' => $this->pricing->amount('premium', 'yearly') ?? 590,
+                'monthly_equivalent' => $this->pricing->monthlyEquivalent('premium') ?? 49.17,
+                'savings' => $this->pricing->annualSavings('premium') ?? 118,
+            ],
+            'recovery' => [
+                'one_time' => $this->pricing->amount('recovery', 'one_time') ?? 149,
+            ],
+        ];
+
         return view('hotel.billing.index', [
             'hotel' => $hotel,
             'subscription' => $subscription,
+            'planPricing' => $planPricing,
         ]);
     }
 
@@ -51,6 +73,7 @@ class BillingController extends Controller
     {
         $data = $request->validate([
             'plan' => ['required', Rule::in(['basic', 'premium'])],
+            'interval' => ['required', Rule::in(['monthly', 'yearly'])],
         ]);
 
         $hotel = $this->resolveHotel($request);
@@ -58,6 +81,7 @@ class BillingController extends Controller
         $session = $this->stripe->createCheckoutSession(
             hotel: $hotel,
             plan: $data['plan'],
+            interval: $data['interval'],
             successUrl: route('hotel.billing.index').'?checkout=success',
             cancelUrl: route('hotel.billing.index').'?checkout=cancel',
         );
@@ -65,7 +89,11 @@ class BillingController extends Controller
         AuditService::log(
             accion: 'billing.checkout.created',
             hotelId: $hotel->id,
-            datosNuevos: ['plan' => $data['plan'], 'session_id' => $session->id],
+            datosNuevos: [
+                'plan' => $data['plan'],
+                'interval' => $data['interval'],
+                'session_id' => $session->id,
+            ],
         );
 
         return redirect()->away($session->url);

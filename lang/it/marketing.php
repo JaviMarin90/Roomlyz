@@ -113,6 +113,12 @@ return [
     'pricing_choose' => 'Inizia con questo piano',
     'pricing_tax_note' => 'Prezzi IVA esclusa · L\'IVA viene calcolata automaticamente al pagamento in base al tuo paese · Senza vincoli',
     'pricing_vat_note' => '+ IVA',
+    'pricing_toggle_aria' => 'Modalità di fatturazione',
+    'pricing_toggle_monthly' => 'Mensile',
+    'pricing_toggle_yearly' => 'Annuale',
+    'pricing_toggle_save_badge' => 'Risparmia 2 mesi',
+    'pricing_per_month_billed_yearly' => '/mese · fatturato annualmente',
+    'pricing_yearly_breakdown' => ':yearly€/anno · risparmi :savings€',
     'plan_subtitle_basic' => 'Una pagina, due lingue. Per strutture piccole.',
     'plan_subtitle_premium' => 'Sito completo con email propria. Per hotel che vogliono un brand.',
 

@@ -18,12 +18,13 @@ return [
     'max_upload_mb' => (int) env('ROOMLYZ_MAX_UPLOAD_MB', 5),
 
     // Planes disponibles
-    // Precios IVA incluido. Para clientes españoles se desglosa el IVA (21%);
-    // para clientes UE con VIES válido se aplica exención (art. 25 Ley 37/1992).
+    // Precios SIN IVA (Stripe Tax añade el IVA según el país del cliente).
+    // Fuente de verdad: Stripe Prices (5 prices, ver config/services.php).
+    // Estos valores son FALLBACK numérico si la API de Stripe no responde.
     'plans' => [
         'basic' => [
             'name' => 'Basic',
-            'price' => (int) env('ROOMLYZ_PLAN_BASIC_PRICE', 49),
+            'price' => (int) env('ROOMLYZ_PLAN_BASIC_PRICE', 29),
             'currency' => 'EUR',
             'features' => [
                 'custom_domain',
@@ -41,7 +42,7 @@ return [
         ],
         'premium' => [
             'name' => 'Premium',
-            'price' => (int) env('ROOMLYZ_PLAN_PREMIUM_PRICE', 99),
+            'price' => (int) env('ROOMLYZ_PLAN_PREMIUM_PRICE', 59),
             'currency' => 'EUR',
             'features' => [
                 'custom_domain',
@@ -67,13 +68,13 @@ return [
     // Solo visible para hoteles a los que Javier les ha registrado el dominio
     // (flag recovery_offer_enabled en el modelo Hotel).
     'recovery_plan' => [
-        'price' => (int) env('ROOMLYZ_RECOVERY_PRICE', 39),
+        'price' => (int) env('ROOMLYZ_RECOVERY_PRICE', 149),
         'currency' => 'EUR',
     ],
 
     // Días de prueba gratis al crear un hotel desde admin.
     // Durante este periodo el hotel ve un contador en su panel y puede activar la suscripción.
-    'trial_days' => (int) env('ROOMLYZ_TRIAL_DAYS', 7),
+    'trial_days' => (int) env('ROOMLYZ_TRIAL_DAYS', 14),
 
     // GeoIP (sistema de analytics propio)
     'geoip' => [

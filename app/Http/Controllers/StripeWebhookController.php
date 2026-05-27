@@ -113,6 +113,7 @@ class StripeWebhookController extends Controller
 
         $priceId = $sub->items->data[0]->price->id ?? null;
         $plan = $this->planFromPriceId($priceId) ?? ($sub->metadata->plan ?? null);
+        $interval = $sub->metadata->interval ?? $this->intervalFromPriceId($priceId) ?? 'monthly';
 
         Subscription::updateOrCreate(
             ['stripe_subscription_id' => $sub->id],
@@ -120,6 +121,7 @@ class StripeWebhookController extends Controller
                 'hotel_id' => $hotel->id,
                 'stripe_price_id' => $priceId,
                 'plan' => $plan,
+                'plan_interval' => $interval,
                 'estado' => $sub->status,
                 'trial_ends_at' => $sub->trial_end ? now()->createFromTimestamp($sub->trial_end) : null,
                 'current_period_start' => $sub->current_period_start ? now()->createFromTimestamp($sub->current_period_start) : null,
@@ -291,14 +293,46 @@ class StripeWebhookController extends Controller
         }
     }
 
+    /**
+     * Devuelve 'monthly' | 'yearly' según en qué slot esté configurado el price_id.
+     */
+    private function intervalFromPriceId(?string $priceId): ?string
+    {
+        if (! $priceId) {
+            return null;
+        }
+        $prices = (array) config('services.stripe.prices', []);
+        foreach ($prices as $plan => $value) {
+            if (! is_array($value)) {
+                continue;
+            }
+            foreach ($value as $interval => $configuredPrice) {
+                if ($configuredPrice === $priceId) {
+                    return $interval;
+                }
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Busca a qué plan ('basic' | 'premium' | 'recovery') corresponde un price_id de Stripe.
+     * Recorre la estructura anidada (cada plan puede tener monthly/yearly).
+     */
     private function planFromPriceId(?string $priceId): ?string
     {
         if (! $priceId) {
             return null;
         }
         $prices = (array) config('services.stripe.prices', []);
-        foreach ($prices as $plan => $configuredPrice) {
-            if ($configuredPrice === $priceId) {
+        foreach ($prices as $plan => $value) {
+            if (is_array($value)) {
+                foreach ($value as $configuredPrice) {
+                    if ($configuredPrice === $priceId) {
+                        return $plan;
+                    }
+                }
+            } elseif ($value === $priceId) {
                 return $plan;
             }
         }

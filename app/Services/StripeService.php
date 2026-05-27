@@ -18,8 +18,11 @@ use Stripe\Webhook;
  * Variables de entorno necesarias:
  *   STRIPE_SECRET=sk_live_...
  *   STRIPE_WEBHOOK_SECRET=whsec_...
- *   STRIPE_PRICE_BASIC=price_...
- *   STRIPE_PRICE_STANDARD=price_...
+ *   STRIPE_PRICE_BASIC_MONTHLY=price_...
+ *   STRIPE_PRICE_BASIC_YEARLY=price_...
+ *   STRIPE_PRICE_PREMIUM_MONTHLY=price_...
+ *   STRIPE_PRICE_PREMIUM_YEARLY=price_...
+ *   STRIPE_PRICE_RECOVERY=price_...
  */
 class StripeService
 {
@@ -62,7 +65,10 @@ class StripeService
     }
 
     /**
-     * Crea una sesión de Checkout para suscribir al hotel a un plan.
+     * Crea una sesión de Checkout para suscribir al hotel a un plan + intervalo.
+     *
+     * $plan: 'basic' | 'premium'
+     * $interval: 'monthly' | 'yearly'
      *
      * Activa Stripe Tax (calcula el IVA según país y tipo de cliente):
      *  - Particulares ES: 21%
@@ -70,11 +76,11 @@ class StripeService
      *  - Fuera UE: 0%
      * Y pide opcionalmente el NIF/CIF (tax_id_collection).
      */
-    public function createCheckoutSession(Hotel $hotel, string $plan, string $successUrl, string $cancelUrl): CheckoutSession
+    public function createCheckoutSession(Hotel $hotel, string $plan, string $interval, string $successUrl, string $cancelUrl): CheckoutSession
     {
-        $priceId = (string) config('services.stripe.prices.'.$plan);
+        $priceId = (string) config("services.stripe.prices.{$plan}.{$interval}", '');
         if ($priceId === '') {
-            throw new \InvalidArgumentException('No hay price ID configurado para el plan: '.$plan);
+            throw new \InvalidArgumentException("No hay price ID configurado para el plan {$plan} con intervalo {$interval}.");
         }
 
         $customerId = $this->ensureCustomer($hotel);
@@ -90,12 +96,8 @@ class StripeService
             'cancel_url' => $cancelUrl,
             'allow_promotion_codes' => true,
             'billing_address_collection' => 'required',
-            // Stripe Tax: calcula IVA automáticamente
             'automatic_tax' => ['enabled' => true],
-            // Recoge NIF/CIF del cliente (obligatorio guardarlo asociado al customer)
             'tax_id_collection' => ['enabled' => true],
-            // Si reusamos un customer existente, hay que decirle a Stripe que puede
-            // actualizar su address/name con lo que rellene el cliente en el checkout.
             'customer_update' => [
                 'address' => 'auto',
                 'name' => 'auto',
@@ -103,11 +105,13 @@ class StripeService
             'metadata' => [
                 'hotel_id' => (string) $hotel->id,
                 'plan' => $plan,
+                'interval' => $interval,
             ],
             'subscription_data' => [
                 'metadata' => [
                     'hotel_id' => (string) $hotel->id,
                     'plan' => $plan,
+                    'interval' => $interval,
                 ],
             ],
         ]);

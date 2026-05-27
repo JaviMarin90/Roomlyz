@@ -113,6 +113,12 @@ return [
     'pricing_choose' => 'Begin met dit plan',
     'pricing_tax_note' => 'Prijzen excl. btw · De btw wordt automatisch berekend bij het afrekenen op basis van je land · Geen vastzitten',
     'pricing_vat_note' => 'excl. btw',
+    'pricing_toggle_aria' => 'Facturatiemodus',
+    'pricing_toggle_monthly' => 'Maandelijks',
+    'pricing_toggle_yearly' => 'Jaarlijks',
+    'pricing_toggle_save_badge' => 'Bespaar 2 maanden',
+    'pricing_per_month_billed_yearly' => '/mnd · jaarlijks gefactureerd',
+    'pricing_yearly_breakdown' => '€:yearly/jaar · je bespaart €:savings',
     'plan_subtitle_basic' => 'Eén pagina, twee talen. Voor kleine accommodaties.',
     'plan_subtitle_premium' => 'Volledige site met eigen e-mail. Voor hotels die een merk willen.',
 

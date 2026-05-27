@@ -113,6 +113,12 @@ return [
     'pricing_choose' => 'Empezar con este plan',
     'pricing_tax_note' => 'Precios sin IVA · El IVA se calcula automáticamente en el pago según tu país · Sin permanencia',
     'pricing_vat_note' => '+ IVA',
+    'pricing_toggle_aria' => 'Modo de facturación',
+    'pricing_toggle_monthly' => 'Mensual',
+    'pricing_toggle_yearly' => 'Anual',
+    'pricing_toggle_save_badge' => 'Ahorra 2 meses',
+    'pricing_per_month_billed_yearly' => '/mes · facturado anualmente',
+    'pricing_yearly_breakdown' => ':yearly€/año · ahorras :savings€',
     'plan_subtitle_basic' => 'Una página, dos idiomas. Para alojamientos pequeños.',
     'plan_subtitle_premium' => 'Web completa con email propio. Para hoteles que quieren marca.',
 
