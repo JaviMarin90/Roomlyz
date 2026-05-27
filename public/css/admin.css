@@ -2409,6 +2409,7 @@ strong { font-weight: 700; }
   font-size: 0.78rem;
   color: #5a6b80;
 }
+.plan-card__price[hidden] { display: none !important; }
 .plan-card {
   position: relative;
   background: #fff;

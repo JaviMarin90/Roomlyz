@@ -812,6 +812,7 @@ em { font-style: italic; }
   padding-bottom: 1.4rem;
   border-bottom: 1px solid var(--line);
 }
+.plan__price[hidden] { display: none !important; }
 .plan--featured .plan__price { border-bottom-color: rgba(250,246,238,0.16); }
 .plan__price strong {
   font-size: clamp(2.6rem, 5vw, 3.4rem);

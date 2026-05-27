@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Marketing;
 
 use App\Http\Controllers\Controller;
+use App\Services\StripePricingService;
 use App\Support\LocalizedUrl;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -10,6 +11,10 @@ use Illuminate\Support\Facades\Mail;
 
 class PageController extends Controller
 {
+    public function __construct(private StripePricingService $pricing)
+    {
+    }
+
     public function forHotels(Request $request)
     {
         return $this->render($request, 'marketing.for-hotels', 'for_hotels');
@@ -27,8 +32,24 @@ class PageController extends Controller
 
     public function pricing(Request $request)
     {
+        $planPricing = [
+            'basic' => [
+                'monthly' => $this->pricing->amount('basic', 'monthly') ?? 29,
+                'yearly' => $this->pricing->amount('basic', 'yearly') ?? 290,
+                'monthly_equivalent' => $this->pricing->monthlyEquivalent('basic') ?? 24.17,
+                'savings' => $this->pricing->annualSavings('basic') ?? 58,
+            ],
+            'premium' => [
+                'monthly' => $this->pricing->amount('premium', 'monthly') ?? 59,
+                'yearly' => $this->pricing->amount('premium', 'yearly') ?? 590,
+                'monthly_equivalent' => $this->pricing->monthlyEquivalent('premium') ?? 49.17,
+                'savings' => $this->pricing->annualSavings('premium') ?? 118,
+            ],
+        ];
+
         return $this->render($request, 'marketing.pricing', 'pricing', [
             'plans' => config('roomlyz.plans'),
+            'planPricing' => $planPricing,
         ]);
     }
 
