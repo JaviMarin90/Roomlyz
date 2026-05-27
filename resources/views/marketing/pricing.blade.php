@@ -10,22 +10,23 @@
             <span class="eyebrow">{{ __('marketing.pricing_eyebrow') }}</span>
             <h1 class="page-hero__h1">{{ __('marketing.pricing_h2') }}</h1>
             <p class="page-hero__sub">{{ __('marketing.pricing_sub') }}</p>
-            <p class="pricing__taxnote">{{ __('marketing.pricing_tax_note') }}</p>
-
-            <div class="pricing__toggle" role="tablist" aria-label="{{ __('marketing.pricing_toggle_aria') }}" data-pricing-toggle>
-                <button type="button" class="pricing__toggle-btn is-active" data-pricing-mode="monthly" role="tab" aria-selected="true">
-                    {{ __('marketing.pricing_toggle_monthly') }}
-                </button>
-                <button type="button" class="pricing__toggle-btn" data-pricing-mode="yearly" role="tab" aria-selected="false">
-                    {{ __('marketing.pricing_toggle_yearly') }}
-                    <span class="pricing__toggle-badge">{{ __('marketing.pricing_toggle_save_badge') }}</span>
-                </button>
-            </div>
         </div>
     </section>
 
     <section class="pricing">
         <div class="container">
+            <div class="pricing__bar">
+                <p class="pricing__taxnote">{{ __('marketing.pricing_tax_note') }}</p>
+                <div class="pricing__toggle" role="tablist" aria-label="{{ __('marketing.pricing_toggle_aria') }}" data-pricing-toggle>
+                    <button type="button" class="pricing__toggle-btn is-active" data-pricing-mode="monthly" role="tab" aria-selected="true">
+                        {{ __('marketing.pricing_toggle_monthly') }}
+                    </button>
+                    <button type="button" class="pricing__toggle-btn" data-pricing-mode="yearly" role="tab" aria-selected="false">
+                        {{ __('marketing.pricing_toggle_yearly') }}
+                        <span class="pricing__toggle-badge">{{ __('marketing.pricing_toggle_save_badge') }}</span>
+                    </button>
+                </div>
+            </div>
             <div class="pricing__grid">
                 @foreach($plans as $key => $plan)
                     @php
