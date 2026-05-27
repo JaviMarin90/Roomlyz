@@ -21,6 +21,7 @@ class HotelContent extends Model
         'hero_features',
         'descripcion',
         'booking_url',
+        'reservation_button_text',
         'servicios',
         'features',
         'galeria_fotos',

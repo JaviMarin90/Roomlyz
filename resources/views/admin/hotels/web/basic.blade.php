@@ -32,6 +32,14 @@
         }
         return $out ?: [['icon' => '', 'text' => '']];
     };
+
+    // Galería (compartida entre idiomas; se toma la del idioma por defecto)
+    $galleryMax = (int) (config('roomlyz.plans.'.$plan.'.limits.images') ?? 30);
+    $galleryItems = [];
+    foreach ((array) ($shared->galeria_fotos ?? []) as $g) {
+        $p = is_array($g) ? ($g['path'] ?? null) : $g;
+        if ($p) $galleryItems[] = ['path' => $p, 'url' => $shared->imageUrl($p)];
+    }
 @endphp
 
 @section('topbar')
@@ -165,13 +173,8 @@
                                value="{{ old('reservation_url', $hotel->reservation_url) }}" placeholder="https://www.booking.com/hotel/...">
                         @error('reservation_url')<span class="field__error">{{ $message }}</span>@enderror
                     </div>
-                    <div class="field">
-                        <label for="reservation_button_text">Texto del botón</label>
-                        <input id="reservation_button_text" name="reservation_button_text" type="text" maxlength="80"
-                               value="{{ old('reservation_button_text', $hotel->reservation_button_text) }}" placeholder="Reservar en Booking">
-                    </div>
                 </div>
-                <p class="field__hint">El botón abre la URL en una pestaña nueva con <code>rel="nofollow"</code>.</p>
+                <p class="field__hint">El botón abre la URL en una pestaña nueva con <code>rel="nofollow"</code>. El <strong>texto del botón</strong> se edita por idioma en la sección de textos (abajo).</p>
             </div>
 
             {{-- Ubicación --}}
@@ -201,11 +204,19 @@
                 </div>
             </div>
 
-            {{-- Galería (gestión temporal, integración inline en el siguiente paso) --}}
+            {{-- Galería (compartida entre idiomas; la 1ª foto es la portada/hero) --}}
             <div class="form-section">
-                <h2 class="form-section__title">Galería e imagen del hero</h2>
-                <p class="field__hint">La gestión de fotos se integrará aquí en el siguiente paso. De momento puedes subir/ordenar las fotos en el gestor actual:</p>
-                <a href="{{ route('admin.hotels.contents.edit', [$hotel, $plan, $defaultLocale]) }}" class="btn btn--ghost btn--sm" style="margin-top:0.6rem">Gestionar galería →</a>
+                <h2 class="form-section__title">Galería</h2>
+                <p class="field__hint">La primera foto es la <strong>portada</strong> (imagen del hero). Máximo {{ $galleryMax }} fotos. Las fotos son las mismas en todos los idiomas. Los cambios aquí se guardan al instante.</p>
+                <div class="gallery-upload">
+                    <label class="gallery-upload__drop">
+                        <input type="file" multiple accept="image/jpeg,image/png,image/webp" data-gallery-input>
+                        <span>📷 Subir fotos</span>
+                    </label>
+                    <span class="field__hint" data-gallery-count>{{ count($galleryItems) }}/{{ $galleryMax }}</span>
+                </div>
+                <div class="gallery" data-gallery></div>
+                <p class="gallery__empty" data-gallery-empty @if(count($galleryItems)) hidden @endif>Aún no has subido fotos.</p>
             </div>
         </div>
 
@@ -250,6 +261,16 @@
                         <div class="ed-field__head"><label>Subtítulo</label></div>
                         <input type="text" name="t[{{ $loc }}][hero_subtitulo]" data-field-hero-subtitulo="{{ $loc }}"
                                value="{{ old('t.'.$loc.'.hero_subtitulo', $c->hero_subtitulo) }}" maxlength="300">
+                    </div>
+
+                    <div class="ed-field">
+                        <div class="ed-field__head">
+                            <label>Texto del botón de reserva</label>
+                            <span class="ed-field__hint">Ej: «Reservar en Booking». Se traduce con el resto.</span>
+                        </div>
+                        <input type="text" name="t[{{ $loc }}][reservation_button_text]" data-field-reservation-button-text="{{ $loc }}"
+                               value="{{ old('t.'.$loc.'.reservation_button_text', $c->reservation_button_text) }}" maxlength="80"
+                               placeholder="Reservar en Booking">
                     </div>
 
                     <div class="ed-field">
@@ -319,6 +340,32 @@
         .feat__remove { flex: 0 0 auto; width: 36px; height: 36px; border-radius: 8px; background: #f3f0ea; color: #9a3b3b; font-size: 1.2rem; line-height: 1; }
         .feat__remove:hover { background: #ecdede; }
         .btn--sm { padding: 0.45rem 0.9rem; font-size: 0.85rem; }
+
+        /* Secciones planas dentro de la tarjeta (sin cajas redondeadas anidadas) */
+        .editor-card .form-section {
+            background: transparent;
+            border: 0;
+            border-radius: 0;
+            border-bottom: 1px solid var(--line);
+            padding: 1.4rem 1.6rem;
+            margin: 0;
+        }
+        .editor-card .form-section:last-child { border-bottom: 0; }
+
+        /* Galería: portada (1ª foto) + botón hacer-portada */
+        .gallery__cover {
+            position: absolute; top: 6px; left: 6px;
+            background: #6d7b43; color: #fff;
+            font-size: 0.68rem; font-weight: 700; letter-spacing: 0.04em;
+            padding: 3px 9px; border-radius: 20px;
+        }
+        .gallery__cover-btn {
+            position: absolute; top: 6px; left: 6px;
+            width: 28px; height: 28px; border-radius: 50%;
+            background: rgba(13,40,64,0.55); color: #fff; font-size: 0.95rem; line-height: 1;
+        }
+        .gallery__cover-btn:hover { background: rgba(13,40,64,0.9); }
+
         @media (max-width: 640px) {
             .feat__row { flex-wrap: wrap; }
             .feat__row select, .feat__row input[type="text"] { flex: 1 1 100%; max-width: none; }
@@ -454,6 +501,7 @@
                     descripcion: quills[SRC] ? quills[SRC].root.innerHTML : '',
                     meta_title: (document.querySelector('[data-field-meta-title="' + SRC + '"]') || {}).value || '',
                     meta_description: (document.querySelector('[data-field-meta-description="' + SRC + '"]') || {}).value || '',
+                    reservation_button_text: (document.querySelector('[data-field-reservation-button-text="' + SRC + '"]') || {}).value || '',
                     hero_features: readFeatures(document.getElementById('hero-features-' + SRC)),
                     features: readFeatures(document.getElementById('features-' + SRC)),
                 };
@@ -476,6 +524,7 @@
                         set('[data-field-hero-subtitulo="' + loc + '"]', t.hero_subtitulo);
                         set('[data-field-meta-title="' + loc + '"]', t.meta_title);
                         set('[data-field-meta-description="' + loc + '"]', t.meta_description);
+                        set('[data-field-reservation-button-text="' + loc + '"]', t.reservation_button_text);
                         if (t.descripcion && quills[loc]) {
                             quills[loc].root.innerHTML = t.descripcion;
                             const h = document.querySelector('[data-field-descripcion="' + loc + '"]'); if (h) h.value = t.descripcion;
@@ -489,6 +538,69 @@
                 .finally(() => { tbtn.disabled = false; tbtn.innerHTML = orig; });
             });
         }
+
+        // ---- Galería (subir / borrar / portada, al instante) ----
+        const GAL = {
+            items: @json($galleryItems),
+            max: {{ $galleryMax }},
+            upload: @json(route('admin.hotels.web.gallery.upload', [$hotel, $plan])),
+            del: @json(route('admin.hotels.web.gallery.delete', [$hotel, $plan])),
+            cover: @json(route('admin.hotels.web.gallery.cover', [$hotel, $plan])),
+        };
+        const galWrap = document.querySelector('[data-gallery]');
+        const galEmpty = document.querySelector('[data-gallery-empty]');
+        const galCount = document.querySelector('[data-gallery-count]');
+        const galInput = document.querySelector('[data-gallery-input]');
+
+        const renderGallery = (items) => {
+            GAL.items = items || [];
+            if (galCount) galCount.textContent = GAL.items.length + '/' + GAL.max;
+            if (galEmpty) galEmpty.hidden = GAL.items.length > 0;
+            if (!galWrap) return;
+            galWrap.innerHTML = GAL.items.map((it, idx) =>
+                '<div class="gallery__tile" data-path="' + esc(it.path) + '">' +
+                '<img src="' + esc(it.url) + '" alt="" loading="lazy">' +
+                (idx === 0
+                    ? '<span class="gallery__cover">Portada</span>'
+                    : '<button type="button" class="gallery__cover-btn" data-gallery-cover title="Hacer portada">★</button>') +
+                '<button type="button" class="gallery__remove" data-gallery-remove aria-label="eliminar">×</button>' +
+                '</div>'
+            ).join('');
+        };
+
+        const jsonHeaders = () => ({ 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': token() });
+
+        if (galInput) {
+            galInput.addEventListener('change', () => {
+                if (!galInput.files.length) return;
+                const fd = new FormData();
+                Array.prototype.forEach.call(galInput.files, (f) => fd.append('files[]', f));
+                galInput.disabled = true;
+                fetch(GAL.upload, { method: 'POST', headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': token() }, body: fd })
+                    .then((r) => r.json())
+                    .then((j) => { if (j.error) alert(j.error); if (j.gallery) renderGallery(j.gallery); })
+                    .catch((e) => alert('Error: ' + e.message))
+                    .finally(() => { galInput.disabled = false; galInput.value = ''; });
+            });
+        }
+        if (galWrap) {
+            galWrap.addEventListener('click', (e) => {
+                const tile = e.target.closest('.gallery__tile');
+                if (!tile) return;
+                const path = tile.getAttribute('data-path');
+                if (e.target.closest('[data-gallery-remove]')) {
+                    if (!confirm('¿Eliminar esta foto?')) return;
+                    fetch(GAL.del, { method: 'DELETE', headers: jsonHeaders(), body: JSON.stringify({ path: path }) })
+                        .then((r) => r.json()).then((j) => { if (j.gallery) renderGallery(j.gallery); })
+                        .catch((e) => alert('Error: ' + e.message));
+                } else if (e.target.closest('[data-gallery-cover]')) {
+                    fetch(GAL.cover, { method: 'POST', headers: jsonHeaders(), body: JSON.stringify({ path: path }) })
+                        .then((r) => r.json()).then((j) => { if (j.gallery) renderGallery(j.gallery); })
+                        .catch((e) => alert('Error: ' + e.message));
+                }
+            });
+        }
+        renderGallery(GAL.items);
     })();
     </script>
 @endsection

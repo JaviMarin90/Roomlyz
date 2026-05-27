@@ -40,7 +40,7 @@ class WebEditorController extends Controller
     {
         abort_unless(in_array($plan, self::PLANS, true), 404);
 
-        $enabled = $this->enabledLocales($hotel);
+        $enabled = $this->editorLocales();
         $default = $hotel->idioma_default ?? 'es';
 
         $contents = HotelContent::where('hotel_id', $hotel->id)
@@ -77,7 +77,7 @@ class WebEditorController extends Controller
     public function save(Request $request, Hotel $hotel, string $plan)
     {
         abort_unless(in_array($plan, self::PLANS, true), 404);
-        $enabled = $this->enabledLocales($hotel);
+        $enabled = $this->editorLocales();
 
         $rules = [
             // Cabecera (hotel)
@@ -88,10 +88,9 @@ class WebEditorController extends Controller
             'logo_icon_color' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'logo_text_color' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'nav_house_label' => ['nullable', Rule::in(['auto', 'la_casa', 'el_apartamento', 'el_hotel', 'la_casa_rural', 'el_alojamiento'])],
-            // Botón de reserva (hotel)
+            // Botón de reserva (plataforma + URL en el hotel; el texto va por idioma)
             'reservation_platform' => ['nullable', Rule::in(['booking', 'airbnb', 'hotelescom', 'expedia', 'vrbo', 'direct', 'other'])],
             'reservation_url' => ['nullable', 'url', 'max:500'],
-            'reservation_button_text' => ['nullable', 'string', 'max:80'],
             // Compartidos (content, iguales en todos los idiomas)
             'direccion' => ['nullable', 'string', 'max:255'],
             'ciudad' => ['nullable', 'string', 'max:100'],
@@ -105,6 +104,7 @@ class WebEditorController extends Controller
             $rules["t.$loc.descripcion"] = ['nullable', 'string', 'max:20000'];
             $rules["t.$loc.meta_title"] = ['nullable', 'string', 'max:70'];
             $rules["t.$loc.meta_description"] = ['nullable', 'string', 'max:160'];
+            $rules["t.$loc.reservation_button_text"] = ['nullable', 'string', 'max:80'];
             $rules["t.$loc.hero_features"] = ['nullable', 'array', 'max:5'];
             $rules["t.$loc.features"] = ['nullable', 'array', 'max:8'];
         }
@@ -121,7 +121,6 @@ class WebEditorController extends Controller
             $hotel->nav_house_label = ($data['nav_house_label'] ?? 'auto') === 'auto' ? null : $data['nav_house_label'];
             $hotel->reservation_platform = $data['reservation_platform'] ?? null;
             $hotel->reservation_url = $data['reservation_url'] ?? null;
-            $hotel->reservation_button_text = $data['reservation_button_text'] ?? null;
 
             if ($request->hasFile('logo')) {
                 $old = $hotel->logo_path;
@@ -135,12 +134,20 @@ class WebEditorController extends Controller
 
             // 2) Datos compartidos del contenido (iguales en todos los idiomas).
             // Los colores no se tocan aquí: la Básica usa una paleta fija.
+            // La galería se gestiona aparte (AJAX) sobre el idioma por defecto;
+            // aquí la propagamos a todos los idiomas para que compartan fotos.
+            $default = $hotel->idioma_default ?? 'es';
+            $sharedGallery = optional(
+                HotelContent::where(['hotel_id' => $hotel->id, 'plan' => $plan, 'idioma' => $default])->first()
+            )->galeria_fotos;
+
             $sharedContent = [
                 'direccion' => $data['direccion'] ?? null,
                 'ciudad' => $data['ciudad'] ?? null,
                 'codigo_postal' => $data['codigo_postal'] ?? null,
                 'latitud' => $data['latitud'] ?? null,
                 'longitud' => $data['longitud'] ?? null,
+                'galeria_fotos' => is_array($sharedGallery) ? array_values($sharedGallery) : [],
             ];
 
             // 3) Contenido por idioma
@@ -163,6 +170,7 @@ class WebEditorController extends Controller
                         'hero_features' => $heroFeatures,
                         'descripcion' => $t['descripcion'] ?? null,
                         'features' => $features,
+                        'reservation_button_text' => $t['reservation_button_text'] ?? null,
                         'meta_title' => $t['meta_title'] ?? null,
                         'meta_description' => $t['meta_description'] ?? null,
                         'publicado' => true,
@@ -194,6 +202,7 @@ class WebEditorController extends Controller
             'fields.descripcion' => ['nullable', 'string', 'max:20000'],
             'fields.meta_title' => ['nullable', 'string', 'max:70'],
             'fields.meta_description' => ['nullable', 'string', 'max:160'],
+            'fields.reservation_button_text' => ['nullable', 'string', 'max:80'],
             'fields.hero_features' => ['nullable', 'array', 'max:5'],
             'fields.features' => ['nullable', 'array', 'max:8'],
         ]);
@@ -203,8 +212,8 @@ class WebEditorController extends Controller
         }
 
         $src = $data['source_locale'];
-        $targets = array_values(array_filter($this->enabledLocales($hotel), fn ($l) => $l !== $src));
-        $flat = ['hero_titulo', 'hero_subtitulo', 'descripcion', 'meta_title', 'meta_description'];
+        $targets = array_values(array_filter($this->editorLocales(), fn ($l) => $l !== $src));
+        $flat = ['hero_titulo', 'hero_subtitulo', 'descripcion', 'meta_title', 'meta_description', 'reservation_button_text'];
         $out = [];
 
         try {
@@ -224,6 +233,120 @@ class WebEditorController extends Controller
         } catch (\Throwable $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
+    }
+
+    // ===================== Galería (AJAX) =====================
+    // La galería es compartida entre idiomas: se gestiona sobre el idioma por
+    // defecto y se sincroniza a todas las filas de contenido del plan.
+
+    public function galleryUpload(Request $request, Hotel $hotel, string $plan)
+    {
+        abort_unless(in_array($plan, self::PLANS, true), 404);
+        $request->validate([
+            'files' => ['required', 'array'],
+            'files.*' => ['file', 'image', 'mimes:jpeg,png,webp', 'max:8192'],
+        ]);
+
+        $max = (int) (config('roomlyz.plans.'.$plan.'.limits.images') ?? 30);
+        $content = $this->defaultContent($hotel, $plan);
+        $gallery = is_array($content->galeria_fotos) ? array_values($content->galeria_fotos) : [];
+
+        $allowed = max(0, $max - count($gallery));
+        if ($allowed === 0) {
+            return response()->json(['error' => "Has alcanzado el límite de {$max} fotos para esta web."], 422);
+        }
+
+        foreach (array_slice($request->file('files'), 0, $allowed) as $file) {
+            // store() devuelve "{id}/archivo"; guardamos solo el nombre relativo
+            // porque HotelContent::imageUrl() ya antepone /hotels/{id}/.
+            $stored = $this->images->store($hotel, $file);
+            $gallery[] = ['path' => basename($stored)];
+        }
+
+        $this->syncGallery($hotel, $plan, $gallery);
+
+        return response()->json(['gallery' => $this->galleryPayload($content, $gallery), 'max' => $max]);
+    }
+
+    public function galleryDelete(Request $request, Hotel $hotel, string $plan)
+    {
+        abort_unless(in_array($plan, self::PLANS, true), 404);
+        $request->validate(['path' => ['required', 'string', 'max:300']]);
+
+        $target = $request->input('path');
+        $content = $this->defaultContent($hotel, $plan);
+
+        $gallery = array_values(array_filter(
+            (array) ($content->galeria_fotos ?? []),
+            fn ($i) => (is_array($i) ? ($i['path'] ?? null) : $i) !== $target
+        ));
+
+        $this->syncGallery($hotel, $plan, $gallery);
+        // El path guardado es relativo (sin id); reconstruimos {id}/archivo para borrar.
+        if (! str_starts_with($target, 'http')) {
+            $this->images->delete($hotel, $hotel->id.'/'.ltrim($target, '/'));
+        }
+
+        return response()->json(['gallery' => $this->galleryPayload($content, $gallery)]);
+    }
+
+    public function gallerySetCover(Request $request, Hotel $hotel, string $plan)
+    {
+        abort_unless(in_array($plan, self::PLANS, true), 404);
+        $request->validate(['path' => ['required', 'string', 'max:300']]);
+
+        $target = $request->input('path');
+        $content = $this->defaultContent($hotel, $plan);
+
+        $rest = [];
+        $cover = null;
+        foreach ((array) ($content->galeria_fotos ?? []) as $i) {
+            $p = is_array($i) ? ($i['path'] ?? null) : $i;
+            if ($p === $target && $cover === null) {
+                $cover = $i;
+            } else {
+                $rest[] = $i;
+            }
+        }
+        if ($cover !== null) {
+            array_unshift($rest, $cover);
+        }
+
+        $this->syncGallery($hotel, $plan, $rest);
+
+        return response()->json(['gallery' => $this->galleryPayload($content, $rest)]);
+    }
+
+    /** Fila de contenido del idioma por defecto (la crea vacía si no existe). */
+    private function defaultContent(Hotel $hotel, string $plan): HotelContent
+    {
+        return HotelContent::firstOrCreate(
+            ['hotel_id' => $hotel->id, 'plan' => $plan, 'idioma' => $hotel->idioma_default ?? 'es'],
+            ['hero_titulo' => $hotel->nombre, 'publicado' => false],
+        );
+    }
+
+    /** Aplica la misma galería a todas las filas de contenido del plan. */
+    private function syncGallery(Hotel $hotel, string $plan, array $gallery): void
+    {
+        HotelContent::where(['hotel_id' => $hotel->id, 'plan' => $plan])
+            ->get()
+            ->each(function (HotelContent $c) use ($gallery) {
+                $c->galeria_fotos = $gallery;
+                $c->save();
+            });
+    }
+
+    private function galleryPayload(HotelContent $content, array $gallery): array
+    {
+        $out = [];
+        foreach ($gallery as $item) {
+            $path = is_array($item) ? ($item['path'] ?? null) : $item;
+            if ($path) {
+                $out[] = ['path' => $path, 'url' => $content->imageUrl($path)];
+            }
+        }
+        return $out;
     }
 
     private function translateFeatures(mixed $list, string $src, string $target): array
@@ -268,10 +391,12 @@ class WebEditorController extends Controller
         return $out;
     }
 
-    private function enabledLocales(Hotel $hotel): array
+    /**
+     * El editor del admin trabaja SIEMPRE con los 7 idiomas (traducimos todo).
+     * El cliente decide después en qué idiomas publica su web (languages_enabled).
+     */
+    private function editorLocales(): array
     {
-        return is_array($hotel->languages_enabled) && ! empty($hotel->languages_enabled)
-            ? $hotel->languages_enabled
-            : [$hotel->idioma_default ?? 'es'];
+        return array_keys(config('roomlyz.locales'));
     }
 }

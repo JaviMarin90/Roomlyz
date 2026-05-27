@@ -113,6 +113,12 @@ class PublicSiteController extends Controller
             ];
         }
 
+        // El texto del botón se traduce por idioma: si el contenido del idioma
+        // actual lo define, tiene prioridad sobre el texto global del hotel.
+        if (! empty($content->reservation_button_text)) {
+            $reserve['text'] = $content->reservation_button_text;
+        }
+
         $googleReviews = null;
         if ($plan === 'premium' && $hotel->google_place_id) {
             $googleReviews = app(GooglePlacesService::class)->reviewsForPlace($hotel->google_place_id, 5);
@@ -137,6 +143,12 @@ class PublicSiteController extends Controller
     {
         $configured = array_keys(config('roomlyz.locales'));
 
+        // El admin puede tener traducidos los 7 idiomas, pero la web pública solo
+        // muestra los que el hotel tiene habilitados (los que el cliente eligió).
+        $enabled = is_array($hotel->languages_enabled) && ! empty($hotel->languages_enabled)
+            ? $hotel->languages_enabled
+            : [$hotel->idioma_default ?? 'es'];
+
         $existing = HotelContent::query()
             ->where('hotel_id', $hotel->id)
             ->where('plan', $plan)
@@ -144,7 +156,7 @@ class PublicSiteController extends Controller
             ->pluck('idioma')
             ->toArray();
 
-        return array_values(array_intersect($configured, $existing));
+        return array_values(array_intersect($configured, $enabled, $existing));
     }
 
     private function placeholderResponse(Hotel $hotel, string $plan)
