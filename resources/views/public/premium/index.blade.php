@@ -558,6 +558,7 @@
         if (!track) return;
         var cards = track.querySelectorAll('.b-review');
         var timer = null;
+        var down = false, startX = 0, startScroll = 0, moved = false;
         function advance() {
             // Si todas caben a la vista, no hay nada que rotar.
             if (track.scrollWidth <= track.clientWidth + 8) return;
@@ -569,8 +570,35 @@
         function stop() { if (timer) { clearInterval(timer); timer = null; } }
         start();
         track.addEventListener('mouseenter', stop);
-        track.addEventListener('mouseleave', start);
+        track.addEventListener('mouseleave', function () { if (!down) start(); });
         track.addEventListener('touchstart', stop, { passive: true });
+        track.addEventListener('touchend', start);
+
+        // Arrastrar con el ratón (desktop). En móvil ya funciona el deslizar con el dedo.
+        track.addEventListener('mousedown', function (e) {
+            if (e.button !== 0 || e.target.closest('button, a')) return;
+            down = true; moved = false;
+            startX = e.pageX; startScroll = track.scrollLeft;
+            track.classList.add('is-dragging');
+            stop();
+        });
+        window.addEventListener('mousemove', function (e) {
+            if (!down) return;
+            var dx = e.pageX - startX;
+            if (Math.abs(dx) > 3) moved = true;
+            track.scrollLeft = startScroll - dx;
+            e.preventDefault();
+        });
+        window.addEventListener('mouseup', function () {
+            if (!down) return;
+            down = false;
+            track.classList.remove('is-dragging');
+            start();
+        });
+        // Si hubo arrastre, anula el clic para no abrir "Leer más" sin querer.
+        track.addEventListener('click', function (e) {
+            if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; }
+        }, true);
     })();
 
     // "Leer más / Leer menos" en reseñas largas (expandir/colapsar como Google).

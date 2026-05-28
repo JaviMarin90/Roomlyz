@@ -485,8 +485,11 @@
   overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth;
   padding-bottom: 0.6rem;
   -ms-overflow-style: none; scrollbar-width: none;
+  cursor: grab;
 }
 .b-reviews__track::-webkit-scrollbar { display: none; }
+/* Mientras se arrastra con el ratón: sin imán ni animación, y sin seleccionar texto */
+.b-reviews__track.is-dragging { cursor: grabbing; scroll-snap-type: none; scroll-behavior: auto; user-select: none; }
 .b-review {
   flex: 0 0 calc((100% - 2 * 1.4rem) / 3);
   scroll-snap-align: start;
