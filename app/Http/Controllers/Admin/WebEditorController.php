@@ -100,6 +100,10 @@ class WebEditorController extends Controller
             'social_instagram' => ['nullable', 'url', 'max:500'],
             'social_x' => ['nullable', 'url', 'max:500'],
             'social_tiktok' => ['nullable', 'url', 'max:500'],
+            // Reseñas (config global, Premium)
+            'reviews_source' => ['nullable', Rule::in(['none', 'booking', 'google'])],
+            'reviews_rating' => ['nullable', 'numeric', 'between:0,5'],
+            'reviews_count' => ['nullable', 'integer', 'min:0', 'max:1000000'],
             // Compartidos (content, iguales en todos los idiomas)
             'direccion' => ['nullable', 'string', 'max:255'],
             'ciudad' => ['nullable', 'string', 'max:100'],
@@ -125,6 +129,13 @@ class WebEditorController extends Controller
             $rules["t.$loc.faq"] = ['nullable', 'array', 'max:10'];
             $rules["t.$loc.faq.*.q"] = ['nullable', 'string', 'max:300'];
             $rules["t.$loc.faq.*.a"] = ['nullable', 'string', 'max:2000'];
+            $rules["t.$loc.reviews_title"] = ['nullable', 'string', 'max:150'];
+            $rules["t.$loc.reviews"] = ['nullable', 'array', 'max:9'];
+            $rules["t.$loc.reviews.*.photo"] = ['nullable', 'string', 'max:500'];
+            $rules["t.$loc.reviews.*.name"] = ['nullable', 'string', 'max:120'];
+            $rules["t.$loc.reviews.*.date"] = ['nullable', 'string', 'max:60'];
+            $rules["t.$loc.reviews.*.rating"] = ['nullable', 'integer', 'min:1', 'max:5'];
+            $rules["t.$loc.reviews.*.text"] = ['nullable', 'string', 'max:3000'];
         }
 
         $data = $request->validate($rules);
@@ -148,6 +159,9 @@ class WebEditorController extends Controller
                 $hotel->social_instagram = $data['social_instagram'] ?? null;
                 $hotel->social_x = $data['social_x'] ?? null;
                 $hotel->social_tiktok = $data['social_tiktok'] ?? null;
+                $hotel->reviews_source = $data['reviews_source'] ?? 'none';
+                $hotel->reviews_rating = $data['reviews_rating'] ?? null;
+                $hotel->reviews_count = $data['reviews_count'] ?? null;
             }
 
             if ($request->hasFile('logo')) {
@@ -205,9 +219,10 @@ class WebEditorController extends Controller
                 $heroFeatures = $this->cleanFeatures($t['hero_features'] ?? null);
                 $features = $this->cleanFeatures($t['features'] ?? null);
                 $faq = $this->cleanFaq($t['faq'] ?? null);
+                $reviews = $plan === 'premium' ? $this->cleanReviews($t['reviews'] ?? null) : [];
 
                 $hasContent = ! empty($t['hero_titulo']) || ! empty($t['descripcion'])
-                    || ! empty($heroFeatures) || ! empty($features) || ! empty($faq);
+                    || ! empty($heroFeatures) || ! empty($features) || ! empty($faq) || ! empty($reviews);
                 if (! $hasContent) {
                     continue; // idioma sin rellenar: no creamos fila vacía
                 }
@@ -230,10 +245,15 @@ class WebEditorController extends Controller
                     'meta_description' => $t['meta_description'] ?? null,
                 ]);
 
-                // Plan actual: se publica.
+                // Plan actual: se publica. Las reseñas son premium-only (no se propagan).
+                $current = array_merge($payload, ['publicado' => true]);
+                if ($plan === 'premium') {
+                    $current['reviews_title'] = $t['reviews_title'] ?? null;
+                    $current['reviews'] = $reviews;
+                }
                 HotelContent::updateOrCreate(
                     ['hotel_id' => $hotel->id, 'plan' => $plan, 'idioma' => $loc],
-                    array_merge($payload, ['publicado' => true])
+                    $current
                 );
 
                 // Otro plan: mismos campos comunes, conservando su estado de publicación
@@ -560,6 +580,37 @@ class WebEditorController extends Controller
             }
             $out[] = ['q' => $q, 'a' => $a];
             if (count($out) >= 10) {
+                break;
+            }
+        }
+        return $out;
+    }
+
+    /** Limpia las reseñas: descarta las que no tienen ni nombre ni texto (máx 9). */
+    private function cleanReviews(mixed $list): array
+    {
+        if (! is_array($list)) {
+            return [];
+        }
+        $out = [];
+        foreach ($list as $item) {
+            if (! is_array($item)) {
+                continue;
+            }
+            $name = isset($item['name']) ? trim((string) $item['name']) : '';
+            $text = isset($item['text']) ? trim((string) $item['text']) : '';
+            if ($name === '' && $text === '') {
+                continue;
+            }
+            $rating = (int) ($item['rating'] ?? 5);
+            $out[] = [
+                'photo' => isset($item['photo']) ? trim((string) $item['photo']) : '',
+                'name' => $name,
+                'date' => isset($item['date']) ? trim((string) $item['date']) : '',
+                'rating' => max(1, min(5, $rating ?: 5)),
+                'text' => $text,
+            ];
+            if (count($out) >= 9) {
                 break;
             }
         }

@@ -118,6 +118,35 @@
                         </div>
                     </div>
                 </div>
+
+                {{-- Reseñas: fuente + valoración media + nº de valoraciones — solo Premium --}}
+                <div class="form-section">
+                    <h2 class="form-section__title">Reseñas</h2>
+                    <p class="field__hint" style="margin-bottom:1rem">Elige de dónde son las reseñas (se muestra su logo) y la valoración media. Si pones «Ninguna», la sección no aparece en la web. Las reseñas se escriben más abajo, en cada idioma.</p>
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="reviews_source">Fuente</label>
+                            <select id="reviews_source" name="reviews_source">
+                                <option value="none" @selected(old('reviews_source', $hotel->reviews_source ?? 'none') === 'none')>Ninguna (ocultar sección)</option>
+                                <option value="booking" @selected(old('reviews_source', $hotel->reviews_source) === 'booking')>Booking</option>
+                                <option value="google" @selected(old('reviews_source', $hotel->reviews_source) === 'google')>Google</option>
+                            </select>
+                            @error('reviews_source')<span class="field__error">{{ $message }}</span>@enderror
+                        </div>
+                        <div class="field">
+                            <label for="reviews_rating">Valoración media (0-5)</label>
+                            <input id="reviews_rating" name="reviews_rating" type="number" min="0" max="5" step="0.1"
+                                   value="{{ old('reviews_rating', $hotel->reviews_rating) }}" placeholder="4.8">
+                            @error('reviews_rating')<span class="field__error">{{ $message }}</span>@enderror
+                        </div>
+                        <div class="field">
+                            <label for="reviews_count">Nº de valoraciones</label>
+                            <input id="reviews_count" name="reviews_count" type="number" min="0"
+                                   value="{{ old('reviews_count', $hotel->reviews_count) }}" placeholder="124">
+                            @error('reviews_count')<span class="field__error">{{ $message }}</span>@enderror
+                        </div>
+                    </div>
+                </div>
             @endif
 
             {{-- Cabecera / logo --}}
@@ -442,6 +471,49 @@
                         </div>
                     </div>
 
+                    @if($plan === 'premium')
+                    <div class="ed-field">
+                        <div class="ed-field__head">
+                            <label>Título de la sección «Reseñas»</label>
+                            <span class="ed-field__hint">Por defecto «Reseñas». Se traduce.</span>
+                        </div>
+                        <input type="text" name="t[{{ $loc }}][reviews_title]" data-field-reviews-title="{{ $loc }}"
+                               value="{{ old('t.'.$loc.'.reviews_title', $c->reviews_title) }}" maxlength="150" placeholder="Reseñas">
+                    </div>
+
+                    <div class="ed-field">
+                        <div class="ed-field__head">
+                            <label>Reseñas (hasta 9)</label>
+                            <span class="ed-field__hint">Foto, nombre, fecha y valoración son iguales en todos los idiomas; solo el texto se traduce. Edítalas en el primer idioma y pulsa «Traducir».</span>
+                        </div>
+                        @php $revRows = (array) old('t.'.$loc.'.reviews', $c->reviews ?? []); @endphp
+                        <div class="rev-list" id="reviews-{{ $loc }}" data-rev-list data-rev-name="t[{{ $loc }}][reviews]">
+                            @foreach(($revRows ?: [[]]) as $i => $rv)
+                                @php $rv = is_array($rv) ? $rv : []; @endphp
+                                <div class="rev__row">
+                                    <div class="rev__grid">
+                                        <input type="url" data-rev-shared data-rev-field="photo" name="t[{{ $loc }}][reviews][{{ $i }}][photo]"
+                                               value="{{ $rv['photo'] ?? '' }}" placeholder="URL de la foto (opcional)">
+                                        <input type="text" data-rev-shared data-rev-field="name" name="t[{{ $loc }}][reviews][{{ $i }}][name]"
+                                               value="{{ $rv['name'] ?? '' }}" placeholder="Nombre" maxlength="120">
+                                        <input type="text" data-rev-shared data-rev-field="date" name="t[{{ $loc }}][reviews][{{ $i }}][date]"
+                                               value="{{ $rv['date'] ?? '' }}" placeholder="Fecha (ej. Marzo 2024)" maxlength="60">
+                                        <select data-rev-shared data-rev-field="rating" name="t[{{ $loc }}][reviews][{{ $i }}][rating]">
+                                            @for($s = 5; $s >= 1; $s--)
+                                                <option value="{{ $s }}" @selected((int) ($rv['rating'] ?? 5) === $s)>{{ $s }} ★</option>
+                                            @endfor
+                                        </select>
+                                    </div>
+                                    <textarea data-rev-text name="t[{{ $loc }}][reviews][{{ $i }}][text]" rows="2"
+                                              placeholder="Texto de la reseña" maxlength="2000">{{ $rv['text'] ?? '' }}</textarea>
+                                    <button type="button" class="rev__remove" aria-label="quitar">×</button>
+                                </div>
+                            @endforeach
+                        </div>
+                        <button type="button" class="btn btn--ghost btn--sm" data-rev-add="reviews-{{ $loc }}">+ Añadir reseña</button>
+                    </div>
+                    @endif
+
                     <div class="ed-field">
                         <div class="ed-field__head">
                             <label>Título de la sección «Contacto y reservas»</label>
@@ -572,6 +644,23 @@
             background: #f3f0ea; color: #9a3b3b; font-size: 1.1rem; line-height: 1;
         }
         .faq__remove:hover { background: #ecdede; }
+
+        /* Filas de reseñas */
+        .rev-list { display: flex; flex-direction: column; gap: 0.7rem; margin-bottom: 0.6rem; }
+        .rev__row {
+            position: relative;
+            padding: 0.85rem 2.8rem 0.85rem 0.85rem;
+            border: 1px solid var(--line); border-radius: 8px; background: #fafaf7;
+            display: flex; flex-direction: column; gap: 0.5rem;
+        }
+        .rev__grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 0.7fr; gap: 0.5rem; }
+        @media (max-width: 760px) { .rev__grid { grid-template-columns: 1fr 1fr; } }
+        .rev__remove {
+            position: absolute; top: 0.6rem; right: 0.6rem;
+            width: 30px; height: 30px; border-radius: 8px;
+            background: #f3f0ea; color: #9a3b3b; font-size: 1.1rem; line-height: 1;
+        }
+        .rev__remove:hover { background: #ecdede; }
 
         /* Modal de importación de FAQ */
         .faq-modal {
@@ -804,6 +893,7 @@
             { key: 'about_title', sel: 'data-field-about-title', label: 'título de «Acerca»' },
             { key: 'services_title', sel: 'data-field-services-title', label: 'título de servicios' },
             { key: 'faq_title', sel: 'data-field-faq-title', label: 'título de FAQ' },
+            { key: 'reviews_title', sel: 'data-field-reviews-title', label: 'título de reseñas' },
             { key: 'contact_title', sel: 'data-field-contact-title', label: 'título de contacto' },
             { key: 'meta_title', sel: 'data-field-meta-title', label: 'meta título' },
             { key: 'meta_description', sel: 'data-field-meta-description', label: 'meta descripción' },
@@ -830,6 +920,7 @@
                 const srcHero = readFeatures(document.getElementById('hero-features-' + SRC));
                 const srcFeat = readFeatures(document.getElementById('features-' + SRC));
                 const srcFaq = readFaq(document.getElementById('faq-' + SRC));
+                const srcReviews = readReviews(document.getElementById('reviews-' + SRC));
 
                 if (!srcFlat.hero_titulo && !srcDesc) { alert('Rellena al menos el título o la descripción en ' + SRC.toUpperCase() + '.'); return; }
 
@@ -840,6 +931,9 @@
                     const hf = document.getElementById('hero-features-' + t); if (hf) setFeatures(hf, srcHero.map((i) => ({ icon: i.icon, text: '' })));
                     const ff = document.getElementById('features-' + t); if (ff) setFeatures(ff, srcFeat.map((i) => ({ icon: i.icon, text: '' })));
                     const fq = document.getElementById('faq-' + t); if (fq) setFaq(fq, srcFaq.map(() => ({ q: '', a: '' })));
+                    // Reseñas: foto/nombre/fecha/valoración se copian; el texto se traduce.
+                    const rv = document.getElementById('reviews-' + t);
+                    if (rv) setReviews(rv, srcReviews.map((r) => ({ photo: r.photo, name: r.name, date: r.date, rating: r.rating, text: '' })));
                 });
 
                 // Cola de tareas: una por campo / item y por idioma (peticiones pequeñas).
@@ -850,6 +944,7 @@
                     srcHero.forEach((it, i) => { if (it.text) tasks.push({ kind: 'feat', list: 'hero-features-', label: 'destacado', t: t, i: i, text: it.text }); });
                     srcFeat.forEach((it, i) => { if (it.text) tasks.push({ kind: 'feat', list: 'features-', label: 'característica', t: t, i: i, text: it.text }); });
                     srcFaq.forEach((it, i) => { if (it.q || it.a) tasks.push({ kind: 'faq', t: t, i: i, q: it.q, a: it.a }); });
+                    srcReviews.forEach((it, i) => { if (it.text) tasks.push({ kind: 'review', t: t, i: i, text: it.text }); });
                 });
                 if (!tasks.length) { alert('No hay nada que traducir.'); return; }
 
@@ -888,6 +983,12 @@
                             const list = document.getElementById('faq-' + task.t);
                             const row = list && list.querySelectorAll('.faq__row')[task.i];
                             if (row) { row.querySelector('input').value = out.q || ''; row.querySelector('textarea').value = out.a || ''; }
+                        } else if (task.kind === 'review') {
+                            status('Traduciendo reseña ' + (task.i + 1) + ' al ' + langName(task.t) + '…');
+                            const out = await callUnit(task.t, { v: task.text });
+                            const list = document.getElementById('reviews-' + task.t);
+                            const row = list && list.querySelectorAll('.rev__row')[task.i];
+                            if (row) row.querySelector('[data-rev-text]').value = out.v || '';
                         }
                     } catch (e) { errors++; }
                     advance();
@@ -1111,6 +1212,82 @@
                 // Mismo nº de filas (vacías) en los demás idiomas; se traducen luego.
                 faqLists().forEach((list) => { if (list !== target) setFaq(list, items.map(() => ({ q: '', a: '' }))); });
                 closeModal();
+            });
+        })();
+
+        // ---- Reseñas (repetidor por idioma; foto/nombre/fecha/valoración iguales en todos, texto por idioma) ----
+        const revRatingOptions = (sel) => {
+            let h = '';
+            for (let s = 5; s >= 1; s--) h += '<option value="' + s + '"' + (parseInt(sel, 10) === s ? ' selected' : '') + '>' + s + ' ★</option>';
+            return h;
+        };
+        const buildRevRow = (name, idx, rv) => {
+            rv = rv || {};
+            const row = document.createElement('div');
+            row.className = 'rev__row';
+            row.innerHTML =
+                '<div class="rev__grid">' +
+                '<input type="url" data-rev-shared data-rev-field="photo" name="' + name + '[' + idx + '][photo]" value="' + esc(rv.photo) + '" placeholder="URL de la foto (opcional)">' +
+                '<input type="text" data-rev-shared data-rev-field="name" name="' + name + '[' + idx + '][name]" value="' + esc(rv.name) + '" placeholder="Nombre" maxlength="120">' +
+                '<input type="text" data-rev-shared data-rev-field="date" name="' + name + '[' + idx + '][date]" value="' + esc(rv.date) + '" placeholder="Fecha (ej. Marzo 2024)" maxlength="60">' +
+                '<select data-rev-shared data-rev-field="rating" name="' + name + '[' + idx + '][rating]">' + revRatingOptions(rv.rating || 5) + '</select>' +
+                '</div>' +
+                '<textarea data-rev-text name="' + name + '[' + idx + '][text]" rows="2" placeholder="Texto de la reseña" maxlength="2000">' + esc(rv.text) + '</textarea>' +
+                '<button type="button" class="rev__remove" aria-label="quitar">×</button>';
+            return row;
+        };
+        const readReviews = (listEl) => listEl ? Array.prototype.map.call(listEl.querySelectorAll('.rev__row'), (r) => ({
+            photo: r.querySelector('[data-rev-field="photo"]').value.trim(),
+            name: r.querySelector('[data-rev-field="name"]').value.trim(),
+            date: r.querySelector('[data-rev-field="date"]').value.trim(),
+            rating: parseInt(r.querySelector('[data-rev-field="rating"]').value, 10) || 5,
+            text: r.querySelector('[data-rev-text]').value.trim(),
+        })) : [];
+        const setReviews = (listEl, items) => {
+            const name = listEl.getAttribute('data-rev-name');
+            listEl.innerHTML = '';
+            ((items && items.length) ? items : [{}]).forEach((rv, idx) => listEl.appendChild(buildRevRow(name, idx, rv)));
+        };
+        const revLists = () => document.querySelectorAll('[data-rev-list]');
+        const revRowIndex = (row) => Array.prototype.indexOf.call(row.parentNode.children, row);
+        const REV_MAX = 9;
+        const mirrorAddRev = () => revLists().forEach((list) => {
+            if (list.querySelectorAll('.rev__row').length >= REV_MAX) return;
+            list.appendChild(buildRevRow(list.getAttribute('data-rev-name'), list.querySelectorAll('.rev__row').length, {}));
+        });
+        const mirrorRemoveRev = (index) => revLists().forEach((list) => {
+            const rows = list.querySelectorAll('.rev__row');
+            if (rows[index]) rows[index].remove();
+            if (!list.querySelectorAll('.rev__row').length) list.appendChild(buildRevRow(list.getAttribute('data-rev-name'), 0, {}));
+        });
+        // Espeja foto/nombre/fecha/valoración a la misma fila de todos los idiomas (el texto NO).
+        const mirrorRevShared = (index, field, value) => revLists().forEach((list) => {
+            const row = list.querySelectorAll('.rev__row')[index];
+            if (!row) return;
+            const el = row.querySelector('[data-rev-field="' + field + '"]');
+            if (el) el.value = value;
+        });
+        const onRevShared = (e) => {
+            if (!e.target.matches('[data-rev-shared]')) return;
+            mirrorRevShared(revRowIndex(e.target.closest('.rev__row')), e.target.getAttribute('data-rev-field'), e.target.value);
+        };
+        revLists().forEach((list) => {
+            list.addEventListener('input', onRevShared);
+            list.addEventListener('change', onRevShared);
+            list.addEventListener('click', (e) => {
+                if (e.target.matches('.rev__remove')) mirrorRemoveRev(revRowIndex(e.target.closest('.rev__row')));
+            });
+        });
+        document.querySelectorAll('[data-rev-add]').forEach((btn) => btn.addEventListener('click', () => mirrorAddRev()));
+        // Al cargar, alinea los campos compartidos de todos los idiomas al del origen, conservando cada texto.
+        (function () {
+            const source = document.getElementById('reviews-' + SRC);
+            if (!source) return;
+            const src = readReviews(source);
+            revLists().forEach((list) => {
+                if (list === source) return;
+                const texts = Array.prototype.map.call(list.querySelectorAll('[data-rev-text]'), (t) => t.value);
+                setReviews(list, src.map((rv, i) => ({ photo: rv.photo, name: rv.name, date: rv.date, rating: rv.rating, text: texts[i] || '' })));
             });
         })();
 

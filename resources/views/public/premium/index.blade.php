@@ -73,6 +73,30 @@
         ? array_values(array_filter($content->faq, fn ($x) => is_array($x) && trim($x['q'] ?? '') !== ''))
         : [];
 
+    // Reseñas (solo Premium): fuente, valoración media, nº y lista traducida.
+    $reviewsSource = $hotel->reviews_source ?? 'none';
+    $reviewsTitleDefaults = ['es' => 'Reseñas', 'en' => 'Reviews', 'it' => 'Recensioni', 'fr' => 'Avis', 'de' => 'Bewertungen', 'nl' => 'Beoordelingen', 'pt' => 'Avaliações'];
+    $reviewsTitle = $content->reviews_title ?: ($reviewsTitleDefaults[$locale] ?? $reviewsTitleDefaults['es']);
+    $reviews = is_array($content->reviews)
+        ? array_values(array_filter($content->reviews, fn ($x) => is_array($x) && (trim($x['name'] ?? '') !== '' || trim($x['text'] ?? '') !== '')))
+        : [];
+    $reviewsRating = $hotel->reviews_rating !== null ? (float) $hotel->reviews_rating : null;
+    $reviewsCount = $hotel->reviews_count;
+    $showReviews = $plan === 'premium' && $reviewsSource !== 'none' && count($reviews) > 0;
+    $revCountWord = ['es' => 'valoraciones', 'en' => 'reviews', 'it' => 'recensioni', 'fr' => 'avis', 'de' => 'Bewertungen', 'nl' => 'beoordelingen', 'pt' => 'avaliações'][$locale] ?? 'valoraciones';
+    $revOnWord = ['es' => 'en', 'en' => 'on', 'it' => 'su', 'fr' => 'sur', 'de' => 'auf', 'nl' => 'op', 'pt' => 'no'][$locale] ?? 'en';
+    $reviewSourceName = $reviewsSource === 'google' ? 'Google' : 'Booking.com';
+    // Estrella SVG + helper: relleno proporcional para medias (4.8 → 96%).
+    $starPath = 'M12 2.6l2.6 5.9 6.4.6-4.8 4.3 1.4 6.3L12 16.9 6 19.7l1.4-6.3L2.6 9.1l6.4-.6z';
+    $starsHtml = function ($rating) use ($starPath) {
+        $pct = max(0, min(100, ($rating / 5) * 100));
+        $five = str_repeat('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'.$starPath.'"/></svg>', 5);
+        return '<span class="b-stars" role="img" aria-label="'.number_format($rating, 1).'/5">'
+            .'<span class="b-stars__bg">'.$five.'</span>'
+            .'<span class="b-stars__fg" style="width:'.$pct.'%">'.$five.'</span>'
+            .'</span>';
+    };
+
     // Contacto
     $contactAddress = trim(implode(', ', array_filter([
         trim((string) ($content->direccion ?? '')),
@@ -153,6 +177,9 @@
             <a href="#la-casa" class="b-nav__link">{{ $houseLabel }}</a>
             <a href="#galeria" class="b-nav__link">{{ $L['galeria'] }}</a>
             <a href="#servicios" class="b-nav__link">{{ $L['servicios'] }}</a>
+            @if($showReviews)
+                <a href="#reviews" class="b-nav__link">{{ $reviewsTitle }}</a>
+            @endif
             <a href="#contacto" class="b-nav__link">{{ $L['contacto'] }}</a>
         </nav>
 
@@ -266,6 +293,74 @@
                         </li>
                     @endforeach
                 </ul>
+            </div>
+        </section>
+    @endif
+
+    {{-- ===================== RESEÑAS ===================== --}}
+    @if($showReviews)
+        <section class="b-reviews" id="reviews">
+            {{-- Degradado de las estrellas (definido una sola vez) --}}
+            <svg width="0" height="0" class="b-stars-defs" aria-hidden="true"><defs>
+                <linearGradient id="starGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#ffd95a"/>
+                    <stop offset="0.55" stop-color="#ffb627"/>
+                    <stop offset="1" stop-color="#ff8c1a"/>
+                </linearGradient>
+            </defs></svg>
+            <div class="b-container">
+                <h2 class="b-section-title b-section-title--center">{{ $reviewsTitle }}</h2>
+
+                <div class="b-reviews__summary">
+                    <div class="b-reviews__source">
+                        @if($reviewsSource === 'google')
+                            <span class="b-glogo" aria-label="Google"><span style="color:#4285F4">G</span><span style="color:#EA4335">o</span><span style="color:#FBBC05">o</span><span style="color:#4285F4">g</span><span style="color:#34A853">l</span><span style="color:#EA4335">e</span></span>
+                        @else
+                            <span class="b-blogo" aria-label="Booking.com">Booking.com</span>
+                        @endif
+                    </div>
+                    @if($reviewsRating !== null)
+                        <div class="b-reviews__score">
+                            <span class="b-reviews__num">{{ rtrim(rtrim(number_format($reviewsRating, 1), '0'), '.') }}</span>
+                            {!! $starsHtml($reviewsRating) !!}
+                        </div>
+                    @endif
+                    @if($reviewsCount)
+                        <p class="b-reviews__count">{{ number_format($reviewsCount, 0, ',', '.') }} {{ $revCountWord }} {{ $revOnWord }} {{ $reviewSourceName }}</p>
+                    @endif
+                </div>
+
+                <div class="b-reviews__track" data-reviews>
+                    @foreach($reviews as $rv)
+                        @php
+                            $rvName = trim($rv['name'] ?? '');
+                            $rvText = trim($rv['text'] ?? '');
+                            $rvDate = trim($rv['date'] ?? '');
+                            $rvPhoto = trim($rv['photo'] ?? '');
+                            $rvRating = (int) ($rv['rating'] ?? 5);
+                            $rvInitial = $rvName !== '' ? mb_strtoupper(mb_substr($rvName, 0, 1)) : '·';
+                        @endphp
+                        <article class="b-review">
+                            <header class="b-review__head">
+                                <span class="b-review__avatar">
+                                    @if($rvPhoto !== '')
+                                        <img src="{{ $rvPhoto }}" alt="{{ $rvName }}" loading="lazy" referrerpolicy="no-referrer">
+                                    @else
+                                        {{ $rvInitial }}
+                                    @endif
+                                </span>
+                                <span class="b-review__meta">
+                                    <span class="b-review__name">{{ $rvName }}</span>
+                                    @if($rvDate !== '')<span class="b-review__date">{{ $rvDate }}</span>@endif
+                                </span>
+                            </header>
+                            {!! $starsHtml($rvRating) !!}
+                            @if($rvText !== '')
+                                <p class="b-review__text">{{ $rvText }}</p>
+                            @endif
+                        </article>
+                    @endforeach
+                </div>
             </div>
         </section>
     @endif
@@ -414,6 +509,27 @@
             else if (e.key === 'ArrowRight') show(idx + 1);
             else if (e.key === 'ArrowLeft') show(idx - 1);
         });
+    })();
+
+    // Carrusel de reseñas: avanza una "página" (3 visibles) cada 5s, en bucle.
+    (function () {
+        var track = document.querySelector('[data-reviews]');
+        if (!track) return;
+        var cards = track.querySelectorAll('.b-review');
+        var timer = null;
+        function advance() {
+            // Si todas caben a la vista, no hay nada que rotar.
+            if (track.scrollWidth <= track.clientWidth + 8) return;
+            var max = track.scrollWidth - track.clientWidth - 8;
+            if (track.scrollLeft >= max) track.scrollTo({ left: 0, behavior: 'smooth' });
+            else track.scrollBy({ left: track.clientWidth, behavior: 'smooth' });
+        }
+        function start() { stop(); if (cards.length > 1) timer = setInterval(advance, 5000); }
+        function stop() { if (timer) { clearInterval(timer); timer = null; } }
+        start();
+        track.addEventListener('mouseenter', stop);
+        track.addEventListener('mouseleave', start);
+        track.addEventListener('touchstart', stop, { passive: true });
     })();
 })();
 </script>
