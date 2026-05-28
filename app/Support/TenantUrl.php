@@ -17,6 +17,17 @@ use App\Models\Hotel;
  */
 class TenantUrl
 {
+    /** Slug de la página de contacto por idioma (single source of truth para rutas y enlaces). */
+    public const CONTACT_SLUGS = [
+        'es' => 'contacto',
+        'en' => 'contact',
+        'it' => 'contatti',
+        'fr' => 'contact',
+        'de' => 'kontakt',
+        'nl' => 'contact',
+        'pt' => 'contacto',
+    ];
+
     public static function premium(Hotel $hotel, string $locale): string
     {
         $base = self::base($hotel);
@@ -58,6 +69,28 @@ class TenantUrl
         return $locale === $default
             ? $base.'/legal/'.$doc
             : $base.'/'.$locale.'/legal/'.$doc;
+    }
+
+    /** Slug de contacto en el idioma dado (fallback inglés). */
+    public static function contactSlug(string $locale): string
+    {
+        return self::CONTACT_SLUGS[$locale] ?? 'contact';
+    }
+
+    /**
+     * URL de la página de contacto en el idioma dado.
+     *   default:  https://dominio.com/contacto
+     *   otro:     https://dominio.com/{locale}/contact
+     */
+    public static function contact(Hotel $hotel, string $locale): string
+    {
+        $base = self::base($hotel);
+        $default = $hotel->idioma_default ?? 'es';
+        $slug = self::contactSlug($locale);
+
+        return $locale === $default
+            ? $base.'/'.$slug
+            : $base.'/'.$locale.'/'.$slug;
     }
 
     /**

@@ -168,75 +168,12 @@
 
 <body class="plan-premium">
 
-{{-- ============================ SUB-CABECERA ============================ --}}
-@if($hasSubbar)
-    <div class="b-topbar">
-        <div class="b-topbar__inner">
-            <div class="b-topbar__group">
-                @if($subPhone)
-                    <a href="tel:{{ $subPhone }}" class="b-topbar__item" data-track="phone_click">{!! Icons::svg('phone') !!}<span>{{ $subPhone }}</span></a>
-                @endif
-                @if($subEmail)
-                    <a href="mailto:{{ $subEmail }}" class="b-topbar__item" data-track="email_click">{!! Icons::svg('mail') !!}<span>{{ $subEmail }}</span></a>
-                @endif
-            </div>
-            @if(count($socialNets))
-                <div class="b-topbar__group b-topbar__social">
-                    @foreach($socialNets as $key => $url)
-                        <a href="{{ $url }}" target="_blank" rel="nofollow noopener" class="b-topbar__item" aria-label="{{ $socialName[$key] }}">
-                            {!! $socialSvg[$key] !!}<span>{{ $socialName[$key] }}</span>
-                        </a>
-                    @endforeach
-                </div>
-            @endif
-        </div>
-    </div>
-@endif
-
-{{-- ============================ HEADER ============================ --}}
-<header class="b-header" data-header>
-    <div class="b-header__inner">
-
-        {{-- Marca: logo subido o icono SVG + nombre --}}
-        <a href="#inicio" class="b-brand" aria-label="{{ $hotel->nombre }}">
-            @if($logoUrl)
-                <img class="b-brand__img" src="{{ $logoUrl }}" alt="{{ $hotel->nombre }}"
-                     @if($hotel->logo_width) style="width: {{ (int) $hotel->logo_width }}px" @endif>
-            @else
-                <span class="b-brand__icon" @if($hotel->logo_icon_color) style="color: {{ $hotel->logo_icon_color }}" @endif>
-                    {!! Icons::svg($logoIcon) !!}
-                </span>
-                <span class="b-brand__name" @if($hotel->logo_text_color) style="color: {{ $hotel->logo_text_color }}" @endif>{{ $hotel->nombre }}</span>
-            @endif
-        </a>
-
-        {{-- Navegación (anclas a las secciones de la landing) --}}
-        <nav class="b-nav" data-nav aria-label="{{ $L['menu'] }}">
-            <a href="#inicio" class="b-nav__link is-active">{{ $L['inicio'] }}</a>
-            <a href="#la-casa" class="b-nav__link">{{ $houseLabel }}</a>
-            <a href="#galeria" class="b-nav__link">{{ $L['galeria'] }}</a>
-            <a href="#servicios" class="b-nav__link">{{ $L['servicios'] }}</a>
-            @if($showReviews)
-                <a href="#reviews" class="b-nav__link">{{ $reviewsTitle }}</a>
-            @endif
-            <a href="#contacto" class="b-nav__link">{{ $L['contacto'] }}</a>
-        </nav>
-
-        {{-- Acciones derecha: botón reservar + selector de idioma --}}
-        <div class="b-header__actions">
-            @if(! empty($reserve['url']))
-                <a href="{{ $reserve['url'] }}" target="_blank" rel="nofollow noopener"
-                   data-track="booking_click" class="b-btn b-btn--book">{{ $reserveText }}</a>
-            @endif
-
-            @include('public.components.lang-switch', ['variant' => 'light'])
-
-            <button type="button" class="b-burger" data-burger aria-expanded="false" aria-label="{{ $L['menu'] }}">
-                <span></span><span></span><span></span>
-            </button>
-        </div>
-    </div>
-</header>
+{{-- Sub-cabecera + cabecera (parcial compartido con la página de contacto) --}}
+@include('public.premium.partials.header', [
+    'navBase' => '',
+    'activeNav' => 'home',
+    'contactUrl' => \App\Support\TenantUrl::contact($hotel, $currentLocale),
+])
 
 <main>
 
@@ -266,13 +203,14 @@
                 </ul>
             @endif
 
-            {{-- Botones --}}
+            {{-- Botones (ambos llevan a la plataforma de reserva) --}}
             <div class="b-hero__cta">
                 @if(! empty($reserve['url']))
                     <a href="{{ $reserve['url'] }}" target="_blank" rel="nofollow noopener"
                        data-track="booking_click" class="b-btn b-btn--primary b-btn--lg">{{ $reserveText }}</a>
+                    <a href="{{ $reserve['url'] }}" target="_blank" rel="nofollow noopener"
+                       data-track="booking_click" class="b-btn b-btn--outline b-btn--lg">{{ $L['availability'] }}</a>
                 @endif
-                <a href="#contacto" class="b-btn b-btn--outline b-btn--lg">{{ $L['availability'] }}</a>
             </div>
         </div>
     </section>
@@ -428,58 +366,12 @@
         </section>
     @endif
 
-    {{-- ===================== CONTACTO Y RESERVAS ===================== --}}
-    <section class="b-contact" id="contacto">
-        <div class="b-container b-container--narrow">
-            <h2 class="b-section-title b-section-title--center">{{ $contactTitle }}</h2>
-            <ul class="b-contact__list">
-                @if($contactAddress)
-                    <li class="b-contact__item">
-                        <span class="b-contact__icon">{!! Icons::svg('location') !!}</span>
-                        <span>{{ $contactAddress }}</span>
-                    </li>
-                @endif
-                @if($hotel->telefono)
-                    <li class="b-contact__item">
-                        <span class="b-contact__icon">{!! Icons::svg('phone') !!}</span>
-                        <a href="tel:{{ $hotel->telefono }}" data-track="phone_click">{{ $hotel->telefono }}</a>
-                    </li>
-                @endif
-                @if($hotel->email_contacto)
-                    <li class="b-contact__item">
-                        <span class="b-contact__icon">{!! Icons::svg('mail') !!}</span>
-                        <a href="mailto:{{ $hotel->email_contacto }}" data-track="email_click">{{ $hotel->email_contacto }}</a>
-                    </li>
-                @endif
-            </ul>
-            @if(! empty($reserve['url']))
-                <div class="b-contact__cta">
-                    <a href="{{ $reserve['url'] }}" target="_blank" rel="nofollow noopener"
-                       data-track="booking_click" class="b-btn b-btn--primary b-btn--lg">{{ $reserveText }}</a>
-                </div>
-            @endif
-        </div>
-    </section>
+    {{-- El contacto vive ahora en su propia página (premium): /contacto, /en/contact, … --}}
 
 </main>
 
-{{-- ============================ FOOTER ============================ --}}
-<footer class="b-footer">
-    <div class="b-container b-footer__inner">
-        <div class="b-footer__row">
-            <span>© {{ date('Y') }} {{ $hotel->nombre }} · {{ $L['rights'] }}</span>
-            <span class="b-footer__powered">
-                {{ trim(str_replace('Roomlyz', '', $L['powered'])) }}
-                <a href="https://roomlyz.com" target="_blank" rel="noopener"><strong>Roomlyz</strong></a>
-            </span>
-        </div>
-        <nav class="b-footer__legal">
-            <a href="{{ \App\Support\TenantUrl::legal($hotel, $locale, 'aviso-legal') }}">{{ $lglb['aviso-legal'] }}</a>
-            <a href="{{ \App\Support\TenantUrl::legal($hotel, $locale, 'privacidad') }}">{{ $lglb['privacidad'] }}</a>
-            <a href="{{ \App\Support\TenantUrl::legal($hotel, $locale, 'cookies') }}">{{ $lglb['cookies'] }}</a>
-        </nav>
-    </div>
-</footer>
+{{-- Footer (parcial compartido con la página de contacto) --}}
+@include('public.premium.partials.footer')
 
 <script @nonce>
 (function () {

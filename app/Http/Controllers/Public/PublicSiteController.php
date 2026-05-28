@@ -3,11 +3,14 @@
 namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
+use App\Mail\ContactFormMail;
 use App\Models\Hotel;
 use App\Models\HotelContent;
 use App\Services\GooglePlacesService;
 use App\Support\BookingUrl;
+use App\Support\TenantUrl;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 
 /**
  * Sirve las webs públicas de los hoteles (tenant) en su idioma + plan correcto.
@@ -50,6 +53,35 @@ class PublicSiteController extends Controller
         $hotel = $request->attributes->get('hotel');
         $resolved = $this->resolveLocale($hotel, $locale, 'basic');
         return $this->renderPlan($request, 'basic', $resolved);
+    }
+
+    // ---- Página de contacto (premium) ----
+    public function contact(Request $request, string $contact)
+    {
+        $hotel = $request->attributes->get('hotel');
+        $locale = $this->resolveLocale($hotel, null, 'premium');
+        return $this->renderContact($hotel, $locale);
+    }
+
+    public function contactLocale(Request $request, string $locale, string $contact)
+    {
+        $hotel = $request->attributes->get('hotel');
+        $resolved = $this->resolveLocale($hotel, $locale, 'premium');
+        return $this->renderContact($hotel, $resolved);
+    }
+
+    public function contactSubmit(Request $request, string $contact)
+    {
+        $hotel = $request->attributes->get('hotel');
+        $locale = $this->resolveLocale($hotel, null, 'premium');
+        return $this->handleContactSubmit($request, $hotel, $locale);
+    }
+
+    public function contactSubmitLocale(Request $request, string $locale, string $contact)
+    {
+        $hotel = $request->attributes->get('hotel');
+        $resolved = $this->resolveLocale($hotel, $locale, 'premium');
+        return $this->handleContactSubmit($request, $hotel, $resolved);
     }
 
     /**
@@ -160,6 +192,91 @@ class PublicSiteController extends Controller
             'reserve' => $reserve,
             'googleReviews' => $googleReviews,
         ]);
+    }
+
+    private function renderContact(Hotel $hotel, string $locale)
+    {
+        $content = $hotel->content('premium', $locale)
+            ?? $hotel->content('premium', $hotel->idioma_default ?? 'es')
+            ?? $hotel->content('premium', 'en');
+
+        if (! $content || ! $content->publicado || ! view()->exists('public.premium.contact')) {
+            return $this->placeholderResponse($hotel, 'premium');
+        }
+
+        $reserve = $this->resolveReserve($hotel, $content);
+
+        return view('public.premium.contact', [
+            'hotel' => $hotel,
+            'content' => $content,
+            'plan' => 'premium',
+            'currentLocale' => $locale,
+            'defaultLocale' => $hotel->idioma_default ?? 'es',
+            'availableLocales' => $this->availableLocalesForHotel($hotel, 'premium'),
+            'reserve' => $reserve,
+            'bookingUrl' => $reserve['url'],
+        ]);
+    }
+
+    /**
+     * Valida el formulario, descarta bots (honeypot) y envía el email al hotel.
+     * Remitente = SMTP de Roomlyz; Responder-a = visitante; Para = email del hotel.
+     */
+    private function handleContactSubmit(Request $request, Hotel $hotel, string $locale)
+    {
+        // Honeypot: si el campo oculto viene relleno, es un bot → fingimos éxito.
+        if (filled($request->input('website'))) {
+            return redirect(TenantUrl::contact($hotel, $locale))->with('contact_sent', true);
+        }
+
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'email' => ['required', 'email', 'max:190'],
+            'subject' => ['required', 'string', 'max:160'],
+            'message' => ['required', 'string', 'max:4000'],
+            'privacy' => ['accepted'],
+        ], [], [
+            'name' => 'nombre',
+            'email' => 'email',
+            'subject' => 'asunto',
+            'message' => 'mensaje',
+            'privacy' => 'política de privacidad',
+        ]);
+
+        if ($hotel->email_contacto) {
+            try {
+                Mail::to($hotel->email_contacto)->send(new ContactFormMail($hotel, [
+                    'name' => $data['name'],
+                    'email' => $data['email'],
+                    'subject' => $data['subject'],
+                    'message' => $data['message'],
+                ], $locale));
+            } catch (\Throwable $e) {
+                report($e);
+                return back()->withInput()->with('contact_error', true);
+            }
+        }
+
+        return redirect(TenantUrl::contact($hotel, $locale))->with('contact_sent', true);
+    }
+
+    /**
+     * Resuelve el botón de reserva (Booking u otra plataforma) para el hotel/contenido.
+     */
+    private function resolveReserve(Hotel $hotel, HotelContent $content): array
+    {
+        $reserve = BookingUrl::resolve($hotel);
+        if (! $reserve['url'] && $content->booking_url) {
+            $reserve = [
+                'url' => BookingUrl::withAid($content->booking_url, $hotel),
+                'text' => $hotel->reservation_button_text ?: 'Reservar en Booking',
+                'platform' => 'booking',
+            ];
+        }
+        if (! empty($content->reservation_button_text)) {
+            $reserve['text'] = $content->reservation_button_text;
+        }
+        return $reserve;
     }
 
     private function availableLocalesForHotel(Hotel $hotel, string $plan): array

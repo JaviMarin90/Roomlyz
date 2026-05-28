@@ -9,16 +9,24 @@
     $iso = $localeMeta[$currentLocale]['iso'] ?? 'es-ES';
     $defaultLocale = $defaultLocale ?? ($hotel->idioma_default ?? 'es');
 
-    $currentUrl = TenantUrl::forPlanLocale($hotel, $plan, $currentLocale);
+    // Overrides opcionales para páginas que no son la home (p. ej. contacto).
+    $pageTitle = $pageTitle ?? null;
+    $pageDescription = $pageDescription ?? null;
+    $localeUrls = $localeUrls ?? [];
+
+    $currentUrl = $pageUrl ?? TenantUrl::forPlanLocale($hotel, $plan, $currentLocale);
     $homeUrl = TenantUrl::premium($hotel, $defaultLocale);
+
+    $metaTitle = $pageTitle ?: ($content->meta_title ?: $content->hero_titulo.' · '.$hotel->nombre);
+    $metaDescription = $pageDescription ?: ($content->meta_description ?: $content->hero_subtitulo);
 @endphp
 <!DOCTYPE html>
 <html lang="{{ $currentLocale }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $content->meta_title ?: $content->hero_titulo.' · '.$hotel->nombre }}</title>
-    <meta name="description" content="{{ $content->meta_description ?: $content->hero_subtitulo }}">
+    <title>{{ $metaTitle }}</title>
+    <meta name="description" content="{{ $metaDescription }}">
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 
     <link rel="canonical" href="{{ $currentUrl }}">
@@ -26,7 +34,7 @@
     {{-- Hreflangs por idioma habilitado (cada idioma = URL distinta indexable) --}}
     @foreach($availableLocales as $loc)
         <link rel="alternate" hreflang="{{ $localeMeta[$loc]['iso'] ?? $loc }}"
-              href="{{ \App\Support\TenantUrl::forPlanLocale($hotel, $plan, $loc) }}">
+              href="{{ $localeUrls[$loc] ?? \App\Support\TenantUrl::forPlanLocale($hotel, $plan, $loc) }}">
     @endforeach
     <link rel="alternate" hreflang="x-default" href="{{ $homeUrl }}">
 
@@ -34,8 +42,8 @@
     <meta property="og:type" content="website">
     <meta property="og:locale" content="{{ $iso }}">
     <meta property="og:site_name" content="{{ $hotel->nombre }}">
-    <meta property="og:title" content="{{ $content->meta_title ?: $content->hero_titulo }}">
-    <meta property="og:description" content="{{ $content->meta_description ?: $content->hero_subtitulo }}">
+    <meta property="og:title" content="{{ $metaTitle }}">
+    <meta property="og:description" content="{{ $metaDescription }}">
     <meta property="og:image" content="{{ $heroImageUrl }}">
     <meta property="og:url" content="{{ $currentUrl }}">
     <meta name="twitter:card" content="summary_large_image">

@@ -2,6 +2,8 @@
     use App\Support\TenantUrl;
     $localeMeta = config('roomlyz.locales');
     $variant = $variant ?? 'dark';
+    // Permite forzar las URLs por idioma (p. ej. la página de contacto en cada idioma).
+    $localeUrls = $localeUrls ?? [];
 @endphp
 @if(count($availableLocales) > 1)
     <div class="lang-switch {{ $variant === 'light' ? 'lang-switch--light' : '' }}"
@@ -18,7 +20,7 @@
         <ul class="lang-switch__menu" role="listbox" data-lang-menu hidden>
             @foreach($availableLocales as $loc)
                 @php
-                    $url = TenantUrl::forPlanLocale($hotel, $plan, $loc);
+                    $url = $localeUrls[$loc] ?? TenantUrl::forPlanLocale($hotel, $plan, $loc);
                 @endphp
                 <li role="option" aria-selected="{{ $loc === $currentLocale ? 'true' : 'false' }}">
                     <a href="{{ $url }}"

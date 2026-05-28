@@ -3,6 +3,7 @@
 use App\Http\Controllers\Public\PublicLegalController;
 use App\Http\Controllers\Public\PublicSiteController;
 use App\Http\Controllers\TrackController;
+use App\Support\TenantUrl;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -47,6 +48,22 @@ Route::middleware('tenant')->group(function () use ($localesRegex) {
             ->where('locale', $localesRegex)
             ->name('tenant.basic.locale');
     });
+
+    // Página de contacto (premium) — slug traducido por idioma (contacto|contact|contatti|kontakt)
+    $contactRegex = implode('|', array_unique(array_values(TenantUrl::CONTACT_SLUGS)));
+
+    Route::middleware('track.pageview')->group(function () use ($localesRegex, $contactRegex) {
+        Route::get('/{contact}', [PublicSiteController::class, 'contact'])
+            ->where('contact', $contactRegex)->name('tenant.contact');
+        Route::get('/{locale}/{contact}', [PublicSiteController::class, 'contactLocale'])
+            ->where(['locale' => $localesRegex, 'contact' => $contactRegex])->name('tenant.contact.locale');
+    });
+
+    // Envío del formulario de contacto (POST, no cuenta como pageview)
+    Route::post('/{contact}', [PublicSiteController::class, 'contactSubmit'])
+        ->where('contact', $contactRegex)->name('tenant.contact.submit');
+    Route::post('/{locale}/{contact}', [PublicSiteController::class, 'contactSubmitLocale'])
+        ->where(['locale' => $localesRegex, 'contact' => $contactRegex])->name('tenant.contact.submit.locale');
 
     // Páginas legales (aviso legal, privacidad, cookies)
     $docRegex = 'aviso-legal|privacidad|cookies';
