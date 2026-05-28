@@ -6,9 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreHotelRequest;
 use App\Http\Requests\Admin\UpdateHotelRequest;
 use App\Models\Hotel;
+use App\Services\Analytics\AnalyticsReportService;
 use App\Services\AuditService;
 use App\Services\HotelOnboardingService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
@@ -126,10 +128,34 @@ class HotelController extends Controller
         return $redirect;
     }
 
-    public function edit(Hotel $hotel)
+    public function edit(Hotel $hotel, AnalyticsReportService $reports)
     {
+        // Estadísticas del hotel (últimos 30 días) embebidas en la ficha.
+        // El cambio de rango se hace por AJAX contra admin.analytics.hotel.
+        $range = 30;
+        $end = Carbon::today();
+        $start = $end->copy()->subDays($range - 1);
+        [$prevStart, $prevEnd] = $reports->previousPeriod($start, $end);
+        $totals = $reports->totals($hotel->id, $start, $end);
+        $totalsPrev = $reports->totals($hotel->id, $prevStart, $prevEnd);
+        $pv = $totals['pageviews'];
+        $conversion = $pv > 0 ? round(($totals['booking_clicks'] / $pv) * 100, 2) : 0;
+
         return view('admin.hotels.edit', [
             'hotel' => $hotel,
+            'range' => $range,
+            'start' => $start,
+            'end' => $end,
+            'totals' => $totals,
+            'conversion' => $conversion,
+            'varPageviews' => $reports->variation($totals['pageviews'], $totalsPrev['pageviews']),
+            'varUniques' => $reports->variation($totals['uniques'], $totalsPrev['uniques']),
+            'varBooking' => $reports->variation($totals['booking_clicks'], $totalsPrev['booking_clicks']),
+            'series' => $reports->timeSeries($hotel->id, $start, $end),
+            'topCountries' => $reports->topCountries($hotel->id, $start, $end, 10),
+            'topReferrers' => $reports->topReferrers($hotel->id, $start, $end, 10),
+            'topPages' => $reports->topPages($hotel->id, $start, $end, 10),
+            'devices' => $reports->devices($hotel->id, $start, $end),
         ]);
     }
 

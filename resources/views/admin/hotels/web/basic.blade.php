@@ -162,6 +162,13 @@
                         </div>
                     </div>
                 </div>
+
+                {{-- Habitaciones — solo Premium --}}
+                <div class="form-section">
+                    <h2 class="form-section__title">Habitaciones</h2>
+                    <p class="field__hint" style="margin-bottom:1rem">Gestiona las habitaciones (fotos, características e idiomas) que se muestran en la página de Habitaciones.</p>
+                    <a href="{{ route('admin.hotels.rooms.index', $hotel) }}" class="btn btn--secondary">Gestionar habitaciones →</a>
+                </div>
             @endif
 
             {{-- Cabecera / logo --}}
