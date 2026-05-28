@@ -19,4 +19,7 @@
         </div>
     @endforeach
 </div>
-<button type="button" class="btn btn--ghost btn--sm" data-feat-add-type="{{ $type }}">+ Añadir</button>
+<div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+    <button type="button" class="btn btn--ghost btn--sm" data-feat-add-type="{{ $type }}">+ Añadir</button>
+    <button type="button" class="btn btn--ghost btn--sm" data-feat-import="{{ $listId }}" data-feat-import-type="{{ $type }}">Importar JSON</button>
+</div>

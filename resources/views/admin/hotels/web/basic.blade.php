@@ -453,6 +453,22 @@
         </div>
     </div>
 
+    {{-- Modal: importar destacados / características desde JSON --}}
+    <div class="faq-modal" data-feat-modal hidden>
+        <div class="faq-modal__box">
+            <div class="faq-modal__head">
+                <h3 data-feat-modal-title>Importar (JSON)</h3>
+                <button type="button" class="faq-modal__close" data-feat-modal-close aria-label="Cerrar">×</button>
+            </div>
+            <p class="field__hint">Pega un JSON con formato <code>[{"icono":"…","texto":"…"}, …]</code>. Los iconos se ponen en todos los idiomas y el texto en el idioma actual.</p>
+            <textarea data-feat-import-source rows="10" placeholder='[{"icono": "pool", "texto": "Piscina"}]'></textarea>
+            <div class="faq-modal__foot">
+                <button type="button" class="btn btn--ghost" data-feat-modal-close>Cancelar</button>
+                <button type="button" class="btn btn--primary" data-feat-import-run>Importar</button>
+            </div>
+        </div>
+    </div>
+
     <style>
         .feat-list { display: flex; flex-direction: column; gap: 0.6rem; margin-bottom: 0.6rem; }
         .feat__row { display: flex; align-items: center; gap: 0.6rem; }
@@ -968,6 +984,51 @@
                 if (target) setFaq(target, items);
                 // Mismo nº de filas (vacías) en los demás idiomas; se traducen luego.
                 faqLists().forEach((list) => { if (list !== target) setFaq(list, items.map(() => ({ q: '', a: '' }))); });
+                closeModal();
+            });
+        })();
+
+        // Importar destacados / características desde JSON
+        (function () {
+            const modal = document.querySelector('[data-feat-modal]');
+            if (!modal) return;
+            const ta = modal.querySelector('[data-feat-import-source]');
+            const titleEl = modal.querySelector('[data-feat-modal-title]');
+            const runBtn = modal.querySelector('[data-feat-import-run]');
+            let targetId = null, targetType = null;
+            const closeModal = () => { modal.hidden = true; targetId = null; targetType = null; };
+            document.querySelectorAll('[data-feat-import]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    targetId = btn.getAttribute('data-feat-import');
+                    targetType = btn.getAttribute('data-feat-import-type');
+                    const word = targetType === 'hero_features' ? 'destacados' : 'características';
+                    titleEl.textContent = 'Importar ' + word + ' (JSON)';
+                    runBtn.textContent = 'Importar ' + word;
+                    ta.value = '';
+                    modal.hidden = false;
+                    ta.focus();
+                });
+            });
+            modal.querySelectorAll('[data-feat-modal-close]').forEach((b) => b.addEventListener('click', closeModal));
+            modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+            document.addEventListener('keydown', (e) => { if (!modal.hidden && e.key === 'Escape') closeModal(); });
+            runBtn.addEventListener('click', () => {
+                let data;
+                try { data = JSON.parse(ta.value); } catch (err) { alert('JSON no válido: ' + err.message); return; }
+                if (!Array.isArray(data)) { alert('El JSON debe ser una lista [ … ].'); return; }
+                let items = data.map((it) => {
+                    let icon = String((it && (it.icono ?? it.icon)) || '').trim();
+                    if (icon && !ICON_OPTIONS[icon]) icon = '';
+                    return { icon: icon, text: String((it && (it.texto ?? it.text)) || '').trim() };
+                }).filter((it) => it.text !== '' || it.icon !== '');
+                if (!items.length) { alert('No se encontraron elementos en el JSON.'); return; }
+                const max = targetType === 'hero_features' ? 5 : 100;
+                if (items.length > max) items = items.slice(0, max);
+                const target = document.getElementById(targetId);
+                if (target) setFeatures(target, items);
+                listsOfType(targetType).forEach((list) => {
+                    if (list !== target) setFeatures(list, items.map((it) => ({ icon: it.icon, text: '' })));
+                });
                 closeModal();
             });
         })();
