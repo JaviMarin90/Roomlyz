@@ -65,6 +65,16 @@ Route::middleware('tenant')->group(function () use ($localesRegex) {
     Route::post('/{locale}/{contact}', [PublicSiteController::class, 'contactSubmitLocale'])
         ->where(['locale' => $localesRegex, 'contact' => $contactRegex])->name('tenant.contact.submit.locale');
 
+    // Página de habitaciones (premium) — slug traducido por idioma
+    $roomsRegex = implode('|', array_unique(array_values(TenantUrl::ROOMS_SLUGS)));
+
+    Route::middleware('track.pageview')->group(function () use ($localesRegex, $roomsRegex) {
+        Route::get('/{rooms}', [PublicSiteController::class, 'roomsPage'])
+            ->where('rooms', $roomsRegex)->name('tenant.rooms');
+        Route::get('/{locale}/{rooms}', [PublicSiteController::class, 'roomsPageLocale'])
+            ->where(['locale' => $localesRegex, 'rooms' => $roomsRegex])->name('tenant.rooms.locale');
+    });
+
     // Páginas legales (aviso legal, privacidad, cookies)
     $docRegex = 'aviso-legal|privacidad|cookies';
     Route::get('/legal/{doc}', [PublicLegalController::class, 'show'])

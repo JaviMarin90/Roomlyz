@@ -84,6 +84,21 @@ class PublicSiteController extends Controller
         return $this->handleContactSubmit($request, $hotel, $resolved);
     }
 
+    // ---- Página de habitaciones (premium) ----
+    public function roomsPage(Request $request, string $rooms)
+    {
+        $hotel = $request->attributes->get('hotel');
+        $locale = $this->resolveLocale($hotel, null, 'premium');
+        return $this->renderRooms($hotel, $locale);
+    }
+
+    public function roomsPageLocale(Request $request, string $locale, string $rooms)
+    {
+        $hotel = $request->attributes->get('hotel');
+        $resolved = $this->resolveLocale($hotel, $locale, 'premium');
+        return $this->renderRooms($hotel, $resolved);
+    }
+
     /**
      * Resuelve el locale efectivo. Si viene en URL, valida contra los idiomas
      * permitidos del plan (básica = los elegidos por el cliente; premium = los 7);
@@ -215,6 +230,33 @@ class PublicSiteController extends Controller
             'availableLocales' => $this->availableLocalesForHotel($hotel, 'premium'),
             'reserve' => $reserve,
             'bookingUrl' => $reserve['url'],
+        ]);
+    }
+
+    private function renderRooms(Hotel $hotel, string $locale)
+    {
+        $content = $hotel->content('premium', $locale)
+            ?? $hotel->content('premium', $hotel->idioma_default ?? 'es')
+            ?? $hotel->content('premium', 'en');
+
+        if (! $content || ! $content->publicado || ! view()->exists('public.premium.rooms')) {
+            return $this->placeholderResponse($hotel, 'premium');
+        }
+
+        $rooms = $hotel->rooms()->where('publicado', true)->with('translations')->get();
+        if ($rooms->isEmpty()) {
+            return $this->placeholderResponse($hotel, 'premium');
+        }
+
+        return view('public.premium.rooms', [
+            'hotel' => $hotel,
+            'content' => $content,
+            'plan' => 'premium',
+            'currentLocale' => $locale,
+            'defaultLocale' => $hotel->idioma_default ?? 'es',
+            'availableLocales' => $this->availableLocalesForHotel($hotel, 'premium'),
+            'reserve' => $this->resolveReserve($hotel, $content),
+            'rooms' => $rooms,
         ]);
     }
 

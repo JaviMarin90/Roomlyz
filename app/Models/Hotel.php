@@ -25,6 +25,7 @@ class Hotel extends Model
         'logo_text_color',
         'nav_house_label',
         'about_image',
+        'rooms_hero_image',
         'social_facebook',
         'social_instagram',
         'social_x',
@@ -193,6 +194,21 @@ class Hotel extends Model
             return null;
         }
         $path = $this->about_image;
+        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://') || str_starts_with($path, '/')) {
+            return $path;
+        }
+        return asset('hotels/'.$this->id.'/'.ltrim($path, '/'));
+    }
+
+    /**
+     * URL pública de la imagen de cabecera de la página de Habitaciones.
+     */
+    public function roomsHeroImageUrl(): ?string
+    {
+        if (! $this->rooms_hero_image) {
+            return null;
+        }
+        $path = $this->rooms_hero_image;
         if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://') || str_starts_with($path, '/')) {
             return $path;
         }

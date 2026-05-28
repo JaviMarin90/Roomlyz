@@ -160,6 +160,9 @@ class RoomController extends Controller
             't.*.nombre' => ['nullable', 'string', 'max:150'],
             't.*.subtitulo' => ['nullable', 'string', 'max:200'],
             't.*.descripcion_html' => ['nullable', 'string', 'max:20000'],
+            't.*.features' => ['nullable', 'array', 'max:12'],
+            't.*.features.*.icon' => ['nullable', 'string', 'max:40'],
+            't.*.features.*.text' => ['nullable', 'string', 'max:200'],
 
             'photos' => ['nullable', 'array', 'max:10'],
             'photos.*' => ['file', 'image', 'mimes:jpeg,png,webp', 'max:8192'],
@@ -188,9 +191,33 @@ class RoomController extends Controller
                     'nombre' => $nombre,
                     'subtitulo' => $tr['subtitulo'] ?? null,
                     'descripcion_html' => $tr['descripcion_html'] ?? null,
+                    'features' => $this->cleanRoomFeatures($tr['features'] ?? null),
                 ]
             );
         }
+    }
+
+    /** Limpia las características: descarta las que no tienen texto (máx 12). */
+    private function cleanRoomFeatures(mixed $list): array
+    {
+        if (! is_array($list)) {
+            return [];
+        }
+        $out = [];
+        foreach ($list as $f) {
+            if (! is_array($f)) {
+                continue;
+            }
+            $text = trim((string) ($f['text'] ?? ''));
+            if ($text === '') {
+                continue;
+            }
+            $out[] = ['icon' => (string) ($f['icon'] ?? ''), 'text' => $text];
+            if (count($out) >= 12) {
+                break;
+            }
+        }
+        return $out;
     }
 
     private function processPhotos(Room $room, Request $request): void

@@ -541,6 +541,25 @@
                                value="{{ old('t.'.$loc.'.contact_title', $c->contact_title) }}" maxlength="150" placeholder="Contacto y reservas">
                     </div>
 
+                    @if($plan === 'premium')
+                        <div class="ed-field">
+                            <div class="ed-field__head">
+                                <label>Título de la página «Habitaciones»</label>
+                                <span class="ed-field__hint">Por defecto «Habitaciones». Se traduce.</span>
+                            </div>
+                            <input type="text" name="t[{{ $loc }}][rooms_title]" data-field-rooms-title="{{ $loc }}"
+                                   value="{{ old('t.'.$loc.'.rooms_title', $c->rooms_title) }}" maxlength="150" placeholder="Habitaciones">
+                        </div>
+                        <div class="ed-field">
+                            <div class="ed-field__head">
+                                <label>Subtítulo del hero de «Habitaciones»</label>
+                                <span class="ed-field__hint">Texto bajo el título en la cabecera de la página de habitaciones. Se traduce.</span>
+                            </div>
+                            <input type="text" name="t[{{ $loc }}][rooms_subtitle]" data-field-rooms-subtitle="{{ $loc }}"
+                                   value="{{ old('t.'.$loc.'.rooms_subtitle', $c->rooms_subtitle) }}" maxlength="300">
+                        </div>
+                    @endif
+
                     <div class="ed-row">
                         <div class="ed-field">
                             <div class="ed-field__head"><label>Meta título (SEO)</label><span class="ed-field__hint">Máx 60</span></div>
@@ -568,6 +587,20 @@
                 <input type="file" name="about_image" accept="image/jpeg,image/png,image/webp">
                 @error('about_image')<span class="field__error">{{ $message }}</span>@enderror
             </div>
+
+            @if($plan === 'premium')
+                <div class="form-section">
+                    <h2 class="form-section__title">Imagen de cabecera de «Habitaciones»</h2>
+                    <p class="field__hint">Foto del hero de la página de habitaciones (se muestra al 50% bajo el título). Es la misma en todos los idiomas.</p>
+                    @if($hotel->roomsHeroImageUrl())
+                        <div style="margin:0.6rem 0">
+                            <img src="{{ $hotel->roomsHeroImageUrl() }}" alt="" style="max-height:120px;border:1px solid #e6e3da;border-radius:8px">
+                        </div>
+                    @endif
+                    <input type="file" name="rooms_hero_image" accept="image/jpeg,image/png,image/webp">
+                    @error('rooms_hero_image')<span class="field__error">{{ $message }}</span>@enderror
+                </div>
+            @endif
         </div>
 
         <div class="form-footer">
@@ -913,6 +946,8 @@
             { key: 'faq_title', sel: 'data-field-faq-title', label: 'título de FAQ' },
             { key: 'reviews_title', sel: 'data-field-reviews-title', label: 'título de reseñas' },
             { key: 'contact_title', sel: 'data-field-contact-title', label: 'título de contacto' },
+            { key: 'rooms_title', sel: 'data-field-rooms-title', label: 'título de habitaciones' },
+            { key: 'rooms_subtitle', sel: 'data-field-rooms-subtitle', label: 'subtítulo de habitaciones' },
             { key: 'meta_title', sel: 'data-field-meta-title', label: 'meta título' },
             { key: 'meta_description', sel: 'data-field-meta-description', label: 'meta descripción' },
         ];

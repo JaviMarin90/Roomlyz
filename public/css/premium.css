@@ -726,3 +726,40 @@
 .b-whatsapp:hover { transform: scale(1.06); }
 .b-whatsapp svg { width: 56%; height: 56%; }
 @media (max-width: 560px) { .b-whatsapp { right: 14px; bottom: 14px; } }
+
+/* ===================== PÁGINA DE HABITACIONES ===================== */
+.b-rooms { padding: clamp(2.4rem, 5vw, 4rem) 0 clamp(3rem, 7vw, 5rem); background: #fff; }
+.b-room { padding: clamp(1.6rem, 4vw, 2.6rem) 0; border-bottom: 1px solid var(--b-line); }
+.b-room:last-child { border-bottom: 0; }
+.b-room__name {
+  font-family: var(--b-serif); font-size: clamp(1.5rem, 3vw, 2rem); color: var(--b-ink);
+  margin: 0; padding-bottom: 0.7rem; border-bottom: 1px solid var(--b-ink);
+}
+.b-room__sub { margin: 0.7rem 0 0; color: var(--b-mute); font-size: 1rem; }
+.b-room__grid { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: clamp(1.4rem, 3vw, 2.6rem); align-items: center; margin-top: 1.6rem; }
+@media (max-width: 820px) { .b-room__grid { grid-template-columns: 1fr; } }
+
+.b-room__features { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.85rem; }
+.b-room__feature { display: flex; align-items: center; gap: 0.7rem; color: var(--b-ink); font-size: 0.96rem; }
+.b-room__icon { flex-shrink: 0; display: inline-flex; color: var(--b-green); }
+.b-room__icon svg { width: 20px; height: 20px; }
+
+/* Carrusel de fotos de la habitación */
+.b-room__gallery { position: relative; border-radius: 14px; overflow: hidden; box-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.4); }
+.b-room__slides { position: relative; aspect-ratio: 16 / 10; background: var(--b-cream); }
+.b-room__slide { position: absolute; inset: 0; opacity: 0; transition: opacity 400ms ease; }
+.b-room__slide.is-active { opacity: 1; }
+.b-room__slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.b-room__nav {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  width: 42px; height: 42px; border-radius: 50%; border: 0;
+  background: rgba(255, 255, 255, 0.85); color: var(--b-ink); cursor: pointer;
+  font-size: 1.5rem; line-height: 1; display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18); transition: background 150ms ease;
+}
+.b-room__nav:hover { background: #fff; }
+.b-room__nav--prev { left: 12px; }
+.b-room__nav--next { right: 12px; }
+.b-room__dots { position: absolute; left: 0; right: 0; bottom: 12px; display: flex; justify-content: center; gap: 7px; }
+.b-room__dot { width: 8px; height: 8px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.55); cursor: pointer; padding: 0; }
+.b-room__dot.is-active { background: #fff; }

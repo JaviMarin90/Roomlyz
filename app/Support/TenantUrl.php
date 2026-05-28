@@ -28,6 +28,17 @@ class TenantUrl
         'pt' => 'contacto',
     ];
 
+    /** Slug de la página de habitaciones por idioma. */
+    public const ROOMS_SLUGS = [
+        'es' => 'habitaciones',
+        'en' => 'rooms',
+        'it' => 'camere',
+        'fr' => 'chambres',
+        'de' => 'zimmer',
+        'nl' => 'kamers',
+        'pt' => 'quartos',
+    ];
+
     public static function premium(Hotel $hotel, string $locale): string
     {
         $base = self::base($hotel);
@@ -87,6 +98,28 @@ class TenantUrl
         $base = self::base($hotel);
         $default = $hotel->idioma_default ?? 'es';
         $slug = self::contactSlug($locale);
+
+        return $locale === $default
+            ? $base.'/'.$slug
+            : $base.'/'.$locale.'/'.$slug;
+    }
+
+    /** Slug de habitaciones en el idioma dado (fallback inglés). */
+    public static function roomsSlug(string $locale): string
+    {
+        return self::ROOMS_SLUGS[$locale] ?? 'rooms';
+    }
+
+    /**
+     * URL de la página de habitaciones en el idioma dado.
+     *   default:  https://dominio.com/habitaciones
+     *   otro:     https://dominio.com/{locale}/rooms
+     */
+    public static function rooms(Hotel $hotel, string $locale): string
+    {
+        $base = self::base($hotel);
+        $default = $hotel->idioma_default ?? 'es';
+        $slug = self::roomsSlug($locale);
 
         return $locale === $default
             ? $base.'/'.$slug

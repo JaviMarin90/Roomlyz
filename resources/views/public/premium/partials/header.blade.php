@@ -9,6 +9,10 @@
     $contactUrl = $contactUrl ?? ($navBase.'#contacto');
     $activeNav = $activeNav ?? 'home';
     $localeUrls = $localeUrls ?? [];
+    // Enlace a la página de Habitaciones (solo si el hotel tiene habitaciones publicadas)
+    $roomsUrl = \App\Support\TenantUrl::rooms($hotel, $currentLocale);
+    $hasRooms = $hotel->rooms()->where('publicado', true)->exists();
+    $roomsLabel = ['es' => 'Habitaciones', 'en' => 'Rooms', 'it' => 'Camere', 'fr' => 'Chambres', 'de' => 'Zimmer', 'nl' => 'Kamers', 'pt' => 'Quartos'][$currentLocale] ?? 'Habitaciones';
 @endphp
 
 {{-- ============================ SUB-CABECERA ============================ --}}
@@ -57,6 +61,9 @@
         <nav class="b-nav" data-nav aria-label="{{ $L['menu'] }}">
             <a href="{{ $navBase ?: '#inicio' }}" class="b-nav__link {{ $activeNav === 'home' ? 'is-active' : '' }}">{{ $L['inicio'] }}</a>
             <a href="{{ $navBase }}#la-casa" class="b-nav__link">{{ $houseLabel }}</a>
+            @if($hasRooms)
+                <a href="{{ $roomsUrl }}" class="b-nav__link {{ $activeNav === 'rooms' ? 'is-active' : '' }}">{{ $roomsLabel }}</a>
+            @endif
             <a href="{{ $navBase }}#galeria" class="b-nav__link">{{ $L['galeria'] }}</a>
             <a href="{{ $navBase }}#servicios" class="b-nav__link">{{ $L['servicios'] }}</a>
             @if($showReviews)

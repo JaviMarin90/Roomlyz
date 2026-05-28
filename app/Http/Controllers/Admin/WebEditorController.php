@@ -85,6 +85,7 @@ class WebEditorController extends Controller
             'logo_type' => ['required', Rule::in(['icon', 'image'])],
             'logo' => ['nullable', 'file', 'image', 'mimes:jpeg,png,webp', 'max:4096'],
             'about_image' => ['nullable', 'file', 'image', 'mimes:jpeg,png,webp', 'max:8192'],
+            'rooms_hero_image' => ['nullable', 'file', 'image', 'mimes:jpeg,png,webp', 'max:8192'],
             'logo_width' => ['nullable', 'integer', 'min:40', 'max:240'],
             'logo_icon' => ['nullable', Rule::in(Icons::LOGO_KEYS)],
             'logo_icon_color' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
@@ -120,6 +121,8 @@ class WebEditorController extends Controller
             $rules["t.$loc.hero_subtitle_size"] = ['nullable', 'integer', 'min:10', 'max:48'];
             $rules["t.$loc.descripcion"] = ['nullable', 'string', 'max:20000'];
             $rules["t.$loc.about_title"] = ['nullable', 'string', 'max:150'];
+            $rules["t.$loc.rooms_title"] = ['nullable', 'string', 'max:150'];
+            $rules["t.$loc.rooms_subtitle"] = ['nullable', 'string', 'max:300'];
             $rules["t.$loc.meta_title"] = ['nullable', 'string', 'max:120'];
             $rules["t.$loc.meta_description"] = ['nullable', 'string', 'max:255'];
             $rules["t.$loc.reservation_button_text"] = ['nullable', 'string', 'max:80'];
@@ -183,6 +186,15 @@ class WebEditorController extends Controller
                 $hotel->about_image = basename($this->images->store($hotel, $request->file('about_image')));
                 if ($oldAbout && ! str_starts_with($oldAbout, 'http') && ! str_starts_with($oldAbout, '/')) {
                     $this->images->delete($hotel, $hotel->id.'/'.ltrim($oldAbout, '/'));
+                }
+            }
+
+            // Imagen de cabecera de la página de Habitaciones (mismo tratamiento que about_image)
+            if ($request->hasFile('rooms_hero_image')) {
+                $oldRoomsHero = $hotel->rooms_hero_image;
+                $hotel->rooms_hero_image = basename($this->images->store($hotel, $request->file('rooms_hero_image')));
+                if ($oldRoomsHero && ! str_starts_with($oldRoomsHero, 'http') && ! str_starts_with($oldRoomsHero, '/')) {
+                    $this->images->delete($hotel, $hotel->id.'/'.ltrim($oldRoomsHero, '/'));
                 }
             }
 
@@ -254,6 +266,8 @@ class WebEditorController extends Controller
                 if ($plan === 'premium') {
                     $current['reviews_title'] = $t['reviews_title'] ?? null;
                     $current['reviews'] = $reviews;
+                    $current['rooms_title'] = $t['rooms_title'] ?? null;
+                    $current['rooms_subtitle'] = $t['rooms_subtitle'] ?? null;
                 }
                 HotelContent::updateOrCreate(
                     ['hotel_id' => $hotel->id, 'plan' => $plan, 'idioma' => $loc],
