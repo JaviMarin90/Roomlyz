@@ -102,7 +102,6 @@ class WebEditorController extends Controller
             'social_tiktok' => ['nullable', 'url', 'max:500'],
             'whatsapp' => ['nullable', 'string', 'max:40'],
             'whatsapp_size' => ['nullable', 'integer', 'min:44', 'max:96'],
-            'map_embed' => ['nullable', 'string', 'max:5000'],
             // Reseñas (config global, Premium)
             'reviews_source' => ['nullable', Rule::in(['none', 'booking', 'google'])],
             'reviews_rating' => ['nullable', 'numeric', 'between:0,5'],
@@ -164,7 +163,6 @@ class WebEditorController extends Controller
                 $hotel->social_tiktok = $data['social_tiktok'] ?? null;
                 $hotel->whatsapp = $data['whatsapp'] ?? null;
                 $hotel->whatsapp_size = $data['whatsapp_size'] ?? null;
-                $hotel->map_embed = $data['map_embed'] ?? null;
                 $hotel->reviews_source = $data['reviews_source'] ?? 'none';
                 $hotel->reviews_rating = $data['reviews_rating'] ?? null;
                 $hotel->reviews_count = $data['reviews_count'] ?? null;

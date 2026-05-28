@@ -291,15 +291,10 @@
                         <label for="longitud">Longitud</label>
                         <input id="longitud" name="longitud" type="number" step="0.0000001" min="-180" max="180" value="{{ old('longitud', $shared->longitud) }}">
                     </div>
-                    @if($plan === 'premium')
-                        <div class="field field--col-2">
-                            <label for="map_embed">Mapa (código de Google Maps)</label>
-                            <textarea id="map_embed" name="map_embed" rows="3" placeholder="En Google Maps: Compartir → Insertar un mapa → copia el código <iframe ...> y pégalo aquí.">{{ old('map_embed', $hotel->map_embed) }}</textarea>
-                            <span class="field__hint">Pega el código que te da Google Maps en «Insertar un mapa» (sale en la página de contacto premium). Si lo dejas vacío, no se muestra mapa.</span>
-                            @error('map_embed')<span class="field__error">{{ $message }}</span>@enderror
-                        </div>
-                    @endif
                 </div>
+                @if($plan === 'premium')
+                    <p class="field__hint">El mapa de la página de contacto se genera automáticamente con el nombre del alojamiento y la ciudad.</p>
+                @endif
             </div>
 
             {{-- Galería (compartida entre idiomas; la 1ª foto es la portada/hero) --}}

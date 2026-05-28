@@ -75,14 +75,11 @@
     ])), ', ');
 
     // Mapa de Google sin API key (embed por lat/long o por dirección)
-    $mapQuery = ($content->latitud && $content->longitud)
-        ? $content->latitud.','.$content->longitud
-        : ($contactAddress !== '' ? $contactAddress : null);
-    $mapUrl = $mapQuery
-        ? 'https://maps.google.com/maps?q='.urlencode($mapQuery).'&z=15&hl='.$locale.'&output=embed'
+    // Mapa keyless de Google: busca por nombre del hotel + ciudad + país (sin API key).
+    $mapPlace = implode(', ', array_filter([$hotel->nombre, $content->ciudad, $hotel->pais]));
+    $mapSrc = $mapPlace !== ''
+        ? 'https://maps.google.com/maps?q='.urlencode($mapPlace).'&z=15&hl='.$locale.'&output=embed'
         : null;
-    // Prioriza el embed que el hotel pega de Google Maps; si no, intenta el keyless por dirección.
-    $mapSrc = $hotel->mapEmbedSrc() ?: $mapUrl;
 
     // Foto de cabecera del hero: la 2ª de la galería (o la 1ª si solo hay una)
     $gallery = is_array($content->galeria_fotos) ? array_values($content->galeria_fotos) : [];
