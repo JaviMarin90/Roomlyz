@@ -100,7 +100,9 @@ class WebEditorController extends Controller
         ];
         foreach ($enabled as $loc) {
             $rules["t.$loc.hero_titulo"] = ['nullable', 'string', 'max:200'];
+            $rules["t.$loc.hero_title_size"] = ['nullable', 'integer', 'min:20', 'max:160'];
             $rules["t.$loc.hero_subtitulo"] = ['nullable', 'string', 'max:300'];
+            $rules["t.$loc.hero_subtitle_size"] = ['nullable', 'integer', 'min:10', 'max:48'];
             $rules["t.$loc.descripcion"] = ['nullable', 'string', 'max:20000'];
             $rules["t.$loc.meta_title"] = ['nullable', 'string', 'max:70'];
             $rules["t.$loc.meta_description"] = ['nullable', 'string', 'max:160'];
@@ -166,7 +168,9 @@ class WebEditorController extends Controller
                     ['hotel_id' => $hotel->id, 'plan' => $plan, 'idioma' => $loc],
                     array_merge($sharedContent, [
                         'hero_titulo' => $t['hero_titulo'] ?: $hotel->nombre,
+                        'hero_title_size' => $t['hero_title_size'] ?? null,
                         'hero_subtitulo' => $t['hero_subtitulo'] ?? null,
+                        'hero_subtitle_size' => $t['hero_subtitle_size'] ?? null,
                         'hero_features' => $heroFeatures,
                         'descripcion' => $t['descripcion'] ?? null,
                         'features' => $features,

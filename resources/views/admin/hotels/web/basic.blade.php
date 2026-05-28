@@ -258,9 +258,29 @@
                     </div>
 
                     <div class="ed-field">
+                        <div class="ed-field__head">
+                            <label>Tamaño del título (px)</label>
+                            <span class="ed-field__hint">Por defecto 80. Bájalo si el título es largo.</span>
+                        </div>
+                        <input type="number" min="20" max="160" name="t[{{ $loc }}][hero_title_size]"
+                               value="{{ old('t.'.$loc.'.hero_title_size', $c->hero_title_size) }}"
+                               placeholder="80" style="max-width:120px">
+                    </div>
+
+                    <div class="ed-field">
                         <div class="ed-field__head"><label>Subtítulo</label></div>
                         <input type="text" name="t[{{ $loc }}][hero_subtitulo]" data-field-hero-subtitulo="{{ $loc }}"
                                value="{{ old('t.'.$loc.'.hero_subtitulo', $c->hero_subtitulo) }}" maxlength="300">
+                    </div>
+
+                    <div class="ed-field">
+                        <div class="ed-field__head">
+                            <label>Tamaño del subtítulo (px)</label>
+                            <span class="ed-field__hint">Por defecto 22.</span>
+                        </div>
+                        <input type="number" min="10" max="48" name="t[{{ $loc }}][hero_subtitle_size]"
+                               value="{{ old('t.'.$loc.'.hero_subtitle_size', $c->hero_subtitle_size) }}"
+                               placeholder="22" style="max-width:120px">
                     </div>
 
                     <div class="ed-field">
