@@ -10,6 +10,7 @@ use App\Services\HotelImageService;
 use App\Services\OpenAiService;
 use App\Support\Icons;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
@@ -168,6 +169,12 @@ class WebEditorController extends Controller
             }
 
             $hotel->save();
+
+            // El middleware tenant cachea el hotel 60s; lo invalidamos para que los
+            // cambios (cabecera, sub-cabecera, redes…) se vean al instante.
+            foreach (array_filter([$hotel->dominio_demo, $hotel->dominio_custom]) as $d) {
+                Cache::forget('tenant:hotel:domain:'.$d);
+            }
 
             // 2) Datos compartidos del contenido (iguales en todos los idiomas).
             // Los colores no se tocan aquí: la Básica usa una paleta fija.

@@ -1,5 +1,5 @@
 @extends('admin.layouts.app', [
-    'title' => 'Web básica · '.$hotel->nombre,
+    'title' => 'Web '.($plan === 'basic' ? 'básica' : 'premium').' · '.$hotel->nombre,
     'currentRoute' => 'hotels',
 ])
 
@@ -486,6 +486,9 @@
         </div>
     </form>
 
+    {{-- Botón de guardar siempre visible (envía el formulario desde cualquier sección) --}}
+    <button type="submit" form="web-form" class="btn btn--primary web-save-fab" title="Guardar todos los cambios">💾 Guardar</button>
+
     {{-- Modal: importar preguntas frecuentes desde JSON --}}
     <div class="faq-modal" data-faq-modal hidden>
         <div class="faq-modal__box">
@@ -596,6 +599,14 @@
         .ai-progress__track { height: 9px; background: #e6e3da; border-radius: 6px; overflow: hidden; }
         .ai-progress__fill { display: block; height: 100%; width: 0; background: #6d7b43; border-radius: 6px; transition: width 220ms ease; }
         .ai-progress__status { margin: 0.5rem 0 0; font-size: 0.85rem; color: var(--ink-mute, #5b6371); }
+
+        /* Botón de guardar siempre visible (flotante) */
+        .web-save-fab {
+            position: fixed; right: 22px; bottom: 22px; z-index: 90;
+            border-radius: 30px; padding: 0.85rem 1.6rem;
+            box-shadow: 0 16px 36px -12px rgba(0,0,0,0.5);
+        }
+        @media (max-width: 600px) { .web-save-fab { right: 14px; bottom: 14px; padding: 0.75rem 1.2rem; } }
 
         /* Secciones planas dentro de la tarjeta (sin cajas redondeadas anidadas) */
         .editor-card .form-section {
