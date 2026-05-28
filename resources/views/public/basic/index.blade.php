@@ -83,6 +83,18 @@
     // Etiquetas legales del footer (es/en con respaldo en inglés)
     $legalLabels = ['es' => ['aviso-legal' => 'Aviso legal', 'privacidad' => 'Privacidad', 'cookies' => 'Cookies'], 'en' => ['aviso-legal' => 'Legal notice', 'privacidad' => 'Privacy', 'cookies' => 'Cookies']];
     $lglb = $legalLabels[$locale] ?? $legalLabels['en'];
+
+    // Banner promocional de Roomlyz (solo en la web básica)
+    $promoT = [
+        'es' => ['eyebrow' => 'Hecho con Roomlyz', 'title' => '¿Tienes un alojamiento? Tu web puede verse así', 'text' => 'Esta página está creada con Roomlyz: webs profesionales para hoteles, villas, apartamentos y casas rurales, multiidioma, optimizadas para Google y listas en minutos. Este es el diseño Básico; también tenemos diseños Premium con mucho más.', 'cta' => 'Descubre Roomlyz'],
+        'en' => ['eyebrow' => 'Made with Roomlyz', 'title' => 'Got a place to rent? Your website could look like this', 'text' => 'This page was built with Roomlyz: professional websites for hotels, villas, apartments and country houses, multilingual, SEO-ready and live in minutes. This is the Basic design; we also have Premium designs with much more.', 'cta' => 'Discover Roomlyz'],
+        'it' => ['eyebrow' => 'Creato con Roomlyz', 'title' => 'Hai una struttura? Il tuo sito potrebbe essere così', 'text' => 'Questa pagina è creata con Roomlyz: siti professionali per hotel, ville, appartamenti e case di campagna, multilingua, ottimizzati per Google e online in pochi minuti. Questo è il design Base; abbiamo anche design Premium con molto di più.', 'cta' => 'Scopri Roomlyz'],
+        'fr' => ['eyebrow' => 'Créé avec Roomlyz', 'title' => 'Vous avez un hébergement ? Votre site pourrait ressembler à ça', 'text' => 'Cette page est créée avec Roomlyz : des sites professionnels pour hôtels, villas, appartements et gîtes, multilingues, optimisés pour Google et en ligne en quelques minutes. Voici le design Basique ; nous avons aussi des designs Premium avec bien plus.', 'cta' => 'Découvrir Roomlyz'],
+        'de' => ['eyebrow' => 'Erstellt mit Roomlyz', 'title' => 'Vermieten Sie eine Unterkunft? So könnte Ihre Website aussehen', 'text' => 'Diese Seite wurde mit Roomlyz erstellt: professionelle Websites für Hotels, Villen, Apartments und Landhäuser, mehrsprachig, SEO-optimiert und in Minuten online. Das ist das Basic-Design; es gibt auch Premium-Designs mit noch mehr.', 'cta' => 'Roomlyz entdecken'],
+        'nl' => ['eyebrow' => 'Gemaakt met Roomlyz', 'title' => 'Heb je een accommodatie? Zo kan jouw website eruitzien', 'text' => 'Deze pagina is gemaakt met Roomlyz: professionele websites voor hotels, villa\'s, appartementen en vakantiehuizen, meertalig, SEO-klaar en binnen enkele minuten online. Dit is het Basic-ontwerp; we hebben ook Premium-ontwerpen met nog veel meer.', 'cta' => 'Ontdek Roomlyz'],
+        'pt' => ['eyebrow' => 'Criado com Roomlyz', 'title' => 'Tem um alojamento? O seu site pode ficar assim', 'text' => 'Esta página foi criada com Roomlyz: sites profissionais para hotéis, villas, apartamentos e casas de campo, multilíngue, otimizados para Google e online em minutos. Este é o design Básico; também temos designs Premium com muito mais.', 'cta' => 'Descobrir Roomlyz'],
+    ];
+    $promo = $promoT[$locale] ?? $promoT['es'];
 @endphp
 
 <body class="plan-basic">
@@ -209,6 +221,16 @@
             <button class="b-lightbox__nav b-lightbox__nav--next" data-lightbox-next aria-label="Siguiente">›</button>
         </div>
     @endif
+
+    {{-- ===================== BANNER ROOMLYZ (solo plan básico) ===================== --}}
+    <section class="b-promo" aria-label="Roomlyz">
+        <div class="b-container b-promo__inner">
+            <span class="b-promo__eyebrow">{!! Icons::svg('star') !!} {{ $promo['eyebrow'] }}</span>
+            <h2 class="b-promo__title">{{ $promo['title'] }}</h2>
+            <p class="b-promo__text">{{ $promo['text'] }}</p>
+            <a href="https://roomlyz.com" target="_blank" rel="noopener" class="b-promo__btn">{{ $promo['cta'] }} →</a>
+        </div>
+    </section>
 
     {{-- ===================== ALOJAMIENTO, SERVICIOS Y ZONAS COMUNES ===================== --}}
     @if(count($featureCards))
