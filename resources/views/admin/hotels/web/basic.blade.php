@@ -995,6 +995,15 @@
             const ta = modal.querySelector('[data-feat-import-source]');
             const titleEl = modal.querySelector('[data-feat-modal-title]');
             const runBtn = modal.querySelector('[data-feat-import-run]');
+            // El JSON usa el NOMBRE visible del icono (p. ej. "Piscina"); lo convertimos a su clave.
+            const LABEL_TO_KEY = {};
+            Object.keys(ICON_OPTIONS).forEach((k) => { LABEL_TO_KEY[ICON_OPTIONS[k].toLowerCase()] = k; });
+            const resolveIcon = (raw) => {
+                raw = String(raw || '').trim();
+                if (!raw) return '';
+                if (ICON_OPTIONS[raw]) return raw;              // ya es un value/clave
+                return LABEL_TO_KEY[raw.toLowerCase()] || '';   // es la etiqueta visible
+            };
             let targetId = null, targetType = null;
             const closeModal = () => { modal.hidden = true; targetId = null; targetType = null; };
             document.querySelectorAll('[data-feat-import]').forEach((btn) => {
@@ -1016,11 +1025,10 @@
                 let data;
                 try { data = JSON.parse(ta.value); } catch (err) { alert('JSON no válido: ' + err.message); return; }
                 if (!Array.isArray(data)) { alert('El JSON debe ser una lista [ … ].'); return; }
-                let items = data.map((it) => {
-                    let icon = String((it && (it.icono ?? it.icon)) || '').trim();
-                    if (icon && !ICON_OPTIONS[icon]) icon = '';
-                    return { icon: icon, text: String((it && (it.texto ?? it.text)) || '').trim() };
-                }).filter((it) => it.text !== '' || it.icon !== '');
+                let items = data.map((it) => ({
+                    icon: resolveIcon(it && (it.icono ?? it.icon)),
+                    text: String((it && (it.texto ?? it.text)) || '').trim(),
+                })).filter((it) => it.text !== '' || it.icon !== '');
                 if (!items.length) { alert('No se encontraron elementos en el JSON.'); return; }
                 const max = targetType === 'hero_features' ? 5 : 100;
                 if (items.length > max) items = items.slice(0, max);
