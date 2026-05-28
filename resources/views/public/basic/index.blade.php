@@ -290,7 +290,8 @@
         <div class="b-footer__row">
             <span>© {{ date('Y') }} {{ $hotel->nombre }} · {{ $L['rights'] }}</span>
             <span class="b-footer__powered">
-                <a href="https://roomlyz.com" target="_blank" rel="noopener">{{ $L['powered'] }}</a>
+                {{ trim(str_replace('Roomlyz', '', $L['powered'])) }}
+                <a href="https://roomlyz.com" target="_blank" rel="noopener"><strong>Roomlyz</strong></a>
             </span>
         </div>
         <nav class="b-footer__legal">

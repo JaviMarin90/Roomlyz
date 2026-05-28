@@ -853,23 +853,48 @@
             const list = (items && items.length) ? items : [{ q: '', a: '' }];
             list.forEach((it, idx) => listEl.appendChild(buildFaqRow(name, idx, it.q || '', it.a || '')));
         };
-        document.querySelectorAll('[data-faq-list]').forEach((list) => {
+        // El nº/orden de preguntas se refleja en TODOS los idiomas; el texto es por idioma.
+        const faqLists = () => document.querySelectorAll('[data-faq-list]');
+        const faqRowIndex = (row) => Array.prototype.indexOf.call(row.parentNode.children, row);
+        const mirrorAddFaq = () => faqLists().forEach((list) => {
+            list.appendChild(buildFaqRow(list.getAttribute('data-faq-name'), list.querySelectorAll('.faq__row').length, '', ''));
+        });
+        const mirrorRemoveFaq = (index) => faqLists().forEach((list) => {
+            const rows = list.querySelectorAll('.faq__row');
+            if (rows[index]) rows[index].remove();
+            if (!list.querySelectorAll('.faq__row').length) {
+                list.appendChild(buildFaqRow(list.getAttribute('data-faq-name'), 0, '', ''));
+            }
+        });
+        faqLists().forEach((list) => {
             list.addEventListener('click', (e) => {
                 if (!e.target.matches('.faq__remove')) return;
-                const rows = list.querySelectorAll('.faq__row');
-                if (rows.length > 1) { e.target.closest('.faq__row').remove(); }
-                else {
-                    const r = e.target.closest('.faq__row');
-                    r.querySelector('input').value = ''; r.querySelector('textarea').value = '';
-                }
+                mirrorRemoveFaq(faqRowIndex(e.target.closest('.faq__row')));
             });
         });
         document.querySelectorAll('[data-faq-add]').forEach((btn) => {
-            btn.addEventListener('click', () => {
-                const list = document.getElementById(btn.getAttribute('data-faq-add'));
-                list.appendChild(buildFaqRow(list.getAttribute('data-faq-name'), list.querySelectorAll('.faq__row').length, '', ''));
-            });
+            btn.addEventListener('click', () => mirrorAddFaq());
         });
+
+        // Al cargar, alinea el nº de preguntas de todos los idiomas al del origen,
+        // conservando el texto que cada idioma ya tenga por índice.
+        (function () {
+            const source = document.getElementById('faq-' + SRC);
+            if (!source) return;
+            const count = source.querySelectorAll('.faq__row').length;
+            faqLists().forEach((list) => {
+                if (list === source) return;
+                const data = Array.prototype.map.call(list.querySelectorAll('.faq__row'), (r) => ({
+                    q: r.querySelector('input').value, a: r.querySelector('textarea').value,
+                }));
+                const name = list.getAttribute('data-faq-name');
+                list.innerHTML = '';
+                for (let i = 0; i < Math.max(count, 1); i++) {
+                    const d = data[i] || { q: '', a: '' };
+                    list.appendChild(buildFaqRow(name, i, d.q, d.a));
+                }
+            });
+        })();
     })();
     </script>
 @endsection

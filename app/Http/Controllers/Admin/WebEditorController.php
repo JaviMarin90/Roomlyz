@@ -494,13 +494,12 @@ class WebEditorController extends Controller
             if (! is_array($item)) {
                 continue;
             }
+            // Mantenemos todas las filas (mismo nº/orden en todos los idiomas);
+            // solo traducimos lo que tenga texto.
             $q = trim((string) ($item['q'] ?? ''));
-            if ($q === '') {
-                continue;
-            }
             $a = trim((string) ($item['a'] ?? ''));
             $out[] = [
-                'q' => $this->openai->translate($q, $src, $target),
+                'q' => $q !== '' ? $this->openai->translate($q, $src, $target) : '',
                 'a' => $a !== '' ? $this->openai->translate($a, $src, $target) : '',
             ];
         }

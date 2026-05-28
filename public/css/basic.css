@@ -369,8 +369,8 @@
 .b-services { padding: clamp(2.8rem, 6vw, 5rem) 0; background: #eef2e6; }
 .b-amenities {
   list-style: none; margin: 2.2rem 0 0; padding: 0;
-  display: grid; grid-template-columns: repeat(4, 1fr);
-  gap: clamp(1.2rem, 2.5vw, 2rem);
+  display: grid; grid-template-columns: repeat(6, 1fr);
+  gap: clamp(1.2rem, 2.2vw, 1.8rem);
 }
 .b-amenity { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.85rem; }
 .b-amenity__icon {
@@ -381,7 +381,8 @@
 }
 .b-amenity__icon svg { width: 34px; height: 34px; }
 .b-amenity__text { color: var(--b-ink); font-size: 0.92rem; font-weight: 500; line-height: 1.3; }
-@media (max-width: 760px) { .b-amenities { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 1000px) { .b-amenities { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 700px) { .b-amenities { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 460px) { .b-amenities { grid-template-columns: repeat(2, 1fr); } }
 
 /* ===================== PREGUNTAS FRECUENTES ===================== */
