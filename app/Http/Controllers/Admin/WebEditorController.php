@@ -170,7 +170,12 @@ class WebEditorController extends Controller
                 'galeria_fotos' => is_array($sharedGallery) ? array_values($sharedGallery) : [],
             ];
 
-            // 3) Contenido por idioma
+            // 3) Contenido por idioma. La información común se guarda en AMBOS planes:
+            //    básica y premium comparten todo lo básico (si cambias algo aquí, se
+            //    refleja en el otro plan). La premium añadirá sus campos extra aparte,
+            //    que NO se tocan al propagar (no están en $payload).
+            $otherPlan = $plan === 'basic' ? 'premium' : 'basic';
+
             foreach ($enabled as $loc) {
                 $t = $data['t'][$loc] ?? [];
                 $heroFeatures = $this->cleanFeatures($t['hero_features'] ?? null);
@@ -183,27 +188,37 @@ class WebEditorController extends Controller
                     continue; // idioma sin rellenar: no creamos fila vacía
                 }
 
+                $payload = array_merge($sharedContent, [
+                    'hero_titulo' => $t['hero_titulo'] ?: $hotel->nombre,
+                    'hero_title_size' => $t['hero_title_size'] ?? null,
+                    'hero_subtitulo' => $t['hero_subtitulo'] ?? null,
+                    'hero_subtitle_size' => $t['hero_subtitle_size'] ?? null,
+                    'hero_features' => $heroFeatures,
+                    'descripcion' => $t['descripcion'] ?? null,
+                    'about_title' => $t['about_title'] ?? null,
+                    'features' => $features,
+                    'services_title' => $t['services_title'] ?? null,
+                    'faq' => $faq,
+                    'faq_title' => $t['faq_title'] ?? null,
+                    'contact_title' => $t['contact_title'] ?? null,
+                    'reservation_button_text' => $t['reservation_button_text'] ?? null,
+                    'meta_title' => $t['meta_title'] ?? null,
+                    'meta_description' => $t['meta_description'] ?? null,
+                ]);
+
+                // Plan actual: se publica.
                 HotelContent::updateOrCreate(
                     ['hotel_id' => $hotel->id, 'plan' => $plan, 'idioma' => $loc],
-                    array_merge($sharedContent, [
-                        'hero_titulo' => $t['hero_titulo'] ?: $hotel->nombre,
-                        'hero_title_size' => $t['hero_title_size'] ?? null,
-                        'hero_subtitulo' => $t['hero_subtitulo'] ?? null,
-                        'hero_subtitle_size' => $t['hero_subtitle_size'] ?? null,
-                        'hero_features' => $heroFeatures,
-                        'descripcion' => $t['descripcion'] ?? null,
-                        'about_title' => $t['about_title'] ?? null,
-                        'features' => $features,
-                        'services_title' => $t['services_title'] ?? null,
-                        'faq' => $faq,
-                        'faq_title' => $t['faq_title'] ?? null,
-                        'contact_title' => $t['contact_title'] ?? null,
-                        'reservation_button_text' => $t['reservation_button_text'] ?? null,
-                        'meta_title' => $t['meta_title'] ?? null,
-                        'meta_description' => $t['meta_description'] ?? null,
-                        'publicado' => true,
-                    ])
+                    array_merge($payload, ['publicado' => true])
                 );
+
+                // Otro plan: mismos campos comunes, conservando su estado de publicación
+                // y sus posibles campos extra (no incluidos en $payload).
+                $other = HotelContent::firstOrNew(['hotel_id' => $hotel->id, 'plan' => $otherPlan, 'idioma' => $loc]);
+                $wasPublished = $other->exists ? $other->publicado : false;
+                $other->fill($payload);
+                $other->publicado = $wasPublished;
+                $other->save();
             }
 
             AuditService::log('hotel.web.save', $hotel->id, datosNuevos: ['plan' => $plan, 'idiomas' => $enabled]);
@@ -439,10 +454,10 @@ class WebEditorController extends Controller
         );
     }
 
-    /** Aplica la misma galería a todas las filas de contenido del plan. */
+    /** Aplica la misma galería a TODAS las filas del hotel (básica y premium, todos los idiomas). */
     private function syncGallery(Hotel $hotel, string $plan, array $gallery): void
     {
-        HotelContent::where(['hotel_id' => $hotel->id, 'plan' => $plan])
+        HotelContent::where('hotel_id', $hotel->id)
             ->get()
             ->each(function (HotelContent $c) use ($gallery) {
                 $c->galeria_fotos = $gallery;

@@ -239,16 +239,18 @@
             </nav>
 
             @if($aiAvailable && count($enabled) > 1)
-                <div class="ai-card ai-card--translate" style="margin:1rem 0">
-                    <div>
-                        <strong>Traducir a TODOS los idiomas con IA</strong>
-                        <p>Coge el contenido de <strong>{{ $localeMeta[$defaultLocale]['native'] ?? $defaultLocale }}</strong> (hero, destacados, características, descripción y SEO) y lo traduce a los otros {{ count($enabled) - 1 }} idiomas.</p>
+                <div style="padding: 0 1.3rem">
+                    <div class="ai-card ai-card--translate" style="margin:1rem 0">
+                        <div>
+                            <strong>Traducir a TODOS los idiomas con IA</strong>
+                            <p>Coge el contenido de <strong>{{ $localeMeta[$defaultLocale]['native'] ?? $defaultLocale }}</strong> (hero, destacados, características, descripción y SEO) y lo traduce a los otros {{ count($enabled) - 1 }} idiomas.</p>
+                        </div>
+                        <button type="button" class="btn btn--primary" data-translate-all>🌐 Traducir a todos los idiomas</button>
                     </div>
-                    <button type="button" class="btn btn--primary" data-translate-all>🌐 Traducir a todos los idiomas</button>
-                </div>
-                <div class="ai-progress" data-translate-progress hidden>
-                    <div class="ai-progress__track"><span class="ai-progress__fill" data-translate-fill></span></div>
-                    <p class="ai-progress__status" data-translate-status></p>
+                    <div class="ai-progress" data-translate-progress hidden>
+                        <div class="ai-progress__track"><span class="ai-progress__fill" data-translate-fill></span></div>
+                        <p class="ai-progress__status" data-translate-status></p>
+                    </div>
                 </div>
             @endif
 
@@ -257,37 +259,33 @@
                 <div class="editor-panel {{ $loc === $defaultLocale ? 'is-active' : '' }}" role="tabpanel" data-panel="{{ $loc }}">
 
                     <div class="ed-field">
-                        <div class="ed-field__head"><label>Título del hero ({{ strtoupper($loc) }})</label></div>
-                        <input type="text" name="t[{{ $loc }}][hero_titulo]" data-field-hero-titulo="{{ $loc }}"
-                               value="{{ old('t.'.$loc.'.hero_titulo', $c->hero_titulo) }}" maxlength="200">
+                        <div class="ed-field__head">
+                            <label>Título del hero ({{ strtoupper($loc) }})</label>
+                            <span class="ed-field__hint">A la derecha, el tamaño en px (def. 80; bájalo si es largo).</span>
+                        </div>
+                        <div class="ed-inline">
+                            <input type="text" class="ed-inline__main" name="t[{{ $loc }}][hero_titulo]" data-field-hero-titulo="{{ $loc }}"
+                                   value="{{ old('t.'.$loc.'.hero_titulo', $c->hero_titulo) }}" maxlength="200">
+                            <input type="number" class="ed-inline__size" min="20" max="160" name="t[{{ $loc }}][hero_title_size]"
+                                   data-size="title" data-size-loc="{{ $loc }}"
+                                   value="{{ old('t.'.$loc.'.hero_title_size', $c->hero_title_size) }}"
+                                   placeholder="80" title="Tamaño del título (px)">
+                        </div>
                     </div>
 
                     <div class="ed-field">
                         <div class="ed-field__head">
-                            <label>Tamaño del título (px)</label>
-                            <span class="ed-field__hint">Por defecto 80. Bájalo si el título es largo.</span>
+                            <label>Subtítulo</label>
+                            <span class="ed-field__hint">A la derecha, el tamaño en px (def. 22).</span>
                         </div>
-                        <input type="number" min="20" max="160" name="t[{{ $loc }}][hero_title_size]"
-                               data-size="title" data-size-loc="{{ $loc }}"
-                               value="{{ old('t.'.$loc.'.hero_title_size', $c->hero_title_size) }}"
-                               placeholder="80" style="max-width:120px">
-                    </div>
-
-                    <div class="ed-field">
-                        <div class="ed-field__head"><label>Subtítulo</label></div>
-                        <input type="text" name="t[{{ $loc }}][hero_subtitulo]" data-field-hero-subtitulo="{{ $loc }}"
-                               value="{{ old('t.'.$loc.'.hero_subtitulo', $c->hero_subtitulo) }}" maxlength="300">
-                    </div>
-
-                    <div class="ed-field">
-                        <div class="ed-field__head">
-                            <label>Tamaño del subtítulo (px)</label>
-                            <span class="ed-field__hint">Por defecto 22.</span>
+                        <div class="ed-inline">
+                            <input type="text" class="ed-inline__main" name="t[{{ $loc }}][hero_subtitulo]" data-field-hero-subtitulo="{{ $loc }}"
+                                   value="{{ old('t.'.$loc.'.hero_subtitulo', $c->hero_subtitulo) }}" maxlength="300">
+                            <input type="number" class="ed-inline__size" min="10" max="48" name="t[{{ $loc }}][hero_subtitle_size]"
+                                   data-size="sub" data-size-loc="{{ $loc }}"
+                                   value="{{ old('t.'.$loc.'.hero_subtitle_size', $c->hero_subtitle_size) }}"
+                                   placeholder="22" title="Tamaño del subtítulo (px)">
                         </div>
-                        <input type="number" min="10" max="48" name="t[{{ $loc }}][hero_subtitle_size]"
-                               data-size="sub" data-size-loc="{{ $loc }}"
-                               value="{{ old('t.'.$loc.'.hero_subtitle_size', $c->hero_subtitle_size) }}"
-                               placeholder="22" style="max-width:120px">
                     </div>
 
                     <div class="ed-field">
@@ -499,6 +497,12 @@
             background: #fff;
         }
         .ed-field textarea { resize: vertical; line-height: 1.55; min-height: 70px; }
+
+        /* Fila título + tamaño (80% / 20%) */
+        .ed-inline { display: flex; gap: 0.6rem; align-items: stretch; }
+        .ed-inline__main { flex: 1 1 80%; min-width: 0; }
+        .ed-inline__size { flex: 0 0 20%; max-width: 120px; }
+        .ed-inline .ed-inline__main, .ed-inline .ed-inline__size { margin: 0; }
         .ed-field input[type="number"]:focus,
         .ed-field textarea:focus {
             outline: none;
