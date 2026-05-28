@@ -116,6 +116,14 @@
                                    value="{{ old('social_tiktok', $hotel->social_tiktok) }}" placeholder="https://tiktok.com/@tuhotel">
                             @error('social_tiktok')<span class="field__error">{{ $message }}</span>@enderror
                         </div>
+                        <div class="field">
+                            <label for="wa_phone">Botón de WhatsApp (teléfono)</label>
+                            <input id="wa_phone" name="whatsapp" type="text" maxlength="40"
+                                   value="{{ old('whatsapp', $hotel->whatsapp) }}"
+                                   placeholder="{{ $hotel->telefono ?: '+34 600 000 000' }}">
+                            <span class="field__hint">Si lo rellenas, sale un botón flotante de WhatsApp abajo a la derecha. Si lo dejas vacío, no aparece. Pon el número con prefijo de país.</span>
+                            @error('whatsapp')<span class="field__error">{{ $message }}</span>@enderror
+                        </div>
                     </div>
                 </div>
 

@@ -511,6 +511,8 @@
 })();
 </script>
 
+@include('public.premium.partials.whatsapp')
+
 @include('public.partials.tracking-script')
 </body>
 </html>

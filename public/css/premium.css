@@ -66,6 +66,7 @@
   height: var(--b-header-h);
   display: flex;
   align-items: center;
+  justify-content: space-between;   /* marca a la izquierda, acciones a la derecha */
   gap: 1.5rem;
 }
 
@@ -149,6 +150,7 @@
 /* Header: navy sólido */
 .b-btn--book { background: var(--b-navy); color: #fff; }
 .b-btn--book:hover { background: #18233c; transform: translateY(-1px); }
+.b-btn--book__icon { display: none; width: 20px; height: 20px; }   /* solo en móvil */
 
 /* Hero: verde oliva sólido */
 /* Premium: el botón "Reservar" del hero va en azul marino (más claro que la sub-cabecera) */
@@ -566,11 +568,10 @@
 
 /* ============================ FOOTER ============================ */
 .b-footer {
-  background: #fff;
-  border-top: 1px solid var(--b-line);
+  background: var(--b-navy);
   padding: 1.6rem 0;
   font-size: 0.85rem;
-  color: var(--b-mute);
+  color: rgba(255, 255, 255, 0.78);
 }
 .b-footer__inner { display: flex; flex-direction: column; gap: 0.9rem; }
 .b-footer__row {
@@ -579,11 +580,11 @@
   justify-content: space-between;
   gap: 0.6rem;
 }
-.b-footer__powered a { color: var(--b-mute); }
-.b-footer__powered a:hover { color: var(--b-green); text-decoration: underline; }
+.b-footer__powered a { color: rgba(255, 255, 255, 0.9); }
+.b-footer__powered a:hover { color: #fff; text-decoration: underline; }
 .b-footer__legal { display: flex; flex-wrap: wrap; gap: 1.2rem; }
-.b-footer__legal a { color: var(--b-mute); font-size: 0.82rem; }
-.b-footer__legal a:hover { color: var(--b-ink); }
+.b-footer__legal a { color: rgba(255, 255, 255, 0.72); font-size: 0.82rem; }
+.b-footer__legal a:hover { color: #fff; }
 
 /* ============================ MENÚ MÓVIL ============================ */
 .b-burger {
@@ -634,7 +635,11 @@
 }
 
 @media (max-width: 560px) {
-  .b-header .b-btn--book { display: none; }   /* en móvil queda el botón del hero */
+  /* El botón de reservar se mantiene pero compacto: solo el icono de calendario */
+  .b-header .b-btn--book { padding: 0.6rem; }
+  .b-btn--book__text { display: none; }
+  .b-btn--book__icon { display: block; }
+  .b-header__actions { gap: 0.55rem; }
   .b-brand__name { font-size: 1.3rem; }
 }
 
@@ -683,3 +688,26 @@
 .b-cform__alert { max-width: 720px; margin: 0 auto 2rem; padding: 0.95rem 1.15rem; border-radius: 10px; font-size: 0.95rem; text-align: center; }
 .b-cform__alert--ok { background: #e9f4ec; color: #246b3a; border: 1px solid #bfe0c8; }
 .b-cform__alert--err { background: #fbeae8; color: #9a3b3b; border: 1px solid #f0c8c2; }
+
+/* Subtítulo "Redes sociales" + iconos */
+.b-contactpage__socialhead { font-size: 0.86rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--b-mute); margin: 1.6rem 0 0.6rem; }
+
+/* Hero de cabecera de página (contacto): foto de fondo al 50% + título y subtítulo */
+.b-pagehero { position: relative; display: flex; align-items: center; justify-content: center; text-align: center; min-height: 320px; padding: 3.2rem 1rem; color: #fff; background: var(--b-navy); overflow: hidden; }
+.b-pagehero__bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.5; }
+.b-pagehero__inner { position: relative; z-index: 1; max-width: 720px; }
+.b-pagehero__title { font-family: var(--b-serif); font-size: clamp(2rem, 5vw, 3rem); margin: 0 0 0.7rem; color: #fff; line-height: 1.1; }
+.b-pagehero__sub { font-size: 1.05rem; line-height: 1.6; margin: 0; color: rgba(255, 255, 255, 0.92); }
+
+/* Botón flotante de WhatsApp */
+.b-whatsapp {
+  position: fixed; right: 18px; bottom: 18px; z-index: 90;
+  width: 56px; height: 56px; border-radius: 50%;
+  background: #25d366; color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  transition: transform 160ms ease;
+}
+.b-whatsapp:hover { transform: scale(1.06); }
+.b-whatsapp svg { width: 30px; height: 30px; }
+@media (max-width: 560px) { .b-whatsapp { width: 52px; height: 52px; right: 14px; bottom: 14px; } }

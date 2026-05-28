@@ -32,6 +32,7 @@ class Hotel extends Model
         'reviews_source',
         'reviews_rating',
         'reviews_count',
+        'whatsapp',
         'email_contacto',
         'telefono',
         'dominio_original',
@@ -79,6 +80,7 @@ class Hotel extends Model
     protected $casts = [
         'email_contacto' => 'encrypted',
         'telefono' => 'encrypted',
+        'whatsapp' => 'encrypted',
         'billing_name' => 'encrypted',
         'billing_address' => 'encrypted',
         'demo_expires_at' => 'datetime',
@@ -194,6 +196,22 @@ class Hotel extends Model
             return $path;
         }
         return asset('hotels/'.$this->id.'/'.ltrim($path, '/'));
+    }
+
+    /**
+     * URL de WhatsApp (wa.me) con el número limpio (solo dígitos, sin + ni 00),
+     * o null si no hay WhatsApp configurado (entonces no se muestra el botón).
+     */
+    public function whatsappLink(): ?string
+    {
+        if (! $this->whatsapp) {
+            return null;
+        }
+        $digits = preg_replace('/\D+/', '', $this->whatsapp);
+        if (str_starts_with($digits, '00')) {
+            $digits = substr($digits, 2);
+        }
+        return $digits !== '' ? 'https://wa.me/'.$digits : null;
     }
 
     /**

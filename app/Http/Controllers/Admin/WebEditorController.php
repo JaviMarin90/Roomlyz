@@ -100,6 +100,7 @@ class WebEditorController extends Controller
             'social_instagram' => ['nullable', 'url', 'max:500'],
             'social_x' => ['nullable', 'url', 'max:500'],
             'social_tiktok' => ['nullable', 'url', 'max:500'],
+            'whatsapp' => ['nullable', 'string', 'max:40'],
             // Reseñas (config global, Premium)
             'reviews_source' => ['nullable', Rule::in(['none', 'booking', 'google'])],
             'reviews_rating' => ['nullable', 'numeric', 'between:0,5'],
@@ -159,6 +160,7 @@ class WebEditorController extends Controller
                 $hotel->social_instagram = $data['social_instagram'] ?? null;
                 $hotel->social_x = $data['social_x'] ?? null;
                 $hotel->social_tiktok = $data['social_tiktok'] ?? null;
+                $hotel->whatsapp = $data['whatsapp'] ?? null;
                 $hotel->reviews_source = $data['reviews_source'] ?? 'none';
                 $hotel->reviews_rating = $data['reviews_rating'] ?? null;
                 $hotel->reviews_count = $data['reviews_count'] ?? null;

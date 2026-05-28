@@ -79,8 +79,17 @@
         ? $content->latitud.','.$content->longitud
         : ($contactAddress !== '' ? $contactAddress : null);
     $mapUrl = $mapQuery
-        ? 'https://www.google.com/maps?q='.urlencode($mapQuery).'&z=15&hl='.$locale.'&output=embed'
+        ? 'https://maps.google.com/maps?q='.urlencode($mapQuery).'&z=15&hl='.$locale.'&output=embed'
         : null;
+
+    // Foto de cabecera del hero: la 2ª de la galería (o la 1ª si solo hay una)
+    $gallery = is_array($content->galeria_fotos) ? array_values($content->galeria_fotos) : [];
+    $heroPick = $gallery[1] ?? $gallery[0] ?? null;
+    $contactHero = $heroPick ? $content->imageUrl(is_array($heroPick) ? ($heroPick['path'] ?? null) : $heroPick) : null;
+
+    // Subtítulo "Redes sociales" por idioma
+    $socialHeads = ['es' => 'Redes sociales', 'en' => 'Social media', 'it' => 'Social', 'fr' => 'Réseaux sociaux', 'de' => 'Soziale Netzwerke', 'nl' => 'Sociale media', 'pt' => 'Redes sociais'];
+    $socialHead = $socialHeads[$locale] ?? $socialHeads['es'];
 
     // Textos del formulario en los 7 idiomas
     $CF = [
@@ -121,11 +130,19 @@
 ])
 
 <main>
+    {{-- Hero de cabecera: 2ª foto de la galería al 50% con el título y el subtítulo --}}
+    <section class="b-pagehero">
+        @if($contactHero)
+            <img class="b-pagehero__bg" src="{{ $contactHero }}" alt="" loading="eager">
+        @endif
+        <div class="b-pagehero__inner">
+            <h1 class="b-pagehero__title">{{ $contactTitle }}</h1>
+            <p class="b-pagehero__sub">{{ $C['intro'] }}</p>
+        </div>
+    </section>
+
     <section class="b-contactpage">
         <div class="b-container">
-            <h1 class="b-section-title b-section-title--center">{{ $contactTitle }}</h1>
-            <p class="b-contactpage__intro">{{ $C['intro'] }}</p>
-
             @if(session('contact_sent'))
                 <div class="b-cform__alert b-cform__alert--ok">{{ $C['sent'] }}</div>
             @elseif(session('contact_error'))
@@ -158,6 +175,7 @@
                     </ul>
 
                     @if(count($socialNets))
+                        <p class="b-contactpage__socialhead">{{ $socialHead }}</p>
                         <div class="b-contactpage__social">
                             @foreach($socialNets as $key => $url)
                                 <a href="{{ $url }}" target="_blank" rel="nofollow noopener" aria-label="{{ $socialName[$key] }}">{!! $socialSvg[$key] !!}</a>
@@ -260,6 +278,8 @@
     }
 })();
 </script>
+
+@include('public.premium.partials.whatsapp')
 
 @include('public.partials.tracking-script')
 </body>
