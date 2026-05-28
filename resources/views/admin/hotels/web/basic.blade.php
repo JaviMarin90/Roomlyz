@@ -124,6 +124,13 @@
                             <span class="field__hint">Si lo rellenas, sale un botón flotante de WhatsApp abajo a la derecha. Si lo dejas vacío, no aparece. Pon el número con prefijo de país.</span>
                             @error('whatsapp')<span class="field__error">{{ $message }}</span>@enderror
                         </div>
+                        <div class="field">
+                            <label for="wa_size">Tamaño del botón de WhatsApp (px)</label>
+                            <input id="wa_size" name="whatsapp_size" type="number" min="44" max="96"
+                                   value="{{ old('whatsapp_size', $hotel->whatsapp_size) }}" placeholder="64">
+                            <span class="field__hint">Entre 44 y 96 px. Por defecto 64.</span>
+                            @error('whatsapp_size')<span class="field__error">{{ $message }}</span>@enderror
+                        </div>
                     </div>
                 </div>
 
@@ -284,6 +291,14 @@
                         <label for="longitud">Longitud</label>
                         <input id="longitud" name="longitud" type="number" step="0.0000001" min="-180" max="180" value="{{ old('longitud', $shared->longitud) }}">
                     </div>
+                    @if($plan === 'premium')
+                        <div class="field field--col-2">
+                            <label for="map_embed">Mapa (código de Google Maps)</label>
+                            <textarea id="map_embed" name="map_embed" rows="3" placeholder="En Google Maps: Compartir → Insertar un mapa → copia el código <iframe ...> y pégalo aquí.">{{ old('map_embed', $hotel->map_embed) }}</textarea>
+                            <span class="field__hint">Pega el código que te da Google Maps en «Insertar un mapa» (sale en la página de contacto premium). Si lo dejas vacío, no se muestra mapa.</span>
+                            @error('map_embed')<span class="field__error">{{ $message }}</span>@enderror
+                        </div>
+                    @endif
                 </div>
             </div>
 

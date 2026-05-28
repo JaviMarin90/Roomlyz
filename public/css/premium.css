@@ -702,12 +702,12 @@
 /* Botón flotante de WhatsApp */
 .b-whatsapp {
   position: fixed; right: 18px; bottom: 18px; z-index: 90;
-  width: 56px; height: 56px; border-radius: 50%;
+  width: 64px; height: 64px; border-radius: 50%;   /* el tamaño real lo fija el inline style */
   background: #25d366; color: #fff;
   display: flex; align-items: center; justify-content: center;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
   transition: transform 160ms ease;
 }
 .b-whatsapp:hover { transform: scale(1.06); }
-.b-whatsapp svg { width: 30px; height: 30px; }
-@media (max-width: 560px) { .b-whatsapp { width: 52px; height: 52px; right: 14px; bottom: 14px; } }
+.b-whatsapp svg { width: 56%; height: 56%; }
+@media (max-width: 560px) { .b-whatsapp { right: 14px; bottom: 14px; } }

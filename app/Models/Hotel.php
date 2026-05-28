@@ -33,6 +33,8 @@ class Hotel extends Model
         'reviews_rating',
         'reviews_count',
         'whatsapp',
+        'whatsapp_size',
+        'map_embed',
         'email_contacto',
         'telefono',
         'dominio_original',
@@ -212,6 +214,25 @@ class Hotel extends Model
             $digits = substr($digits, 2);
         }
         return $digits !== '' ? 'https://wa.me/'.$digits : null;
+    }
+
+    /**
+     * URL del mapa para el iframe. Acepta que el usuario pegue el iframe completo
+     * de Google Maps ("Insertar un mapa") o solo la URL; extrae el src y valida
+     * que sea de Google Maps (seguridad: no se vuelca HTML del usuario).
+     */
+    public function mapEmbedSrc(): ?string
+    {
+        $raw = trim((string) $this->map_embed);
+        if ($raw === '') {
+            return null;
+        }
+        if (preg_match('/src\s*=\s*["\']([^"\']+)["\']/i', $raw, $m)) {
+            $url = $m[1];
+        } else {
+            $url = $raw;
+        }
+        return preg_match('#^https://(www\.google\.[a-z.]+/maps/embed|maps\.google\.[a-z.]+/)#i', $url) ? $url : null;
     }
 
     /**
