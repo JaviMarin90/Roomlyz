@@ -338,28 +338,43 @@
   .b-about__media { order: -1; }
 }
 
-/* ===================== GALERÍA ===================== */
+/* ===================== GALERÍA (mosaico editorial) ===================== */
 .b-gallery { padding: clamp(2.8rem, 6vw, 5rem) 0; background: var(--b-cream); }
 .b-gallery__grid {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: clamp(0.6rem, 1.2vw, 1rem);
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: clamp(115px, 14vw, 200px);
+  grid-auto-flow: dense;             /* rellena los huecos que dejan las fotos grandes */
+  gap: clamp(0.5rem, 1vw, 0.9rem);
   margin-top: 2rem;
 }
 .b-gallery__item {
   padding: 0; border: 0; background: none; cursor: pointer;
   border-radius: 12px; overflow: hidden;
-  aspect-ratio: 1 / 1;
+  position: relative;
 }
 .b-gallery__item img {
   width: 100%; height: 100%;
-  object-fit: cover;
-  transition: transform 300ms ease;
+  object-fit: cover; display: block;
+  transition: transform 400ms ease;
 }
 .b-gallery__item:hover img { transform: scale(1.06); }
 
-@media (max-width: 900px) { .b-gallery__grid { grid-template-columns: repeat(3, 1fr); } }
-@media (max-width: 520px) { .b-gallery__grid { grid-template-columns: repeat(2, 1fr); } }
+/* Tamaños variados: una grande y una ancha cada 8 fotos; el resto 1x1.
+   Con grid-auto-flow:dense queda compacto sea cual sea el nº de fotos. */
+.b-gallery__item:nth-child(8n + 1) { grid-column: span 2; grid-row: span 2; }
+.b-gallery__item:nth-child(8n + 5) { grid-column: span 2; }
+/* Las dos últimas siempre 1x1: cierra el mosaico sin huecos sea cual sea el nº de fotos */
+.b-gallery__item:nth-last-child(-n + 2) { grid-column: span 1; grid-row: span 1; }
+
+@media (max-width: 900px) {
+  .b-gallery__grid { grid-template-columns: repeat(3, 1fr); grid-auto-rows: clamp(110px, 22vw, 170px); }
+}
+@media (max-width: 520px) {
+  .b-gallery__grid { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 42vw; }
+  .b-gallery__item:nth-child(8n + 5) { grid-column: span 1; }   /* la ancha vuelve a 1x1 */
+  .b-gallery__item:nth-child(8n + 1) { grid-column: span 2; grid-row: span 2; } /* destacada a todo el ancho */
+}
 
 /* ===================== LIGHTBOX ===================== */
 .b-lightbox {
