@@ -96,6 +96,45 @@
             .'<span class="b-stars__fg" style="width:'.$pct.'%">'.$five.'</span>'
             .'</span>';
     };
+    // Fecha relativa: "Hace X días/semanas/meses/años" según el idioma (unidad mayor, sin combinar).
+    $relativeDate = function ($raw) use ($locale) {
+        $raw = trim((string) $raw);
+        if ($raw === '') return '';
+        try { $d = \Illuminate\Support\Carbon::parse($raw); } catch (\Throwable $e) { return $raw; }
+        if (! $d) return $raw;
+        $now = \Illuminate\Support\Carbon::now();
+        if ($d->greaterThan($now)) $d = $now;
+        $days = (int) $d->diffInDays($now);
+        $months = (int) $d->diffInMonths($now);
+        $years = (int) $d->diffInYears($now);
+        if ($years >= 1)      { $n = $years;  $unit = 'year'; }
+        elseif ($months >= 1) { $n = $months; $unit = 'month'; }
+        elseif ($days >= 7)   { $n = intdiv($days, 7); $unit = 'week'; }
+        else                  { $n = max(1, $days); $unit = 'day'; }
+        $forms = [
+            'es' => ['day' => ['día', 'días'], 'week' => ['semana', 'semanas'], 'month' => ['mes', 'meses'], 'year' => ['año', 'años']],
+            'en' => ['day' => ['day', 'days'], 'week' => ['week', 'weeks'], 'month' => ['month', 'months'], 'year' => ['year', 'years']],
+            'it' => ['day' => ['giorno', 'giorni'], 'week' => ['settimana', 'settimane'], 'month' => ['mese', 'mesi'], 'year' => ['anno', 'anni']],
+            'fr' => ['day' => ['jour', 'jours'], 'week' => ['semaine', 'semaines'], 'month' => ['mois', 'mois'], 'year' => ['an', 'ans']],
+            'de' => ['day' => ['Tag', 'Tagen'], 'week' => ['Woche', 'Wochen'], 'month' => ['Monat', 'Monaten'], 'year' => ['Jahr', 'Jahren']],
+            'nl' => ['day' => ['dag', 'dagen'], 'week' => ['week', 'weken'], 'month' => ['maand', 'maanden'], 'year' => ['jaar', 'jaar']],
+            'pt' => ['day' => ['dia', 'dias'], 'week' => ['semana', 'semanas'], 'month' => ['mês', 'meses'], 'year' => ['ano', 'anos']],
+        ];
+        $tpl = ['es' => 'Hace %d %s', 'en' => '%d %s ago', 'it' => '%d %s fa', 'fr' => 'Il y a %d %s', 'de' => 'vor %d %s', 'nl' => '%d %s geleden', 'pt' => 'Há %d %s'];
+        $f = $forms[$locale] ?? $forms['es'];
+        $t = $tpl[$locale] ?? $tpl['es'];
+        return sprintf($t, $n, $f[$unit][$n === 1 ? 0 : 1]);
+    };
+    // Etiquetas "Leer más / Leer menos" para reseñas largas (pasadas al JS).
+    $reviewMoreLabels = [
+        'es' => ['more' => 'Leer más', 'less' => 'Leer menos'],
+        'en' => ['more' => 'Read more', 'less' => 'Read less'],
+        'it' => ['more' => 'Leggi tutto', 'less' => 'Mostra meno'],
+        'fr' => ['more' => 'Voir plus', 'less' => 'Voir moins'],
+        'de' => ['more' => 'Mehr lesen', 'less' => 'Weniger lesen'],
+        'nl' => ['more' => 'Meer lezen', 'less' => 'Minder lezen'],
+        'pt' => ['more' => 'Ler mais', 'less' => 'Ler menos'],
+    ][$locale] ?? ['more' => 'Leer más', 'less' => 'Leer menos'];
 
     // Contacto
     $contactAddress = trim(implode(', ', array_filter([
@@ -351,12 +390,14 @@
                                 </span>
                                 <span class="b-review__meta">
                                     <span class="b-review__name">{{ $rvName }}</span>
-                                    @if($rvDate !== '')<span class="b-review__date">{{ $rvDate }}</span>@endif
+                                    @php $rvWhen = $relativeDate($rvDate); @endphp
+                                    @if($rvWhen !== '')<span class="b-review__date">{{ $rvWhen }}</span>@endif
                                 </span>
                             </header>
                             {!! $starsHtml($rvRating) !!}
                             @if($rvText !== '')
                                 <p class="b-review__text">{{ $rvText }}</p>
+                                <button type="button" class="b-review__more" data-review-more hidden>{{ $reviewMoreLabels['more'] }}</button>
                             @endif
                         </article>
                     @endforeach
@@ -530,6 +571,22 @@
         track.addEventListener('mouseenter', stop);
         track.addEventListener('mouseleave', start);
         track.addEventListener('touchstart', stop, { passive: true });
+    })();
+
+    // "Leer más / Leer menos" en reseñas largas (expandir/colapsar como Google).
+    (function () {
+        var labels = @json($reviewMoreLabels);
+        document.querySelectorAll('.b-review').forEach(function (card) {
+            var text = card.querySelector('.b-review__text');
+            var more = card.querySelector('[data-review-more]');
+            if (!text || !more) return;
+            // Solo muestra el botón si el texto está recortado por el max-height.
+            if (text.scrollHeight - text.clientHeight > 4) more.hidden = false;
+            more.addEventListener('click', function () {
+                var open = card.classList.toggle('is-expanded');
+                more.textContent = open ? labels.less : labels.more;
+            });
+        });
     })();
 })();
 </script>

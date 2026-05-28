@@ -484,7 +484,7 @@
                     <div class="ed-field">
                         <div class="ed-field__head">
                             <label>Reseñas (hasta 9)</label>
-                            <span class="ed-field__hint">Foto, nombre, fecha y valoración son iguales en todos los idiomas; solo el texto se traduce. Edítalas en el primer idioma y pulsa «Traducir».</span>
+                            <span class="ed-field__hint">Foto, nombre, fecha y valoración son iguales en todos los idiomas; solo el texto se traduce. La fecha se muestra en la web como «Hace X días/meses/años». Edítalas en el primer idioma y pulsa «Traducir».</span>
                         </div>
                         @php $revRows = (array) old('t.'.$loc.'.reviews', $c->reviews ?? []); @endphp
                         <div class="rev-list" id="reviews-{{ $loc }}" data-rev-list data-rev-name="t[{{ $loc }}][reviews]">
@@ -496,8 +496,8 @@
                                                value="{{ $rv['photo'] ?? '' }}" placeholder="URL de la foto (opcional)">
                                         <input type="text" data-rev-shared data-rev-field="name" name="t[{{ $loc }}][reviews][{{ $i }}][name]"
                                                value="{{ $rv['name'] ?? '' }}" placeholder="Nombre" maxlength="120">
-                                        <input type="text" data-rev-shared data-rev-field="date" name="t[{{ $loc }}][reviews][{{ $i }}][date]"
-                                               value="{{ $rv['date'] ?? '' }}" placeholder="Fecha (ej. Marzo 2024)" maxlength="60">
+                                        <input type="date" data-rev-shared data-rev-field="date" name="t[{{ $loc }}][reviews][{{ $i }}][date]"
+                                               value="{{ $rv['date'] ?? '' }}" title="Fecha de la reseña (se mostrará como «Hace X…»)">
                                         <select data-rev-shared data-rev-field="rating" name="t[{{ $loc }}][reviews][{{ $i }}][rating]">
                                             @for($s = 5; $s >= 1; $s--)
                                                 <option value="{{ $s }}" @selected((int) ($rv['rating'] ?? 5) === $s)>{{ $s }} ★</option>
@@ -1229,7 +1229,7 @@
                 '<div class="rev__grid">' +
                 '<input type="url" data-rev-shared data-rev-field="photo" name="' + name + '[' + idx + '][photo]" value="' + esc(rv.photo) + '" placeholder="URL de la foto (opcional)">' +
                 '<input type="text" data-rev-shared data-rev-field="name" name="' + name + '[' + idx + '][name]" value="' + esc(rv.name) + '" placeholder="Nombre" maxlength="120">' +
-                '<input type="text" data-rev-shared data-rev-field="date" name="' + name + '[' + idx + '][date]" value="' + esc(rv.date) + '" placeholder="Fecha (ej. Marzo 2024)" maxlength="60">' +
+                '<input type="date" data-rev-shared data-rev-field="date" name="' + name + '[' + idx + '][date]" value="' + esc(rv.date) + '" title="Fecha de la reseña (se mostrará como «Hace X…»)">' +
                 '<select data-rev-shared data-rev-field="rating" name="' + name + '[' + idx + '][rating]">' + revRatingOptions(rv.rating || 5) + '</select>' +
                 '</div>' +
                 '<textarea data-rev-text name="' + name + '[' + idx + '][text]" rows="2" placeholder="Texto de la reseña" maxlength="2000">' + esc(rv.text) + '</textarea>' +
