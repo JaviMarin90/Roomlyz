@@ -17,6 +17,35 @@
   background: #fff;
 }
 
+/* ============================ SUB-CABECERA ============================ */
+.b-topbar {
+  background: #1f2d4d;
+  color: #fff;
+  font-size: 0.82rem;
+}
+.b-topbar__inner {
+  max-width: var(--container);
+  margin-inline: auto;
+  padding: 0.5rem clamp(18px, 4vw, 48px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 1.6rem;
+  flex-wrap: wrap;
+}
+.b-topbar__group { display: flex; align-items: center; gap: 1.4rem; flex-wrap: wrap; }
+.b-topbar__item {
+  display: inline-flex; align-items: center; gap: 0.45rem;
+  color: rgba(255,255,255,0.88); font-weight: 500;
+  transition: color 160ms ease;
+}
+.b-topbar__item:hover { color: #fff; }
+.b-topbar__item svg { width: 16px; height: 16px; flex-shrink: 0; }
+@media (max-width: 600px) {
+  .b-topbar__inner { justify-content: center; gap: 0.6rem 1.2rem; }
+  .b-topbar__social .b-topbar__item span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+}
+
 /* ============================ HEADER ============================ */
 .b-header {
   position: sticky;
@@ -122,8 +151,9 @@
 .b-btn--book:hover { background: #18233c; transform: translateY(-1px); }
 
 /* Hero: verde oliva sólido */
-.b-btn--primary { background: var(--b-green); color: #fff; }
-.b-btn--primary:hover { background: #5d6939; transform: translateY(-1px); box-shadow: 0 16px 32px -18px rgba(0,0,0,0.5); }
+/* Premium: el botón "Reservar" del hero va en azul marino (más claro que la sub-cabecera) */
+.b-btn--primary { background: #34507e; color: #fff; }
+.b-btn--primary:hover { background: #2a4068; transform: translateY(-1px); box-shadow: 0 16px 32px -18px rgba(0,0,0,0.5); }
 
 /* Hero: contorno claro */
 .b-btn--outline { background: transparent; color: #fff; border: 1.5px solid rgba(255,255,255,0.65); }

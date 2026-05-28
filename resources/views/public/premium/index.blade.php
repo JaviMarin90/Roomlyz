@@ -83,9 +83,52 @@
     // Etiquetas legales del footer (es/en con respaldo en inglés)
     $legalLabels = ['es' => ['aviso-legal' => 'Aviso legal', 'privacidad' => 'Privacidad', 'cookies' => 'Cookies'], 'en' => ['aviso-legal' => 'Legal notice', 'privacidad' => 'Privacy', 'cookies' => 'Cookies']];
     $lglb = $legalLabels[$locale] ?? $legalLabels['en'];
+
+    // Sub-cabecera (barra superior) — teléfono, email y redes del hotel
+    $subPhone = $hotel->telefono;
+    $subEmail = $hotel->email_contacto;
+    $socialNets = array_filter([
+        'facebook' => $hotel->social_facebook,
+        'instagram' => $hotel->social_instagram,
+        'x' => $hotel->social_x,
+        'tiktok' => $hotel->social_tiktok,
+    ]);
+    $socialName = ['facebook' => 'Facebook', 'instagram' => 'Instagram', 'x' => 'X', 'tiktok' => 'TikTok'];
+    $socialSvg = [
+        'facebook' => '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.8 3.7-3.8 1.1 0 2.2.2 2.2.2v2.4h-1.2c-1.2 0-1.6.8-1.6 1.5V12h2.7l-.4 2.9h-2.3v7A10 10 0 0 0 22 12z"/></svg>',
+        'instagram' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg>',
+        'x' => '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 3h2.7l-5.9 6.7L21 21h-5.4l-4.2-5.5L6.4 21H3.7l6.3-7.2L3 3h5.5l3.8 5L17.5 3zm-1 16.4h1.5L7.5 4.5H5.9l10.6 14.9z"/></svg>',
+        'tiktok' => '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.5 3c.3 2.1 1.5 3.4 3.5 3.5v2.6c-1.2.1-2.3-.3-3.5-1v5.7a5.4 5.4 0 1 1-5.4-5.4c.3 0 .6 0 .9.1v2.7c-.3-.1-.6-.1-.9-.1a2.7 2.7 0 1 0 2.7 2.7V3h2.7z"/></svg>',
+    ];
+    $hasSubbar = $subPhone || $subEmail || count($socialNets);
 @endphp
 
 <body class="plan-premium">
+
+{{-- ============================ SUB-CABECERA ============================ --}}
+@if($hasSubbar)
+    <div class="b-topbar">
+        <div class="b-topbar__inner">
+            <div class="b-topbar__group">
+                @if($subPhone)
+                    <a href="tel:{{ $subPhone }}" class="b-topbar__item" data-track="phone_click">{!! Icons::svg('phone') !!}<span>{{ $subPhone }}</span></a>
+                @endif
+                @if($subEmail)
+                    <a href="mailto:{{ $subEmail }}" class="b-topbar__item" data-track="email_click">{!! Icons::svg('mail') !!}<span>{{ $subEmail }}</span></a>
+                @endif
+            </div>
+            @if(count($socialNets))
+                <div class="b-topbar__group b-topbar__social">
+                    @foreach($socialNets as $key => $url)
+                        <a href="{{ $url }}" target="_blank" rel="nofollow noopener" class="b-topbar__item" aria-label="{{ $socialName[$key] }}">
+                            {!! $socialSvg[$key] !!}<span>{{ $socialName[$key] }}</span>
+                        </a>
+                    @endforeach
+                </div>
+            @endif
+        </div>
+    </div>
+@endif
 
 {{-- ============================ HEADER ============================ --}}
 <header class="b-header" data-header>

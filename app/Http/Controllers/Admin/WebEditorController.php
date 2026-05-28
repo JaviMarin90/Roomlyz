@@ -92,6 +92,13 @@ class WebEditorController extends Controller
             // Botón de reserva (plataforma + URL en el hotel; el texto va por idioma)
             'reservation_platform' => ['nullable', Rule::in(['booking', 'airbnb', 'hotelescom', 'expedia', 'vrbo', 'direct', 'other'])],
             'reservation_url' => ['nullable', 'url', 'max:500'],
+            // Sub-cabecera Premium (teléfono/email del hotel + redes sociales)
+            'phone' => ['nullable', 'string', 'max:40'],
+            'email' => ['nullable', 'email:rfc', 'max:255'],
+            'social_facebook' => ['nullable', 'url', 'max:500'],
+            'social_instagram' => ['nullable', 'url', 'max:500'],
+            'social_x' => ['nullable', 'url', 'max:500'],
+            'social_tiktok' => ['nullable', 'url', 'max:500'],
             // Compartidos (content, iguales en todos los idiomas)
             'direccion' => ['nullable', 'string', 'max:255'],
             'ciudad' => ['nullable', 'string', 'max:100'],
@@ -131,6 +138,16 @@ class WebEditorController extends Controller
             $hotel->nav_house_label = ($data['nav_house_label'] ?? 'auto') === 'auto' ? null : $data['nav_house_label'];
             $hotel->reservation_platform = $data['reservation_platform'] ?? null;
             $hotel->reservation_url = $data['reservation_url'] ?? null;
+
+            // Sub-cabecera Premium: teléfono/email del hotel + redes (solo desde el editor premium).
+            if ($plan === 'premium') {
+                $hotel->telefono = $data['phone'] ?? null;
+                $hotel->email_contacto = $data['email'] ?? null;
+                $hotel->social_facebook = $data['social_facebook'] ?? null;
+                $hotel->social_instagram = $data['social_instagram'] ?? null;
+                $hotel->social_x = $data['social_x'] ?? null;
+                $hotel->social_tiktok = $data['social_tiktok'] ?? null;
+            }
 
             if ($request->hasFile('logo')) {
                 $old = $hotel->logo_path;

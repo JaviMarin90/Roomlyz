@@ -26,14 +26,14 @@ class PublicSiteController extends Controller
     public function index(Request $request)
     {
         $hotel = $request->attributes->get('hotel');
-        $locale = $this->resolveLocale($hotel, null);
+        $locale = $this->resolveLocale($hotel, null, 'premium');
         return $this->renderPlan($request, 'premium', $locale);
     }
 
     public function previewBasic(Request $request)
     {
         $hotel = $request->attributes->get('hotel');
-        $locale = $this->resolveLocale($hotel, null);
+        $locale = $this->resolveLocale($hotel, null, 'basic');
         return $this->renderPlan($request, 'basic', $locale);
     }
 
@@ -41,29 +41,26 @@ class PublicSiteController extends Controller
     public function indexLocale(Request $request, string $locale)
     {
         $hotel = $request->attributes->get('hotel');
-        $resolved = $this->resolveLocale($hotel, $locale);
+        $resolved = $this->resolveLocale($hotel, $locale, 'premium');
         return $this->renderPlan($request, 'premium', $resolved);
     }
 
     public function basicLocale(Request $request, string $locale)
     {
         $hotel = $request->attributes->get('hotel');
-        $resolved = $this->resolveLocale($hotel, $locale);
+        $resolved = $this->resolveLocale($hotel, $locale, 'basic');
         return $this->renderPlan($request, 'basic', $resolved);
     }
 
     /**
      * Resuelve el locale efectivo. Si viene en URL, valida contra los idiomas
-     * habilitados del hotel; si no, usa el default del hotel.
+     * permitidos del plan (básica = los elegidos por el cliente; premium = los 7);
+     * si no, usa el default del hotel.
      */
-    private function resolveLocale(Hotel $hotel, ?string $urlLocale): string
+    private function resolveLocale(Hotel $hotel, ?string $urlLocale, string $plan): string
     {
-        $enabled = is_array($hotel->languages_enabled) && ! empty($hotel->languages_enabled)
-            ? $hotel->languages_enabled
-            : [$hotel->idioma_default ?? 'es'];
-
         if ($urlLocale) {
-            if (! in_array($urlLocale, $enabled, true)) {
+            if (! in_array($urlLocale, $this->allowedLocales($hotel, $plan), true)) {
                 abort(404);
             }
             app()->setLocale($urlLocale);
@@ -73,6 +70,32 @@ class PublicSiteController extends Controller
         $default = $hotel->idioma_default ?? 'es';
         app()->setLocale($default);
         return $default;
+    }
+
+    /**
+     * Idiomas que la web pública muestra/permite para un plan:
+     *   - premium: todos los idiomas con contenido publicado (sin el límite de 2).
+     *   - basic:   los idiomas habilitados del hotel (los que el cliente eligió).
+     */
+    private function allowedLocales(Hotel $hotel, string $plan): array
+    {
+        $configured = array_keys(config('roomlyz.locales'));
+        $published = HotelContent::query()
+            ->where('hotel_id', $hotel->id)
+            ->where('plan', $plan)
+            ->where('publicado', true)
+            ->pluck('idioma')
+            ->toArray();
+
+        if ($plan === 'premium') {
+            return array_values(array_intersect($configured, $published));
+        }
+
+        $enabled = is_array($hotel->languages_enabled) && ! empty($hotel->languages_enabled)
+            ? $hotel->languages_enabled
+            : [$hotel->idioma_default ?? 'es'];
+
+        return array_values(array_intersect($configured, $enabled, $published));
     }
 
     private function renderPlan(Request $request, string $plan, string $locale)
@@ -141,22 +164,9 @@ class PublicSiteController extends Controller
 
     private function availableLocalesForHotel(Hotel $hotel, string $plan): array
     {
-        $configured = array_keys(config('roomlyz.locales'));
-
-        // El admin puede tener traducidos los 7 idiomas, pero la web pública solo
-        // muestra los que el hotel tiene habilitados (los que el cliente eligió).
-        $enabled = is_array($hotel->languages_enabled) && ! empty($hotel->languages_enabled)
-            ? $hotel->languages_enabled
-            : [$hotel->idioma_default ?? 'es'];
-
-        $existing = HotelContent::query()
-            ->where('hotel_id', $hotel->id)
-            ->where('plan', $plan)
-            ->where('publicado', true)
-            ->pluck('idioma')
-            ->toArray();
-
-        return array_values(array_intersect($configured, $enabled, $existing));
+        // Mismos idiomas que se permiten por URL para el plan (premium = los 7
+        // publicados; básica = los habilitados por el cliente).
+        return $this->allowedLocales($hotel, $plan);
     }
 
     private function placeholderResponse(Hotel $hotel, string $plan)

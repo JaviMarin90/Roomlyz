@@ -75,6 +75,51 @@
                 <p>Estos datos son iguales en todos los idiomas.</p>
             </div>
 
+            @if($plan === 'premium')
+                {{-- Sub-cabecera (barra superior) — solo Premium --}}
+                <div class="form-section">
+                    <h2 class="form-section__title">Sub-cabecera (barra superior)</h2>
+                    <p class="field__hint" style="margin-bottom:1rem">Barra superior oscura con teléfono, email y redes sociales. Cualquier campo que dejes vacío no se muestra.</p>
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="sub_phone">Teléfono</label>
+                            <input id="sub_phone" name="phone" type="text" maxlength="40"
+                                   value="{{ old('phone', $hotel->telefono) }}" placeholder="+34 600 000 000">
+                        </div>
+                        <div class="field">
+                            <label for="sub_email">Email</label>
+                            <input id="sub_email" name="email" type="email" maxlength="255"
+                                   value="{{ old('email', $hotel->email_contacto) }}" placeholder="info@tuhotel.com">
+                            @error('email')<span class="field__error">{{ $message }}</span>@enderror
+                        </div>
+                        <div class="field">
+                            <label for="social_facebook">Facebook (URL)</label>
+                            <input id="social_facebook" name="social_facebook" type="url" maxlength="500"
+                                   value="{{ old('social_facebook', $hotel->social_facebook) }}" placeholder="https://facebook.com/tuhotel">
+                            @error('social_facebook')<span class="field__error">{{ $message }}</span>@enderror
+                        </div>
+                        <div class="field">
+                            <label for="social_instagram">Instagram (URL)</label>
+                            <input id="social_instagram" name="social_instagram" type="url" maxlength="500"
+                                   value="{{ old('social_instagram', $hotel->social_instagram) }}" placeholder="https://instagram.com/tuhotel">
+                            @error('social_instagram')<span class="field__error">{{ $message }}</span>@enderror
+                        </div>
+                        <div class="field">
+                            <label for="social_x">X / Twitter (URL)</label>
+                            <input id="social_x" name="social_x" type="url" maxlength="500"
+                                   value="{{ old('social_x', $hotel->social_x) }}" placeholder="https://x.com/tuhotel">
+                            @error('social_x')<span class="field__error">{{ $message }}</span>@enderror
+                        </div>
+                        <div class="field">
+                            <label for="social_tiktok">TikTok (URL)</label>
+                            <input id="social_tiktok" name="social_tiktok" type="url" maxlength="500"
+                                   value="{{ old('social_tiktok', $hotel->social_tiktok) }}" placeholder="https://tiktok.com/@tuhotel">
+                            @error('social_tiktok')<span class="field__error">{{ $message }}</span>@enderror
+                        </div>
+                    </div>
+                </div>
+            @endif
+
             {{-- Cabecera / logo --}}
             <div class="form-section">
                 <h2 class="form-section__title">Cabecera</h2>
