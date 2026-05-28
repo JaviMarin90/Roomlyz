@@ -33,8 +33,9 @@
         return $out ?: [['icon' => '', 'text' => '']];
     };
 
-    // Galería (compartida entre idiomas; se toma la del idioma por defecto)
-    $galleryMax = (int) (config('roomlyz.plans.'.$plan.'.limits.images') ?? 30);
+    // Galería (compartida entre idiomas; se toma la del idioma por defecto).
+    // Permite hasta 30 aunque la básica solo muestre 5 (las fotos van también a premium).
+    $galleryMax = max(30, (int) config('roomlyz.plans.'.$plan.'.limits.images'));
     $galleryItems = [];
     foreach ((array) ($shared->galeria_fotos ?? []) as $g) {
         $p = is_array($g) ? ($g['path'] ?? null) : $g;
@@ -374,19 +375,16 @@
         }
         .editor-card .form-section:last-child { border-bottom: 0; }
 
-        /* Galería: portada (1ª foto) + botón hacer-portada */
+        /* Galería: portada (1ª foto) + arrastre para reordenar */
         .gallery__cover {
             position: absolute; top: 6px; left: 6px;
             background: #6d7b43; color: #fff;
             font-size: 0.68rem; font-weight: 700; letter-spacing: 0.04em;
             padding: 3px 9px; border-radius: 20px;
+            pointer-events: none;
         }
-        .gallery__cover-btn {
-            position: absolute; top: 6px; left: 6px;
-            width: 28px; height: 28px; border-radius: 50%;
-            background: rgba(13,40,64,0.55); color: #fff; font-size: 0.95rem; line-height: 1;
-        }
-        .gallery__cover-btn:hover { background: rgba(13,40,64,0.9); }
+        .gallery__tile { cursor: grab; }
+        .gallery__tile.is-dragging { opacity: 0.4; }
 
         @media (max-width: 640px) {
             .feat__row { flex-wrap: wrap; }
@@ -595,37 +593,34 @@
             });
         }
 
-        // ---- Galería (subir / borrar / portada, al instante) ----
+        // ---- Galería (subir / borrar / reordenar arrastrando) ----
         const GAL = {
-            items: @json($galleryItems),
             max: {{ $galleryMax }},
             upload: @json(route('admin.hotels.web.gallery.upload', [$hotel, $plan])),
             del: @json(route('admin.hotels.web.gallery.delete', [$hotel, $plan])),
-            cover: @json(route('admin.hotels.web.gallery.cover', [$hotel, $plan])),
+            order: @json(route('admin.hotels.web.gallery.order', [$hotel, $plan])),
         };
         const galWrap = document.querySelector('[data-gallery]');
         const galEmpty = document.querySelector('[data-gallery-empty]');
         const galCount = document.querySelector('[data-gallery-count]');
         const galInput = document.querySelector('[data-gallery-input]');
+        const jsonHeaders = () => ({ 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': token() });
 
         const renderGallery = (items) => {
-            GAL.items = items || [];
-            if (galCount) galCount.textContent = GAL.items.length + '/' + GAL.max;
-            if (galEmpty) galEmpty.hidden = GAL.items.length > 0;
+            items = items || [];
+            if (galCount) galCount.textContent = items.length + '/' + GAL.max;
+            if (galEmpty) galEmpty.hidden = items.length > 0;
             if (!galWrap) return;
-            galWrap.innerHTML = GAL.items.map((it, idx) =>
-                '<div class="gallery__tile" data-path="' + esc(it.path) + '">' +
-                '<img src="' + esc(it.url) + '" alt="" loading="lazy">' +
-                (idx === 0
-                    ? '<span class="gallery__cover">Portada</span>'
-                    : '<button type="button" class="gallery__cover-btn" data-gallery-cover title="Hacer portada">★</button>') +
+            galWrap.innerHTML = items.map((it, idx) =>
+                '<div class="gallery__tile" draggable="true" data-path="' + esc(it.path) + '">' +
+                '<img src="' + esc(it.url) + '" alt="" loading="lazy" draggable="false">' +
+                (idx === 0 ? '<span class="gallery__cover">Portada</span>' : '') +
                 '<button type="button" class="gallery__remove" data-gallery-remove aria-label="eliminar">×</button>' +
                 '</div>'
             ).join('');
         };
 
-        const jsonHeaders = () => ({ 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': token() });
-
+        // Subir
         if (galInput) {
             galInput.addEventListener('change', () => {
                 if (!galInput.files.length) return;
@@ -639,24 +634,51 @@
                     .finally(() => { galInput.disabled = false; galInput.value = ''; });
             });
         }
+
         if (galWrap) {
+            // Borrar
             galWrap.addEventListener('click', (e) => {
+                if (!e.target.closest('[data-gallery-remove]')) return;
+                const tile = e.target.closest('.gallery__tile');
+                if (!tile || !confirm('¿Eliminar esta foto?')) return;
+                fetch(GAL.del, { method: 'DELETE', headers: jsonHeaders(), body: JSON.stringify({ path: tile.getAttribute('data-path') }) })
+                    .then((r) => r.json()).then((j) => { if (j.gallery) renderGallery(j.gallery); })
+                    .catch((e) => alert('Error: ' + e.message));
+            });
+
+            // Reordenar arrastrando (la 1ª foto queda como portada/hero)
+            let dragEl = null;
+            galWrap.addEventListener('dragstart', (e) => {
                 const tile = e.target.closest('.gallery__tile');
                 if (!tile) return;
-                const path = tile.getAttribute('data-path');
-                if (e.target.closest('[data-gallery-remove]')) {
-                    if (!confirm('¿Eliminar esta foto?')) return;
-                    fetch(GAL.del, { method: 'DELETE', headers: jsonHeaders(), body: JSON.stringify({ path: path }) })
-                        .then((r) => r.json()).then((j) => { if (j.gallery) renderGallery(j.gallery); })
-                        .catch((e) => alert('Error: ' + e.message));
-                } else if (e.target.closest('[data-gallery-cover]')) {
-                    fetch(GAL.cover, { method: 'POST', headers: jsonHeaders(), body: JSON.stringify({ path: path }) })
-                        .then((r) => r.json()).then((j) => { if (j.gallery) renderGallery(j.gallery); })
-                        .catch((e) => alert('Error: ' + e.message));
-                }
+                dragEl = tile;
+                tile.classList.add('is-dragging');
+                e.dataTransfer.effectAllowed = 'move';
+            });
+            galWrap.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                const target = e.target.closest('.gallery__tile');
+                if (!target || !dragEl || target === dragEl) return;
+                const tiles = Array.prototype.slice.call(galWrap.querySelectorAll('.gallery__tile'));
+                if (tiles.indexOf(dragEl) < tiles.indexOf(target)) target.after(dragEl);
+                else target.before(dragEl);
+            });
+            galWrap.addEventListener('dragend', () => {
+                if (!dragEl) return;
+                dragEl.classList.remove('is-dragging');
+                dragEl = null;
+                // Marca la portada (1ª foto) al vuelo y persiste el nuevo orden
+                galWrap.querySelectorAll('.gallery__cover').forEach((b) => b.remove());
+                const first = galWrap.querySelector('.gallery__tile');
+                if (first) first.insertAdjacentHTML('afterbegin', '<span class="gallery__cover">Portada</span>');
+                const paths = Array.prototype.map.call(galWrap.querySelectorAll('.gallery__tile'), (t) => t.getAttribute('data-path'));
+                fetch(GAL.order, { method: 'POST', headers: jsonHeaders(), body: JSON.stringify({ paths: paths }) })
+                    .then((r) => r.json()).then((j) => { if (j.gallery) renderGallery(j.gallery); })
+                    .catch((e) => alert('Error: ' + e.message));
             });
         }
-        renderGallery(GAL.items);
+
+        renderGallery(@json($galleryItems));
     })();
     </script>
 @endsection

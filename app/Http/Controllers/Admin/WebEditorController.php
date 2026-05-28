@@ -251,7 +251,9 @@ class WebEditorController extends Controller
             'files.*' => ['file', 'image', 'mimes:jpeg,png,webp', 'max:8192'],
         ]);
 
-        $max = (int) (config('roomlyz.plans.'.$plan.'.limits.images') ?? 30);
+        // La galería se comparte con Premium, así que permitimos subir hasta 30
+        // aunque la Básica solo muestre las 5 primeras en su web pública.
+        $max = max(30, (int) config('roomlyz.plans.'.$plan.'.limits.images'));
         $content = $this->defaultContent($hotel, $plan);
         $gallery = is_array($content->galeria_fotos) ? array_values($content->galeria_fotos) : [];
 
@@ -294,31 +296,41 @@ class WebEditorController extends Controller
         return response()->json(['gallery' => $this->galleryPayload($content, $gallery)]);
     }
 
-    public function gallerySetCover(Request $request, Hotel $hotel, string $plan)
+    /** Reordena la galería al nuevo orden recibido (la 1ª foto es la portada/hero). */
+    public function galleryReorder(Request $request, Hotel $hotel, string $plan)
     {
         abort_unless(in_array($plan, self::PLANS, true), 404);
-        $request->validate(['path' => ['required', 'string', 'max:300']]);
+        $data = $request->validate([
+            'paths' => ['required', 'array'],
+            'paths.*' => ['string', 'max:300'],
+        ]);
 
-        $target = $request->input('path');
         $content = $this->defaultContent($hotel, $plan);
 
-        $rest = [];
-        $cover = null;
-        foreach ((array) ($content->galeria_fotos ?? []) as $i) {
-            $p = is_array($i) ? ($i['path'] ?? null) : $i;
-            if ($p === $target && $cover === null) {
-                $cover = $i;
-            } else {
-                $rest[] = $i;
+        // Indexamos las fotos actuales por su path para recolocarlas en el nuevo orden.
+        $byPath = [];
+        foreach ((array) ($content->galeria_fotos ?? []) as $item) {
+            $p = is_array($item) ? ($item['path'] ?? null) : $item;
+            if ($p !== null) {
+                $byPath[$p] = $item;
             }
         }
-        if ($cover !== null) {
-            array_unshift($rest, $cover);
+
+        $ordered = [];
+        foreach ($data['paths'] as $p) {
+            if (isset($byPath[$p])) {
+                $ordered[] = $byPath[$p];
+                unset($byPath[$p]);
+            }
+        }
+        // Por seguridad, conservamos al final cualquier foto que no viniera en la lista.
+        foreach ($byPath as $item) {
+            $ordered[] = $item;
         }
 
-        $this->syncGallery($hotel, $plan, $rest);
+        $this->syncGallery($hotel, $plan, $ordered);
 
-        return response()->json(['gallery' => $this->galleryPayload($content, $rest)]);
+        return response()->json(['gallery' => $this->galleryPayload($content, $ordered)]);
     }
 
     /** Fila de contenido del idioma por defecto (la crea vacía si no existe). */

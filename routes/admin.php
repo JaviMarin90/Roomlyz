@@ -100,8 +100,8 @@ Route::domain('app.'.config('roomlyz.base_domain'))->group(function () {
             ->where('plan', 'basic|premium')->name('admin.hotels.web.gallery.upload');
         Route::delete('/hoteles/{hotel}/web/{plan}/galeria', [WebEditorController::class, 'galleryDelete'])
             ->where('plan', 'basic|premium')->name('admin.hotels.web.gallery.delete');
-        Route::post('/hoteles/{hotel}/web/{plan}/galeria/portada', [WebEditorController::class, 'gallerySetCover'])
-            ->where('plan', 'basic|premium')->name('admin.hotels.web.gallery.cover');
+        Route::post('/hoteles/{hotel}/web/{plan}/galeria/orden', [WebEditorController::class, 'galleryReorder'])
+            ->where('plan', 'basic|premium')->name('admin.hotels.web.gallery.order');
 
         // Habitaciones (rooms) por hotel
         Route::get('/hoteles/{hotel}/habitaciones', [RoomController::class, 'index'])->name('admin.hotels.rooms.index');
