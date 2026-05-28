@@ -176,7 +176,7 @@
   font-size: clamp(1.05rem, 1.7vw, var(--hero-sub-size, 1.35rem));
   font-weight: 300;
   line-height: 1.45;
-  max-width: 36ch;
+  max-width: 43ch;
   margin: 1.1rem 0 0;
 }
 
