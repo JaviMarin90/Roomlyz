@@ -41,6 +41,25 @@
 
     $reserve = $reserve ?? ['url' => null, 'text' => null, 'platform' => null];
     $reserveText = $reserve['text'] ?: $L['book'];
+
+    // Sección "Acerca de este espacio"
+    $aboutDefaults = ['es' => 'Acerca de este espacio', 'en' => 'About this place', 'it' => 'Informazioni su questo spazio', 'fr' => 'À propos de cet espace', 'de' => 'Über diese Unterkunft', 'nl' => 'Over deze plek', 'pt' => 'Sobre este espaço'];
+    $aboutTitle = $content->about_title ?: ($aboutDefaults[$locale] ?? $aboutDefaults['es']);
+    $aboutImg = $hotel->aboutImageUrl();
+    $descHtml = trim((string) $content->descripcion);
+    if ($descHtml !== '' && strip_tags($descHtml) === $descHtml) {
+        // Texto plano (datos antiguos sin HTML): lo convertimos en párrafos.
+        $descHtml = '<p>'.implode('</p><p>', array_filter(preg_split('/\n\n+/', $descHtml))).'</p>';
+    }
+
+    // Galería: la básica muestra las 5 primeras; premium, todas.
+    $gallery = is_array($content->galeria_fotos) ? array_values($content->galeria_fotos) : [];
+    $galleryShow = $plan === 'basic' ? array_slice($gallery, 0, 5) : $gallery;
+    $galleryUrls = [];
+    foreach ($galleryShow as $g) {
+        $u = $content->imageUrl(is_array($g) ? ($g['path'] ?? null) : $g);
+        if ($u) $galleryUrls[] = $u;
+    }
 @endphp
 
 <body class="plan-basic">
@@ -144,8 +163,49 @@
         </section>
     @endif
 
-    {{-- El resto de secciones (La casa, Galería, Servicios, Contacto) se irán
-         construyendo en los siguientes pasos. --}}
+    {{-- ===================== ACERCA DE ESTE ESPACIO ===================== --}}
+    @if($descHtml !== '' || $aboutImg)
+        <section class="b-about" id="la-casa">
+            <div class="b-container">
+                <div class="b-about__grid {{ $aboutImg ? '' : 'b-about__grid--solo' }}">
+                    <div class="b-about__text">
+                        <h2 class="b-section-title">{{ $aboutTitle }}</h2>
+                        <div class="b-prose">{!! $descHtml !!}</div>
+                    </div>
+                    @if($aboutImg)
+                        <figure class="b-about__media">
+                            <img src="{{ $aboutImg }}" alt="{{ $aboutTitle }}" loading="lazy">
+                        </figure>
+                    @endif
+                </div>
+            </div>
+        </section>
+    @endif
+
+    {{-- ===================== GALERÍA ===================== --}}
+    @if(count($galleryUrls))
+        <section class="b-gallery" id="galeria">
+            <div class="b-container">
+                <h2 class="b-section-title b-section-title--center">{{ $L['galeria'] }}</h2>
+                <div class="b-gallery__grid">
+                    @foreach($galleryUrls as $i => $url)
+                        <button type="button" class="b-gallery__item" data-lightbox-open="{{ $i }}">
+                            <img src="{{ $url }}" alt="" loading="lazy">
+                        </button>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+
+        <div class="b-lightbox" data-lightbox hidden>
+            <button class="b-lightbox__close" data-lightbox-close aria-label="Cerrar">×</button>
+            <button class="b-lightbox__nav b-lightbox__nav--prev" data-lightbox-prev aria-label="Anterior">‹</button>
+            <img class="b-lightbox__img" data-lightbox-img src="" alt="">
+            <button class="b-lightbox__nav b-lightbox__nav--next" data-lightbox-next aria-label="Siguiente">›</button>
+        </div>
+    @endif
+
+    {{-- El resto de secciones (Servicios, Contacto) se irán construyendo más abajo. --}}
 
 </main>
 
@@ -198,6 +258,35 @@
         onScroll();
         window.addEventListener('scroll', onScroll, { passive: true });
     }
+
+    // Lightbox de la galería (ampliar + flechas + teclado)
+    (function () {
+        var modal = document.querySelector('[data-lightbox]');
+        if (!modal) return;
+        var imgEl = modal.querySelector('[data-lightbox-img]');
+        var items = Array.prototype.map.call(
+            document.querySelectorAll('[data-lightbox-open] img'),
+            function (im) { return im.getAttribute('src'); }
+        );
+        var idx = 0;
+        function show(i) { idx = (i + items.length) % items.length; imgEl.src = items[idx]; }
+        function open(i) { show(i); modal.hidden = false; document.body.style.overflow = 'hidden'; }
+        function close() { modal.hidden = true; imgEl.src = ''; document.body.style.overflow = ''; }
+
+        document.querySelectorAll('[data-lightbox-open]').forEach(function (btn) {
+            btn.addEventListener('click', function () { open(parseInt(btn.getAttribute('data-lightbox-open'), 10) || 0); });
+        });
+        modal.querySelector('[data-lightbox-next]').addEventListener('click', function (e) { e.stopPropagation(); show(idx + 1); });
+        modal.querySelector('[data-lightbox-prev]').addEventListener('click', function (e) { e.stopPropagation(); show(idx - 1); });
+        modal.querySelector('[data-lightbox-close]').addEventListener('click', close);
+        modal.addEventListener('click', function (e) { if (e.target === modal) close(); });
+        document.addEventListener('keydown', function (e) {
+            if (modal.hidden) return;
+            if (e.key === 'Escape') close();
+            else if (e.key === 'ArrowRight') show(idx + 1);
+            else if (e.key === 'ArrowLeft') show(idx - 1);
+        });
+    })();
 })();
 </script>
 

@@ -83,7 +83,8 @@ SYS;
     public function translate(string $text, string $sourceLocale, string $targetLocale): string
     {
         $names = [
-            'es' => 'spanish', 'en' => 'english', 'it' => 'italian', 'fr' => 'french', 'de' => 'german',
+            'es' => 'spanish', 'en' => 'english', 'it' => 'italian', 'fr' => 'french',
+            'de' => 'german', 'nl' => 'dutch', 'pt' => 'portuguese',
         ];
         $from = $names[$sourceLocale] ?? 'spanish';
         $to = $names[$targetLocale] ?? 'english';

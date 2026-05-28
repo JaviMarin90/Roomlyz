@@ -324,8 +324,18 @@
 
                     <div class="ed-field">
                         <div class="ed-field__head">
-                            <label>Descripción («La casa»)</label>
-                            <span class="ed-field__hint">HTML: párrafos, negritas, listas, enlaces.</span>
+                            <label>Título de la sección «Acerca de este espacio»</label>
+                            <span class="ed-field__hint">Por defecto «Acerca de este espacio». Se traduce.</span>
+                        </div>
+                        <input type="text" name="t[{{ $loc }}][about_title]" data-field-about-title="{{ $loc }}"
+                               value="{{ old('t.'.$loc.'.about_title', $c->about_title) }}" maxlength="150"
+                               placeholder="Acerca de este espacio">
+                    </div>
+
+                    <div class="ed-field">
+                        <div class="ed-field__head">
+                            <label>Descripción («Acerca de este espacio»)</label>
+                            <span class="ed-field__hint">Negritas, cursivas, listas, enlaces. Se traduce manteniendo el formato.</span>
                         </div>
                         <div class="quill-wrap" data-quill-locale="{{ $loc }}"></div>
                         <textarea name="t[{{ $loc }}][descripcion]" data-field-descripcion="{{ $loc }}" hidden>{{ old('t.'.$loc.'.descripcion', $c->descripcion) }}</textarea>
@@ -345,6 +355,19 @@
                     </div>
                 </div>
             @endforeach
+
+            {{-- Imagen lateral de "Acerca de este espacio" (compartida en todos los idiomas) --}}
+            <div class="form-section">
+                <h2 class="form-section__title">Imagen de «Acerca de este espacio»</h2>
+                <p class="field__hint">Foto del entorno o del alojamiento, se muestra a la derecha de la descripción. Es la misma en todos los idiomas.</p>
+                @if($hotel->aboutImageUrl())
+                    <div style="margin:0.6rem 0">
+                        <img src="{{ $hotel->aboutImageUrl() }}" alt="" style="max-height:120px;border:1px solid #e6e3da;border-radius:8px">
+                    </div>
+                @endif
+                <input type="file" name="about_image" accept="image/jpeg,image/png,image/webp">
+                @error('about_image')<span class="field__error">{{ $message }}</span>@enderror
+            </div>
         </div>
 
         <div class="form-footer">
@@ -553,6 +576,7 @@
                     hero_titulo: (document.querySelector('[data-field-hero-titulo="' + SRC + '"]') || {}).value || '',
                     hero_subtitulo: (document.querySelector('[data-field-hero-subtitulo="' + SRC + '"]') || {}).value || '',
                     descripcion: quills[SRC] ? quills[SRC].root.innerHTML : '',
+                    about_title: (document.querySelector('[data-field-about-title="' + SRC + '"]') || {}).value || '',
                     meta_title: (document.querySelector('[data-field-meta-title="' + SRC + '"]') || {}).value || '',
                     meta_description: (document.querySelector('[data-field-meta-description="' + SRC + '"]') || {}).value || '',
                     reservation_button_text: (document.querySelector('[data-field-reservation-button-text="' + SRC + '"]') || {}).value || '',
@@ -579,6 +603,7 @@
                         set('[data-field-meta-title="' + loc + '"]', t.meta_title);
                         set('[data-field-meta-description="' + loc + '"]', t.meta_description);
                         set('[data-field-reservation-button-text="' + loc + '"]', t.reservation_button_text);
+                        set('[data-field-about-title="' + loc + '"]', t.about_title);
                         if (t.descripcion && quills[loc]) {
                             quills[loc].root.innerHTML = t.descripcion;
                             const h = document.querySelector('[data-field-descripcion="' + loc + '"]'); if (h) h.value = t.descripcion;

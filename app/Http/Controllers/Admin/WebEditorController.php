@@ -83,6 +83,7 @@ class WebEditorController extends Controller
             // Cabecera (hotel)
             'logo_type' => ['required', Rule::in(['icon', 'image'])],
             'logo' => ['nullable', 'file', 'image', 'mimes:jpeg,png,webp', 'max:4096'],
+            'about_image' => ['nullable', 'file', 'image', 'mimes:jpeg,png,webp', 'max:8192'],
             'logo_width' => ['nullable', 'integer', 'min:40', 'max:240'],
             'logo_icon' => ['nullable', Rule::in(Icons::LOGO_KEYS)],
             'logo_icon_color' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
@@ -104,6 +105,7 @@ class WebEditorController extends Controller
             $rules["t.$loc.hero_subtitulo"] = ['nullable', 'string', 'max:300'];
             $rules["t.$loc.hero_subtitle_size"] = ['nullable', 'integer', 'min:10', 'max:48'];
             $rules["t.$loc.descripcion"] = ['nullable', 'string', 'max:20000'];
+            $rules["t.$loc.about_title"] = ['nullable', 'string', 'max:150'];
             $rules["t.$loc.meta_title"] = ['nullable', 'string', 'max:70'];
             $rules["t.$loc.meta_description"] = ['nullable', 'string', 'max:160'];
             $rules["t.$loc.reservation_button_text"] = ['nullable', 'string', 'max:80'];
@@ -132,6 +134,16 @@ class WebEditorController extends Controller
                     $this->images->delete($hotel, ltrim(substr($old, strlen('/hotels/')), '/'));
                 }
             }
+
+            // Imagen de la sección "Acerca de este espacio" (relativa; imageUrl añade /hotels/{id}/)
+            if ($request->hasFile('about_image')) {
+                $oldAbout = $hotel->about_image;
+                $hotel->about_image = basename($this->images->store($hotel, $request->file('about_image')));
+                if ($oldAbout && ! str_starts_with($oldAbout, 'http') && ! str_starts_with($oldAbout, '/')) {
+                    $this->images->delete($hotel, $hotel->id.'/'.ltrim($oldAbout, '/'));
+                }
+            }
+
             $hotel->save();
 
             // 2) Datos compartidos del contenido (iguales en todos los idiomas).
@@ -173,6 +185,7 @@ class WebEditorController extends Controller
                         'hero_subtitle_size' => $t['hero_subtitle_size'] ?? null,
                         'hero_features' => $heroFeatures,
                         'descripcion' => $t['descripcion'] ?? null,
+                        'about_title' => $t['about_title'] ?? null,
                         'features' => $features,
                         'reservation_button_text' => $t['reservation_button_text'] ?? null,
                         'meta_title' => $t['meta_title'] ?? null,
@@ -204,6 +217,7 @@ class WebEditorController extends Controller
             'fields.hero_titulo' => ['nullable', 'string', 'max:200'],
             'fields.hero_subtitulo' => ['nullable', 'string', 'max:300'],
             'fields.descripcion' => ['nullable', 'string', 'max:20000'],
+            'fields.about_title' => ['nullable', 'string', 'max:150'],
             'fields.meta_title' => ['nullable', 'string', 'max:70'],
             'fields.meta_description' => ['nullable', 'string', 'max:160'],
             'fields.reservation_button_text' => ['nullable', 'string', 'max:80'],
@@ -217,7 +231,7 @@ class WebEditorController extends Controller
 
         $src = $data['source_locale'];
         $targets = array_values(array_filter($this->editorLocales(), fn ($l) => $l !== $src));
-        $flat = ['hero_titulo', 'hero_subtitulo', 'descripcion', 'meta_title', 'meta_description', 'reservation_button_text'];
+        $flat = ['hero_titulo', 'hero_subtitulo', 'descripcion', 'about_title', 'meta_title', 'meta_description', 'reservation_button_text'];
         $out = [];
 
         try {

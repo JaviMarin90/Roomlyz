@@ -24,6 +24,7 @@ class Hotel extends Model
         'logo_icon_color',
         'logo_text_color',
         'nav_house_label',
+        'about_image',
         'email_contacto',
         'telefono',
         'dominio_original',
@@ -170,6 +171,22 @@ class Hotel extends Model
         }
 
         return asset('storage/'.ltrim($path, '/'));
+    }
+
+    /**
+     * URL pública de la imagen de la sección "Acerca de este espacio".
+     * Acepta ruta relativa (se sirve desde /hotels/{id}/) o URL/absoluta.
+     */
+    public function aboutImageUrl(): ?string
+    {
+        if (! $this->about_image) {
+            return null;
+        }
+        $path = $this->about_image;
+        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://') || str_starts_with($path, '/')) {
+            return $path;
+        }
+        return asset('hotels/'.$this->id.'/'.ltrim($path, '/'));
     }
 
     /**
