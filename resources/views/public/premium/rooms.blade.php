@@ -116,8 +116,9 @@
                     $roomSub = $rt?->subtitulo;
                     $features = $rt ? $rt->featureList() : [];
                     $photos = array_slice(array_values((array) $room->photos), 0, 3);
+                    $roomDesc = trim((string) ($rt?->descripcion_html));
                 @endphp
-                @if($roomName !== '' || count($features) || count($photos))
+                @if($roomName !== '' || count($features) || count($photos) || $roomDesc !== '')
                     <article class="b-room">
                         <h2 class="b-room__name">{{ $roomName ?: $L['inicio'] }}</h2>
                         @if($roomSub)
@@ -154,6 +155,9 @@
                                 </div>
                             @endif
                         </div>
+                        @if($roomDesc !== '')
+                            <div class="b-room__desc">{!! $roomDesc !!}</div>
+                        @endif
                     </article>
                 @endif
             @endforeach
