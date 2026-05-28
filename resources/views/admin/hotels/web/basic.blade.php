@@ -310,8 +310,18 @@
 
                     <div class="ed-field">
                         <div class="ed-field__head">
+                            <label>Título de la sección de servicios</label>
+                            <span class="ed-field__hint">Por defecto «Alojamiento, servicios y zonas comunes». Se traduce.</span>
+                        </div>
+                        <input type="text" name="t[{{ $loc }}][services_title]" data-field-services-title="{{ $loc }}"
+                               value="{{ old('t.'.$loc.'.services_title', $c->services_title) }}" maxlength="150"
+                               placeholder="Alojamiento, servicios y zonas comunes">
+                    </div>
+
+                    <div class="ed-field">
+                        <div class="ed-field__head">
                             <label>Características</label>
-                            <span class="ed-field__hint">4-8, en tarjetas debajo del hero.</span>
+                            <span class="ed-field__hint">4-8, con icono. Aparecen en la sección de servicios.</span>
                         </div>
                         @include('admin.hotels.web._feature-list', [
                             'name' => "t[$loc][features]",
@@ -350,6 +360,43 @@
                         </div>
                         <div class="quill-wrap" data-quill-locale="{{ $loc }}"></div>
                         <textarea name="t[{{ $loc }}][descripcion]" data-field-descripcion="{{ $loc }}" hidden>{{ old('t.'.$loc.'.descripcion', $c->descripcion) }}</textarea>
+                    </div>
+
+                    <div class="ed-field">
+                        <div class="ed-field__head">
+                            <label>Título de la sección «Preguntas frecuentes»</label>
+                            <span class="ed-field__hint">Por defecto «Preguntas frecuentes». Se traduce.</span>
+                        </div>
+                        <input type="text" name="t[{{ $loc }}][faq_title]" data-field-faq-title="{{ $loc }}"
+                               value="{{ old('t.'.$loc.'.faq_title', $c->faq_title) }}" maxlength="150" placeholder="Preguntas frecuentes">
+                    </div>
+
+                    <div class="ed-field">
+                        <div class="ed-field__head">
+                            <label>Preguntas frecuentes</label>
+                            <span class="ed-field__hint">Hasta 10. Al traducir se traducen pregunta y respuesta.</span>
+                        </div>
+                        @php $faqRows = (array) old('t.'.$loc.'.faq', $c->faq ?? []); @endphp
+                        <div class="faq-list" id="faq-{{ $loc }}" data-faq-list data-faq-name="t[{{ $loc }}][faq]">
+                            @foreach(($faqRows ?: [['q' => '', 'a' => '']]) as $i => $fq)
+                                <div class="faq__row">
+                                    <input type="text" name="t[{{ $loc }}][faq][{{ $i }}][q]"
+                                           value="{{ is_array($fq) ? ($fq['q'] ?? '') : '' }}" placeholder="Pregunta" maxlength="300">
+                                    <textarea name="t[{{ $loc }}][faq][{{ $i }}][a]" rows="2" placeholder="Respuesta" maxlength="2000">{{ is_array($fq) ? ($fq['a'] ?? '') : '' }}</textarea>
+                                    <button type="button" class="faq__remove" aria-label="quitar">×</button>
+                                </div>
+                            @endforeach
+                        </div>
+                        <button type="button" class="btn btn--ghost btn--sm" data-faq-add="faq-{{ $loc }}">+ Añadir pregunta</button>
+                    </div>
+
+                    <div class="ed-field">
+                        <div class="ed-field__head">
+                            <label>Título de la sección «Contacto y reservas»</label>
+                            <span class="ed-field__hint">Por defecto «Contacto y reservas». Se traduce.</span>
+                        </div>
+                        <input type="text" name="t[{{ $loc }}][contact_title]" data-field-contact-title="{{ $loc }}"
+                               value="{{ old('t.'.$loc.'.contact_title', $c->contact_title) }}" maxlength="150" placeholder="Contacto y reservas">
                     </div>
 
                     <div class="ed-row">
@@ -397,6 +444,41 @@
         .feat__remove { flex: 0 0 auto; width: 36px; height: 36px; border-radius: 8px; background: #f3f0ea; color: #9a3b3b; font-size: 1.2rem; line-height: 1; }
         .feat__remove:hover { background: #ecdede; }
         .btn--sm { padding: 0.45rem 0.9rem; font-size: 0.85rem; }
+
+        /* Inputs numéricos y textareas del editor (mismo estilo que los de texto) */
+        .ed-field input[type="number"],
+        .ed-field textarea {
+            width: 100%;
+            padding: 0.7rem 0.9rem;
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            color: inherit;
+            background: #fff;
+        }
+        .ed-field textarea { resize: vertical; line-height: 1.55; min-height: 70px; }
+        .ed-field input[type="number"]:focus,
+        .ed-field textarea:focus {
+            outline: none;
+            border-color: #0071c2;
+            box-shadow: 0 0 0 3px rgba(0,113,194,0.1);
+        }
+
+        /* Filas de preguntas frecuentes */
+        .faq-list { display: flex; flex-direction: column; gap: 0.7rem; margin-bottom: 0.6rem; }
+        .faq__row {
+            position: relative;
+            padding: 0.85rem 2.8rem 0.85rem 0.85rem;
+            border: 1px solid var(--line); border-radius: 8px; background: #fafaf7;
+            display: flex; flex-direction: column; gap: 0.5rem;
+        }
+        .faq__remove {
+            position: absolute; top: 0.6rem; right: 0.6rem;
+            width: 30px; height: 30px; border-radius: 8px;
+            background: #f3f0ea; color: #9a3b3b; font-size: 1.1rem; line-height: 1;
+        }
+        .faq__remove:hover { background: #ecdede; }
 
         /* Secciones planas dentro de la tarjeta (sin cajas redondeadas anidadas) */
         .editor-card .form-section {
@@ -588,6 +670,10 @@
                     hero_subtitulo: (document.querySelector('[data-field-hero-subtitulo="' + SRC + '"]') || {}).value || '',
                     descripcion: quills[SRC] ? quills[SRC].root.innerHTML : '',
                     about_title: (document.querySelector('[data-field-about-title="' + SRC + '"]') || {}).value || '',
+                    services_title: (document.querySelector('[data-field-services-title="' + SRC + '"]') || {}).value || '',
+                    faq_title: (document.querySelector('[data-field-faq-title="' + SRC + '"]') || {}).value || '',
+                    contact_title: (document.querySelector('[data-field-contact-title="' + SRC + '"]') || {}).value || '',
+                    faq: readFaq(document.getElementById('faq-' + SRC)),
                     meta_title: (document.querySelector('[data-field-meta-title="' + SRC + '"]') || {}).value || '',
                     meta_description: (document.querySelector('[data-field-meta-description="' + SRC + '"]') || {}).value || '',
                     reservation_button_text: (document.querySelector('[data-field-reservation-button-text="' + SRC + '"]') || {}).value || '',
@@ -615,6 +701,10 @@
                         set('[data-field-meta-description="' + loc + '"]', t.meta_description);
                         set('[data-field-reservation-button-text="' + loc + '"]', t.reservation_button_text);
                         set('[data-field-about-title="' + loc + '"]', t.about_title);
+                        set('[data-field-services-title="' + loc + '"]', t.services_title);
+                        set('[data-field-faq-title="' + loc + '"]', t.faq_title);
+                        set('[data-field-contact-title="' + loc + '"]', t.contact_title);
+                        const fql = document.getElementById('faq-' + loc); if (fql) setFaq(fql, t.faq || []);
                         if (t.descripcion && quills[loc]) {
                             quills[loc].root.innerHTML = t.descripcion;
                             const h = document.querySelector('[data-field-descripcion="' + loc + '"]'); if (h) h.value = t.descripcion;
@@ -742,6 +832,44 @@
         }
 
         renderGallery(@json($galleryItems));
+
+        // ---- Preguntas frecuentes (repetidor por idioma) ----
+        const buildFaqRow = (name, idx, q, a) => {
+            const row = document.createElement('div');
+            row.className = 'faq__row';
+            row.innerHTML =
+                '<input type="text" name="' + name + '[' + idx + '][q]" value="' + esc(q) + '" placeholder="Pregunta" maxlength="300">' +
+                '<textarea name="' + name + '[' + idx + '][a]" rows="2" placeholder="Respuesta" maxlength="2000">' + esc(a) + '</textarea>' +
+                '<button type="button" class="faq__remove" aria-label="quitar">×</button>';
+            return row;
+        };
+        const readFaq = (listEl) => listEl ? Array.prototype.map.call(listEl.querySelectorAll('.faq__row'), (r) => ({
+            q: r.querySelector('input').value.trim(),
+            a: r.querySelector('textarea').value.trim(),
+        })) : [];
+        const setFaq = (listEl, items) => {
+            const name = listEl.getAttribute('data-faq-name');
+            listEl.innerHTML = '';
+            const list = (items && items.length) ? items : [{ q: '', a: '' }];
+            list.forEach((it, idx) => listEl.appendChild(buildFaqRow(name, idx, it.q || '', it.a || '')));
+        };
+        document.querySelectorAll('[data-faq-list]').forEach((list) => {
+            list.addEventListener('click', (e) => {
+                if (!e.target.matches('.faq__remove')) return;
+                const rows = list.querySelectorAll('.faq__row');
+                if (rows.length > 1) { e.target.closest('.faq__row').remove(); }
+                else {
+                    const r = e.target.closest('.faq__row');
+                    r.querySelector('input').value = ''; r.querySelector('textarea').value = '';
+                }
+            });
+        });
+        document.querySelectorAll('[data-faq-add]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const list = document.getElementById(btn.getAttribute('data-faq-add'));
+                list.appendChild(buildFaqRow(list.getAttribute('data-faq-name'), list.querySelectorAll('.faq__row').length, '', ''));
+            });
+        });
     })();
     </script>
 @endsection

@@ -48,6 +48,19 @@ class TenantUrl
     }
 
     /**
+     * URL de una página legal (aviso-legal | privacidad | cookies) en el idioma dado.
+     */
+    public static function legal(Hotel $hotel, string $locale, string $doc): string
+    {
+        $base = self::base($hotel);
+        $default = $hotel->idioma_default ?? 'es';
+
+        return $locale === $default
+            ? $base.'/legal/'.$doc
+            : $base.'/'.$locale.'/legal/'.$doc;
+    }
+
+    /**
      * Base https://dominio (sin slash final).
      */
     public static function base(Hotel $hotel): string

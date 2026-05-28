@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Public\PublicLegalController;
 use App\Http\Controllers\Public\PublicSiteController;
 use App\Http\Controllers\TrackController;
 use Illuminate\Support\Facades\Route;
@@ -46,6 +47,13 @@ Route::middleware('tenant')->group(function () use ($localesRegex) {
             ->where('locale', $localesRegex)
             ->name('tenant.basic.locale');
     });
+
+    // Páginas legales (aviso legal, privacidad, cookies)
+    $docRegex = 'aviso-legal|privacidad|cookies';
+    Route::get('/legal/{doc}', [PublicLegalController::class, 'show'])
+        ->where('doc', $docRegex)->name('tenant.legal');
+    Route::get('/{locale}/legal/{doc}', [PublicLegalController::class, 'showLocale'])
+        ->where(['locale' => $localesRegex, 'doc' => $docRegex])->name('tenant.legal.locale');
 
     // Endpoint de tracking (POST, no se cuenta como pageview)
     Route::post('/track', TrackController::class)->name('tenant.track');

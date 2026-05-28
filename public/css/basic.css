@@ -365,7 +365,66 @@
   .b-lightbox__nav--next { right: 8px; }
 }
 
-/* ============================ FOOTER (provisional) ============================ */
+/* ===================== ALOJAMIENTO, SERVICIOS Y ZONAS COMUNES ===================== */
+.b-services { padding: clamp(2.8rem, 6vw, 5rem) 0; background: #eef2e6; }
+.b-amenities {
+  list-style: none; margin: 2.2rem 0 0; padding: 0;
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: clamp(1.2rem, 2.5vw, 2rem);
+}
+.b-amenity { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.85rem; }
+.b-amenity__icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 78px; height: 78px; border-radius: 50%;
+  background: #fff; color: var(--b-green);
+  box-shadow: 0 12px 28px -18px rgba(0,0,0,0.4);
+}
+.b-amenity__icon svg { width: 34px; height: 34px; }
+.b-amenity__text { color: var(--b-ink); font-size: 0.92rem; font-weight: 500; line-height: 1.3; }
+@media (max-width: 760px) { .b-amenities { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 460px) { .b-amenities { grid-template-columns: repeat(2, 1fr); } }
+
+/* ===================== PREGUNTAS FRECUENTES ===================== */
+.b-faq { padding: clamp(2.8rem, 6vw, 5rem) 0; background: #fff; }
+.b-faq__list { margin-top: 2rem; border-top: 1px solid var(--b-line); }
+.b-faq__item { border-bottom: 1px solid var(--b-line); }
+.b-faq__q {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 1.15rem 0.2rem; cursor: pointer; list-style: none;
+  font-weight: 600; font-size: 1.02rem; color: var(--b-ink);
+}
+.b-faq__q::-webkit-details-marker { display: none; }
+.b-faq__q::marker { content: ""; }
+.b-faq__chevron { flex-shrink: 0; color: var(--b-green); transition: transform 220ms ease; }
+.b-faq__item[open] .b-faq__chevron { transform: rotate(180deg); }
+.b-faq__a { padding: 0 0.2rem 1.25rem; color: var(--b-mute); line-height: 1.65; max-width: 64ch; }
+
+/* ===================== CONTACTO Y RESERVAS ===================== */
+.b-contact { padding: clamp(2.8rem, 6vw, 5rem) 0; background: var(--b-cream); }
+.b-contact__list {
+  list-style: none; margin: 2rem auto 0; padding: 0;
+  display: flex; flex-direction: column; gap: 1rem; align-items: center;
+}
+.b-contact__item { display: inline-flex; align-items: center; gap: 0.7rem; font-size: 1.02rem; color: var(--b-ink); }
+.b-contact__item a:hover { color: var(--b-green); }
+.b-contact__icon { display: inline-flex; color: var(--b-green); flex-shrink: 0; }
+.b-contact__icon svg { width: 22px; height: 22px; }
+.b-contact__cta { margin-top: 2.2rem; text-align: center; }
+
+/* ===================== PÁGINAS LEGALES ===================== */
+.b-container--narrow { max-width: 820px; }
+.b-legal__top { border-bottom: 1px solid var(--b-line); background: #fff; }
+.b-legal__topinner { display: flex; align-items: center; justify-content: space-between; height: 70px; }
+.b-legal__brand { font-family: var(--b-serif); font-size: 1.3rem; font-weight: 600; color: var(--b-ink); }
+.b-legal__back { color: var(--b-mute); font-size: 0.9rem; font-weight: 500; }
+.b-legal__back:hover { color: var(--b-ink); }
+.b-legal { padding: clamp(2.2rem, 5vw, 4rem) 0; }
+.b-legal__body { font-size: 0.98rem; }
+.b-legal__body ul { margin: 0 0 1.2rem; padding-left: 1.1rem; }
+.b-legal__body li { margin-bottom: 0.35rem; }
+.b-legal__by { margin-top: 2rem; font-size: 0.85rem; color: var(--b-mute); }
+
+/* ============================ FOOTER ============================ */
 .b-footer {
   background: #fff;
   border-top: 1px solid var(--b-line);
@@ -373,12 +432,18 @@
   font-size: 0.85rem;
   color: var(--b-mute);
 }
+.b-footer__inner { display: flex; flex-direction: column; gap: 0.9rem; }
 .b-footer__row {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 0.6rem;
 }
+.b-footer__powered a { color: var(--b-mute); }
+.b-footer__powered a:hover { color: var(--b-green); text-decoration: underline; }
+.b-footer__legal { display: flex; flex-wrap: wrap; gap: 1.2rem; }
+.b-footer__legal a { color: var(--b-mute); font-size: 0.82rem; }
+.b-footer__legal a:hover { color: var(--b-ink); }
 
 /* ============================ MENÚ MÓVIL ============================ */
 .b-burger {

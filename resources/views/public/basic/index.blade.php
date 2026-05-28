@@ -60,6 +60,29 @@
         $u = $content->imageUrl(is_array($g) ? ($g['path'] ?? null) : $g);
         if ($u) $galleryUrls[] = $u;
     }
+
+    // Títulos de sección (editables, con default traducido)
+    $servicesDefaults = ['es' => 'Alojamiento, servicios y zonas comunes', 'en' => 'The property, amenities & common areas', 'it' => 'Alloggio, servizi e aree comuni', 'fr' => 'Logement, services et espaces communs', 'de' => 'Unterkunft, Ausstattung und Gemeinschaftsbereiche', 'nl' => 'Accommodatie, voorzieningen en gemeenschappelijke ruimtes', 'pt' => 'Alojamento, serviços e áreas comuns'];
+    $faqDefaults = ['es' => 'Preguntas frecuentes', 'en' => 'Frequently asked questions', 'it' => 'Domande frequenti', 'fr' => 'Questions fréquentes', 'de' => 'Häufige Fragen', 'nl' => 'Veelgestelde vragen', 'pt' => 'Perguntas frequentes'];
+    $contactDefaults = ['es' => 'Contacto y reservas', 'en' => 'Contact & booking', 'it' => 'Contatti e prenotazioni', 'fr' => 'Contact et réservations', 'de' => 'Kontakt und Buchung', 'nl' => 'Contact en reserveren', 'pt' => 'Contacto e reservas'];
+    $servicesTitle = $content->services_title ?: ($servicesDefaults[$locale] ?? $servicesDefaults['es']);
+    $faqTitle = $content->faq_title ?: ($faqDefaults[$locale] ?? $faqDefaults['es']);
+    $contactTitle = $content->contact_title ?: ($contactDefaults[$locale] ?? $contactDefaults['es']);
+
+    $faq = is_array($content->faq)
+        ? array_values(array_filter($content->faq, fn ($x) => is_array($x) && trim($x['q'] ?? '') !== ''))
+        : [];
+
+    // Contacto
+    $contactAddress = trim(implode(', ', array_filter([
+        trim((string) ($content->direccion ?? '')),
+        trim(($content->codigo_postal ?? '').' '.($content->ciudad ?? '')),
+        $hotel->pais,
+    ])), ', ');
+
+    // Etiquetas legales del footer (es/en con respaldo en inglés)
+    $legalLabels = ['es' => ['aviso-legal' => 'Aviso legal', 'privacidad' => 'Privacidad', 'cookies' => 'Cookies'], 'en' => ['aviso-legal' => 'Legal notice', 'privacidad' => 'Privacy', 'cookies' => 'Cookies']];
+    $lglb = $legalLabels[$locale] ?? $legalLabels['en'];
 @endphp
 
 <body class="plan-basic">
@@ -145,24 +168,6 @@
         </div>
     </section>
 
-    {{-- ===================== CARACTERÍSTICAS (tarjetas) ===================== --}}
-    @if(count($featureCards))
-        <section class="b-features" id="caracteristicas">
-            <div class="b-container">
-                <ul class="b-features__grid">
-                    @foreach($featureCards as $f)
-                        <li class="b-feature-card">
-                            @if($f['icon'])
-                                <span class="b-feature-card__icon">{!! Icons::svg($f['icon']) !!}</span>
-                            @endif
-                            <span class="b-feature-card__text">{{ $f['text'] }}</span>
-                        </li>
-                    @endforeach
-                </ul>
-            </div>
-        </section>
-    @endif
-
     {{-- ===================== ACERCA DE ESTE ESPACIO ===================== --}}
     @if($descHtml !== '' || $aboutImg)
         <section class="b-about" id="la-casa">
@@ -205,15 +210,94 @@
         </div>
     @endif
 
-    {{-- El resto de secciones (Servicios, Contacto) se irán construyendo más abajo. --}}
+    {{-- ===================== ALOJAMIENTO, SERVICIOS Y ZONAS COMUNES ===================== --}}
+    @if(count($featureCards))
+        <section class="b-services" id="servicios">
+            <div class="b-container">
+                <h2 class="b-section-title b-section-title--center">{{ $servicesTitle }}</h2>
+                <ul class="b-amenities">
+                    @foreach($featureCards as $f)
+                        <li class="b-amenity">
+                            <span class="b-amenity__icon">{!! Icons::svg($f['icon'] ?: 'star') !!}</span>
+                            <span class="b-amenity__text">{{ $f['text'] }}</span>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+        </section>
+    @endif
+
+    {{-- ===================== PREGUNTAS FRECUENTES ===================== --}}
+    @if(count($faq))
+        <section class="b-faq" id="faq">
+            <div class="b-container b-container--narrow">
+                <h2 class="b-section-title b-section-title--center">{{ $faqTitle }}</h2>
+                <div class="b-faq__list">
+                    @foreach($faq as $item)
+                        <details class="b-faq__item">
+                            <summary class="b-faq__q">
+                                <span>{{ $item['q'] }}</span>
+                                <svg class="b-faq__chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+                            </summary>
+                            @if(trim($item['a'] ?? '') !== '')
+                                <div class="b-faq__a">{{ $item['a'] }}</div>
+                            @endif
+                        </details>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
+
+    {{-- ===================== CONTACTO Y RESERVAS ===================== --}}
+    <section class="b-contact" id="contacto">
+        <div class="b-container b-container--narrow">
+            <h2 class="b-section-title b-section-title--center">{{ $contactTitle }}</h2>
+            <ul class="b-contact__list">
+                @if($contactAddress)
+                    <li class="b-contact__item">
+                        <span class="b-contact__icon">{!! Icons::svg('location') !!}</span>
+                        <span>{{ $contactAddress }}</span>
+                    </li>
+                @endif
+                @if($hotel->telefono)
+                    <li class="b-contact__item">
+                        <span class="b-contact__icon">{!! Icons::svg('phone') !!}</span>
+                        <a href="tel:{{ $hotel->telefono }}" data-track="phone_click">{{ $hotel->telefono }}</a>
+                    </li>
+                @endif
+                @if($hotel->email_contacto)
+                    <li class="b-contact__item">
+                        <span class="b-contact__icon">{!! Icons::svg('mail') !!}</span>
+                        <a href="mailto:{{ $hotel->email_contacto }}" data-track="email_click">{{ $hotel->email_contacto }}</a>
+                    </li>
+                @endif
+            </ul>
+            @if(! empty($reserve['url']))
+                <div class="b-contact__cta">
+                    <a href="{{ $reserve['url'] }}" target="_blank" rel="nofollow noopener"
+                       data-track="booking_click" class="b-btn b-btn--primary b-btn--lg">{{ $reserveText }}</a>
+                </div>
+            @endif
+        </div>
+    </section>
 
 </main>
 
-{{-- ============================ FOOTER (provisional) ============================ --}}
+{{-- ============================ FOOTER ============================ --}}
 <footer class="b-footer">
-    <div class="b-container b-footer__row">
-        <span>© {{ date('Y') }} {{ $hotel->nombre }} · {{ $L['rights'] }}</span>
-        <span class="b-footer__powered">{{ $L['powered'] }}</span>
+    <div class="b-container b-footer__inner">
+        <div class="b-footer__row">
+            <span>© {{ date('Y') }} {{ $hotel->nombre }} · {{ $L['rights'] }}</span>
+            <span class="b-footer__powered">
+                <a href="https://roomlyz.com" target="_blank" rel="noopener">{{ $L['powered'] }}</a>
+            </span>
+        </div>
+        <nav class="b-footer__legal">
+            <a href="{{ \App\Support\TenantUrl::legal($hotel, $locale, 'aviso-legal') }}">{{ $lglb['aviso-legal'] }}</a>
+            <a href="{{ \App\Support\TenantUrl::legal($hotel, $locale, 'privacidad') }}">{{ $lglb['privacidad'] }}</a>
+            <a href="{{ \App\Support\TenantUrl::legal($hotel, $locale, 'cookies') }}">{{ $lglb['cookies'] }}</a>
+        </nav>
     </div>
 </footer>
 

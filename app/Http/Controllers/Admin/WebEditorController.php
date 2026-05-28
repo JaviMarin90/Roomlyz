@@ -111,6 +111,12 @@ class WebEditorController extends Controller
             $rules["t.$loc.reservation_button_text"] = ['nullable', 'string', 'max:80'];
             $rules["t.$loc.hero_features"] = ['nullable', 'array', 'max:5'];
             $rules["t.$loc.features"] = ['nullable', 'array', 'max:8'];
+            $rules["t.$loc.services_title"] = ['nullable', 'string', 'max:150'];
+            $rules["t.$loc.faq_title"] = ['nullable', 'string', 'max:150'];
+            $rules["t.$loc.contact_title"] = ['nullable', 'string', 'max:150'];
+            $rules["t.$loc.faq"] = ['nullable', 'array', 'max:10'];
+            $rules["t.$loc.faq.*.q"] = ['nullable', 'string', 'max:300'];
+            $rules["t.$loc.faq.*.a"] = ['nullable', 'string', 'max:2000'];
         }
 
         $data = $request->validate($rules);
@@ -169,9 +175,10 @@ class WebEditorController extends Controller
                 $t = $data['t'][$loc] ?? [];
                 $heroFeatures = $this->cleanFeatures($t['hero_features'] ?? null);
                 $features = $this->cleanFeatures($t['features'] ?? null);
+                $faq = $this->cleanFaq($t['faq'] ?? null);
 
                 $hasContent = ! empty($t['hero_titulo']) || ! empty($t['descripcion'])
-                    || ! empty($heroFeatures) || ! empty($features);
+                    || ! empty($heroFeatures) || ! empty($features) || ! empty($faq);
                 if (! $hasContent) {
                     continue; // idioma sin rellenar: no creamos fila vacía
                 }
@@ -187,6 +194,10 @@ class WebEditorController extends Controller
                         'descripcion' => $t['descripcion'] ?? null,
                         'about_title' => $t['about_title'] ?? null,
                         'features' => $features,
+                        'services_title' => $t['services_title'] ?? null,
+                        'faq' => $faq,
+                        'faq_title' => $t['faq_title'] ?? null,
+                        'contact_title' => $t['contact_title'] ?? null,
                         'reservation_button_text' => $t['reservation_button_text'] ?? null,
                         'meta_title' => $t['meta_title'] ?? null,
                         'meta_description' => $t['meta_description'] ?? null,
@@ -221,8 +232,12 @@ class WebEditorController extends Controller
             'fields.meta_title' => ['nullable', 'string', 'max:70'],
             'fields.meta_description' => ['nullable', 'string', 'max:160'],
             'fields.reservation_button_text' => ['nullable', 'string', 'max:80'],
+            'fields.services_title' => ['nullable', 'string', 'max:150'],
+            'fields.faq_title' => ['nullable', 'string', 'max:150'],
+            'fields.contact_title' => ['nullable', 'string', 'max:150'],
             'fields.hero_features' => ['nullable', 'array', 'max:5'],
             'fields.features' => ['nullable', 'array', 'max:8'],
+            'fields.faq' => ['nullable', 'array', 'max:10'],
         ]);
 
         if (! $this->openai->isConfigured()) {
@@ -231,7 +246,7 @@ class WebEditorController extends Controller
 
         $src = $data['source_locale'];
         $targets = array_values(array_filter($this->editorLocales(), fn ($l) => $l !== $src));
-        $flat = ['hero_titulo', 'hero_subtitulo', 'descripcion', 'about_title', 'meta_title', 'meta_description', 'reservation_button_text'];
+        $flat = ['hero_titulo', 'hero_subtitulo', 'descripcion', 'about_title', 'services_title', 'faq_title', 'contact_title', 'meta_title', 'meta_description', 'reservation_button_text'];
         $out = [];
 
         try {
@@ -244,6 +259,7 @@ class WebEditorController extends Controller
                 foreach (['hero_features', 'features'] as $listField) {
                     $row[$listField] = $this->translateFeatures($data['fields'][$listField] ?? [], $src, $target);
                 }
+                $row['faq'] = $this->translateFaq($data['fields']['faq'] ?? [], $src, $target);
                 $out[$target] = $row;
             }
 
@@ -439,6 +455,54 @@ class WebEditorController extends Controller
             }
             $icon = isset($item['icon']) ? trim((string) $item['icon']) : '';
             $out[] = ['icon' => ($icon !== '' && Icons::exists($icon)) ? $icon : null, 'text' => $text];
+        }
+        return $out;
+    }
+
+    /** Limpia las preguntas frecuentes: descarta las que no tienen pregunta. */
+    private function cleanFaq(mixed $list): array
+    {
+        if (! is_array($list)) {
+            return [];
+        }
+        $out = [];
+        foreach ($list as $item) {
+            if (! is_array($item)) {
+                continue;
+            }
+            $q = isset($item['q']) ? trim((string) $item['q']) : '';
+            $a = isset($item['a']) ? trim((string) $item['a']) : '';
+            if ($q === '') {
+                continue;
+            }
+            $out[] = ['q' => $q, 'a' => $a];
+            if (count($out) >= 10) {
+                break;
+            }
+        }
+        return $out;
+    }
+
+    /** Traduce pregunta y respuesta de cada FAQ, manteniendo el orden. */
+    private function translateFaq(mixed $list, string $src, string $target): array
+    {
+        if (! is_array($list)) {
+            return [];
+        }
+        $out = [];
+        foreach ($list as $item) {
+            if (! is_array($item)) {
+                continue;
+            }
+            $q = trim((string) ($item['q'] ?? ''));
+            if ($q === '') {
+                continue;
+            }
+            $a = trim((string) ($item['a'] ?? ''));
+            $out[] = [
+                'q' => $this->openai->translate($q, $src, $target),
+                'a' => $a !== '' ? $this->openai->translate($a, $src, $target) : '',
+            ];
         }
         return $out;
     }
