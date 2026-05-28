@@ -195,7 +195,7 @@
   align-items: center;
   text-align: center;
   gap: 0.5rem;
-  max-width: 120px;
+  max-width: 70px;
 }
 .b-highlight__icon { color: var(--b-gold); }
 .b-highlight__icon svg { width: 30px; height: 30px; }
@@ -323,5 +323,4 @@
 @media (max-width: 560px) {
   .b-header .b-btn--book { display: none; }   /* en móvil queda el botón del hero */
   .b-brand__name { font-size: 1.3rem; }
-  .b-highlight { max-width: 96px; }
 }

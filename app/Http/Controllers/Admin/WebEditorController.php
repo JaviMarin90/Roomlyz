@@ -359,13 +359,12 @@ class WebEditorController extends Controller
             if (! is_array($item)) {
                 continue;
             }
+            // Mantenemos TODAS las filas (mismo icono y orden en todos los idiomas);
+            // solo traducimos el texto si lo hay.
             $text = trim((string) ($item['text'] ?? ''));
-            if ($text === '') {
-                continue;
-            }
             $out[] = [
                 'icon' => $item['icon'] ?? null,
-                'text' => $this->openai->translate($text, $src, $target),
+                'text' => $text !== '' ? $this->openai->translate($text, $src, $target) : '',
             ];
         }
         return $out;

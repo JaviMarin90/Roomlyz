@@ -162,6 +162,8 @@ class Icons
             $out[$key] = $labels[$key] ?? ucfirst($key);
         }
 
+        natcasesort($out);   // orden alfabético A-Z por etiqueta (conserva las claves)
+
         return $out;
     }
 
@@ -188,6 +190,8 @@ class Icons
         foreach (self::LOGO_KEYS as $key) {
             $out[$key] = $labels[$key] ?? ucfirst($key);
         }
+
+        natcasesort($out);   // orden alfabético A-Z por etiqueta
 
         return $out;
     }

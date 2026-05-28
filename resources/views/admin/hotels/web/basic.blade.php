@@ -281,6 +281,7 @@
                         @include('admin.hotels.web._feature-list', [
                             'name' => "t[$loc][hero_features]",
                             'listId' => "hero-features-$loc",
+                            'type' => 'hero_features',
                             'rows' => $featRows(old('t.'.$loc.'.hero_features', $c->hero_features)),
                             'iconOptions' => $iconOptions,
                         ])
@@ -294,6 +295,7 @@
                         @include('admin.hotels.web._feature-list', [
                             'name' => "t[$loc][features]",
                             'listId' => "features-$loc",
+                            'type' => 'features',
                             'rows' => $featRows(old('t.'.$loc.'.features', $c->features)),
                             'iconOptions' => $iconOptions,
                         ])
@@ -431,15 +433,15 @@
                 '<button type="button" class="feat__remove" aria-label="quitar">×</button>';
             return row;
         };
-        const readFeatures = (listEl) => {
-            const items = [];
-            listEl.querySelectorAll('.feat__row').forEach((r) => {
-                const icon = r.querySelector('[data-feat-icon]').value;
-                const text = r.querySelector('input[type="text"]').value.trim();
-                if (text) items.push({ icon: icon || null, text: text });
-            });
-            return items;
-        };
+        // Devuelve TODAS las filas (incluidas las de texto vacío) para que la
+        // traducción mantenga la misma estructura/índices en todos los idiomas.
+        const readFeatures = (listEl) => Array.prototype.map.call(
+            listEl.querySelectorAll('.feat__row'),
+            (r) => ({
+                icon: r.querySelector('[data-feat-icon]').value || null,
+                text: r.querySelector('input[type="text"]').value.trim(),
+            })
+        );
         const setFeatures = (listEl, items) => {
             const name = listEl.getAttribute('data-feat-name');
             listEl.innerHTML = '';
@@ -447,29 +449,63 @@
             list.forEach((it, idx) => listEl.appendChild(buildRow(name, idx, it.icon || '', it.text || '')));
         };
 
+        // El icono y la estructura (nº/orden de filas) se reflejan en TODOS los
+        // idiomas; el texto es independiente (se rellena al traducir).
+        const listsOfType = (type) => document.querySelectorAll('[data-feat-type="' + type + '"]');
+        const rowIndex = (row) => Array.prototype.indexOf.call(row.parentNode.children, row);
+
+        const setRowIcon = (list, index, icon) => {
+            const row = list.querySelectorAll('.feat__row')[index];
+            if (!row) return;
+            const sel = row.querySelector('[data-feat-icon]');
+            if (sel) sel.value = icon || '';
+            const prev = row.querySelector('[data-feat-preview]');
+            if (prev) prev.innerHTML = wrap(ICON_SVGS[icon] || '');
+        };
+        const mirrorAddRow = (type) => listsOfType(type).forEach((list) => {
+            const name = list.getAttribute('data-feat-name');
+            list.appendChild(buildRow(name, list.querySelectorAll('.feat__row').length, '', ''));
+        });
+        const mirrorRemoveRow = (type, index) => listsOfType(type).forEach((list) => {
+            const rows = list.querySelectorAll('.feat__row');
+            if (rows[index]) rows[index].remove();
+            if (!list.querySelectorAll('.feat__row').length) {
+                list.appendChild(buildRow(list.getAttribute('data-feat-name'), 0, '', ''));
+            }
+        });
+        const mirrorIcon = (type, index, icon) => listsOfType(type).forEach((list) => setRowIcon(list, index, icon));
+
         document.querySelectorAll('[data-feat-list]').forEach((list) => {
             list.addEventListener('change', (e) => {
                 if (!e.target.matches('[data-feat-icon]')) return;
-                e.target.closest('.feat__row').querySelector('[data-feat-preview]').innerHTML = wrap(ICON_SVGS[e.target.value] || '');
+                mirrorIcon(list.getAttribute('data-feat-type'), rowIndex(e.target.closest('.feat__row')), e.target.value);
             });
             list.addEventListener('click', (e) => {
                 if (!e.target.matches('.feat__remove')) return;
-                const rows = list.querySelectorAll('.feat__row');
-                if (rows.length > 1) { e.target.closest('.feat__row').remove(); }
-                else {
-                    const row = e.target.closest('.feat__row');
-                    row.querySelectorAll('input, select').forEach((i) => { i.value = ''; });
-                    row.querySelector('[data-feat-preview]').innerHTML = '';
-                }
+                mirrorRemoveRow(list.getAttribute('data-feat-type'), rowIndex(e.target.closest('.feat__row')));
             });
         });
-        document.querySelectorAll('[data-feat-add]').forEach((btn) => {
-            btn.addEventListener('click', () => {
-                const list = document.getElementById(btn.getAttribute('data-feat-add'));
+        document.querySelectorAll('[data-feat-add-type]').forEach((btn) => {
+            btn.addEventListener('click', () => mirrorAddRow(btn.getAttribute('data-feat-add-type')));
+        });
+
+        // Al cargar, alinea la estructura (iconos) de todos los idiomas a la del
+        // idioma de origen, conservando el texto que cada idioma ya tenga por índice.
+        const syncStructureFromSource = (type) => {
+            const prefix = (type === 'hero_features' ? 'hero-features-' : 'features-');
+            const source = document.getElementById(prefix + SRC);
+            if (!source) return;
+            const icons = Array.prototype.map.call(source.querySelectorAll('[data-feat-icon]'), (s) => s.value);
+            listsOfType(type).forEach((list) => {
+                if (list === source) return;
+                const texts = Array.prototype.map.call(list.querySelectorAll('.feat__row input[type="text"]'), (i) => i.value);
                 const name = list.getAttribute('data-feat-name');
-                list.appendChild(buildRow(name, list.querySelectorAll('.feat__row').length, '', ''));
+                list.innerHTML = '';
+                (icons.length ? icons : ['']).forEach((icon, idx) => list.appendChild(buildRow(name, idx, icon, texts[idx] || '')));
             });
-        });
+        };
+        syncStructureFromSource('hero_features');
+        syncStructureFromSource('features');
 
         // ---- Cabecera: tipo de logo + preview + color mirror ----
         const panes = document.querySelectorAll('[data-brand-pane]');
