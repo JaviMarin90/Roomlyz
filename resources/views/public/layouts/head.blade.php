@@ -50,9 +50,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    {{-- CSS --}}
-    <link rel="stylesheet" href="/css/base.css">
-    <link rel="stylesheet" href="/css/{{ $plan }}.css">
+    {{-- CSS (con cache-busting por fecha de modificación del archivo) --}}
+    <link rel="stylesheet" href="/css/base.css?v={{ @filemtime(public_path('css/base.css')) ?: 1 }}">
+    <link rel="stylesheet" href="/css/{{ $plan }}.css?v={{ @filemtime(public_path('css/'.$plan.'.css')) ?: 1 }}">
 
     {{-- Tokens del hotel inyectados como variables CSS --}}
     <style @nonce>
