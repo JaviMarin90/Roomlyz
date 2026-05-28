@@ -387,7 +387,10 @@
                                 </div>
                             @endforeach
                         </div>
-                        <button type="button" class="btn btn--ghost btn--sm" data-faq-add="faq-{{ $loc }}">+ Añadir pregunta</button>
+                        <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+                            <button type="button" class="btn btn--ghost btn--sm" data-faq-add="faq-{{ $loc }}">+ Añadir pregunta</button>
+                            <button type="button" class="btn btn--ghost btn--sm" data-faq-import="faq-{{ $loc }}">Importar JSON</button>
+                        </div>
                     </div>
 
                     <div class="ed-field">
@@ -434,6 +437,22 @@
         </div>
     </form>
 
+    {{-- Modal: importar preguntas frecuentes desde JSON --}}
+    <div class="faq-modal" data-faq-modal hidden>
+        <div class="faq-modal__box">
+            <div class="faq-modal__head">
+                <h3>Importar preguntas (JSON)</h3>
+                <button type="button" class="faq-modal__close" data-faq-modal-close aria-label="Cerrar">×</button>
+            </div>
+            <p class="field__hint">Pega un JSON con formato <code>[{"pregunta":"…","respuesta":"…"}, …]</code>. Se cargan en el idioma actual; los demás se rellenan al traducir.</p>
+            <textarea data-faq-import-source rows="10" placeholder='[{"pregunta": "...", "respuesta": "..."}]'></textarea>
+            <div class="faq-modal__foot">
+                <button type="button" class="btn btn--ghost" data-faq-modal-close>Cancelar</button>
+                <button type="button" class="btn btn--primary" data-faq-import-run>Importar preguntas</button>
+            </div>
+        </div>
+    </div>
+
     <style>
         .feat-list { display: flex; flex-direction: column; gap: 0.6rem; margin-bottom: 0.6rem; }
         .feat__row { display: flex; align-items: center; gap: 0.6rem; }
@@ -479,6 +498,27 @@
             background: #f3f0ea; color: #9a3b3b; font-size: 1.1rem; line-height: 1;
         }
         .faq__remove:hover { background: #ecdede; }
+
+        /* Modal de importación de FAQ */
+        .faq-modal {
+            position: fixed; inset: 0; z-index: 300;
+            display: flex; align-items: center; justify-content: center;
+            background: rgba(15,17,21,0.5); padding: 1rem;
+        }
+        .faq-modal[hidden] { display: none; }
+        .faq-modal__box {
+            background: #fff; border-radius: 12px; width: 100%; max-width: 560px;
+            max-height: 90vh; overflow: auto; padding: 1.4rem;
+            box-shadow: 0 30px 80px -20px rgba(0,0,0,0.4);
+        }
+        .faq-modal__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem; }
+        .faq-modal__head h3 { margin: 0; font-size: 1.1rem; }
+        .faq-modal__close { width: 34px; height: 34px; border-radius: 8px; font-size: 1.3rem; line-height: 1; background: #f3f0ea; }
+        .faq-modal textarea {
+            width: 100%; padding: 0.7rem 0.9rem; border: 1px solid var(--line); border-radius: 6px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.82rem; margin: 0.7rem 0;
+        }
+        .faq-modal__foot { display: flex; justify-content: flex-end; gap: 0.6rem; }
 
         /* Secciones planas dentro de la tarjeta (sin cajas redondeadas anidadas) */
         .editor-card .form-section {
@@ -893,6 +933,42 @@
                     const d = data[i] || { q: '', a: '' };
                     list.appendChild(buildFaqRow(name, i, d.q, d.a));
                 }
+            });
+        })();
+
+        // Importar preguntas frecuentes desde JSON
+        (function () {
+            const modal = document.querySelector('[data-faq-modal]');
+            if (!modal) return;
+            const ta = modal.querySelector('[data-faq-import-source]');
+            let targetId = null;
+            const closeModal = () => { modal.hidden = true; targetId = null; };
+            document.querySelectorAll('[data-faq-import]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    targetId = btn.getAttribute('data-faq-import');
+                    ta.value = '';
+                    modal.hidden = false;
+                    ta.focus();
+                });
+            });
+            modal.querySelectorAll('[data-faq-modal-close]').forEach((b) => b.addEventListener('click', closeModal));
+            modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+            document.addEventListener('keydown', (e) => { if (!modal.hidden && e.key === 'Escape') closeModal(); });
+            modal.querySelector('[data-faq-import-run]').addEventListener('click', () => {
+                let data;
+                try { data = JSON.parse(ta.value); } catch (err) { alert('JSON no válido: ' + err.message); return; }
+                if (!Array.isArray(data)) { alert('El JSON debe ser una lista [ … ].'); return; }
+                let items = data.map((it) => ({
+                    q: String((it && (it.pregunta ?? it.q ?? it.question)) || '').trim(),
+                    a: String((it && (it.respuesta ?? it.a ?? it.answer)) || '').trim(),
+                })).filter((it) => it.q !== '');
+                if (!items.length) { alert('No se encontraron preguntas en el JSON.'); return; }
+                if (items.length > 10) items = items.slice(0, 10);
+                const target = document.getElementById(targetId);
+                if (target) setFaq(target, items);
+                // Mismo nº de filas (vacías) en los demás idiomas; se traducen luego.
+                faqLists().forEach((list) => { if (list !== target) setFaq(list, items.map(() => ({ q: '', a: '' }))); });
+                closeModal();
             });
         })();
     })();
