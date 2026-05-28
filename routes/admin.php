@@ -96,6 +96,8 @@ Route::domain('app.'.config('roomlyz.base_domain'))->group(function () {
             ->where('plan', 'basic|premium')->name('admin.hotels.web.save');
         Route::post('/hoteles/{hotel}/web/{plan}/traducir', [WebEditorController::class, 'translateAll'])
             ->where('plan', 'basic|premium')->name('admin.hotels.web.translate');
+        Route::post('/hoteles/{hotel}/web/{plan}/descripcion', [WebEditorController::class, 'generateDescription'])
+            ->where('plan', 'basic|premium')->name('admin.hotels.web.generate');
         Route::post('/hoteles/{hotel}/web/{plan}/galeria', [WebEditorController::class, 'galleryUpload'])
             ->where('plan', 'basic|premium')->name('admin.hotels.web.gallery.upload');
         Route::delete('/hoteles/{hotel}/web/{plan}/galeria', [WebEditorController::class, 'galleryDelete'])

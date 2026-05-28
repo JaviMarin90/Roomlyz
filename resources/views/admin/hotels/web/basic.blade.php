@@ -332,6 +332,17 @@
                                placeholder="Acerca de este espacio">
                     </div>
 
+                    @if($aiAvailable)
+                        <div class="ed-field">
+                            <div class="ed-field__head">
+                                <label>Generar descripción con IA</label>
+                                <span class="ed-field__hint">Pega la descripción de Booking u otra web y pulsa Regenerar: crea una versión original de 3 párrafos con negritas en {{ strtoupper($loc) }}, y la mete en el editor de abajo.</span>
+                            </div>
+                            <textarea data-regen-source="{{ $loc }}" rows="3" placeholder="Pega aquí la descripción del alojamiento (Booking, Airbnb, web…)"></textarea>
+                            <button type="button" class="btn btn--secondary" data-regen-btn="{{ $loc }}" style="margin-top:0.5rem">✨ Regenerar con IA</button>
+                        </div>
+                    @endif
+
                     <div class="ed-field">
                         <div class="ed-field__head">
                             <label>Descripción («Acerca de este espacio»)</label>
@@ -617,6 +628,33 @@
                 .finally(() => { tbtn.disabled = false; tbtn.innerHTML = orig; });
             });
         }
+
+        // ---- Regenerar descripción con IA (desde texto pegado) ----
+        const GEN_URL = @json(route('admin.hotels.web.generate', [$hotel, $plan]));
+        document.querySelectorAll('[data-regen-btn]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const loc = btn.getAttribute('data-regen-btn');
+                const ta = document.querySelector('[data-regen-source="' + loc + '"]');
+                const src = ta ? ta.value.trim() : '';
+                if (src.length < 20) { alert('Pega primero la descripción (al menos 20 caracteres).'); return; }
+                btn.disabled = true; const orig = btn.innerHTML; btn.innerHTML = 'Generando...';
+                fetch(GEN_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': token() },
+                    body: JSON.stringify({ source: src, locale: loc }),
+                })
+                .then((r) => r.json())
+                .then((j) => {
+                    if (j.error) { alert('Error: ' + j.error); return; }
+                    if (j.descripcion && quills[loc]) {
+                        quills[loc].root.innerHTML = j.descripcion;
+                        const h = document.querySelector('[data-field-descripcion="' + loc + '"]'); if (h) h.value = j.descripcion;
+                    }
+                })
+                .catch((e) => alert('Error: ' + e.message))
+                .finally(() => { btn.disabled = false; btn.innerHTML = orig; });
+            });
+        });
 
         // ---- Galería (subir / borrar / reordenar arrastrando) ----
         const GAL = {

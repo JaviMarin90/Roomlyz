@@ -253,6 +253,29 @@ class WebEditorController extends Controller
         }
     }
 
+    /**
+     * AJAX: genera una descripción original (HTML, 3 párrafos con negritas) a
+     * partir de un texto pegado (Booking/otra web), en el idioma indicado.
+     */
+    public function generateDescription(Request $request, Hotel $hotel, string $plan)
+    {
+        abort_unless(in_array($plan, self::PLANS, true), 404);
+        $data = $request->validate([
+            'source' => ['required', 'string', 'min:20', 'max:8000'],
+            'locale' => ['required', Rule::in(array_keys(config('roomlyz.locales')))],
+        ]);
+
+        if (! $this->openai->isConfigured()) {
+            return response()->json(['error' => 'OpenAI no configurado'], 503);
+        }
+
+        try {
+            return response()->json(['descripcion' => $this->openai->describeFromSource($data['source'], $data['locale'])]);
+        } catch (\Throwable $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+
     // ===================== Galería (AJAX) =====================
     // La galería es compartida entre idiomas: se gestiona sobre el idioma por
     // defecto y se sincroniza a todas las filas de contenido del plan.

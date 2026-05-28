@@ -78,6 +78,41 @@ SYS;
     }
 
     /**
+     * Genera una descripción ORIGINAL del alojamiento a partir de un texto fuente
+     * (p. ej. la descripción de Booking/Airbnb). Devuelve HTML: 3 párrafos <p> con
+     * algunas <strong> en lo importante. No copia literal y no inventa datos.
+     */
+    public function describeFromSource(string $source, string $locale): string
+    {
+        $localeNames = [
+            'es' => 'español', 'en' => 'inglés', 'it' => 'italiano', 'fr' => 'francés',
+            'de' => 'alemán', 'nl' => 'neerlandés', 'pt' => 'portugués',
+        ];
+        $lang = $localeNames[$locale] ?? 'español';
+
+        $system = <<<SYS
+Eres un copywriter experto en alojamientos turísticos.
+A partir del TEXTO FUENTE que te paso (puede venir de Booking, Airbnb u otra web), redactas una descripción ORIGINAL y atractiva del alojamiento en {$lang}.
+
+Reglas estrictas:
+- EXACTAMENTE 3 párrafos, no muy largos (2-4 frases cada uno).
+- Devuelve SOLO HTML: cada párrafo envuelto en <p>...</p>.
+- Resalta con <strong> las palabras o frases realmente importantes (1-3 por párrafo), sin abusar.
+- NO copies frases literales del original: reformula por completo, con un estilo natural, fluido y humano.
+- NUNCA inventes datos (capacidad, servicios, distancias, ubicación, precios). Usa solo lo que aparezca en el texto fuente.
+- Nada de encabezados, listas ni markdown: solo <p> y <strong>.
+- No añadas comentarios, comillas ni explicaciones alrededor del resultado.
+SYS;
+
+        $response = $this->chat([
+            ['role' => 'system', 'content' => $system],
+            ['role' => 'user', 'content' => "TEXTO FUENTE:\n\n".$source],
+        ], temperature: 0.7);
+
+        return trim($response);
+    }
+
+    /**
      * Traduce un texto (preservando HTML simple) de un idioma a otro.
      */
     public function translate(string $text, string $sourceLocale, string $targetLocale): string
