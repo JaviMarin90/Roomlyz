@@ -140,7 +140,7 @@ return [
     'plan_feature_custom_email' => 'Cuenta de email propia (nombre@tudominio.com)',
     'plan_feature_social_links' => 'Enlaces a tus redes sociales (Instagram, Facebook, TikTok)',
     'plan_feature_roomlyz_banner' => 'Incluye un banner de Roomlyz',
-    'plan_feature_no_roomlyz_banner' => 'Sin banner ni publicidad de Roomlyz',
+    'plan_feature_no_roomlyz_banner' => 'Sin banner de Roomlyz',
 
     // ===== FAQ (BOFU — resuelve objeciones) =====
     'faq_eyebrow' => 'Preguntas frecuentes',

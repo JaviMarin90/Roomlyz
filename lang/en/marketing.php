@@ -140,7 +140,7 @@ return [
     'plan_feature_custom_email' => 'Your own email account (name@yourdomain.com)',
     'plan_feature_social_links' => 'Links to your social media (Instagram, Facebook, TikTok)',
     'plan_feature_roomlyz_banner' => 'Includes a small Roomlyz banner',
-    'plan_feature_no_roomlyz_banner' => 'No Roomlyz banner or ads',
+    'plan_feature_no_roomlyz_banner' => 'No Roomlyz banner',
 
     // ===== FAQ =====
     'faq_eyebrow' => 'Frequently asked questions',

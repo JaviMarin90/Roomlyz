@@ -140,7 +140,7 @@ return [
     'plan_feature_custom_email' => 'Compte mail propre (nom@tondomaine.com)',
     'plan_feature_social_links' => 'Liens vers tes réseaux sociaux (Instagram, Facebook, TikTok)',
     'plan_feature_roomlyz_banner' => 'Inclut une bannière Roomlyz',
-    'plan_feature_no_roomlyz_banner' => 'Sans bannière ni publicité Roomlyz',
+    'plan_feature_no_roomlyz_banner' => 'Sans bannière Roomlyz',
 
     // ===== FAQ =====
     'faq_eyebrow' => 'Questions fréquentes',
