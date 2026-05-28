@@ -184,12 +184,12 @@ con respuestas detalladas, bien explicadas y **sin inventar nada**. En JSON:
 ]
 ```
 
-**11. Meta título SEO** (para Google, **máximo 58 caracteres**):
+**11. Meta título SEO** (para Google, **máximo 55 caracteres**):
 ```
 Villa Dalias en Calp · Casa con piscina junto al mar
 ```
 
-**12. Meta descripción SEO** (para Google, **máximo 155 caracteres**):
+**12. Meta descripción SEO** (para Google, **máximo 150 caracteres**):
 ```
 Villa de 4 dormitorios en Calp con piscina privada y vistas al Peñón de Ifach. A 10 min de la playa. Hasta 8 huéspedes. ¡Consulta disponibilidad!
 ```
@@ -200,6 +200,6 @@ Villa de 4 dormitorios en Calp con piscina privada y vistas al Peñón de Ifach.
 - ¿Has puesto **cada elemento en su propio recuadro de código**? ✅
 - ¿Los **encabezados están en español** y el **contenido en el idioma pedido**? ✅
 - ¿Los **nombres de iconos y el tipo** están copiados EXACTOS de las listas (en español)? ✅
-- ¿Has respetado los **límites de caracteres** (subtítulo 80-110, meta título ≤58, meta desc ≤155)? ✅
+- ¿Has respetado los **límites de caracteres** (subtítulo 80-110, meta título ≤55, meta desc ≤150)? ✅
 - ¿Te has asegurado de **no inventar datos**? Lo que no sepas, `No disponible`. ✅
 - ¿El JSON es **válido** (comillas dobles, comas correctas, sin texto extra dentro del recuadro)? ✅

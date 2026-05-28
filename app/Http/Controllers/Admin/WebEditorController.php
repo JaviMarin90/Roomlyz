@@ -106,8 +106,8 @@ class WebEditorController extends Controller
             $rules["t.$loc.hero_subtitle_size"] = ['nullable', 'integer', 'min:10', 'max:48'];
             $rules["t.$loc.descripcion"] = ['nullable', 'string', 'max:20000'];
             $rules["t.$loc.about_title"] = ['nullable', 'string', 'max:150'];
-            $rules["t.$loc.meta_title"] = ['nullable', 'string', 'max:70'];
-            $rules["t.$loc.meta_description"] = ['nullable', 'string', 'max:160'];
+            $rules["t.$loc.meta_title"] = ['nullable', 'string', 'max:120'];
+            $rules["t.$loc.meta_description"] = ['nullable', 'string', 'max:255'];
             $rules["t.$loc.reservation_button_text"] = ['nullable', 'string', 'max:80'];
             $rules["t.$loc.hero_features"] = ['nullable', 'array', 'max:5'];
             $rules["t.$loc.features"] = ['nullable', 'array', 'max:100'];
