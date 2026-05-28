@@ -86,8 +86,7 @@ class RoomController extends Controller
             return $room;
         });
 
-        return redirect()->route('admin.hotels.rooms.edit', [$hotel, $room])
-            ->with('flash_success', 'Habitación creada.');
+        return $this->afterSave($request, $hotel, $room, 'Habitación creada.');
     }
 
     public function update(Request $request, Hotel $hotel, Room $room)
@@ -114,11 +113,23 @@ class RoomController extends Controller
             AuditService::log('room.update', $room->hotel_id, datosNuevos: ['slug' => $room->slug]);
         });
 
-        return redirect()->route('admin.hotels.rooms.edit', [$hotel, $room])
-            ->with('flash_success', 'Habitación actualizada.');
+        return $this->afterSave($request, $hotel, $room, 'Habitación actualizada.');
     }
 
-    public function destroy(Hotel $hotel, Room $room)
+    /**
+     * Tras guardar, vuelve a la URL de origen si es interna (p. ej. el editor premium),
+     * o al editor de la habitación por defecto.
+     */
+    private function afterSave(Request $request, Hotel $hotel, Room $room, string $msg)
+    {
+        $to = (string) $request->input('redirect_to', '');
+        if ($to !== '' && Str::startsWith($to, url('/'))) {
+            return redirect($to)->with('flash_success', $msg);
+        }
+        return redirect()->route('admin.hotels.rooms.edit', [$hotel, $room])->with('flash_success', $msg);
+    }
+
+    public function destroy(Request $request, Hotel $hotel, Room $room)
     {
         if ($room->hotel_id !== $hotel->id) abort(404);
 
@@ -129,6 +140,10 @@ class RoomController extends Controller
         $room->delete();
         AuditService::log('room.delete', $hotel->id);
 
+        $to = (string) $request->input('redirect_to', '');
+        if ($to !== '' && Str::startsWith($to, url('/'))) {
+            return redirect($to)->with('flash_success', 'Habitación eliminada.');
+        }
         return redirect()->route('admin.hotels.rooms.index', $hotel)
             ->with('flash_success', 'Habitación eliminada.');
     }

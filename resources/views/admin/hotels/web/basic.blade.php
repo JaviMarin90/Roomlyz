@@ -163,12 +163,6 @@
                     </div>
                 </div>
 
-                {{-- Habitaciones — solo Premium --}}
-                <div class="form-section">
-                    <h2 class="form-section__title">Habitaciones</h2>
-                    <p class="field__hint" style="margin-bottom:1rem">Gestiona las habitaciones (fotos, características e idiomas) que se muestran en la página de Habitaciones.</p>
-                    <a href="{{ route('admin.hotels.rooms.index', $hotel) }}" class="btn btn--secondary">Gestionar habitaciones →</a>
-                </div>
             @endif
 
             {{-- Cabecera / logo --}}
@@ -618,6 +612,95 @@
 
     {{-- Botón de guardar siempre visible (envía el formulario desde cualquier sección) --}}
     <button type="submit" form="web-form" class="btn btn--primary web-save-fab" title="Guardar todos los cambios">💾 Guardar</button>
+
+    @if($plan === 'premium')
+        {{-- ===== Habitaciones (incrustado): cada una es un formulario independiente ===== --}}
+        @php
+            $iconOptions = \App\Support\Icons::amenityOptions();
+            $roomLocales = array_keys(config('roomlyz.locales'));
+            $roomsList = $hotel->rooms()->with('translations')->get();
+            $newRoom = new \App\Models\Room(['publicado' => true, 'orden' => (int) ($hotel->rooms()->max('orden') ?? 0) + 10]);
+            $backToEditor = route('admin.hotels.web.show', [$hotel, 'premium']);
+            $roomDefaultLoc = $hotel->idioma_default ?? 'es';
+        @endphp
+        <section class="rooms-manager">
+            <h2 class="rooms-manager__title">Habitaciones</h2>
+            <p class="field__hint" style="margin-bottom:1rem">Cada habitación se guarda por separado con su propio botón. Las fotos, características e idiomas se editan aquí mismo. En la web pública aparecen en la página de Habitaciones.</p>
+
+            @foreach($roomsList as $room)
+                @php $roomName = $room->translation($roomDefaultLoc)?->nombre ?: ($room->translations->first()?->nombre ?: $room->slug); @endphp
+                <details class="room-block">
+                    <summary class="room-block__summary">
+                        <span>{{ $roomName }}</span>
+                        <span class="room-block__badge {{ $room->publicado ? 'is-on' : 'is-off' }}">{{ $room->publicado ? 'Publicada' : 'Oculta' }}</span>
+                    </summary>
+                    <div class="room-block__body">
+                        <form method="POST" action="{{ route('admin.hotels.rooms.update', [$hotel, $room]) }}"
+                              enctype="multipart/form-data" class="form" data-room-form>
+                            @csrf
+                            @method('PUT')
+                            <input type="hidden" name="redirect_to" value="{{ $backToEditor }}">
+                            @include('admin.hotels.rooms._form-body', [
+                                'room' => $room,
+                                'translations' => $room->translations->keyBy('idioma'),
+                                'locales' => $roomLocales,
+                                'iconOptions' => $iconOptions,
+                                'uid' => $room->id,
+                            ])
+                            <div class="form-footer">
+                                <button type="submit" class="btn btn--primary">Guardar habitación</button>
+                            </div>
+                        </form>
+                        <form method="POST" action="{{ route('admin.hotels.rooms.destroy', [$hotel, $room]) }}"
+                              onsubmit="return confirm('¿Eliminar esta habitación? Esta acción no se puede deshacer.');"
+                              style="margin-top:0.8rem;text-align:right">
+                            @csrf
+                            @method('DELETE')
+                            <input type="hidden" name="redirect_to" value="{{ $backToEditor }}">
+                            <button type="submit" class="btn btn--danger btn--sm">Eliminar habitación</button>
+                        </form>
+                    </div>
+                </details>
+            @endforeach
+
+            {{-- Nueva habitación --}}
+            <details class="room-block room-block--new">
+                <summary class="room-block__summary"><span>+ Añadir habitación</span></summary>
+                <div class="room-block__body">
+                    <form method="POST" action="{{ route('admin.hotels.rooms.store', $hotel) }}"
+                          enctype="multipart/form-data" class="form" data-room-form>
+                        @csrf
+                        <input type="hidden" name="redirect_to" value="{{ $backToEditor }}">
+                        @include('admin.hotels.rooms._form-body', [
+                            'room' => $newRoom,
+                            'translations' => collect(),
+                            'locales' => $roomLocales,
+                            'iconOptions' => $iconOptions,
+                            'uid' => 'new',
+                        ])
+                        <div class="form-footer">
+                            <button type="submit" class="btn btn--primary">Crear habitación</button>
+                        </div>
+                    </form>
+                </div>
+            </details>
+        </section>
+
+        <style>
+            .rooms-manager { max-width: var(--container, 1100px); margin: 2.5rem auto 4rem; padding: 0 clamp(1rem, 3vw, 2rem); }
+            .rooms-manager__title { font-size: 1.4rem; margin: 0 0 0.3rem; }
+            .room-block { border: 1px solid var(--line, #e6e3da); border-radius: 12px; margin-bottom: 0.8rem; background: #fff; overflow: hidden; }
+            .room-block__summary { display: flex; align-items: center; gap: 0.8rem; justify-content: space-between; padding: 0.95rem 1.1rem; cursor: pointer; font-weight: 600; list-style: none; }
+            .room-block__summary::-webkit-details-marker { display: none; }
+            .room-block[open] .room-block__summary { border-bottom: 1px solid var(--line, #e6e3da); }
+            .room-block__badge { font-size: 0.72rem; font-weight: 600; padding: 0.2rem 0.55rem; border-radius: 999px; }
+            .room-block__badge.is-on { background: #e9f4ec; color: #246b3a; }
+            .room-block__badge.is-off { background: #f3efe7; color: #9a7b2b; }
+            .room-block__body { padding: 1.1rem; }
+            .room-block--new > .room-block__summary { color: #34507e; }
+        </style>
+        @include('admin.hotels.rooms._feats-js')
+    @endif
 
     {{-- Modal: importar preguntas frecuentes desde JSON --}}
     <div class="faq-modal" data-faq-modal hidden>
