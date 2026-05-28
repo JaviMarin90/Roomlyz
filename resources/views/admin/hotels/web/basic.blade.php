@@ -268,6 +268,7 @@
                             <span class="ed-field__hint">Por defecto 80. Bájalo si el título es largo.</span>
                         </div>
                         <input type="number" min="20" max="160" name="t[{{ $loc }}][hero_title_size]"
+                               data-size="title" data-size-loc="{{ $loc }}"
                                value="{{ old('t.'.$loc.'.hero_title_size', $c->hero_title_size) }}"
                                placeholder="80" style="max-width:120px">
                     </div>
@@ -284,6 +285,7 @@
                             <span class="ed-field__hint">Por defecto 22.</span>
                         </div>
                         <input type="number" min="10" max="48" name="t[{{ $loc }}][hero_subtitle_size]"
+                               data-size="sub" data-size-loc="{{ $loc }}"
                                value="{{ old('t.'.$loc.'.hero_subtitle_size', $c->hero_subtitle_size) }}"
                                placeholder="22" style="max-width:120px">
                     </div>
@@ -747,10 +749,10 @@
             { key: 'meta_description', sel: 'data-field-meta-description', label: 'meta descripción' },
         ];
 
-        const callUnit = (target, texts) => fetch(TRANSLATE_UNIT_URL, {
+        const callUnit = (target, texts, html) => fetch(TRANSLATE_UNIT_URL, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': token() },
-            body: JSON.stringify({ source_locale: SRC, target_locale: target, texts: texts }),
+            body: JSON.stringify({ source_locale: SRC, target_locale: target, texts: texts, html: html ? 1 : 0 }),
         }).then((r) => {
             if (!r.ok) throw new Error('HTTP ' + r.status);
             return r.json();
@@ -809,7 +811,7 @@
                             const el = document.querySelector('[' + task.field.sel + '="' + task.t + '"]'); if (el) el.value = out.v || '';
                         } else if (task.kind === 'desc') {
                             status('Traduciendo descripción al ' + langName(task.t) + '…');
-                            const out = await callUnit(task.t, { v: srcDesc });
+                            const out = await callUnit(task.t, { v: srcDesc }, true);
                             if (quills[task.t]) {
                                 quills[task.t].root.innerHTML = out.v || '';
                                 const h = document.querySelector('[data-field-descripcion="' + task.t + '"]'); if (h) h.value = out.v || '';
@@ -1104,6 +1106,16 @@
                 closeModal();
             });
         })();
+
+        // Tamaño de título y subtítulo: mismo valor en TODOS los idiomas.
+        ['title', 'sub'].forEach((kind) => {
+            const inputs = document.querySelectorAll('[data-size="' + kind + '"]');
+            if (!inputs.length) return;
+            const apply = (val) => inputs.forEach((i) => { i.value = val; });
+            inputs.forEach((i) => i.addEventListener('input', () => apply(i.value)));
+            const src = document.querySelector('[data-size="' + kind + '"][data-size-loc="' + SRC + '"]');
+            if (src) apply(src.value);
+        });
     })();
     </script>
 @endsection

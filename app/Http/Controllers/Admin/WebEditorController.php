@@ -283,19 +283,29 @@ class WebEditorController extends Controller
             'target_locale' => ['required', Rule::in(array_keys(config('roomlyz.locales')))],
             'texts' => ['required', 'array', 'max:4'],
             'texts.*' => ['nullable', 'string', 'max:20000'],
+            'html' => ['nullable', 'boolean'],
         ]);
 
         if (! $this->openai->isConfigured()) {
             return response()->json(['error' => 'OpenAI no configurado'], 503);
         }
 
+        // Solo la descripción admite HTML; el resto de campos son texto plano,
+        // así que limpiamos cualquier etiqueta que la IA pueda añadir (p. ej. <p>).
+        $keepHtml = (bool) ($data['html'] ?? false);
+
         try {
             $out = [];
             foreach ($data['texts'] as $key => $val) {
                 $val = (string) $val;
-                $out[$key] = $val !== ''
-                    ? $this->openai->translate($val, $data['source_locale'], $data['target_locale'])
-                    : '';
+                if ($val === '') {
+                    $out[$key] = '';
+                    continue;
+                }
+                $translated = $this->openai->translate($val, $data['source_locale'], $data['target_locale']);
+                $out[$key] = $keepHtml
+                    ? $translated
+                    : trim(html_entity_decode(strip_tags($translated), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
             }
             return response()->json(['texts' => $out]);
         } catch (\Throwable $e) {
