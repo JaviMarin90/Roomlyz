@@ -270,6 +270,40 @@ class WebEditorController extends Controller
     }
 
     /**
+     * AJAX: traduce un pequeño lote de textos (1-3) de un idioma a otro.
+     * El editor lo llama campo a campo / item a item para no agotar el tiempo
+     * de la petición (antes traducía todo de golpe y daba timeout).
+     */
+    public function translateUnit(Request $request, Hotel $hotel, string $plan)
+    {
+        abort_unless(in_array($plan, self::PLANS, true), 404);
+
+        $data = $request->validate([
+            'source_locale' => ['required', Rule::in(array_keys(config('roomlyz.locales')))],
+            'target_locale' => ['required', Rule::in(array_keys(config('roomlyz.locales')))],
+            'texts' => ['required', 'array', 'max:4'],
+            'texts.*' => ['nullable', 'string', 'max:20000'],
+        ]);
+
+        if (! $this->openai->isConfigured()) {
+            return response()->json(['error' => 'OpenAI no configurado'], 503);
+        }
+
+        try {
+            $out = [];
+            foreach ($data['texts'] as $key => $val) {
+                $val = (string) $val;
+                $out[$key] = $val !== ''
+                    ? $this->openai->translate($val, $data['source_locale'], $data['target_locale'])
+                    : '';
+            }
+            return response()->json(['texts' => $out]);
+        } catch (\Throwable $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+
+    /**
      * AJAX: genera una descripción original (HTML, 3 párrafos con negritas) a
      * partir de un texto pegado (Booking/otra web), en el idioma indicado.
      */

@@ -246,6 +246,10 @@
                     </div>
                     <button type="button" class="btn btn--primary" data-translate-all>🌐 Traducir a todos los idiomas</button>
                 </div>
+                <div class="ai-progress" data-translate-progress hidden>
+                    <div class="ai-progress__track"><span class="ai-progress__fill" data-translate-fill></span></div>
+                    <p class="ai-progress__status" data-translate-status></p>
+                </div>
             @endif
 
             @foreach($enabled as $loc)
@@ -536,6 +540,12 @@
         }
         .faq-modal__foot { display: flex; justify-content: flex-end; gap: 0.6rem; }
 
+        /* Barra de progreso de la traducción */
+        .ai-progress { margin: 0.9rem 0 0; }
+        .ai-progress__track { height: 9px; background: #e6e3da; border-radius: 6px; overflow: hidden; }
+        .ai-progress__fill { display: block; height: 100%; width: 0; background: #6d7b43; border-radius: 6px; transition: width 220ms ease; }
+        .ai-progress__status { margin: 0.5rem 0 0; font-size: 0.85rem; color: var(--ink-mute, #5b6371); }
+
         /* Secciones planas dentro de la tarjeta (sin cajas redondeadas anidadas) */
         .editor-card .form-section {
             background: transparent;
@@ -571,8 +581,10 @@
     (function () {
         const ICON_SVGS = @json($iconSvgs);
         const ICON_OPTIONS = @json($iconOptions);
-        const TRANSLATE_URL = @json(route('admin.hotels.web.translate', [$hotel, $plan]));
+        const TRANSLATE_UNIT_URL = @json(route('admin.hotels.web.translateUnit', [$hotel, $plan]));
         const SRC = @json($defaultLocale);
+        const LOCALES = @json(array_values($enabled));
+        const LOCALE_META = @json($localeMeta);
 
         const token = () => document.querySelector('input[name="_token"]').value;
         const wrap = (inner) => inner
@@ -717,61 +729,113 @@
             });
         });
 
-        // ---- Traducir a todos los idiomas ----
+        // ---- Traducir a todos los idiomas (campo a campo, con barra de progreso) ----
         const tbtn = document.querySelector('[data-translate-all]');
-        if (tbtn) {
-            tbtn.addEventListener('click', () => {
-                const fields = {
-                    hero_titulo: (document.querySelector('[data-field-hero-titulo="' + SRC + '"]') || {}).value || '',
-                    hero_subtitulo: (document.querySelector('[data-field-hero-subtitulo="' + SRC + '"]') || {}).value || '',
-                    descripcion: quills[SRC] ? quills[SRC].root.innerHTML : '',
-                    about_title: (document.querySelector('[data-field-about-title="' + SRC + '"]') || {}).value || '',
-                    services_title: (document.querySelector('[data-field-services-title="' + SRC + '"]') || {}).value || '',
-                    faq_title: (document.querySelector('[data-field-faq-title="' + SRC + '"]') || {}).value || '',
-                    contact_title: (document.querySelector('[data-field-contact-title="' + SRC + '"]') || {}).value || '',
-                    faq: readFaq(document.getElementById('faq-' + SRC)),
-                    meta_title: (document.querySelector('[data-field-meta-title="' + SRC + '"]') || {}).value || '',
-                    meta_description: (document.querySelector('[data-field-meta-description="' + SRC + '"]') || {}).value || '',
-                    reservation_button_text: (document.querySelector('[data-field-reservation-button-text="' + SRC + '"]') || {}).value || '',
-                    hero_features: readFeatures(document.getElementById('hero-features-' + SRC)),
-                    features: readFeatures(document.getElementById('features-' + SRC)),
-                };
-                if (!fields.hero_titulo && !fields.descripcion) { alert('Rellena al menos el título o la descripción en ' + SRC.toUpperCase() + '.'); return; }
+        const prog = document.querySelector('[data-translate-progress]');
+        const progFill = document.querySelector('[data-translate-fill]');
+        const progStatus = document.querySelector('[data-translate-status]');
 
-                tbtn.disabled = true; const orig = tbtn.innerHTML; tbtn.innerHTML = 'Traduciendo...';
-                fetch(TRANSLATE_URL, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': token() },
-                    body: JSON.stringify({ source_locale: SRC, fields: fields }),
-                })
-                .then((r) => r.json())
-                .then((j) => {
-                    if (j.error) { alert('Error: ' + j.error); return; }
-                    const tr = j.translations || {};
-                    const set = (sel, val) => { const el = document.querySelector(sel); if (el && val != null) el.value = val; };
-                    Object.keys(tr).forEach((loc) => {
-                        const t = tr[loc];
-                        set('[data-field-hero-titulo="' + loc + '"]', t.hero_titulo);
-                        set('[data-field-hero-subtitulo="' + loc + '"]', t.hero_subtitulo);
-                        set('[data-field-meta-title="' + loc + '"]', t.meta_title);
-                        set('[data-field-meta-description="' + loc + '"]', t.meta_description);
-                        set('[data-field-reservation-button-text="' + loc + '"]', t.reservation_button_text);
-                        set('[data-field-about-title="' + loc + '"]', t.about_title);
-                        set('[data-field-services-title="' + loc + '"]', t.services_title);
-                        set('[data-field-faq-title="' + loc + '"]', t.faq_title);
-                        set('[data-field-contact-title="' + loc + '"]', t.contact_title);
-                        const fql = document.getElementById('faq-' + loc); if (fql) setFaq(fql, t.faq || []);
-                        if (t.descripcion && quills[loc]) {
-                            quills[loc].root.innerHTML = t.descripcion;
-                            const h = document.querySelector('[data-field-descripcion="' + loc + '"]'); if (h) h.value = t.descripcion;
+        const FLAT_FIELDS = [
+            { key: 'hero_titulo', sel: 'data-field-hero-titulo', label: 'título' },
+            { key: 'hero_subtitulo', sel: 'data-field-hero-subtitulo', label: 'subtítulo' },
+            { key: 'reservation_button_text', sel: 'data-field-reservation-button-text', label: 'botón de reserva' },
+            { key: 'about_title', sel: 'data-field-about-title', label: 'título de «Acerca»' },
+            { key: 'services_title', sel: 'data-field-services-title', label: 'título de servicios' },
+            { key: 'faq_title', sel: 'data-field-faq-title', label: 'título de FAQ' },
+            { key: 'contact_title', sel: 'data-field-contact-title', label: 'título de contacto' },
+            { key: 'meta_title', sel: 'data-field-meta-title', label: 'meta título' },
+            { key: 'meta_description', sel: 'data-field-meta-description', label: 'meta descripción' },
+        ];
+
+        const callUnit = (target, texts) => fetch(TRANSLATE_UNIT_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': token() },
+            body: JSON.stringify({ source_locale: SRC, target_locale: target, texts: texts }),
+        }).then((r) => {
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            return r.json();
+        }).then((j) => {
+            if (j.error) throw new Error(j.error);
+            return j.texts || {};
+        });
+
+        if (tbtn) {
+            tbtn.addEventListener('click', async () => {
+                const srcVal = (sel) => (document.querySelector('[' + sel + '="' + SRC + '"]') || {}).value || '';
+                const srcFlat = {};
+                FLAT_FIELDS.forEach((f) => { srcFlat[f.key] = srcVal(f.sel); });
+                const srcDesc = quills[SRC] ? quills[SRC].root.innerHTML : '';
+                const srcHero = readFeatures(document.getElementById('hero-features-' + SRC));
+                const srcFeat = readFeatures(document.getElementById('features-' + SRC));
+                const srcFaq = readFaq(document.getElementById('faq-' + SRC));
+
+                if (!srcFlat.hero_titulo && !srcDesc) { alert('Rellena al menos el título o la descripción en ' + SRC.toUpperCase() + '.'); return; }
+
+                const targets = LOCALES.filter((l) => l !== SRC);
+
+                // Alinea la estructura (iconos / nº de filas) en los idiomas destino, con texto vacío.
+                targets.forEach((t) => {
+                    const hf = document.getElementById('hero-features-' + t); if (hf) setFeatures(hf, srcHero.map((i) => ({ icon: i.icon, text: '' })));
+                    const ff = document.getElementById('features-' + t); if (ff) setFeatures(ff, srcFeat.map((i) => ({ icon: i.icon, text: '' })));
+                    const fq = document.getElementById('faq-' + t); if (fq) setFaq(fq, srcFaq.map(() => ({ q: '', a: '' })));
+                });
+
+                // Cola de tareas: una por campo / item y por idioma (peticiones pequeñas).
+                const tasks = [];
+                targets.forEach((t) => {
+                    FLAT_FIELDS.forEach((f) => { if (srcFlat[f.key]) tasks.push({ kind: 'flat', t: t, field: f }); });
+                    if (srcDesc) tasks.push({ kind: 'desc', t: t });
+                    srcHero.forEach((it, i) => { if (it.text) tasks.push({ kind: 'feat', list: 'hero-features-', label: 'destacado', t: t, i: i, text: it.text }); });
+                    srcFeat.forEach((it, i) => { if (it.text) tasks.push({ kind: 'feat', list: 'features-', label: 'característica', t: t, i: i, text: it.text }); });
+                    srcFaq.forEach((it, i) => { if (it.q || it.a) tasks.push({ kind: 'faq', t: t, i: i, q: it.q, a: it.a }); });
+                });
+                if (!tasks.length) { alert('No hay nada que traducir.'); return; }
+
+                tbtn.disabled = true;
+                const orig = tbtn.innerHTML;
+                tbtn.innerHTML = 'Traduciendo…';
+                if (prog) prog.hidden = false;
+
+                let done = 0, errors = 0;
+                const langName = (t) => (LOCALE_META[t] && LOCALE_META[t].native) || t.toUpperCase();
+                const status = (msg) => { if (progStatus) progStatus.textContent = msg; };
+                const advance = () => { done++; if (progFill) progFill.style.width = Math.round(done / tasks.length * 100) + '%'; };
+
+                for (const task of tasks) {
+                    try {
+                        if (task.kind === 'flat') {
+                            status('Traduciendo ' + task.field.label + ' al ' + langName(task.t) + '…');
+                            const out = await callUnit(task.t, { v: srcFlat[task.field.key] });
+                            const el = document.querySelector('[' + task.field.sel + '="' + task.t + '"]'); if (el) el.value = out.v || '';
+                        } else if (task.kind === 'desc') {
+                            status('Traduciendo descripción al ' + langName(task.t) + '…');
+                            const out = await callUnit(task.t, { v: srcDesc });
+                            if (quills[task.t]) {
+                                quills[task.t].root.innerHTML = out.v || '';
+                                const h = document.querySelector('[data-field-descripcion="' + task.t + '"]'); if (h) h.value = out.v || '';
+                            }
+                        } else if (task.kind === 'feat') {
+                            status('Traduciendo ' + task.label + ' ' + (task.i + 1) + ' al ' + langName(task.t) + '…');
+                            const out = await callUnit(task.t, { v: task.text });
+                            const list = document.getElementById(task.list + task.t);
+                            const row = list && list.querySelectorAll('.feat__row')[task.i];
+                            if (row) row.querySelector('input[type="text"]').value = out.v || '';
+                        } else if (task.kind === 'faq') {
+                            status('Traduciendo pregunta ' + (task.i + 1) + ' al ' + langName(task.t) + '…');
+                            const out = await callUnit(task.t, { q: task.q, a: task.a });
+                            const list = document.getElementById('faq-' + task.t);
+                            const row = list && list.querySelectorAll('.faq__row')[task.i];
+                            if (row) { row.querySelector('input').value = out.q || ''; row.querySelector('textarea').value = out.a || ''; }
                         }
-                        const hf = document.getElementById('hero-features-' + loc); if (hf) setFeatures(hf, t.hero_features || []);
-                        const ff = document.getElementById('features-' + loc); if (ff) setFeatures(ff, t.features || []);
-                    });
-                    alert('✓ Traducido a ' + Object.keys(tr).length + ' idiomas. Revisa y guarda.');
-                })
-                .catch((e) => alert('Error: ' + e.message))
-                .finally(() => { tbtn.disabled = false; tbtn.innerHTML = orig; });
+                    } catch (e) { errors++; }
+                    advance();
+                }
+
+                status(errors
+                    ? ('Terminado con ' + errors + ' error(es). Revisa y guarda; puedes volver a darle para reintentar.')
+                    : ('✓ Traducido a ' + targets.length + ' idiomas. Revisa y guarda.'));
+                tbtn.disabled = false;
+                tbtn.innerHTML = orig;
             });
         }
 
