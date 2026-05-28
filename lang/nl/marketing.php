@@ -139,6 +139,8 @@ return [
     'plan_feature_schema_markup' => 'Gestructureerde Google-data',
     'plan_feature_custom_email' => 'Eigen e-mailaccount (naam@jouwdomein.com)',
     'plan_feature_social_links' => 'Links naar je social media (Instagram, Facebook, TikTok)',
+    'plan_feature_roomlyz_banner' => 'Bevat een Roomlyz-banner',
+    'plan_feature_no_roomlyz_banner' => 'Zonder Roomlyz-banner of advertenties',
 
     // FAQ
     'faq_eyebrow' => 'Veelgestelde vragen',

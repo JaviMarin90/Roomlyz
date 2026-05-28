@@ -34,6 +34,7 @@ return [
                 'booking_button',
                 'contact_info',
                 'seo_basic',
+                'roomlyz_banner',
             ],
             'limits' => [
                 'images' => 5,
@@ -56,6 +57,7 @@ return [
                 'schema_markup',
                 'custom_email',
                 'social_links',
+                'no_roomlyz_banner',
             ],
             'limits' => [
                 'images' => 0,       // 0 = ilimitado

@@ -139,6 +139,8 @@ return [
     'plan_feature_schema_markup' => 'Dati strutturati Google',
     'plan_feature_custom_email' => 'Account email proprio (nome@tuodominio.com)',
     'plan_feature_social_links' => 'Link ai tuoi social (Instagram, Facebook, TikTok)',
+    'plan_feature_roomlyz_banner' => 'Include un banner di Roomlyz',
+    'plan_feature_no_roomlyz_banner' => 'Senza banner né pubblicità di Roomlyz',
 
     // ===== FAQ =====
     'faq_eyebrow' => 'Domande frequenti',
