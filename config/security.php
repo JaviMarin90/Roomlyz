@@ -14,7 +14,7 @@ return [
             ."style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; "
             ."font-src 'self' data: https://fonts.gstatic.com; "
             ."img-src 'self' data: https: blob:; "
-            ."frame-src https://js.stripe.com https://hooks.stripe.com; "
+            ."frame-src https://js.stripe.com https://hooks.stripe.com https://www.google.com https://maps.google.com; "
             ."connect-src 'self' https://api.stripe.com; "
             ."base-uri 'self'; "
             ."form-action 'self' https://checkout.stripe.com; "
