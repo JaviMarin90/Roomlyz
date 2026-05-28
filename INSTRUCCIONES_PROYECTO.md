@@ -128,17 +128,21 @@ alojamiento + un gancho o la ubicación):
 Villa Dalias · Casa con piscina junto al mar en Calp
 ```
 
-**5. Subtítulo** (bonito, llamativo y original, **80-110 caracteres**):
+**5. Subtítulo** (**80-110 caracteres**): un **eslogan** evocador, NO una lista de lo que tiene
+la casa. Puede insinuar el ambiente, el estilo o el entorno, pero **sin enumerar servicios ni
+datos concretos** (eso ya va en los iconos del punto 6). Piensa en una frase con gancho, no en
+un inventario.
 ```
-Cuatro dormitorios, piscina privada y vistas al Peñón. A diez minutos andando de la playa.
+Un refugio de piedra en plena campiña asturiana, a un paso del mar.
 ```
 
 **6. Cinco destacados (icono + texto)** — las 5 cosas MÁS destacadas del alojamiento, cada una
-con su icono de la lista B y un texto corto en el idioma de salida. En JSON:
+con su icono de la lista B y un **texto MUY corto y descriptivo: máximo 3-4 palabras** (es lo que
+va debajo de cada icono). En JSON:
 ```json
 [
   { "icono": "Piscina", "texto": "Piscina climatizada" },
-  { "icono": "Playa", "texto": "A 200 m de la playa" },
+  { "icono": "Playa", "texto": "Junto a la playa" },
   { "icono": "WiFi", "texto": "WiFi de fibra" },
   { "icono": "Aparcamiento", "texto": "Parking privado" },
   { "icono": "Cama / Dormitorio", "texto": "4 dormitorios" }

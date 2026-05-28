@@ -137,10 +137,10 @@
         <div class="b-hero__veil"></div>
 
         <div class="b-hero__inner">
-            <h1 class="b-hero__title" @if($content->hero_title_size) style="--hero-title-size: {{ (int) $content->hero_title_size }}px" @endif>{{ $content->hero_titulo ?: $hotel->nombre }}</h1>
+            <h1 class="b-hero__title" @if($content->hero_title_size) style="font-size: clamp(2.2rem, 6.5vw, {{ (int) $content->hero_title_size }}px)" @endif>{{ $content->hero_titulo ?: $hotel->nombre }}</h1>
 
             @if($content->hero_subtitulo)
-                <p class="b-hero__sub" @if($content->hero_subtitle_size) style="--hero-sub-size: {{ (int) $content->hero_subtitle_size }}px" @endif>{{ $content->hero_subtitulo }}</p>
+                <p class="b-hero__sub" @if($content->hero_subtitle_size) style="font-size: clamp(1rem, 1.7vw, {{ (int) $content->hero_subtitle_size }}px)" @endif>{{ $content->hero_subtitulo }}</p>
             @endif
 
             {{-- Destacados del hero (3-5) --}}
