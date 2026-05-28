@@ -110,7 +110,7 @@ class WebEditorController extends Controller
             $rules["t.$loc.meta_description"] = ['nullable', 'string', 'max:160'];
             $rules["t.$loc.reservation_button_text"] = ['nullable', 'string', 'max:80'];
             $rules["t.$loc.hero_features"] = ['nullable', 'array', 'max:5'];
-            $rules["t.$loc.features"] = ['nullable', 'array', 'max:8'];
+            $rules["t.$loc.features"] = ['nullable', 'array', 'max:100'];
             $rules["t.$loc.services_title"] = ['nullable', 'string', 'max:150'];
             $rules["t.$loc.faq_title"] = ['nullable', 'string', 'max:150'];
             $rules["t.$loc.contact_title"] = ['nullable', 'string', 'max:150'];
@@ -236,7 +236,7 @@ class WebEditorController extends Controller
             'fields.faq_title' => ['nullable', 'string', 'max:150'],
             'fields.contact_title' => ['nullable', 'string', 'max:150'],
             'fields.hero_features' => ['nullable', 'array', 'max:5'],
-            'fields.features' => ['nullable', 'array', 'max:8'],
+            'fields.features' => ['nullable', 'array', 'max:100'],
             'fields.faq' => ['nullable', 'array', 'max:10'],
         ]);
 

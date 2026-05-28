@@ -73,11 +73,11 @@ class HotelContent extends Model
     }
 
     /**
-     * Características en tarjetas (4-8): array normalizado de ['icon' => ..., 'text' => ...].
+     * Características en tarjetas (sin límite práctico): array normalizado de ['icon' => ..., 'text' => ...].
      */
     public function featureCards(): array
     {
-        return $this->normalizeFeatureList($this->features, 8);
+        return $this->normalizeFeatureList($this->features, 100);
     }
 
     /**

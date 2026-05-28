@@ -321,7 +321,7 @@
                     <div class="ed-field">
                         <div class="ed-field__head">
                             <label>Características</label>
-                            <span class="ed-field__hint">4-8, con icono. Aparecen en la sección de servicios.</span>
+                            <span class="ed-field__hint">Las que quieras, con icono. Aparecen en la sección de servicios.</span>
                         </div>
                         @include('admin.hotels.web._feature-list', [
                             'name' => "t[$loc][features]",
