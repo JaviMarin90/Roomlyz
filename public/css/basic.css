@@ -168,7 +168,7 @@
   font-size: clamp(2.6rem, 6.5vw, 5rem);
   line-height: 1.02;
   letter-spacing: 0.005em;
-  max-width: 19ch;
+  max-width: 500px;
   margin: 0;
 }
 .b-hero__sub {
@@ -176,7 +176,7 @@
   font-size: clamp(1.05rem, 1.7vw, 1.35rem);
   font-weight: 300;
   line-height: 1.45;
-  max-width: 43ch;
+  max-width: 500px;
   margin: 1.1rem 0 0;
 }
 
