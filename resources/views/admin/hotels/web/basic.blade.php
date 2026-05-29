@@ -700,6 +700,40 @@
                     </div>
                     @endif
 
+                    @if($plan === 'premium')
+                    <div class="ed-field" data-fgroup="rooms">
+                        <div class="ed-field__head">
+                            <label>Habitaciones</label>
+                            <span class="ed-field__hint">De 1 a 3 fotos por habitación (la 1ª es la principal; arrastra o pulsa para subir, × para quitar), un título y un subtítulo. Las fotos son iguales en todos los idiomas; título y subtítulo se traducen.</span>
+                        </div>
+                        @php $roomRows = (array) old('t.'.$loc.'.rooms', $c->rooms_items ?? []); @endphp
+                        <div class="rooms-list" id="rooms-{{ $loc }}" data-rooms-list data-rooms-name="t[{{ $loc }}][rooms]">
+                            @foreach(($roomRows ?: [[]]) as $i => $rm)
+                                @php $rm = is_array($rm) ? $rm : []; $rmPhotos = array_slice(array_values(array_filter((array) ($rm['photos'] ?? []))), 0, 3); @endphp
+                                <div class="room2__row">
+                                    <div class="room2__photos" data-room-photos>
+                                        @foreach($rmPhotos as $p => $ph)
+                                            <div class="room2__thumb{{ $p === 0 ? ' is-main' : '' }}">
+                                                <img src="{{ $ph }}" alt="">
+                                                <input type="hidden" name="t[{{ $loc }}][rooms][{{ $i }}][photos][]" value="{{ $ph }}">
+                                                <button type="button" class="room2__photodel" data-room-photo-del aria-label="quitar">×</button>
+                                                @if($p === 0)<span class="room2__main">Principal</span>@endif
+                                            </div>
+                                        @endforeach
+                                        @if(count($rmPhotos) < 3)
+                                            <label class="ent__upload room2__add"><input type="file" data-room-photo-input accept="image/jpeg,image/png,image/webp"><span>📷 Añadir</span></label>
+                                        @endif
+                                    </div>
+                                    <input type="text" data-room-title name="t[{{ $loc }}][rooms][{{ $i }}][title]" value="{{ $rm['title'] ?? '' }}" placeholder="Nombre de la habitación" maxlength="150">
+                                    <input type="text" data-room-subtitle name="t[{{ $loc }}][rooms][{{ $i }}][subtitle]" value="{{ $rm['subtitle'] ?? '' }}" placeholder="Subtítulo / descripción breve" maxlength="300">
+                                    <button type="button" class="room2__remove" aria-label="quitar">×</button>
+                                </div>
+                            @endforeach
+                        </div>
+                        <button type="button" class="btn btn--ghost btn--sm" data-room-add="rooms-{{ $loc }}">+ Añadir habitación</button>
+                    </div>
+                    @endif
+
                     <div class="ed-field">
                         <div class="ed-field__head">
                             <label>Título de la sección «Contacto y reservas»</label>
@@ -754,94 +788,7 @@
         </div>
     </form>
 
-    @if($plan === 'premium')
-        {{-- ===== Habitaciones (incrustado): cada una es un formulario independiente ===== --}}
-        @php
-            $iconOptions = \App\Support\Icons::amenityOptions();
-            $roomLocales = array_keys(config('roomlyz.locales'));
-            $roomsList = $hotel->rooms()->with('translations')->get();
-            $newRoom = new \App\Models\Room(['publicado' => true, 'orden' => (int) ($hotel->rooms()->max('orden') ?? 0) + 10]);
-            $backToEditor = route('admin.hotels.web.show', [$hotel, 'premium']);
-            $roomDefaultLoc = $hotel->idioma_default ?? 'es';
-        @endphp
-        <section class="rooms-manager" id="rooms-mgr" style="display:none">
-            <h2 class="rooms-manager__title">Habitaciones</h2>
-            <p class="field__hint" style="margin-bottom:1rem">Cada habitación se guarda por separado con su propio botón. En la web pública aparecen dentro de la página «La casa» (imagen + nombre + descripción breve). Para ese resumen basta con el nombre, una foto y el subtítulo de cada habitación.</p>
-
-            @foreach($roomsList as $room)
-                @php $roomName = $room->translation($roomDefaultLoc)?->nombre ?: ($room->translations->first()?->nombre ?: $room->slug); @endphp
-                <details class="room-block">
-                    <summary class="room-block__summary">
-                        <span>{{ $roomName }}</span>
-                        <span class="room-block__badge {{ $room->publicado ? 'is-on' : 'is-off' }}">{{ $room->publicado ? 'Publicada' : 'Oculta' }}</span>
-                    </summary>
-                    <div class="room-block__body">
-                        <form method="POST" action="{{ route('admin.hotels.rooms.update', [$hotel, $room]) }}"
-                              enctype="multipart/form-data" class="form" data-room-form>
-                            @csrf
-                            @method('PUT')
-                            <input type="hidden" name="redirect_to" value="{{ $backToEditor }}">
-                            @include('admin.hotels.rooms._form-body', [
-                                'room' => $room,
-                                'translations' => $room->translations->keyBy('idioma'),
-                                'locales' => $roomLocales,
-                                'iconOptions' => $iconOptions,
-                                'uid' => $room->id,
-                            ])
-                            <div class="form-footer">
-                                <button type="submit" class="btn btn--primary">Guardar habitación</button>
-                            </div>
-                        </form>
-                        <form method="POST" action="{{ route('admin.hotels.rooms.destroy', [$hotel, $room]) }}"
-                              onsubmit="return confirm('¿Eliminar esta habitación? Esta acción no se puede deshacer.');"
-                              style="margin-top:0.8rem;text-align:right">
-                            @csrf
-                            @method('DELETE')
-                            <input type="hidden" name="redirect_to" value="{{ $backToEditor }}">
-                            <button type="submit" class="btn btn--danger btn--sm">Eliminar habitación</button>
-                        </form>
-                    </div>
-                </details>
-            @endforeach
-
-            {{-- Nueva habitación --}}
-            <details class="room-block room-block--new">
-                <summary class="room-block__summary"><span>+ Añadir habitación</span></summary>
-                <div class="room-block__body">
-                    <form method="POST" action="{{ route('admin.hotels.rooms.store', $hotel) }}"
-                          enctype="multipart/form-data" class="form" data-room-form>
-                        @csrf
-                        <input type="hidden" name="redirect_to" value="{{ $backToEditor }}">
-                        @include('admin.hotels.rooms._form-body', [
-                            'room' => $newRoom,
-                            'translations' => collect(),
-                            'locales' => $roomLocales,
-                            'iconOptions' => $iconOptions,
-                            'uid' => 'new',
-                        ])
-                        <div class="form-footer">
-                            <button type="submit" class="btn btn--primary">Crear habitación</button>
-                        </div>
-                    </form>
-                </div>
-            </details>
-        </section>
-
-        <style>
-            .rooms-manager { max-width: var(--container, 1100px); margin: 2.5rem auto 4rem; padding: 0 clamp(1rem, 3vw, 2rem); }
-            .rooms-manager__title { font-size: 1.4rem; margin: 0 0 0.3rem; }
-            .room-block { border: 1px solid var(--line, #e6e3da); border-radius: 12px; margin-bottom: 0.8rem; background: #fff; overflow: hidden; }
-            .room-block__summary { display: flex; align-items: center; gap: 0.8rem; justify-content: space-between; padding: 0.95rem 1.1rem; cursor: pointer; font-weight: 600; list-style: none; }
-            .room-block__summary::-webkit-details-marker { display: none; }
-            .room-block[open] .room-block__summary { border-bottom: 1px solid var(--line, #e6e3da); }
-            .room-block__badge { font-size: 0.72rem; font-weight: 600; padding: 0.2rem 0.55rem; border-radius: 999px; }
-            .room-block__badge.is-on { background: #e9f4ec; color: #246b3a; }
-            .room-block__badge.is-off { background: #f3efe7; color: #9a7b2b; }
-            .room-block__body { padding: 1.1rem; }
-            .room-block--new > .room-block__summary { color: #34507e; }
-        </style>
-        @include('admin.hotels.rooms._feats-js')
-    @endif
+    {{-- Las habitaciones se editan en la pestaña «Habitaciones» como repetidor (fotos + título + subtítulo). --}}
 
     {{-- Modal: importar preguntas frecuentes desde JSON --}}
     <div class="faq-modal" data-faq-modal hidden>
@@ -1008,6 +955,19 @@
         @media (max-width: 760px) { .rest__meta { grid-template-columns: 1fr 1fr; } }
         .rest__remove { position: absolute; top: 0.6rem; right: 0.6rem; width: 30px; height: 30px; border-radius: 8px; background: #f3f0ea; color: #9a3b3b; font-size: 1.1rem; line-height: 1; }
         .rest__remove:hover { background: #ecdede; }
+
+        /* Repetidor de Habitaciones (fotos 1-3 + título + subtítulo) */
+        .rooms-list { display: flex; flex-direction: column; gap: 0.8rem; margin-bottom: 0.6rem; }
+        .room2__row { position: relative; padding: 0.9rem 2.8rem 0.9rem 0.9rem; border: 1px solid var(--line); border-radius: 8px; background: #fafaf7; display: flex; flex-direction: column; gap: 0.55rem; }
+        .room2__photos { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+        .room2__thumb { position: relative; width: 96px; height: 64px; border-radius: 6px; overflow: hidden; border: 1px solid var(--line); flex: 0 0 auto; }
+        .room2__thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .room2__thumb.is-main { outline: 2px solid #6d7b43; outline-offset: -2px; }
+        .room2__photodel { position: absolute; top: 2px; right: 2px; width: 22px; height: 22px; border-radius: 6px; background: rgba(20,22,28,.7); color: #fff; font-size: 0.95rem; line-height: 1; }
+        .room2__main { position: absolute; bottom: 0; left: 0; right: 0; background: #6d7b43; color: #fff; font-size: 0.62rem; font-weight: 700; text-align: center; padding: 1px 0; }
+        .room2__add { height: 64px; }
+        .room2__remove { position: absolute; top: 0.6rem; right: 0.6rem; width: 30px; height: 30px; border-radius: 8px; background: #f3f0ea; color: #9a3b3b; font-size: 1.1rem; line-height: 1; }
+        .room2__remove:hover { background: #ecdede; }
 
         /* Modal de importación de FAQ */
         .faq-modal {
@@ -1295,6 +1255,7 @@
                 const srcReviews = readReviews(document.getElementById('reviews-' + SRC));
                 const srcEnt = readEntorno(document.getElementById('entorno-' + SRC));
                 const srcRest = readRestauracion(document.getElementById('restauracion-' + SRC));
+                const srcRooms = readRooms(document.getElementById('rooms-' + SRC));
 
                 if (!srcFlat.hero_titulo && !srcDesc) { alert('Rellena al menos el título o la descripción en ' + SRC.toUpperCase() + '.'); return; }
 
@@ -1312,6 +1273,8 @@
                     if (enl) setEntorno(enl, srcEnt.map((e) => ({ image: e.image, title: '', description: '' })));
                     const rest = document.getElementById('restauracion-' + t);
                     if (rest) setRestauracion(rest, srcRest.map((re) => Object.assign({}, re, { title: '', description: '' })));
+                    const rms = document.getElementById('rooms-' + t);
+                    if (rms) setRooms(rms, srcRooms.map((rm) => ({ photos: rm.photos, title: '', subtitle: '' })));
                 });
 
                 // Cola de tareas: una por campo / item y por idioma (peticiones pequeñas).
@@ -1325,6 +1288,7 @@
                     srcReviews.forEach((it, i) => { if (it.text) tasks.push({ kind: 'review', t: t, i: i, text: it.text }); });
                     srcEnt.forEach((it, i) => { if (it.title || it.description) tasks.push({ kind: 'entorno', t: t, i: i, title: it.title, description: it.description }); });
                     srcRest.forEach((it, i) => { if (it.title || it.description) tasks.push({ kind: 'restauracion', t: t, i: i, title: it.title, description: it.description }); });
+                    srcRooms.forEach((it, i) => { if (it.title || it.subtitle) tasks.push({ kind: 'rooms', t: t, i: i, title: it.title, subtitle: it.subtitle }); });
                 });
                 if (!tasks.length) { alert('No hay nada que traducir.'); return; }
 
@@ -1381,6 +1345,12 @@
                             const list = document.getElementById('restauracion-' + task.t);
                             const row = list && list.querySelectorAll('.rest__row')[task.i];
                             if (row) { row.querySelector('[data-rest-title]').value = out.title || ''; row.querySelector('[data-rest-desc]').value = out.description || ''; }
+                        } else if (task.kind === 'rooms') {
+                            status('Traduciendo habitación ' + (task.i + 1) + ' al ' + langName(task.t) + '…');
+                            const out = await callUnit(task.t, { title: task.title, subtitle: task.subtitle });
+                            const list = document.getElementById('rooms-' + task.t);
+                            const row = list && list.querySelectorAll('.room2__row')[task.i];
+                            if (row) { row.querySelector('[data-room-title]').value = out.title || ''; row.querySelector('[data-room-subtitle]').value = out.subtitle || ''; }
                         }
                     } catch (e) { errors++; }
                     advance();
@@ -1994,6 +1964,108 @@
                 closeModal();
             });
         })();
+
+        // ---- Habitaciones (repetidor por idioma; fotos compartidas, título/subtítulo por idioma) ----
+        const roomsLists = () => document.querySelectorAll('[data-rooms-list]');
+        const roomsRowIndex = (row) => Array.prototype.indexOf.call(row.parentNode.children, row);
+        const ROOMS_MAX = 12;
+        const getRoomPhotos = (row) => Array.prototype.map.call(row.querySelectorAll('[data-room-photos] input[type="hidden"]'), (i) => i.value).filter(Boolean);
+        const renderRoomPhotos = (row, photos) => {
+            const list = row.closest('[data-rooms-list]');
+            if (!list) return;
+            const name = list.getAttribute('data-rooms-name');
+            const idx = roomsRowIndex(row);
+            const cont = row.querySelector('[data-room-photos]');
+            photos = (photos || []).slice(0, 3);
+            let html = '';
+            photos.forEach((url, p) => {
+                html += '<div class="room2__thumb' + (p === 0 ? ' is-main' : '') + '">' +
+                    '<img src="' + esc(url) + '" alt="">' +
+                    '<input type="hidden" name="' + name + '[' + idx + '][photos][]" value="' + esc(url) + '">' +
+                    '<button type="button" class="room2__photodel" data-room-photo-del aria-label="quitar">×</button>' +
+                    (p === 0 ? '<span class="room2__main">Principal</span>' : '') +
+                    '</div>';
+            });
+            if (photos.length < 3) html += '<label class="ent__upload room2__add"><input type="file" data-room-photo-input accept="image/jpeg,image/png,image/webp"><span>📷 Añadir</span></label>';
+            cont.innerHTML = html;
+        };
+        const setRoomPhotosAll = (index, photos) => roomsLists().forEach((list) => {
+            const row = list.querySelectorAll('.room2__row')[index];
+            if (row) renderRoomPhotos(row, photos);
+        });
+        const buildRoomRow = (name, idx, room) => {
+            room = room || {};
+            const row = document.createElement('div');
+            row.className = 'room2__row';
+            row.innerHTML =
+                '<div class="room2__photos" data-room-photos></div>' +
+                '<input type="text" data-room-title name="' + name + '[' + idx + '][title]" value="' + esc(room.title) + '" placeholder="Nombre de la habitación" maxlength="150">' +
+                '<input type="text" data-room-subtitle name="' + name + '[' + idx + '][subtitle]" value="' + esc(room.subtitle) + '" placeholder="Subtítulo / descripción breve" maxlength="300">' +
+                '<button type="button" class="room2__remove" aria-label="quitar">×</button>';
+            return row;
+        };
+        const readRooms = (listEl) => listEl ? Array.prototype.map.call(listEl.querySelectorAll('.room2__row'), (r) => ({
+            photos: getRoomPhotos(r),
+            title: r.querySelector('[data-room-title]').value.trim(),
+            subtitle: r.querySelector('[data-room-subtitle]').value.trim(),
+        })) : [];
+        const setRooms = (listEl, items) => {
+            listEl.innerHTML = '';
+            ((items && items.length) ? items : [{}]).forEach((room, idx) => {
+                const row = buildRoomRow(listEl.getAttribute('data-rooms-name'), idx, room);
+                listEl.appendChild(row);
+                renderRoomPhotos(row, room.photos || []);
+            });
+        };
+        const mirrorAddRoom = () => roomsLists().forEach((list) => {
+            if (list.querySelectorAll('.room2__row').length >= ROOMS_MAX) return;
+            const row = buildRoomRow(list.getAttribute('data-rooms-name'), list.querySelectorAll('.room2__row').length, {});
+            list.appendChild(row);
+            renderRoomPhotos(row, []);
+        });
+        const mirrorRemoveRoom = (index) => roomsLists().forEach((list) => {
+            const rows = list.querySelectorAll('.room2__row');
+            if (rows[index]) rows[index].remove();
+            if (!list.querySelectorAll('.room2__row').length) { const row = buildRoomRow(list.getAttribute('data-rooms-name'), 0, {}); list.appendChild(row); renderRoomPhotos(row, []); }
+        });
+        roomsLists().forEach((list) => {
+            list.addEventListener('change', (e) => {
+                if (!e.target.matches('[data-room-photo-input]')) return;
+                const input = e.target;
+                if (!input.files || !input.files.length) return;
+                const row = input.closest('.room2__row');
+                const idx = roomsRowIndex(row);
+                const photos = getRoomPhotos(row);
+                if (photos.length >= 3) { input.value = ''; return; }
+                const fd = new FormData(); fd.append('image', input.files[0]);
+                input.disabled = true;
+                fetch(ENT_UPLOAD_URL, { method: 'POST', headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': token() }, body: fd })
+                    .then((r) => r.json()).then((j) => { if (j.error) alert(j.error); else if (j.url) setRoomPhotosAll(idx, photos.concat([j.url])); })
+                    .catch((err) => alert('Error: ' + err.message))
+                    .finally(() => { input.disabled = false; });
+            });
+            list.addEventListener('click', (e) => {
+                if (e.target.matches('.room2__remove')) { mirrorRemoveRoom(roomsRowIndex(e.target.closest('.room2__row'))); return; }
+                if (e.target.matches('[data-room-photo-del]')) {
+                    const row = e.target.closest('.room2__row');
+                    const idx = roomsRowIndex(row);
+                    const delUrl = e.target.closest('.room2__thumb').querySelector('input[type="hidden"]').value;
+                    setRoomPhotosAll(idx, getRoomPhotos(row).filter((u) => u !== delUrl));
+                }
+            });
+        });
+        document.querySelectorAll('[data-room-add]').forEach((btn) => btn.addEventListener('click', () => mirrorAddRoom()));
+        (function () {
+            const source = document.getElementById('rooms-' + SRC);
+            if (!source) return;
+            const src = readRooms(source);
+            roomsLists().forEach((list) => {
+                if (list === source) return;
+                const titles = Array.prototype.map.call(list.querySelectorAll('[data-room-title]'), (t) => t.value);
+                const subs = Array.prototype.map.call(list.querySelectorAll('[data-room-subtitle]'), (t) => t.value);
+                setRooms(list, src.map((rm, i) => ({ photos: rm.photos, title: titles[i] || '', subtitle: subs[i] || '' })));
+            });
+        })();
         (function () {
             const source = document.getElementById('entorno-' + SRC);
             if (!source) return;
@@ -2073,7 +2145,6 @@
         const webForm = document.getElementById('web-form');
         const cardA = document.getElementById('card-ajustes');
         const cardB = document.getElementById('card-textos');
-        const roomsMgr = document.getElementById('rooms-mgr');
         const webFooter = document.getElementById('web-footer');
 
         // Cada bloque de "Textos" pertenece a un grupo; cada pestaña enseña solo el suyo.
@@ -2087,6 +2158,7 @@
             ['entorno', ['[data-field-entorno-title]', '[data-field-entorno-subtitle]', '[data-ent-list]']],
             ['opiniones', ['[data-field-reviews-title]', '[data-rev-list]']],
             ['restauracion', ['[data-field-restauracion-title]', '[data-field-restauracion-subtitle]', '[data-rest-list]']],
+            ['rooms', ['[data-rooms-list]']],
             ['seo', ['[data-field-meta-title]', '[data-field-meta-description]']],
             ['contacto', ['[data-field-contact-title]', '[data-field-contact-subtitle]']],
         ];
@@ -2103,7 +2175,7 @@
         });
 
         const ZONA_A_KEYS = ['idioma', 'sub', 'resenas', 'restauracion_cfg', 'cabecera', 'reserva', 'ubicacion', 'galeria'];
-        const SEC_GROUP = { hero: 'hero', servicios: 'servicios', descripcion: 'descripcion', faq: 'faq', entorno: 'entorno', opiniones: 'opiniones', restauracion: 'restauracion', contacto: 'contacto', seo: 'seo', textos: 'all' };
+        const SEC_GROUP = { hero: 'hero', servicios: 'servicios', descripcion: 'descripcion', faq: 'faq', entorno: 'entorno', opiniones: 'opiniones', restauracion: 'restauracion', habitaciones: 'rooms', contacto: 'contacto', seo: 'seo', textos: 'all' };
         // Secciones que muestran config (Zona A) + contenido por idioma (Zona B) a la vez.
         const SEC_CONFIG = { opiniones: 'resenas', restauracion: 'restauracion_cfg' };
 
@@ -2140,13 +2212,11 @@
             const isA = ZONA_A_KEYS.includes(key);
             const isB = Object.prototype.hasOwnProperty.call(SEC_GROUP, key);
             const cfgKey = SEC_CONFIG[key] || null; // bloque de config (Zona A) asociado
-            const isRooms = key === 'habitaciones';
             const showLangUI = (key === 'textos');
 
             if (cardA) cardA.style.display = (isA || cfgKey) ? '' : 'none';
             if (cardB) cardB.style.display = isB ? '' : 'none';
-            if (roomsMgr) roomsMgr.style.display = isRooms ? '' : 'none';
-            if (webFooter) webFooter.style.display = isRooms ? 'none' : '';
+            if (webFooter) webFooter.style.display = '';
 
             if (cardA) {
                 const aKey = cfgKey || key;

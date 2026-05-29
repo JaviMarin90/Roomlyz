@@ -88,17 +88,17 @@
         if ($u) $galleryUrls[] = $u;
     }
 
-    // Habitaciones (resumen): imagen + nombre + descripción breve (subtítulo)
+    // Habitaciones (resumen): fotos (1-3) + nombre + subtítulo, desde el contenido.
     $roomCards = [];
-    foreach (($rooms ?? collect()) as $room) {
-        $rt = $room->translation($locale) ?: $room->translations->first();
-        $rName = trim((string) ($rt?->nombre));
-        if ($rName === '') continue;
-        $photos = is_array($room->photos) ? $room->photos : [];
+    foreach ((array) ($content->rooms_items ?? []) as $rm) {
+        if (! is_array($rm)) continue;
+        $rName = trim((string) ($rm['title'] ?? ''));
+        $photos = array_slice(array_values(array_filter(array_map(fn ($p) => trim((string) $p), (array) ($rm['photos'] ?? [])))), 0, 3);
+        if ($rName === '' && empty($photos)) continue;
         $roomCards[] = [
             'name' => $rName,
-            'sub' => trim((string) ($rt?->subtitulo)),
-            'img' => $photos[0] ?? null,
+            'sub' => trim((string) ($rm['subtitle'] ?? '')),
+            'photos' => $photos,
         ];
     }
 
@@ -186,8 +186,19 @@
                 <div class="b-lcrooms">
                     @foreach($roomCards as $rc)
                         <article class="b-lcroom">
-                            @if($rc['img'])
-                                <div class="b-lcroom__media"><img src="{{ $rc['img'] }}" alt="{{ $rc['name'] }}" loading="lazy"></div>
+                            @if(count($rc['photos']))
+                                <div class="b-lcroom__media" data-room-gallery>
+                                    @foreach($rc['photos'] as $pi => $ph)
+                                        <img src="{{ $ph }}" alt="{{ $rc['name'] }}" loading="lazy" class="b-lcroom__slide {{ $pi === 0 ? 'is-active' : '' }}" data-room-slide>
+                                    @endforeach
+                                    @if(count($rc['photos']) > 1)
+                                        <button type="button" class="b-lcroom__nav b-lcroom__nav--prev" data-room-prev aria-label="Anterior">‹</button>
+                                        <button type="button" class="b-lcroom__nav b-lcroom__nav--next" data-room-next aria-label="Siguiente">›</button>
+                                        <div class="b-lcroom__dots">
+                                            @foreach($rc['photos'] as $pi => $ph)<span class="b-lcroom__dot {{ $pi === 0 ? 'is-active' : '' }}" data-room-dot></span>@endforeach
+                                        </div>
+                                    @endif
+                                </div>
                             @endif
                             <div class="b-lcroom__body">
                                 <h3 class="b-lcroom__name">{{ $rc['name'] }}</h3>
@@ -292,6 +303,24 @@
             else if (e.key === 'ArrowLeft') show(idx - 1);
         });
     })();
+
+    // Carrusel de fotos por habitación (flechas + puntos).
+    document.querySelectorAll('[data-room-gallery]').forEach(function (gal) {
+        var slides = gal.querySelectorAll('[data-room-slide]');
+        if (slides.length < 2) return;
+        var dots = gal.querySelectorAll('[data-room-dot]');
+        var cur = 0;
+        function go(n) {
+            cur = (n + slides.length) % slides.length;
+            slides.forEach(function (s, i) { s.classList.toggle('is-active', i === cur); });
+            dots.forEach(function (d, i) { d.classList.toggle('is-active', i === cur); });
+        }
+        var prev = gal.querySelector('[data-room-prev]');
+        var next = gal.querySelector('[data-room-next]');
+        if (prev) prev.addEventListener('click', function () { go(cur - 1); });
+        if (next) next.addEventListener('click', function () { go(cur + 1); });
+        dots.forEach(function (d, i) { d.addEventListener('click', function () { go(i); }); });
+    });
 })();
 </script>
 

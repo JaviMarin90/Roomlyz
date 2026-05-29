@@ -163,6 +163,11 @@ class WebEditorController extends Controller
             $rules["t.$loc.restauracion.*.price"] = ['nullable', 'string', 'max:40'];
             $rules["t.$loc.restauracion.*.distance"] = ['nullable', 'string', 'max:80'];
             $rules["t.$loc.restauracion.*.link"] = ['nullable', 'string', 'max:500'];
+            $rules["t.$loc.rooms"] = ['nullable', 'array', 'max:12'];
+            $rules["t.$loc.rooms.*.photos"] = ['nullable', 'array', 'max:3'];
+            $rules["t.$loc.rooms.*.photos.*"] = ['nullable', 'string', 'max:500'];
+            $rules["t.$loc.rooms.*.title"] = ['nullable', 'string', 'max:150'];
+            $rules["t.$loc.rooms.*.subtitle"] = ['nullable', 'string', 'max:300'];
         }
 
         $data = $request->validate($rules);
@@ -257,11 +262,12 @@ class WebEditorController extends Controller
                 $reviews = $plan === 'premium' ? $this->cleanReviews($t['reviews'] ?? null) : [];
                 $entornoItems = $plan === 'premium' ? $this->cleanEntorno($t['entorno'] ?? null) : [];
                 $restItems = $plan === 'premium' ? $this->cleanRestauracion($t['restauracion'] ?? null) : [];
+                $roomsItems = $plan === 'premium' ? $this->cleanRooms($t['rooms'] ?? null) : [];
 
                 $hasContent = ! empty($t['hero_titulo']) || ! empty($t['descripcion'])
                     || ! empty($heroFeatures) || ! empty($features) || ! empty($faq) || ! empty($reviews)
                     || ! empty($entornoItems) || ! empty($t['entorno_title'])
-                    || ! empty($restItems) || ! empty($t['restauracion_title']);
+                    || ! empty($restItems) || ! empty($t['restauracion_title']) || ! empty($roomsItems);
                 if (! $hasContent) {
                     continue; // idioma sin rellenar: no creamos fila vacía
                 }
@@ -296,6 +302,7 @@ class WebEditorController extends Controller
                     $current['restauracion_title'] = $t['restauracion_title'] ?? null;
                     $current['restauracion_subtitle'] = $t['restauracion_subtitle'] ?? null;
                     $current['restauracion_items'] = $restItems;
+                    $current['rooms_items'] = $roomsItems;
                 }
                 HotelContent::updateOrCreate(
                     ['hotel_id' => $hotel->id, 'plan' => $plan, 'idioma' => $loc],
@@ -741,6 +748,40 @@ class WebEditorController extends Controller
                 'link' => isset($item['link']) ? trim((string) $item['link']) : '',
             ];
             if (count($out) >= 8) {
+                break;
+            }
+        }
+        return $out;
+    }
+
+    /** Limpia las habitaciones: fotos (máx 3), título y subtítulo; descarta vacías (máx 12). */
+    private function cleanRooms(mixed $list): array
+    {
+        if (! is_array($list)) {
+            return [];
+        }
+        $out = [];
+        foreach ($list as $item) {
+            if (! is_array($item)) {
+                continue;
+            }
+            $title = isset($item['title']) ? trim((string) $item['title']) : '';
+            $subtitle = isset($item['subtitle']) ? trim((string) $item['subtitle']) : '';
+            $photos = [];
+            foreach ((array) ($item['photos'] ?? []) as $p) {
+                $p = trim((string) $p);
+                if ($p !== '') {
+                    $photos[] = $p;
+                }
+                if (count($photos) >= 3) {
+                    break;
+                }
+            }
+            if ($title === '' && empty($photos)) {
+                continue;
+            }
+            $out[] = ['photos' => $photos, 'title' => $title, 'subtitle' => $subtitle];
+            if (count($out) >= 12) {
                 break;
             }
         }
