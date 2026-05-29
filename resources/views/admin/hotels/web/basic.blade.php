@@ -1448,19 +1448,42 @@
             ).join('');
         };
 
-        // Subir
+        // Subir: ordena por nombre (001, 002…), sube por lotes (evita superar los
+        // límites del servidor) y maneja respuestas que no sean JSON sin romper.
         if (galInput) {
-            galInput.addEventListener('change', () => {
-                if (!galInput.files.length) return;
-                const fd = new FormData();
-                Array.prototype.forEach.call(galInput.files, (f) => fd.append('files[]', f));
+            const naturalSort = (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
+            const uploadFiles = (fileList) => {
+                let files = Array.prototype.slice.call(fileList)
+                    .filter((f) => /^image\//.test(f.type) || /\.(jpe?g|png|webp)$/i.test(f.name));
+                if (!files.length) return;
+                files.sort(naturalSort); // mantener el orden por número de archivo
+                const CHUNK = 4;
+                const chunks = [];
+                for (let i = 0; i < files.length; i += CHUNK) chunks.push(files.slice(i, i + CHUNK));
                 galInput.disabled = true;
-                fetch(GAL.upload, { method: 'POST', headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': token() }, body: fd })
-                    .then((r) => r.json())
-                    .then((j) => { if (j.error) alert(j.error); if (j.gallery) renderGallery(j.gallery); })
-                    .catch((e) => alert('Error: ' + e.message))
-                    .finally(() => { galInput.disabled = false; galInput.value = ''; });
-            });
+                const done = () => { galInput.disabled = false; galInput.value = ''; };
+                const sendChunk = (idx) => {
+                    if (idx >= chunks.length) { done(); return; }
+                    const fd = new FormData();
+                    chunks[idx].forEach((f) => fd.append('files[]', f));
+                    fetch(GAL.upload, { method: 'POST', headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': token() }, body: fd })
+                        .then((r) => r.text().then((txt) => {
+                            let j;
+                            try { j = JSON.parse(txt); }
+                            catch (e) { throw new Error(r.status === 413 ? 'Las fotos pesan demasiado; prueba con menos de golpe.' : ('El servidor respondió con un error (' + r.status + '). Inténtalo de nuevo.')); }
+                            return j;
+                        }))
+                        .then((j) => {
+                            if (j.gallery) renderGallery(j.gallery);
+                            if (j.error) { alert(j.error); done(); return; }
+                            sendChunk(idx + 1);
+                        })
+                        .catch((e) => { done(); alert('Error al subir: ' + e.message); });
+                };
+                sendChunk(0);
+            };
+
+            galInput.addEventListener('change', () => uploadFiles(galInput.files));
 
             // Arrastrar y soltar fotos sobre el botón "Subir fotos".
             const galDrop = galInput.closest('.gallery-upload__drop');
@@ -1471,14 +1494,7 @@
                     e.preventDefault();
                     galDrop.classList.remove('is-drop');
                     const files = e.dataTransfer && e.dataTransfer.files;
-                    if (!files || !files.length) return;
-                    try {
-                        const dt = new DataTransfer();
-                        Array.prototype.forEach.call(files, (f) => { if (/^image\//.test(f.type)) dt.items.add(f); });
-                        if (!dt.files.length) { alert('Suelta archivos de imagen.'); return; }
-                        galInput.files = dt.files;
-                    } catch (err) { return; }
-                    galInput.dispatchEvent(new Event('change', { bubbles: true }));
+                    if (files && files.length) uploadFiles(files);
                 });
             }
         }
