@@ -693,7 +693,10 @@
                                 </div>
                             @endforeach
                         </div>
-                        <button type="button" class="btn btn--ghost btn--sm" data-rest-add="restauracion-{{ $loc }}">+ Añadir sitio</button>
+                        <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+                            <button type="button" class="btn btn--ghost btn--sm" data-rest-add="restauracion-{{ $loc }}">+ Añadir sitio</button>
+                            <button type="button" class="btn btn--ghost btn--sm" data-rest-import="restauracion-{{ $loc }}">Importar JSON</button>
+                        </div>
                     </div>
                     @endif
 
@@ -884,6 +887,22 @@
             <div class="faq-modal__foot">
                 <button type="button" class="btn btn--ghost" data-ent-modal-close>Cancelar</button>
                 <button type="button" class="btn btn--primary" data-ent-import-run>Importar lugares</button>
+            </div>
+        </div>
+    </div>
+
+    {{-- Modal: importar sitios de "Restauración" desde JSON --}}
+    <div class="faq-modal" data-rest-modal hidden>
+        <div class="faq-modal__box">
+            <div class="faq-modal__head">
+                <h3>Importar sitios de restauración (JSON)</h3>
+                <button type="button" class="faq-modal__close" data-rest-modal-close aria-label="Cerrar">×</button>
+            </div>
+            <p class="field__hint">Pega un JSON con <code>[{"titulo":"…","descripcion":"…","horario":"…","precio":"…","distancia":"…","enlace":"…"}, …]</code>. Las imágenes y la etiqueta las pones tú en cada sitio. El enlace solo se usa si es una URL (http…).</p>
+            <textarea data-rest-import-source rows="10" placeholder='[{"titulo": "...", "descripcion": "...", "horario": "...", "precio": "€€", "distancia": "A 200 m", "enlace": ""}]'></textarea>
+            <div class="faq-modal__foot">
+                <button type="button" class="btn btn--ghost" data-rest-modal-close>Cancelar</button>
+                <button type="button" class="btn btn--primary" data-rest-import-run>Importar sitios</button>
             </div>
         </div>
     </div>
@@ -1902,6 +1921,42 @@
             catch (err) { return; }
             input.dispatchEvent(new Event('change', { bubbles: true }));
         });
+
+        // Importar sitios de restauración desde JSON.
+        (function () {
+            const modal = document.querySelector('[data-rest-modal]');
+            if (!modal) return;
+            const ta = modal.querySelector('[data-rest-import-source]');
+            let targetId = null;
+            const closeModal = () => { modal.hidden = true; targetId = null; };
+            document.querySelectorAll('[data-rest-import]').forEach((btn) => {
+                btn.addEventListener('click', () => { targetId = btn.getAttribute('data-rest-import'); ta.value = ''; modal.hidden = false; ta.focus(); });
+            });
+            modal.querySelectorAll('[data-rest-modal-close]').forEach((b) => b.addEventListener('click', closeModal));
+            modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+            document.addEventListener('keydown', (e) => { if (!modal.hidden && e.key === 'Escape') closeModal(); });
+            modal.querySelector('[data-rest-import-run]').addEventListener('click', () => {
+                let data;
+                try { data = JSON.parse(ta.value); } catch (err) { alert('JSON no válido: ' + err.message); return; }
+                if (!Array.isArray(data)) { alert('El JSON debe ser una lista [ … ].'); return; }
+                const url = (v) => { v = String(v || '').trim(); return /^https?:\/\//i.test(v) ? v : ''; };
+                let items = data.map((it) => ({
+                    image: '', tag: '',
+                    title: String((it && (it.titulo ?? it.title)) || '').trim(),
+                    description: String((it && (it.descripcion ?? it.description)) || '').trim(),
+                    hours: String((it && (it.horario ?? it.hours)) || '').trim(),
+                    price: String((it && (it.precio ?? it.price)) || '').trim(),
+                    distance: String((it && (it.distancia ?? it.distance)) || '').trim(),
+                    link: url(it && (it.enlace ?? it.link)),
+                })).filter((it) => it.title !== '' || it.description !== '');
+                if (!items.length) { alert('No se encontraron sitios en el JSON.'); return; }
+                if (items.length > 8) items = items.slice(0, 8);
+                const target = document.getElementById(targetId);
+                if (target) setRestauracion(target, items);
+                restLists().forEach((list) => { if (list !== target) setRestauracion(list, items.map((it) => Object.assign({}, it, { title: '', description: '' }))); });
+                closeModal();
+            });
+        })();
         (function () {
             const source = document.getElementById('entorno-' + SRC);
             if (!source) return;

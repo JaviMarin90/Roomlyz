@@ -66,7 +66,6 @@
         <nav class="b-nav" data-nav aria-label="{{ $L['menu'] }}">
             <a href="{{ $navBase ?: '#inicio' }}" class="b-nav__link {{ $activeNav === 'home' ? 'is-active' : '' }}">{{ $L['inicio'] }}</a>
             <a href="{{ $laCasaUrl }}" class="b-nav__link {{ $activeNav === 'lacasa' ? 'is-active' : '' }}">{{ $houseLabel }}</a>
-            <a href="{{ $navBase }}#servicios" class="b-nav__link">{{ $L['servicios'] }}</a>
             @if($hasEntorno)
                 <a href="{{ $navBase }}#entorno" class="b-nav__link">{{ $entornoNav }}</a>
             @endif

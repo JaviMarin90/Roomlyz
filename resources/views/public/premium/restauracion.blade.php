@@ -74,8 +74,7 @@
         ? array_values(array_filter($content->restauracion_items, fn ($x) => is_array($x) && (trim($x['title'] ?? '') !== '' || trim($x['description'] ?? '') !== '' || trim($x['image'] ?? '') !== '')))
         : [];
 
-    $heroImg = $content->imageUrl($content->heroImage())
-        ?? 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=2000&q=80&auto=format';
+    $seeMoreLabel = ['es' => 'Ver más', 'en' => 'See more', 'it' => 'Scopri di più', 'fr' => 'Voir plus', 'de' => 'Mehr ansehen', 'nl' => 'Meer bekijken', 'pt' => 'Ver mais'][$locale] ?? 'Ver más';
 
     $restLocaleUrls = [];
     foreach ($availableLocales as $loc) { $restLocaleUrls[$loc] = TenantUrl::restauracion($hotel, $loc); }
@@ -105,11 +104,11 @@
 ])
 
 <main>
-    <section class="b-pagehero">
-        <img class="b-pagehero__bg" src="{{ $heroImg }}" alt="{{ $restTitle }}" loading="eager">
-        <div class="b-pagehero__inner">
-            <h1 class="b-pagehero__title">{{ $restTitle }}</h1>
-            @if($restSubtitle !== '')<p class="b-pagehero__sub">{{ $restSubtitle }}</p>@endif
+    <section class="b-resthead">
+        <div class="b-container">
+            <h1 class="b-resthead__title">{{ $restTitle }}</h1>
+            @if($restSubtitle !== '')<p class="b-resthead__sub">{{ $restSubtitle }}</p>@endif
+            <span class="b-resthead__sep" aria-hidden="true"></span>
         </div>
     </section>
 
@@ -147,7 +146,7 @@
                                     </div>
                                 @endif
                                 @if($reDesc !== '')<p class="b-rest__text">{{ $reDesc }}</p>@endif
-                                @if($reLink !== '')<a href="{{ $reLink }}" target="_blank" rel="nofollow noopener" class="b-rest__link">{{ $L['galeria'] === 'Gallery' ? 'See more' : 'Ver más' }} →</a>@endif
+                                @if($reLink !== '' && \Illuminate\Support\Str::startsWith($reLink, ['http://', 'https://']))<a href="{{ $reLink }}" target="_blank" rel="nofollow noopener" class="b-rest__link">{{ $seeMoreLabel }} →</a>@endif
                             </div>
                         </article>
                     @endforeach
