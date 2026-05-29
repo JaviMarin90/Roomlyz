@@ -284,7 +284,12 @@
                             <option value="reservar" @selected(old('reservation_label', $hotel->reservation_label) === 'reservar')>RESERVAR</option>
                             <option value="custom" @selected(old('reservation_label', $hotel->reservation_label) === 'custom')>Otro (lo escribo yo)</option>
                         </select>
-                        <span class="field__hint">«DISPONIBILIDAD» y «RESERVAR» se traducen solos. Con «Otro», escribes el texto por idioma en la pestaña Textos.</span>
+                        <span class="field__hint">«DISPONIBILIDAD» y «RESERVAR» se traducen solos. Con «Otro», escribe tu texto abajo.</span>
+                    </div>
+                    <div class="field field--col-2" data-res-custom-wrap hidden>
+                        <label for="reservation_custom_text">Texto del botón (idioma por defecto)</label>
+                        <input id="reservation_custom_text" type="text" maxlength="80" data-res-custom placeholder="Ej: Reserva tu estancia">
+                        <span class="field__hint">Es el texto en tu idioma por defecto. Para los demás idiomas, ve a «Textos» y pulsa «Traducir a todos los idiomas» (o edítalos a mano).</span>
                     </div>
                     <div class="field">
                         <label for="reservation_mode">Comportamiento del botón</label>
@@ -310,7 +315,7 @@
                         @error('reservation_url')<span class="field__error">{{ $message }}</span>@enderror
                     </div>
                 </div>
-                <p class="field__hint">El botón abre la URL en una pestaña nueva con <code>rel="nofollow"</code>. El <strong>texto del botón</strong> se edita por idioma en la sección de textos (abajo).</p>
+                <p class="field__hint">El botón abre la URL en una pestaña nueva con <code>rel="nofollow"</code>. Si eliges «Otro», el texto que escribas aquí se traduce a los demás idiomas desde la pestaña «Textos».</p>
             </div>
 
             {{-- Ubicación --}}
@@ -1565,7 +1570,8 @@
         // Cada bloque de "Textos" pertenece a un grupo; cada pestaña enseña solo el suyo.
         // Son los MISMOS campos, así que editar en Hero edita también en Textos (y viceversa).
         const GROUP_BY_SEL = [
-            ['hero', ['[data-field-hero-titulo]', '[data-field-hero-subtitulo]', '[data-field-reservation-button-text]', '[data-feat-type="hero_features"]']],
+            ['hero', ['[data-field-hero-titulo]', '[data-field-hero-subtitulo]', '[data-feat-type="hero_features"]']],
+            ['reserva_text', ['[data-field-reservation-button-text]']],
             ['servicios', ['[data-field-services-title]', '[data-feat-type="features"]']],
             ['descripcion', ['[data-field-about-title]', '[data-regen-source]', '[data-quill-locale]', '[data-field-descripcion]']],
             ['faq', ['[data-field-faq-title]', '[data-faq-list]']],
@@ -1721,6 +1727,23 @@
         const langSel = document.querySelector('[data-lang-select]');
         const langFlag = document.querySelector('[data-lang-flag]');
         if (langSel && langFlag) langSel.addEventListener('change', () => { langFlag.src = '/img/flags/' + langSel.value + '.svg'; });
+
+        // Botón de reserva: con «Otro» aparece un input que se sincroniza con el
+        // texto del botón en el idioma por defecto (el que luego se traduce en Textos).
+        const resLabel = document.getElementById('reservation_label');
+        const resCustomWrap = document.querySelector('[data-res-custom-wrap]');
+        const resCustom = document.querySelector('[data-res-custom]');
+        const resReal = document.querySelector('[data-field-reservation-button-text="' + SRC + '"]');
+        if (resLabel && resCustomWrap) {
+            const syncVisible = () => { resCustomWrap.hidden = (resLabel.value !== 'custom'); };
+            syncVisible();
+            resLabel.addEventListener('change', syncVisible);
+            if (resCustom && resReal) {
+                resCustom.value = resReal.value;
+                resCustom.addEventListener('input', () => { resReal.value = resCustom.value; });
+                resReal.addEventListener('input', () => { resCustom.value = resReal.value; });
+            }
+        }
     })();
     </script>
 @endsection
