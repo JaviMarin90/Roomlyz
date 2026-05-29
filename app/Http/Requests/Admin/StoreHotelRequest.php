@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Models\Hotel;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class StoreHotelRequest extends FormRequest
@@ -19,6 +21,8 @@ class StoreHotelRequest extends FormRequest
 
         return [
             'nombre' => ['required', 'string', 'min:2', 'max:150'],
+            // El slug ya no es visible en el formulario: se autogenera desde el nombre
+            // (la regla sigue para integridad de BD, pero el valor lo pone prepareForValidation).
             'slug' => [
                 'required', 'string', 'min:2', 'max:60',
                 'regex:/^[a-z0-9]+(-[a-z0-9]+)*$/',
@@ -26,8 +30,8 @@ class StoreHotelRequest extends FormRequest
             ],
             'email_contacto' => ['nullable', 'email:rfc,dns', 'max:255'],
             'telefono' => ['nullable', 'string', 'max:40'],
-            'dominio_original' => ['nullable', 'string', 'max:255', 'regex:/^[a-z0-9.-]+\.[a-z]{2,}$/i'],
-            'dominio_demo' => ['nullable', 'string', 'max:255', 'regex:/^[a-z0-9.-]+\.[a-z]{2,}$/i', 'unique:hotels,dominio_demo'],
+            // Solo gestionamos un dominio. Los campos legacy dominio_original / dominio_demo
+            // se mantienen en BD por compatibilidad, pero no se editan desde el formulario.
             'dominio_custom' => ['nullable', 'string', 'max:255', 'regex:/^[a-z0-9.-]+\.[a-z]{2,}$/i', 'unique:hotels,dominio_custom'],
             'plan_activo' => ['required', Rule::in(['none', 'basic', 'premium'])],
             'estado' => ['required', Rule::in(['demo', 'activo', 'suspendido', 'inactivo'])],
@@ -37,7 +41,7 @@ class StoreHotelRequest extends FormRequest
             'notas_internas' => ['nullable', 'string', 'max:2000'],
             'recovery_offer_enabled' => ['nullable', 'boolean'],
 
-            // Tipo de alojamiento + capacidad general
+            // Tipo de alojamiento
             'property_type' => ['nullable', Rule::in(['hotel', 'villa', 'apartment', 'rural'])],
             'capacity' => ['nullable', 'integer', 'min:1', 'max:200'],
             'bedrooms' => ['nullable', 'integer', 'min:0', 'max:50'],
@@ -58,18 +62,28 @@ class StoreHotelRequest extends FormRequest
     {
         return [
             'slug.regex' => 'El slug solo puede contener letras minúsculas, números y guiones (sin guion al inicio o final).',
-            'dominio_original.regex' => 'El dominio original no tiene un formato válido.',
-            'dominio_demo.regex' => 'El dominio demo no tiene un formato válido.',
-            'dominio_custom.regex' => 'El dominio custom no tiene un formato válido.',
+            'dominio_custom.regex' => 'El dominio no tiene un formato válido.',
         ];
     }
 
     protected function prepareForValidation(): void
     {
+        // Autogenera el slug desde el nombre si no se envía (es interno, no se muestra).
+        $slugInput = trim((string) $this->input('slug'));
+        $nombre = (string) $this->input('nombre', '');
+
+        if ($slugInput === '' && $nombre !== '') {
+            $base = Str::slug($nombre) ?: 'hotel';
+            $slug = $base;
+            $i = 2;
+            while (Hotel::where('slug', $slug)->exists() && $i < 100) {
+                $slug = $base.'-'.$i++;
+            }
+            $slugInput = $slug;
+        }
+
         $this->merge([
-            'slug' => strtolower(trim((string) $this->input('slug'))),
-            'dominio_original' => $this->normalizeDomain($this->input('dominio_original')),
-            'dominio_demo' => $this->normalizeDomain($this->input('dominio_demo')),
+            'slug' => strtolower($slugInput),
             'dominio_custom' => $this->normalizeDomain($this->input('dominio_custom')),
             'pais' => strtoupper(trim((string) $this->input('pais', 'IT'))),
             'recovery_offer_enabled' => $this->boolean('recovery_offer_enabled'),

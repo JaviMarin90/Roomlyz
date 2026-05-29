@@ -1,5 +1,22 @@
 {{-- Campos del form de hotel. Compartido por create.blade y edit.blade. --}}
 
+@php
+    // AID de Booking global (configurado en /ajustes) para usar como placeholder por defecto.
+    try {
+        $globalAid = app(\App\Services\SettingsService::class)->get('booking_affiliate_id');
+    } catch (\Throwable $e) {
+        $globalAid = null;
+    }
+@endphp
+
+<style>
+    /* Forzamos 3 columnas en las secciones que lo necesitan (Plan, Tipo y Reservar).
+       Colapsa a 1 columna en pantallas estrechas para que siga legible. */
+    .form-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+    @media (max-width: 760px) { .form-grid--3 { grid-template-columns: 1fr !important; } }
+</style>
+
+{{-- ── INFORMACIÓN BÁSICA ── --}}
 <div class="form-section">
     <h2 class="form-section__title">{{ __('admin.hotel_section_basic') }}</h2>
 
@@ -9,15 +26,6 @@
             <input id="nombre" name="nombre" type="text" required maxlength="150"
                    value="{{ old('nombre', $hotel->nombre) }}">
             @error('nombre')<span class="field__error">{{ $message }}</span>@enderror
-        </div>
-
-        <div class="field">
-            <label for="slug">{{ __('admin.hotel_f_slug') }} <span class="req">*</span></label>
-            <input id="slug" name="slug" type="text" required maxlength="60"
-                   pattern="^[a-z0-9]+(-[a-z0-9]+)*$"
-                   value="{{ old('slug', $hotel->slug) }}">
-            <span class="field__hint">{{ __('admin.hotel_f_slug_hint') }}</span>
-            @error('slug')<span class="field__error">{{ $message }}</span>@enderror
         </div>
 
         <div class="field">
@@ -33,46 +41,23 @@
                    value="{{ old('telefono', $hotel->telefono) }}">
             @error('telefono')<span class="field__error">{{ $message }}</span>@enderror
         </div>
-    </div>
-</div>
-
-<div class="form-section">
-    <h2 class="form-section__title">{{ __('admin.hotel_section_domains') }}</h2>
-
-    <div class="form-grid">
-        <div class="field">
-            <label for="dominio_original">{{ __('admin.hotel_f_dominio_original') }}</label>
-            <input id="dominio_original" name="dominio_original" type="text" maxlength="255"
-                   placeholder="hotelvistamar.com"
-                   value="{{ old('dominio_original', $hotel->dominio_original) }}">
-            <span class="field__hint">{{ __('admin.hotel_f_dominio_original_hint') }}</span>
-            @error('dominio_original')<span class="field__error">{{ $message }}</span>@enderror
-        </div>
-
-        <div class="field">
-            <label for="dominio_demo">{{ __('admin.hotel_f_dominio_demo') }}</label>
-            <input id="dominio_demo" name="dominio_demo" type="text" maxlength="255"
-                   placeholder="acquazzurraholidays.com"
-                   value="{{ old('dominio_demo', $hotel->dominio_demo) }}">
-            <span class="field__hint">{{ __('admin.hotel_f_dominio_demo_hint') }}</span>
-            @error('dominio_demo')<span class="field__error">{{ $message }}</span>@enderror
-        </div>
 
         <div class="field field--col-2">
-            <label for="dominio_custom">{{ __('admin.hotel_f_dominio_custom') }}</label>
+            <label for="dominio_custom">Dominio</label>
             <input id="dominio_custom" name="dominio_custom" type="text" maxlength="255"
                    placeholder="hotelvistamar.com"
-                   value="{{ old('dominio_custom', $hotel->dominio_custom) }}">
-            <span class="field__hint">{{ __('admin.hotel_f_dominio_custom_hint') }}</span>
+                   value="{{ old('dominio_custom', $hotel->dominio_custom ?: ($hotel->dominio_demo ?: $hotel->dominio_original)) }}">
+            <span class="field__hint">Dominio en producción del cliente. Sin <code>https://</code> ni <code>www.</code>.</span>
             @error('dominio_custom')<span class="field__error">{{ $message }}</span>@enderror
         </div>
     </div>
 </div>
 
+{{-- ── PLAN / ESTADO / EXPIRACIÓN — 3 columnas en una línea ── --}}
 <div class="form-section">
     <h2 class="form-section__title">{{ __('admin.hotel_section_plan') }}</h2>
 
-    <div class="form-grid">
+    <div class="form-grid form-grid--3">
         <div class="field">
             <label for="plan_activo">{{ __('admin.hotel_f_plan') }} <span class="req">*</span></label>
             <select id="plan_activo" name="plan_activo" required>
@@ -104,16 +89,16 @@
             <label for="demo_expires_at">{{ __('admin.hotel_f_demo_expires') }}</label>
             <input id="demo_expires_at" name="demo_expires_at" type="date"
                    value="{{ old('demo_expires_at', $hotel->demo_expires_at?->format('Y-m-d')) }}">
-            <span class="field__hint">{{ __('admin.hotel_f_demo_expires_hint') }}</span>
             @error('demo_expires_at')<span class="field__error">{{ $message }}</span>@enderror
         </div>
     </div>
 </div>
 
+{{-- ── TIPO DE ALOJAMIENTO — 2 filas de 3 ── --}}
 <div class="form-section">
     <h2 class="form-section__title">Tipo de alojamiento</h2>
 
-    <div class="form-grid">
+    <div class="form-grid form-grid--3">
         <div class="field">
             <label for="property_type">Tipo</label>
             <select id="property_type" name="property_type">
@@ -121,7 +106,6 @@
                     <option value="{{ $val }}" @selected(old('property_type', $hotel->property_type ?? 'hotel') === $val)>{{ $lbl }}</option>
                 @endforeach
             </select>
-            <span class="field__hint">Adapta el formato de la web: hoteles muestran habitaciones, villas muestran capacidad global.</span>
         </div>
         <div class="field">
             <label for="capacity">Capacidad (huéspedes)</label>
@@ -148,17 +132,17 @@
             <input id="google_place_id" name="google_place_id" type="text" maxlength="191"
                    value="{{ old('google_place_id', $hotel->google_place_id) }}"
                    placeholder="ChIJN1t_tDeuEmsRUsoyG83frY4">
-            <span class="field__hint">Para mostrar reseñas Google. Búscalo en developers.google.com/places-api/place-id-finder.</span>
+            <span class="field__hint">Para reseñas Google.</span>
             @error('google_place_id')<span class="field__error">{{ $message }}</span>@enderror
         </div>
     </div>
 </div>
 
+{{-- ── BOTÓN RESERVAR — 3 datos en una línea ── --}}
 <div class="form-section">
     <h2 class="form-section__title">Botón Reservar</h2>
-    <p class="field__hint" style="margin-bottom:1rem">El AID afiliado solo se aplica si plataforma = Booking.</p>
 
-    <div class="form-grid">
+    <div class="form-grid form-grid--3">
         <div class="field">
             <label for="reservation_platform">Plataforma</label>
             <select id="reservation_platform" name="reservation_platform">
@@ -175,16 +159,17 @@
                    placeholder="https://www.booking.com/hotel/...">
             @error('reservation_url')<span class="field__error">{{ $message }}</span>@enderror
         </div>
-        <div class="field field--col-2">
+        <div class="field">
             <label for="reservation_button_text">Texto del botón</label>
             <input id="reservation_button_text" name="reservation_button_text" type="text" maxlength="80"
                    value="{{ old('reservation_button_text', $hotel->reservation_button_text) }}"
                    placeholder="Reservar en Booking">
-            <span class="field__hint">Si lo dejas vacío, se usa el texto por defecto según la plataforma.</span>
+            <span class="field__hint">Vacío = texto por defecto.</span>
         </div>
     </div>
 </div>
 
+{{-- ── META (idioma, país) ── --}}
 <div class="form-section">
     <h2 class="form-section__title">{{ __('admin.hotel_section_meta') }}</h2>
 
@@ -210,6 +195,7 @@
     </div>
 </div>
 
+{{-- ── RECOVERY OFFER ── --}}
 <div class="form-section">
     <h2 class="form-section__title">{{ __('admin.recovery_admin_section') }}</h2>
     <p class="field__hint" style="margin-bottom:1rem">{{ __('admin.recovery_admin_hint') }}</p>
@@ -227,22 +213,30 @@
     @endif
 </div>
 
+{{-- ── TRACKING / AFILIADO BOOKING ── --}}
 <div class="form-section">
     <h2 class="form-section__title">{{ __('admin.tracking_section_title') }}</h2>
     <p class="field__hint" style="margin-bottom:1rem">{{ __('admin.tracking_section_hint') }}</p>
 
     <div class="form-grid">
-        <div class="field">
+        <div class="field field--col-2">
             <label for="booking_affiliate_id">{{ __('admin.tracking_aid_label') }}</label>
             <input id="booking_affiliate_id" name="booking_affiliate_id" type="text" maxlength="20"
-                   placeholder="1234567"
+                   placeholder="{{ $globalAid ?: '1234567' }}"
                    value="{{ old('booking_affiliate_id', $hotel->booking_affiliate_id) }}">
-            <span class="field__hint">{{ __('admin.tracking_aid_hint') }}</span>
+            <span class="field__hint">
+                @if($globalAid)
+                    Si lo dejas vacío, se usa el AID global de <a href="{{ route('admin.settings.edit') }}">Ajustes</a> (<code>{{ $globalAid }}</code>).
+                @else
+                    Vacío = sin AID. Configura el AID global en <a href="{{ route('admin.settings.edit') }}">Ajustes</a> para que se aplique a todos los hoteles.
+                @endif
+            </span>
             @error('booking_affiliate_id')<span class="field__error">{{ $message }}</span>@enderror
         </div>
     </div>
 </div>
 
+{{-- ── CRM OUTREACH (interno) ── --}}
 <div class="form-section">
     <h2 class="form-section__title">{{ __('admin.outreach_section_title') }}</h2>
     <p class="field__hint" style="margin-bottom:1rem">{{ __('admin.outreach_section_hint') }}</p>
@@ -292,6 +286,7 @@
     </div>
 </div>
 
+{{-- ── NOTAS INTERNAS ── --}}
 <div class="form-section">
     <h2 class="form-section__title">{{ __('admin.hotel_section_internal') }}</h2>
 

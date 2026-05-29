@@ -3,24 +3,53 @@
     'currentRoute' => 'hotels',
 ])
 
+@php
+    // Dominio efectivo del hotel (prioridad: custom -> demo -> original).
+    $hotelDomain = $hotel->dominio_custom ?: ($hotel->dominio_demo ?: $hotel->dominio_original);
+    $propertyTypeLabels = ['hotel' => 'Hotel', 'villa' => 'Villa', 'apartment' => 'Apartamento', 'rural' => 'Casa rural'];
+    $propertyTypeLabel = $propertyTypeLabels[$hotel->property_type ?? 'hotel'] ?? ucfirst($hotel->property_type ?? 'hotel');
+@endphp
+
 @section('topbar')
-    <div class="topbar__row">
-        <div>
-            <a href="{{ route('admin.hotels.index') }}" class="topbar__back">← {{ __('admin.nav_hotels') }}</a>
+    <style>
+        .hotel-head{display:flex;align-items:center;justify-content:space-between;gap:1.25rem;flex-wrap:wrap}
+        .hotel-head__info{min-width:0;flex:1}
+        .hotel-head__back{display:inline-flex;align-items:center;gap:.3rem;color:var(--ink-soft,#6b7785);text-decoration:none;font-size:.85rem;margin-bottom:.35rem}
+        .hotel-head__back:hover{color:var(--ink,#0e3a5f)}
+        .hotel-head h1{margin:.1rem 0 .55rem;font-size:1.7rem;line-height:1.15}
+        .hotel-chips{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+        .hotel-chip{display:inline-flex;align-items:center;gap:.35rem;padding:.28rem .65rem;border-radius:999px;background:rgba(14,58,95,0.06);color:var(--ink,#0e3a5f);font-size:.78rem;font-weight:600;text-decoration:none}
+        .hotel-chip--link:hover{background:rgba(14,58,95,0.12)}
+        .hotel-chip svg{flex:none}
+        .hotel-head__cta{flex:none}
+        .hotel-head__cta .btn{padding:.65rem 1.15rem;font-weight:700;display:inline-flex;align-items:center;gap:.5rem}
+    </style>
+    <div class="hotel-head">
+        <div class="hotel-head__info">
+            <a href="{{ route('admin.hotels.index') }}" class="hotel-head__back">← {{ __('admin.nav_hotels') }}</a>
             <h1>{{ $hotel->nombre }}</h1>
-            <p class="topbar__sub">
-                {{ ucfirst($hotel->property_type ?? 'hotel') }} ·
-                <a href="https://{{ $hotel->dominio_custom ?: $hotel->dominio_demo }}" target="_blank" rel="noopener">
-                    {{ $hotel->dominio_custom ?: $hotel->dominio_demo }}
+            <div class="hotel-chips">
+                <span class="hotel-chip">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21V8l9-5 9 5v13"/><path d="M9 21V12h6v9"/></svg>
+                    {{ $propertyTypeLabel }}
+                </span>
+                @if($hotelDomain)
+                    <a href="https://{{ $hotelDomain }}" target="_blank" rel="noopener" class="hotel-chip hotel-chip--link">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18"/><path d="M12 3a14 14 0 0 0 0 18"/></svg>
+                        {{ $hotelDomain }}
+                    </a>
+                @endif
+                <span class="badge badge--{{ $hotel->estado }}">{{ __('admin.hotel_status_'.$hotel->estado) }}</span>
+            </div>
+        </div>
+        @if($hotelDomain)
+            <div class="hotel-head__cta">
+                <a href="https://{{ $hotelDomain }}" target="_blank" rel="noopener" class="btn btn--primary">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+                    Ver web
                 </a>
-                · <span class="badge badge--{{ $hotel->estado }}">{{ __('admin.hotel_status_'.$hotel->estado) }}</span>
-            </p>
-        </div>
-        <div class="topbar__actions" style="display:flex;gap:0.5rem;flex-wrap:wrap">
-            <a href="https://{{ $hotel->dominio_custom ?: $hotel->dominio_demo }}" target="_blank" rel="noopener" class="btn btn--ghost">
-                Ver web →
-            </a>
-        </div>
+            </div>
+        @endif
     </div>
 @endsection
 
@@ -36,11 +65,11 @@
     @endphp
 
     <style>
-        .edit-hub{display:grid;grid-template-columns:1fr 1fr 1.7fr;gap:1rem;align-items:start;margin-bottom:1.5rem}
-        .edit-hub .hub-card{margin:0}
-        .edit-hub .owner-card{margin:0}
-        @media (max-width:1100px){.edit-hub{grid-template-columns:1fr 1fr}.edit-hub .owner-card{grid-column:1 / -1}}
-        @media (max-width:640px){.edit-hub{grid-template-columns:1fr}.edit-hub .owner-card{grid-column:auto}}
+        /* 3 columnas iguales en tamaño y altura. Las tarjetas se estiran al alto mayor. */
+        .edit-hub{display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:1rem;align-items:stretch;margin-bottom:1.5rem}
+        .edit-hub > .hub-card, .edit-hub > .owner-card{margin:0;display:flex;flex-direction:column;height:100%}
+        @media (max-width:1100px){.edit-hub{grid-template-columns:1fr 1fr}.edit-hub > .owner-card{grid-column:1 / -1}}
+        @media (max-width:640px){.edit-hub{grid-template-columns:1fr}.edit-hub > .owner-card{grid-column:auto}}
         .hub-card--primary{border-color:var(--accent,#c9a25a);box-shadow:0 6px 18px rgba(0,0,0,.07)}
         .hub-card__flag{display:inline-block;font-size:.7rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--accent,#c9a25a);margin-bottom:.4rem}
     </style>
@@ -70,13 +99,8 @@
             <p>Landing de una página. Comparte la información con la premium, así que al guardar la premium queda casi lista.</p>
         </a>
 
-        {{-- Acceso del propietario: a la derecha, aprovechando el hueco --}}
+        {{-- Acceso del propietario (sin cabecera, solo el bloque con los datos y acciones) --}}
         <div class="owner-card">
-        <div class="owner-card__head">
-            <h2>🔑 Acceso del propietario</h2>
-            <span class="owner-card__sub">El propietario usa estas credenciales en <strong>panel.roomlyz.com</strong></span>
-        </div>
-
         @if($flashCred)
             <div class="owner-cred owner-cred--new">
                 <p class="owner-cred__warn">⚠ Esta contraseña <strong>SOLO se muestra ahora</strong>. Cópiala y envíasela al propietario.</p>
@@ -171,7 +195,8 @@
         </div>
     </form>
 
-    {{-- ── Publicación ── --}}
+    {{-- ── Publicación (solo se muestra si NO está ya en producción) ── --}}
+    @if($hotel->estado !== 'activo')
     @php
         $publishDomain = $hotel->dominio_custom ?: $hotel->dominio_demo;
     @endphp
@@ -222,6 +247,7 @@
             </form>
         @endif
     </div>
+    @endif
 
     {{-- ── Zona peligrosa ── --}}
     <div class="danger-zone">
