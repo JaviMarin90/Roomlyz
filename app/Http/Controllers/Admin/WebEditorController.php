@@ -81,6 +81,8 @@ class WebEditorController extends Controller
         $enabled = $this->editorLocales();
 
         $rules = [
+            // Idioma por defecto (en el que se rellena la web)
+            'idioma_default' => ['nullable', Rule::in($enabled)],
             // Cabecera (hotel)
             'logo_type' => ['required', Rule::in(['icon', 'image'])],
             'logo' => ['nullable', 'file', 'image', 'mimes:jpeg,png,webp', 'max:4096'],
@@ -147,6 +149,9 @@ class WebEditorController extends Controller
 
         DB::transaction(function () use ($request, $hotel, $plan, $enabled, $data) {
             // 1) Cabecera + botón de reserva (en el hotel)
+            if (! empty($data['idioma_default'])) {
+                $hotel->idioma_default = $data['idioma_default'];
+            }
             $hotel->logo_type = $data['logo_type'];
             $hotel->logo_width = $data['logo_width'] ?? null;
             $hotel->logo_icon = $data['logo_icon'] ?? null;

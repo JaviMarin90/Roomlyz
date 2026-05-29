@@ -67,8 +67,9 @@
     {{-- Pestañas de sección: cambian el apartado a editar sin recargar la página. --}}
     @php
         $sections = $plan === 'premium'
-            ? ['sub' => 'Sub-cabecera', 'cabecera' => 'Cabecera', 'reserva' => 'Botón de reserva', 'ubicacion' => 'Ubicación', 'galeria' => 'Galería', 'hero' => 'Hero', 'servicios' => 'Servicios', 'descripcion' => 'Descripción', 'faq' => 'Preguntas frecuentes', 'opiniones' => 'Opiniones', 'seo' => 'SEO', 'habitaciones' => 'Habitaciones', 'textos' => 'Textos']
-            : ['cabecera' => 'Cabecera', 'reserva' => 'Botón de reserva', 'ubicacion' => 'Ubicación', 'galeria' => 'Galería', 'hero' => 'Hero', 'servicios' => 'Servicios', 'descripcion' => 'Descripción', 'faq' => 'Preguntas frecuentes', 'seo' => 'SEO', 'textos' => 'Textos'];
+            ? ['idioma' => 'Idioma', 'sub' => 'Sub-cabecera', 'cabecera' => 'Cabecera', 'reserva' => 'Botón de reserva', 'ubicacion' => 'Ubicación', 'galeria' => 'Galería', 'hero' => 'Hero', 'servicios' => 'Servicios', 'descripcion' => 'Descripción', 'faq' => 'Preguntas frecuentes', 'opiniones' => 'Opiniones', 'seo' => 'SEO', 'habitaciones' => 'Habitaciones', 'textos' => 'Textos']
+            : ['idioma' => 'Idioma', 'cabecera' => 'Cabecera', 'reserva' => 'Botón de reserva', 'ubicacion' => 'Ubicación', 'galeria' => 'Galería', 'hero' => 'Hero', 'servicios' => 'Servicios', 'descripcion' => 'Descripción', 'faq' => 'Preguntas frecuentes', 'seo' => 'SEO', 'textos' => 'Textos'];
+        $orderedLocales = array_values(array_unique(array_merge([$defaultLocale], $enabled)));
     @endphp
     <nav class="ed-sectabs" aria-label="Secciones de la web">
         @foreach($sections as $key => $label)
@@ -83,9 +84,27 @@
         {{-- ===================== ZONA A · AJUSTES DE LA WEB ===================== --}}
         <div class="editor-card" id="card-ajustes">
 
+            {{-- Idioma por defecto: idioma en el que se rellena la web --}}
+            <div class="form-section ed-sec is-active" data-sec="idioma">
+                <h2 class="form-section__title">Idioma</h2>
+                <p class="field__hint" style="margin-bottom:1rem">Elige el idioma en el que vas a rellenar la web. Lo configuras todo en este idioma y luego, en la pestaña «Textos», pulsas «Traducir a todos los idiomas» para completar los demás.</p>
+                <div class="field" style="max-width:380px">
+                    <label for="idioma_default">Idioma por defecto</label>
+                    <div class="lang-pick">
+                        <img class="lang-pick__flag" src="/img/flags/{{ $defaultLocale }}.svg" alt="" width="34" height="22" data-lang-flag>
+                        <select id="idioma_default" name="idioma_default" data-lang-select>
+                            @foreach($enabled as $code)
+                                <option value="{{ $code }}" @selected($defaultLocale === $code)>{{ $localeMeta[$code]['native'] ?? strtoupper($code) }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <span class="field__hint">Al guardar, la página se recarga para aplicar el nuevo idioma por defecto en todas las pestañas.</span>
+                </div>
+            </div>
+
             @if($plan === 'premium')
                 {{-- Sub-cabecera (barra superior) — solo Premium --}}
-                <div class="form-section ed-sec is-active" data-sec="sub">
+                <div class="form-section ed-sec" data-sec="sub">
                     <h2 class="form-section__title">Sub-cabecera (barra superior)</h2>
                     <p class="field__hint" style="margin-bottom:1rem">Barra superior oscura con teléfono, email y redes sociales. Cualquier campo que dejes vacío no se muestra.</p>
                     <div class="form-grid">
@@ -174,7 +193,7 @@
             @endif
 
             {{-- Cabecera / logo --}}
-            <div class="form-section ed-sec {{ $plan === 'premium' ? '' : 'is-active' }}" data-sec="cabecera">
+            <div class="form-section ed-sec" data-sec="cabecera">
                 <h2 class="form-section__title">Cabecera</h2>
                 <div style="display:flex;gap:1.5rem;flex-wrap:wrap;margin-bottom:0.6rem">
                     <label class="check">
@@ -326,7 +345,7 @@
         <div class="editor-card" id="card-textos" style="display:none">
 
             <nav class="editor-tabs" role="tablist">
-                @foreach($enabled as $loc)
+                @foreach($orderedLocales as $loc)
                     <button type="button" role="tab" class="editor-tab {{ $loc === $defaultLocale ? 'is-active' : '' }}"
                             data-tab="{{ $loc }}" aria-selected="{{ $loc === $defaultLocale ? 'true' : 'false' }}">
                         <img src="/img/flags/{{ $loc }}.svg" alt="" width="22" height="14">
@@ -336,7 +355,7 @@
             </nav>
 
             @if($aiAvailable && count($enabled) > 1)
-                <div style="padding: 0 1.3rem">
+                <div style="padding: 0 1.3rem" data-translate-block>
                     <div class="ai-card ai-card--translate" style="margin:1rem 0">
                         <div>
                             <strong>Traducir a TODOS los idiomas con IA</strong>
@@ -351,7 +370,7 @@
                 </div>
             @endif
 
-            @foreach($enabled as $loc)
+            @foreach($orderedLocales as $loc)
                 @php $c = $byLocale[$loc]; @endphp
                 <div class="editor-panel {{ $loc === $defaultLocale ? 'is-active' : '' }}" role="tabpanel" data-panel="{{ $loc }}">
 
@@ -881,6 +900,10 @@
         }
         .web-toast.is-show { opacity: 1; transform: translateX(-50%) translateY(0); }
         .web-toast.is-err { background: #8c2b2b; }
+        .lang-pick { display: flex; align-items: center; gap: 0.7rem; }
+        .lang-pick__flag { border-radius: 4px; border: 1px solid var(--line, #e6e3da); flex: 0 0 auto; }
+        .lang-pick select { flex: 1 1 auto; font-size: 1.05rem; padding: 0.6rem 0.8rem; }
+        .ed-default-note { margin: 0 0 1rem; padding: 0.6rem 0.9rem; background: #fbf7ec; border: 1px solid #ecdfb8; border-radius: 8px; font-size: 0.85rem; color: #7a5e1e; }
     </style>
 
     <link href="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.snow.css" rel="stylesheet">
@@ -1546,7 +1569,7 @@
             else if (sec.querySelector('input[name="rooms_hero_image"]')) sec.dataset.fgroup = 'rooms_meta';
         });
 
-        const ZONA_A_KEYS = ['sub', 'resenas', 'cabecera', 'reserva', 'ubicacion', 'galeria'];
+        const ZONA_A_KEYS = ['idioma', 'sub', 'resenas', 'cabecera', 'reserva', 'ubicacion', 'galeria'];
         const SEC_GROUP = { hero: 'hero', servicios: 'servicios', descripcion: 'descripcion', faq: 'faq', opiniones: 'opiniones', seo: 'seo', textos: 'all' };
 
         const applyGroup = (group) => {
@@ -1556,11 +1579,34 @@
             });
         };
 
+        // Banderas + traducción solo en "Textos"; en el resto se edita el idioma por defecto.
+        const langNav = cardB ? cardB.querySelector('.editor-tabs') : null;
+        const translateBlock = cardB ? cardB.querySelector('[data-translate-block]') : null;
+        const activateLang = (loc) => {
+            document.querySelectorAll('.editor-tab').forEach((b) => {
+                const on = b.dataset.tab === loc;
+                b.classList.toggle('is-active', on);
+                b.setAttribute('aria-selected', on ? 'true' : 'false');
+            });
+            document.querySelectorAll('.editor-panel').forEach((p) => p.classList.toggle('is-active', p.dataset.panel === loc));
+        };
+        // Aviso "estás editando en el idioma por defecto" en las pestañas que no son Textos.
+        let defaultNote = null;
+        if (cardB) {
+            defaultNote = document.createElement('div');
+            defaultNote.className = 'ed-default-note';
+            const dn = (LOCALE_META[SRC] && LOCALE_META[SRC].native) || SRC.toUpperCase();
+            defaultNote.textContent = 'Editando en ' + dn + ' (idioma por defecto). Cámbialo en la pestaña «Idioma».';
+            defaultNote.style.display = 'none';
+            cardB.insertBefore(defaultNote, cardB.firstChild);
+        }
+
         const showSection = (key) => {
             const isA = ZONA_A_KEYS.includes(key);
             const isB = Object.prototype.hasOwnProperty.call(SEC_GROUP, key);
             const isOpiniones = key === 'opiniones'; // config de reseñas (Zona A) + textos (Zona B)
             const isRooms = key === 'habitaciones';
+            const showLangUI = (key === 'textos');
 
             if (cardA) cardA.style.display = (isA || isOpiniones) ? '' : 'none';
             if (cardB) cardB.style.display = isB ? '' : 'none';
@@ -1571,7 +1617,13 @@
                 const aKey = isOpiniones ? 'resenas' : key;
                 cardA.querySelectorAll('.ed-sec').forEach((s) => s.classList.toggle('is-active', s.dataset.sec === aKey));
             }
-            if (isB) applyGroup(SEC_GROUP[key]);
+            if (isB) {
+                if (langNav) langNav.style.display = showLangUI ? '' : 'none';
+                if (translateBlock) translateBlock.style.display = showLangUI ? '' : 'none';
+                if (defaultNote) defaultNote.style.display = showLangUI ? 'none' : '';
+                if (!showLangUI) activateLang(SRC); // fuera de Textos siempre el idioma por defecto
+                applyGroup(SEC_GROUP[key]);
+            }
 
             document.querySelectorAll('.ed-sectab').forEach((t) => t.classList.toggle('is-active', t.dataset.sectab === key));
         };
@@ -1591,16 +1643,17 @@
         };
 
         // Botón "Guardar" en cada sección de Zona A (salvo galería y reseñas) y uno al final de Textos.
-        const addSaveBar = (host) => {
+        const addSaveBar = (host, reload) => {
             const bar = document.createElement('div');
             bar.className = 'ed-savebar';
-            bar.innerHTML = '<button type="button" class="btn btn--primary" data-save-web>💾 Guardar</button><span class="ed-savebar__status" data-save-status></span>';
+            bar.innerHTML = '<button type="button" class="btn btn--primary" data-save-web' + (reload ? ' data-reload' : '') + '>💾 Guardar</button><span class="ed-savebar__status" data-save-status></span>';
             host.appendChild(bar);
         };
         if (cardA) cardA.querySelectorAll('.form-section.ed-sec').forEach((sec) => {
-            if (sec.dataset.sec !== 'galeria' && sec.dataset.sec !== 'resenas') addSaveBar(sec);
+            if (sec.dataset.sec === 'galeria' || sec.dataset.sec === 'resenas') return;
+            addSaveBar(sec, sec.dataset.sec === 'idioma');
         });
-        if (cardB) addSaveBar(cardB);
+        if (cardB) addSaveBar(cardB, false);
 
         let saving = false;
         const saveWeb = (btn) => {
@@ -1626,6 +1679,8 @@
                 if (ok && j.ok) {
                     toast('Guardado ✓');
                     if (status) { status.classList.add('is-ok'); status.textContent = 'Guardado ✓'; }
+                    // Si es el guardado del idioma por defecto, recargamos para aplicarlo en todas las pestañas.
+                    if (btn && btn.hasAttribute('data-reload')) { setTimeout(() => window.location.reload(), 350); return; }
                     // Limpiamos los file inputs para no reenviar la misma imagen al volver a guardar.
                     webForm.querySelectorAll('input[type="file"]').forEach((f) => { if (!f.hasAttribute('data-gallery-input')) f.value = ''; });
                 } else {
@@ -1643,6 +1698,11 @@
             if (b) { e.preventDefault(); saveWeb(b); }
         });
         if (webForm) webForm.addEventListener('submit', (e) => { e.preventDefault(); saveWeb(); });
+
+        // Vista previa de la bandera del idioma por defecto (pestaña Idioma).
+        const langSel = document.querySelector('[data-lang-select]');
+        const langFlag = document.querySelector('[data-lang-flag]');
+        if (langSel && langFlag) langSel.addEventListener('change', () => { langFlag.src = '/img/flags/' + langSel.value + '.svg'; });
     })();
     </script>
 @endsection
