@@ -394,6 +394,10 @@
                         <button type="button" class="btn btn--primary" data-translate-all>🌐 Traducir a todos los idiomas</button>
                     </div>
                     <div class="ai-progress" data-translate-progress hidden>
+                        <div class="ai-progress__head">
+                            <span class="ai-progress__pct" data-translate-pct>0%</span>
+                            <span class="ai-progress__eta" data-translate-eta></span>
+                        </div>
                         <div class="ai-progress__track"><span class="ai-progress__fill" data-translate-fill></span></div>
                         <p class="ai-progress__status" data-translate-status></p>
                     </div>
@@ -991,10 +995,13 @@
         .faq-modal__foot { display: flex; justify-content: flex-end; gap: 0.6rem; }
 
         /* Barra de progreso de la traducción */
-        .ai-progress { margin: 0.9rem 0 0; }
-        .ai-progress__track { height: 9px; background: #e6e3da; border-radius: 6px; overflow: hidden; }
-        .ai-progress__fill { display: block; height: 100%; width: 0; background: #6d7b43; border-radius: 6px; transition: width 220ms ease; }
-        .ai-progress__status { margin: 0.5rem 0 0; font-size: 0.85rem; color: var(--ink-mute, #5b6371); }
+        .ai-progress { margin: 1rem 0 0; padding: 0.85rem 1rem; background: #faf7ef; border: 1px solid #e6e0cd; border-radius: 10px; }
+        .ai-progress__head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.6rem; margin-bottom: 0.45rem; }
+        .ai-progress__pct { font-size: 1.05rem; font-weight: 700; color: #6d7b43; letter-spacing: 0.5px; font-variant-numeric: tabular-nums; }
+        .ai-progress__eta { font-size: 0.82rem; font-weight: 600; color: #c08545; font-variant-numeric: tabular-nums; }
+        .ai-progress__track { height: 10px; background: #ede5cf; border-radius: 6px; overflow: hidden; }
+        .ai-progress__fill { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #6d7b43 0%, #94a865 100%); border-radius: 6px; transition: width 260ms ease; box-shadow: 0 0 0 1px rgba(109,123,67,0.15) inset; }
+        .ai-progress__status { margin: 0.55rem 0 0; font-size: 0.85rem; color: var(--ink-mute, #5b6371); }
 
         /* Secciones planas dentro de la tarjeta (sin cajas redondeadas anidadas) */
         .editor-card .form-section {
@@ -1248,6 +1255,8 @@
         const prog = document.querySelector('[data-translate-progress]');
         const progFill = document.querySelector('[data-translate-fill]');
         const progStatus = document.querySelector('[data-translate-status]');
+        const progPct = document.querySelector('[data-translate-pct]');
+        const progEta = document.querySelector('[data-translate-eta]');
 
         const FLAT_FIELDS = [
             { key: 'hero_titulo', sel: 'data-field-hero-titulo', label: 'título' },
@@ -1358,9 +1367,36 @@
                 if (prog) prog.hidden = false;
 
                 let done = 0, errors = 0;
+                const startTime = Date.now();
                 const langName = (t) => (LOCALE_META[t] && LOCALE_META[t].native) || t.toUpperCase();
                 const status = (msg) => { if (progStatus) progStatus.textContent = msg; };
-                const advance = () => { done++; if (progFill) progFill.style.width = Math.round(done / tasks.length * 100) + '%'; };
+                const formatEta = (ms) => {
+                    const s = Math.max(0, Math.round(ms / 1000));
+                    if (s < 60) return 'Faltan ~' + Math.max(1, s) + ' s';
+                    const m = Math.floor(s / 60), sr = s % 60;
+                    if (m < 60) return 'Faltan ~' + m + ' min' + (sr ? ' ' + sr + ' s' : '');
+                    const h = Math.floor(m / 60), mr = m % 60;
+                    return 'Faltan ~' + h + ' h ' + mr + ' min';
+                };
+                if (progPct) progPct.textContent = '0%';
+                if (progEta) progEta.textContent = 'calculando…';
+                if (progFill) progFill.style.width = '0%';
+                const advance = () => {
+                    done++;
+                    const pct = Math.round(done / tasks.length * 100);
+                    if (progFill) progFill.style.width = pct + '%';
+                    if (progPct) progPct.textContent = pct + '%';
+                    if (progEta) {
+                        if (done >= tasks.length) {
+                            progEta.textContent = '¡Listo!';
+                        } else if (done >= 2) {
+                            const elapsed = Date.now() - startTime;
+                            const avg = elapsed / done;
+                            const eta = avg * (tasks.length - done);
+                            progEta.textContent = formatEta(eta);
+                        }
+                    }
+                };
 
                 for (const task of tasks) {
                     try {
