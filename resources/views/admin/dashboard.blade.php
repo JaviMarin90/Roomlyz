@@ -15,7 +15,39 @@
 
 @section('content')
 
-    {{-- KPI cards --}}
+    <style>
+        .kpi--accent { border-left: 3px solid var(--accent, #c9a84c); background: linear-gradient(180deg, rgba(201,168,76,0.06), transparent); }
+        .kpi--accent .kpi__value { color: var(--ink, #0e3a5f); }
+        .kpis + .kpis { margin-top: 0.75rem; }
+    </style>
+
+    {{-- KPIs de negocio (ganancias y conversión) --}}
+    <div class="kpis">
+        <div class="kpi kpi--accent">
+            <span class="kpi__label">{{ __('admin.kpi_mrr') }}</span>
+            <span class="kpi__value"><strong>{{ number_format($kpis['mrr'], 0, ',', '.') }}€</strong></span>
+            <span class="kpi__hint">Ingresos recurrentes / mes</span>
+        </div>
+        <div class="kpi kpi--accent">
+            <span class="kpi__label">Conversiones este mes</span>
+            <span class="kpi__value"><strong>{{ number_format($kpis['conversions_month'], 0, ',', '.') }}</strong></span>
+            <span class="kpi__hint">Clics a reservar (todos los hoteles)</span>
+        </div>
+        <div class="kpi">
+            <span class="kpi__label">Webs en básico</span>
+            <span class="kpi__value">{{ $kpis['hotels_basic'] }}</span>
+        </div>
+        <div class="kpi">
+            <span class="kpi__label">Webs en premium</span>
+            <span class="kpi__value">{{ $kpis['hotels_premium'] }}</span>
+        </div>
+        <div class="kpi">
+            <span class="kpi__label">Dominios recuperados</span>
+            <span class="kpi__value">{{ $kpis['domains_recovered'] }}</span>
+        </div>
+    </div>
+
+    {{-- KPIs de hoteles --}}
     <div class="kpis">
         <div class="kpi">
             <span class="kpi__label">{{ __('admin.kpi_hotels_total') }}</span>
@@ -34,10 +66,21 @@
             <span class="kpi__value">{{ $kpis['demos_expiring'] }}</span>
             <span class="kpi__hint">Próximos 7 días</span>
         </div>
-        <div class="kpi">
-            <span class="kpi__label">{{ __('admin.kpi_mrr') }}</span>
-            <span class="kpi__value">{{ number_format($kpis['mrr'], 0, ',', '.') }}€</span>
+    </div>
+
+    {{-- Gráfica visión global últimos 30 días --}}
+    <div class="panel">
+        <div class="panel__head" style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap">
+            <h2>Visitas · últimos 30 días <small style="color:var(--ink-soft);font-weight:500">todos los hoteles</small></h2>
+            <a href="{{ route('admin.analytics.index') }}" class="btn btn--primary">
+                Ver estadísticas detalladas →
+            </a>
         </div>
+        @if(! empty(array_filter(array_column($series, 'pageviews'))))
+            <div class="chart-wrap"><canvas id="chartDash" height="80"></canvas></div>
+        @else
+            <p class="audit-empty">Aún no hay visitas registradas en los últimos 30 días.</p>
+        @endif
     </div>
 
     {{-- Acciones rápidas --}}
@@ -57,6 +100,12 @@
                     <path d="M3 21V8l9-5 9 5v13"/><path d="M9 21V12h6v9"/>
                 </svg>
                 {{ __('admin.quick_view_hotels') }}
+            </a>
+            <a href="{{ route('admin.analytics.index') }}" class="quick-action">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M3 3v18h18"/><path d="M7 15l3-4 3 2 4-6"/>
+                </svg>
+                Ver estadísticas
             </a>
             <a href="{{ route('admin.audit.index') }}" class="quick-action">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -88,5 +137,36 @@
             </ul>
         @endif
     </div>
+
+    {{-- Gráfica: datos + Chart.js --}}
+    @php
+        $chartDash = [
+            'labels' => array_map(fn ($r) => \Illuminate\Support\Carbon::parse($r['date'])->format('d/m'), $series),
+            'pageviews' => array_column($series, 'pageviews'),
+            'uniques' => array_column($series, 'uniques'),
+            'bookingClicks' => array_column($series, 'booking_clicks'),
+        ];
+    @endphp
+    <script type="application/json" id="chart-data-dash">{!! json_encode($chartDash) !!}</script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+    <script @nonce>
+    (function () {
+        function readJson(id) { var el = document.getElementById(id); if (!el) return null; try { return JSON.parse(el.textContent); } catch (e) { return null; } }
+        function init() {
+            var d = readJson('chart-data-dash'); var c = document.getElementById('chartDash');
+            if (!d || !c || !d.labels || !d.labels.length || typeof Chart === 'undefined') return;
+            new Chart(c, {
+                type: 'line',
+                data: { labels: d.labels, datasets: [
+                    { label: 'Visitas', data: d.pageviews, borderColor: '#0e3a5f', backgroundColor: 'rgba(14,58,95,0.10)', fill: true, tension: 0.3 },
+                    { label: 'Únicos', data: d.uniques, borderColor: '#c9a84c', backgroundColor: 'rgba(201,168,76,0.10)', fill: true, tension: 0.3 },
+                    { label: 'Clics Booking', data: d.bookingClicks, borderColor: '#2d6a3f', backgroundColor: 'rgba(45,106,63,0.10)', fill: false, tension: 0.3 },
+                ] },
+                options: { responsive: true, interaction: { mode: 'index', intersect: false }, plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true } } }
+            });
+        }
+        if (typeof Chart !== 'undefined') { init(); } else { window.addEventListener('load', init); }
+    })();
+    </script>
 
 @endsection
