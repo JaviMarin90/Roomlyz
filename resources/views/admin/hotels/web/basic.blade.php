@@ -34,8 +34,8 @@
     };
 
     // Galería (compartida entre idiomas; se toma la del idioma por defecto).
-    // Permite hasta 30 aunque la básica solo muestre 5 (las fotos van también a premium).
-    $galleryMax = max(30, (int) config('roomlyz.plans.'.$plan.'.limits.images'));
+    // Permite hasta 100 aunque la básica solo muestre 5 (las fotos van también a premium).
+    $galleryMax = max(100, (int) config('roomlyz.plans.'.$plan.'.limits.images'));
     $galleryItems = [];
     foreach ((array) ($shared->galeria_fotos ?? []) as $g) {
         $p = is_array($g) ? ($g['path'] ?? null) : $g;

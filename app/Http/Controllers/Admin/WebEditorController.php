@@ -460,9 +460,9 @@ class WebEditorController extends Controller
             'files.*' => ['file', 'image', 'mimes:jpeg,png,webp', 'max:8192'],
         ]);
 
-        // La galería se comparte con Premium, así que permitimos subir hasta 30
+        // La galería se comparte con Premium, así que permitimos subir hasta 100
         // aunque la Básica solo muestre las 5 primeras en su web pública.
-        $max = max(30, (int) config('roomlyz.plans.'.$plan.'.limits.images'));
+        $max = max(100, (int) config('roomlyz.plans.'.$plan.'.limits.images'));
         $content = $this->defaultContent($hotel, $plan);
         $gallery = is_array($content->galeria_fotos) ? array_values($content->galeria_fotos) : [];
 
