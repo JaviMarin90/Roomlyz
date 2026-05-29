@@ -284,11 +284,13 @@
                             @if($enImg !== '')
                                 <div class="b-entorno__media"><img src="{{ $enImg }}" alt="{{ $enTitle }}" loading="lazy"></div>
                             @endif
-                            @if($enTitle !== '')<h3 class="b-entorno__title">{{ $enTitle }}</h3>@endif
-                            @if($enDesc !== '')
-                                <p class="b-entorno__text">{{ $enDesc }}</p>
-                                <button type="button" class="b-entorno__more" data-entorno-more hidden>{{ $reviewMoreLabels['more'] }}</button>
-                            @endif
+                            <div class="b-entorno__body">
+                                @if($enTitle !== '')<h3 class="b-entorno__title">{{ $enTitle }}</h3>@endif
+                                @if($enDesc !== '')
+                                    <p class="b-entorno__text">{{ $enDesc }}</p>
+                                    <button type="button" class="b-entorno__more" data-entorno-more hidden>{{ $reviewMoreLabels['more'] }}</button>
+                                @endif
+                            </div>
                         </article>
                     @endforeach
                 </div>
