@@ -376,7 +376,7 @@
 
                     <div class="ed-field">
                         <div class="ed-field__head">
-                            <label>Título del hero ({{ strtoupper($loc) }})</label>
+                            <label>Título del hero</label>
                             <span class="ed-field__hint">A la derecha, el tamaño en px (def. 80; bájalo si es largo).</span>
                         </div>
                         <div class="ed-inline">
