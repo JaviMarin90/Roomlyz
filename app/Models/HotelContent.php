@@ -33,6 +33,7 @@ class HotelContent extends Model
         'reviews_title',
         'reviews',
         'contact_title',
+        'contact_subtitle',
         'rooms_title',
         'rooms_subtitle',
         'galeria_fotos',

@@ -149,9 +149,10 @@
 .b-btn--lg { padding: 1rem 1.9rem; font-size: 0.98rem; }
 
 /* Header: navy sólido */
-.b-btn--book { background: var(--b-navy); color: #fff; }
+.b-btn--book { background: var(--b-navy); color: #fff; display: inline-flex; align-items: center; gap: 0.5rem; }
 .b-btn--book:hover { background: #18233c; transform: translateY(-1px); }
-.b-btn--book__icon { display: none; width: 20px; height: 20px; }   /* solo en móvil */
+.b-btn--book__icon { display: inline-flex; width: 1.05em; height: 1.05em; flex: 0 0 auto; }
+.b-hero__cta .b-btn { display: inline-flex; align-items: center; gap: 0.55rem; }
 
 /* Hero: verde oliva sólido */
 /* Premium: el botón "Reservar" del hero va en azul marino (más claro que la sub-cabecera) */
@@ -654,7 +655,6 @@
   /* El botón de reservar se mantiene pero compacto: solo el icono de calendario */
   .b-header .b-btn--book { padding: 0.6rem; }
   .b-btn--book__text { display: none; }
-  .b-btn--book__icon { display: block; }
   .b-header__actions { gap: 0.55rem; }
   .b-brand__name { font-size: 1.3rem; }
 }

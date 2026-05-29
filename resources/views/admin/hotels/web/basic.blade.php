@@ -67,8 +67,8 @@
     {{-- Pestañas de sección: cambian el apartado a editar sin recargar la página. --}}
     @php
         $sections = $plan === 'premium'
-            ? ['idioma' => 'Idioma', 'sub' => 'Sub-cabecera', 'cabecera' => 'Cabecera', 'reserva' => 'Botón de reserva', 'ubicacion' => 'Ubicación', 'galeria' => 'Galería', 'hero' => 'Hero', 'servicios' => 'Servicios', 'descripcion' => 'Descripción', 'faq' => 'Preguntas frecuentes', 'opiniones' => 'Opiniones', 'seo' => 'SEO', 'habitaciones' => 'Habitaciones', 'textos' => 'Textos']
-            : ['idioma' => 'Idioma', 'cabecera' => 'Cabecera', 'reserva' => 'Botón de reserva', 'ubicacion' => 'Ubicación', 'galeria' => 'Galería', 'hero' => 'Hero', 'servicios' => 'Servicios', 'descripcion' => 'Descripción', 'faq' => 'Preguntas frecuentes', 'seo' => 'SEO', 'textos' => 'Textos'];
+            ? ['idioma' => 'Idioma', 'sub' => 'Sub-cabecera', 'cabecera' => 'Cabecera', 'reserva' => 'Botón de reserva', 'ubicacion' => 'Ubicación', 'galeria' => 'Galería', 'hero' => 'Hero', 'servicios' => 'Servicios', 'descripcion' => 'Descripción', 'faq' => 'Preguntas frecuentes', 'opiniones' => 'Opiniones', 'contacto' => 'Contacto', 'seo' => 'SEO', 'habitaciones' => 'Habitaciones', 'textos' => 'Textos']
+            : ['idioma' => 'Idioma', 'cabecera' => 'Cabecera', 'reserva' => 'Botón de reserva', 'ubicacion' => 'Ubicación', 'galeria' => 'Galería', 'hero' => 'Hero', 'servicios' => 'Servicios', 'descripcion' => 'Descripción', 'faq' => 'Preguntas frecuentes', 'contacto' => 'Contacto', 'seo' => 'SEO', 'textos' => 'Textos'];
         $orderedLocales = array_values(array_unique(array_merge([$defaultLocale], $enabled)));
     @endphp
     <nav class="ed-sectabs" aria-label="Secciones de la web">
@@ -588,24 +588,14 @@
                                value="{{ old('t.'.$loc.'.contact_title', $c->contact_title) }}" maxlength="150" placeholder="Contacto y reservas">
                     </div>
 
-                    @if($plan === 'premium')
-                        <div class="ed-field">
-                            <div class="ed-field__head">
-                                <label>Título de la página «Habitaciones»</label>
-                                <span class="ed-field__hint">Por defecto «Habitaciones». Se traduce.</span>
-                            </div>
-                            <input type="text" name="t[{{ $loc }}][rooms_title]" data-field-rooms-title="{{ $loc }}"
-                                   value="{{ old('t.'.$loc.'.rooms_title', $c->rooms_title) }}" maxlength="150" placeholder="Habitaciones">
+                    <div class="ed-field">
+                        <div class="ed-field__head">
+                            <label>Subtítulo de «Contacto y reservas»</label>
+                            <span class="ed-field__hint">Texto bajo el título de la sección/página de contacto. Se traduce.</span>
                         </div>
-                        <div class="ed-field">
-                            <div class="ed-field__head">
-                                <label>Subtítulo del hero de «Habitaciones»</label>
-                                <span class="ed-field__hint">Texto bajo el título en la cabecera de la página de habitaciones. Se traduce.</span>
-                            </div>
-                            <input type="text" name="t[{{ $loc }}][rooms_subtitle]" data-field-rooms-subtitle="{{ $loc }}"
-                                   value="{{ old('t.'.$loc.'.rooms_subtitle', $c->rooms_subtitle) }}" maxlength="300">
-                        </div>
-                    @endif
+                        <input type="text" name="t[{{ $loc }}][contact_subtitle]" data-field-contact-subtitle="{{ $loc }}"
+                               value="{{ old('t.'.$loc.'.contact_subtitle', $c->contact_subtitle) }}" maxlength="300">
+                    </div>
 
                     <div class="ed-row">
                         <div class="ed-field">
@@ -635,19 +625,6 @@
                 @error('about_image')<span class="field__error">{{ $message }}</span>@enderror
             </div>
 
-            @if($plan === 'premium')
-                <div class="form-section">
-                    <h2 class="form-section__title">Imagen de cabecera de «Habitaciones»</h2>
-                    <p class="field__hint">Foto del hero de la página de habitaciones (se muestra al 50% bajo el título). Es la misma en todos los idiomas.</p>
-                    @if($hotel->roomsHeroImageUrl())
-                        <div style="margin:0.6rem 0">
-                            <img src="{{ $hotel->roomsHeroImageUrl() }}" alt="" style="max-height:120px;border:1px solid #e6e3da;border-radius:8px">
-                        </div>
-                    @endif
-                    <input type="file" name="rooms_hero_image" accept="image/jpeg,image/png,image/webp">
-                    @error('rooms_hero_image')<span class="field__error">{{ $message }}</span>@enderror
-                </div>
-            @endif
         </div>
 
         <div class="form-footer" id="web-footer">
@@ -1099,8 +1076,7 @@
             { key: 'faq_title', sel: 'data-field-faq-title', label: 'título de FAQ' },
             { key: 'reviews_title', sel: 'data-field-reviews-title', label: 'título de reseñas' },
             { key: 'contact_title', sel: 'data-field-contact-title', label: 'título de contacto' },
-            { key: 'rooms_title', sel: 'data-field-rooms-title', label: 'título de habitaciones' },
-            { key: 'rooms_subtitle', sel: 'data-field-rooms-subtitle', label: 'subtítulo de habitaciones' },
+            { key: 'contact_subtitle', sel: 'data-field-contact-subtitle', label: 'subtítulo de contacto' },
             { key: 'meta_title', sel: 'data-field-meta-title', label: 'meta título' },
             { key: 'meta_description', sel: 'data-field-meta-description', label: 'meta descripción' },
         ];
@@ -1577,8 +1553,7 @@
             ['faq', ['[data-field-faq-title]', '[data-faq-list]']],
             ['opiniones', ['[data-field-reviews-title]', '[data-rev-list]']],
             ['seo', ['[data-field-meta-title]', '[data-field-meta-description]']],
-            ['contacto', ['[data-field-contact-title]']],
-            ['rooms_meta', ['[data-field-rooms-title]', '[data-field-rooms-subtitle]']],
+            ['contacto', ['[data-field-contact-title]', '[data-field-contact-subtitle]']],
         ];
         const groupOf = (el) => {
             for (const pair of GROUP_BY_SEL) { if (pair[1].some((s) => el.querySelector(s))) return pair[0]; }
@@ -1590,11 +1565,10 @@
         });
         if (cardB) cardB.querySelectorAll('.form-section').forEach((sec) => {
             if (sec.querySelector('input[name="about_image"]')) sec.dataset.fgroup = 'descripcion';
-            else if (sec.querySelector('input[name="rooms_hero_image"]')) sec.dataset.fgroup = 'rooms_meta';
         });
 
         const ZONA_A_KEYS = ['idioma', 'sub', 'resenas', 'cabecera', 'reserva', 'ubicacion', 'galeria'];
-        const SEC_GROUP = { hero: 'hero', servicios: 'servicios', descripcion: 'descripcion', faq: 'faq', opiniones: 'opiniones', seo: 'seo', textos: 'all' };
+        const SEC_GROUP = { hero: 'hero', servicios: 'servicios', descripcion: 'descripcion', faq: 'faq', opiniones: 'opiniones', contacto: 'contacto', seo: 'seo', textos: 'all' };
 
         const applyGroup = (group) => {
             if (!cardB) return;

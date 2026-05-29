@@ -26,17 +26,17 @@
         : '<svg class="b-btn--book__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="17" rx="2"/><path d="M16 2.5v4M8 2.5v4M3 9.5h18"/></svg>';
 @endphp
 @if($show)
-    @if($sty === 'header')
-        @if($isModal)
-            <button type="button" class="{{ $cls }}" data-availability-open data-track="booking_click"><span class="b-btn--book__text">{{ $txt }}</span>{!! $iconSvg !!}</button>
-        @else
-            <a href="{{ $href }}" target="_blank" rel="nofollow noopener" data-track="booking_click" class="{{ $cls }}"><span class="b-btn--book__text">{{ $txt }}</span>{!! $iconSvg !!}</a>
-        @endif
+    @php
+        // El icono (calendario o WhatsApp) va a la IZQUIERDA del texto.
+        // Cabecera: el texto se oculta en móvil (queda solo el icono). Hero: siempre ambos.
+        $txtSpan = $sty === 'header'
+            ? '<span class="b-btn--book__text">'.e($txt).'</span>'
+            : '<span class="b-cta__txt">'.e($txt).'</span>';
+        $inner = $iconSvg.$txtSpan;
+    @endphp
+    @if($isModal)
+        <button type="button" class="{{ $cls }}" data-availability-open data-track="booking_click">{!! $inner !!}</button>
     @else
-        @if($isModal)
-            <button type="button" class="{{ $cls }}" data-availability-open data-track="booking_click">{{ $txt }}</button>
-        @else
-            <a href="{{ $href }}" target="_blank" rel="nofollow noopener" data-track="booking_click" class="{{ $cls }}">{{ $txt }}</a>
-        @endif
+        <a href="{{ $href }}" target="_blank" rel="nofollow noopener" data-track="booking_click" class="{{ $cls }}">{!! $inner !!}</a>
     @endif
 @endif
