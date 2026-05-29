@@ -15,6 +15,9 @@
     $entornoNav = ['es' => 'El entorno', 'en' => 'The area', 'it' => 'I dintorni', 'fr' => 'Les alentours', 'de' => 'Die Umgebung', 'nl' => 'De omgeving', 'pt' => 'Os arredores'][$currentLocale] ?? 'El entorno';
     $hasEntorno = ($plan ?? 'premium') === 'premium' && is_array($content->entorno_items ?? null)
         && count(array_filter((array) $content->entorno_items, fn ($x) => is_array($x) && (trim($x['title'] ?? '') !== '' || trim($x['description'] ?? '') !== ''))) > 0;
+    $restauracionUrl = \App\Support\TenantUrl::restauracion($hotel, $currentLocale);
+    $hasRestauracion = ($plan ?? 'premium') === 'premium' && ($hotel->restauracion_type ?? 'none') !== 'none';
+    $restauracionNav = ['es' => 'Restauración', 'en' => 'Dining', 'it' => 'Ristorazione', 'fr' => 'Restauration', 'de' => 'Gastronomie', 'nl' => 'Eten & drinken', 'pt' => 'Restauração'][$currentLocale] ?? 'Restauración';
 @endphp
 
 {{-- ============================ SUB-CABECERA ============================ --}}
@@ -66,6 +69,9 @@
             <a href="{{ $navBase }}#servicios" class="b-nav__link">{{ $L['servicios'] }}</a>
             @if($hasEntorno)
                 <a href="{{ $navBase }}#entorno" class="b-nav__link">{{ $entornoNav }}</a>
+            @endif
+            @if($hasRestauracion)
+                <a href="{{ $restauracionUrl }}" class="b-nav__link {{ $activeNav === 'restauracion' ? 'is-active' : '' }}">{{ $restauracionNav }}</a>
             @endif
             @if($showReviews)
                 <a href="{{ $navBase }}#reviews" class="b-nav__link">{{ $opinionesLabel }}</a>

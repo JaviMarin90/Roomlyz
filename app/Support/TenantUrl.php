@@ -50,6 +50,17 @@ class TenantUrl
         'pt' => 'a-casa',
     ];
 
+    /** Slug de la página "Restauración" por idioma. */
+    public const RESTAURACION_SLUGS = [
+        'es' => 'restauracion',
+        'en' => 'dining',
+        'it' => 'ristorante',
+        'fr' => 'restauration',
+        'de' => 'gastronomie',
+        'nl' => 'restaurant',
+        'pt' => 'restauracao',
+    ];
+
     public static function premium(Hotel $hotel, string $locale): string
     {
         $base = self::base($hotel);
@@ -153,6 +164,24 @@ class TenantUrl
         $base = self::base($hotel);
         $default = $hotel->idioma_default ?? 'es';
         $slug = self::laCasaSlug($locale);
+
+        return $locale === $default
+            ? $base.'/'.$slug.'/'
+            : $base.'/'.$locale.'/'.$slug.'/';
+    }
+
+    /** Slug de "Restauración" en el idioma dado (fallback inglés). */
+    public static function restauracionSlug(string $locale): string
+    {
+        return self::RESTAURACION_SLUGS[$locale] ?? 'dining';
+    }
+
+    /** URL de la página "Restauración" en el idioma dado (con barra final). */
+    public static function restauracion(Hotel $hotel, string $locale): string
+    {
+        $base = self::base($hotel);
+        $default = $hotel->idioma_default ?? 'es';
+        $slug = self::restauracionSlug($locale);
 
         return $locale === $default
             ? $base.'/'.$slug.'/'

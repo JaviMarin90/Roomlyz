@@ -74,6 +74,16 @@ Route::middleware('tenant')->group(function () use ($localesRegex) {
             ->where(['locale' => $localesRegex, 'lacasa' => $laCasaRegex])->name('tenant.lacasa.locale');
     });
 
+    // Página "Restauración" (premium) — slug traducido por idioma. Solo si está activa.
+    $restRegex = implode('|', array_unique(array_values(TenantUrl::RESTAURACION_SLUGS)));
+
+    Route::middleware('track.pageview')->group(function () use ($localesRegex, $restRegex) {
+        Route::get('/{rest}', [PublicSiteController::class, 'restauracionPage'])
+            ->where('rest', $restRegex)->name('tenant.restauracion');
+        Route::get('/{locale}/{rest}', [PublicSiteController::class, 'restauracionPageLocale'])
+            ->where(['locale' => $localesRegex, 'rest' => $restRegex])->name('tenant.restauracion.locale');
+    });
+
     // Páginas legales (aviso legal, privacidad, cookies)
     $docRegex = 'aviso-legal|privacidad|cookies';
     Route::get('/legal/{doc}', [PublicLegalController::class, 'show'])

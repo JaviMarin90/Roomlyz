@@ -110,6 +110,8 @@ class WebEditorController extends Controller
             'reviews_source' => ['nullable', Rule::in(['none', 'booking', 'google'])],
             'reviews_rating' => ['nullable', 'numeric', 'between:0,5'],
             'reviews_count' => ['nullable', 'integer', 'min:0', 'max:1000000'],
+            // Restauración (config global, Premium)
+            'restauracion_type' => ['nullable', Rule::in(['none', 'breakfast', 'restaurant', 'kitchen', 'nearby'])],
             // Compartidos (content, iguales en todos los idiomas)
             'direccion' => ['nullable', 'string', 'max:255'],
             'ciudad' => ['nullable', 'string', 'max:100'],
@@ -150,6 +152,17 @@ class WebEditorController extends Controller
             $rules["t.$loc.entorno.*.image"] = ['nullable', 'string', 'max:500'];
             $rules["t.$loc.entorno.*.title"] = ['nullable', 'string', 'max:150'];
             $rules["t.$loc.entorno.*.description"] = ['nullable', 'string', 'max:1200'];
+            $rules["t.$loc.restauracion_title"] = ['nullable', 'string', 'max:150'];
+            $rules["t.$loc.restauracion_subtitle"] = ['nullable', 'string', 'max:300'];
+            $rules["t.$loc.restauracion"] = ['nullable', 'array', 'max:8'];
+            $rules["t.$loc.restauracion.*.image"] = ['nullable', 'string', 'max:500'];
+            $rules["t.$loc.restauracion.*.title"] = ['nullable', 'string', 'max:150'];
+            $rules["t.$loc.restauracion.*.description"] = ['nullable', 'string', 'max:1200'];
+            $rules["t.$loc.restauracion.*.tag"] = ['nullable', 'string', 'max:20'];
+            $rules["t.$loc.restauracion.*.hours"] = ['nullable', 'string', 'max:80'];
+            $rules["t.$loc.restauracion.*.price"] = ['nullable', 'string', 'max:40'];
+            $rules["t.$loc.restauracion.*.distance"] = ['nullable', 'string', 'max:80'];
+            $rules["t.$loc.restauracion.*.link"] = ['nullable', 'string', 'max:500'];
         }
 
         $data = $request->validate($rules);
@@ -183,6 +196,7 @@ class WebEditorController extends Controller
                 $hotel->reviews_source = $data['reviews_source'] ?? 'none';
                 $hotel->reviews_rating = $data['reviews_rating'] ?? null;
                 $hotel->reviews_count = $data['reviews_count'] ?? null;
+                $hotel->restauracion_type = $data['restauracion_type'] ?? 'none';
             }
 
             if ($request->hasFile('logo')) {
@@ -242,10 +256,12 @@ class WebEditorController extends Controller
                 $faq = $this->cleanFaq($t['faq'] ?? null);
                 $reviews = $plan === 'premium' ? $this->cleanReviews($t['reviews'] ?? null) : [];
                 $entornoItems = $plan === 'premium' ? $this->cleanEntorno($t['entorno'] ?? null) : [];
+                $restItems = $plan === 'premium' ? $this->cleanRestauracion($t['restauracion'] ?? null) : [];
 
                 $hasContent = ! empty($t['hero_titulo']) || ! empty($t['descripcion'])
                     || ! empty($heroFeatures) || ! empty($features) || ! empty($faq) || ! empty($reviews)
-                    || ! empty($entornoItems) || ! empty($t['entorno_title']);
+                    || ! empty($entornoItems) || ! empty($t['entorno_title'])
+                    || ! empty($restItems) || ! empty($t['restauracion_title']);
                 if (! $hasContent) {
                     continue; // idioma sin rellenar: no creamos fila vacía
                 }
@@ -277,6 +293,9 @@ class WebEditorController extends Controller
                     $current['entorno_title'] = $t['entorno_title'] ?? null;
                     $current['entorno_subtitle'] = $t['entorno_subtitle'] ?? null;
                     $current['entorno_items'] = $entornoItems;
+                    $current['restauracion_title'] = $t['restauracion_title'] ?? null;
+                    $current['restauracion_subtitle'] = $t['restauracion_subtitle'] ?? null;
+                    $current['restauracion_items'] = $restItems;
                 }
                 HotelContent::updateOrCreate(
                     ['hotel_id' => $hotel->id, 'plan' => $plan, 'idioma' => $loc],
@@ -686,6 +705,42 @@ class WebEditorController extends Controller
             }
             $out[] = ['image' => $img, 'title' => $title, 'description' => $desc];
             if (count($out) >= 6) {
+                break;
+            }
+        }
+        return $out;
+    }
+
+    /** Limpia los elementos de "Restauración": descarta los vacíos (máx 8). */
+    private function cleanRestauracion(mixed $list): array
+    {
+        if (! is_array($list)) {
+            return [];
+        }
+        $tags = ['', 'breakfast', 'lunch', 'dinner', 'recommended'];
+        $out = [];
+        foreach ($list as $item) {
+            if (! is_array($item)) {
+                continue;
+            }
+            $title = isset($item['title']) ? trim((string) $item['title']) : '';
+            $desc = isset($item['description']) ? trim((string) $item['description']) : '';
+            $img = isset($item['image']) ? trim((string) $item['image']) : '';
+            if ($title === '' && $desc === '' && $img === '') {
+                continue;
+            }
+            $tag = (string) ($item['tag'] ?? '');
+            $out[] = [
+                'image' => $img,
+                'title' => $title,
+                'description' => $desc,
+                'tag' => in_array($tag, $tags, true) ? $tag : '',
+                'hours' => isset($item['hours']) ? trim((string) $item['hours']) : '',
+                'price' => isset($item['price']) ? trim((string) $item['price']) : '',
+                'distance' => isset($item['distance']) ? trim((string) $item['distance']) : '',
+                'link' => isset($item['link']) ? trim((string) $item['link']) : '',
+            ];
+            if (count($out) >= 8) {
                 break;
             }
         }

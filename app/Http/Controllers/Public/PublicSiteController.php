@@ -112,6 +112,24 @@ class PublicSiteController extends Controller
         return $this->renderLaCasa($hotel, $resolved);
     }
 
+    // ---- Página "Restauración" (premium): solo si está activa ----
+    public function restauracionPage(Request $request, string $rest)
+    {
+        $hotel = $request->attributes->get('hotel');
+        $locale = $this->resolveLocale($hotel, null, 'premium');
+        return $this->renderRestauracion($hotel, $locale);
+    }
+
+    public function restauracionPageLocale(Request $request, string $locale, string $rest)
+    {
+        $hotel = $request->attributes->get('hotel');
+        if ($locale === ($hotel->idioma_default ?? 'es')) {
+            return redirect(TenantUrl::restauracion($hotel, $locale), 301);
+        }
+        $resolved = $this->resolveLocale($hotel, $locale, 'premium');
+        return $this->renderRestauracion($hotel, $resolved);
+    }
+
     /**
      * Resuelve el locale efectivo. Si viene en URL, valida contra los idiomas
      * permitidos del plan (básica = los elegidos por el cliente; premium = los 7);
@@ -256,6 +274,35 @@ class PublicSiteController extends Controller
             'reserve' => $reserve,
             'bookingUrl' => $reserve['url'] ?? null,
             'rooms' => $rooms,
+        ]);
+    }
+
+    private function renderRestauracion(Hotel $hotel, string $locale)
+    {
+        // La página solo existe si el hotel ha activado la restauración.
+        if (($hotel->restauracion_type ?? 'none') === 'none') {
+            abort(404);
+        }
+
+        $content = $hotel->content('premium', $locale)
+            ?? $hotel->content('premium', $hotel->idioma_default ?? 'es')
+            ?? $hotel->content('premium', 'en');
+
+        if (! $content || ! $content->publicado || ! view()->exists('public.premium.restauracion')) {
+            return $this->placeholderResponse($hotel, 'premium');
+        }
+
+        $reserve = $hotel->reservationData($locale, $content);
+
+        return view('public.premium.restauracion', [
+            'hotel' => $hotel,
+            'content' => $content,
+            'plan' => 'premium',
+            'currentLocale' => $locale,
+            'defaultLocale' => $hotel->idioma_default ?? 'es',
+            'availableLocales' => $this->availableLocalesForHotel($hotel, 'premium'),
+            'reserve' => $reserve,
+            'bookingUrl' => $reserve['url'] ?? null,
         ]);
     }
 

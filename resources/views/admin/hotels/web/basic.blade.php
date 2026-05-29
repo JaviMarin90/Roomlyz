@@ -67,7 +67,7 @@
     {{-- Pestañas de sección: cambian el apartado a editar sin recargar la página. --}}
     @php
         $sections = $plan === 'premium'
-            ? ['idioma' => 'Idioma', 'sub' => 'Sub-cabecera', 'cabecera' => 'Cabecera', 'reserva' => 'Botón de reserva', 'ubicacion' => 'Ubicación', 'galeria' => 'Galería', 'hero' => 'Hero', 'servicios' => 'Servicios', 'descripcion' => 'Descripción', 'faq' => 'Preguntas frecuentes', 'entorno' => 'El entorno', 'opiniones' => 'Opiniones', 'contacto' => 'Contacto', 'seo' => 'SEO', 'habitaciones' => 'Habitaciones', 'textos' => 'Textos']
+            ? ['idioma' => 'Idioma', 'sub' => 'Sub-cabecera', 'cabecera' => 'Cabecera', 'reserva' => 'Botón de reserva', 'ubicacion' => 'Ubicación', 'galeria' => 'Galería', 'hero' => 'Hero', 'servicios' => 'Servicios', 'descripcion' => 'Descripción', 'faq' => 'Preguntas frecuentes', 'entorno' => 'El entorno', 'opiniones' => 'Opiniones', 'restauracion' => 'Restauración', 'contacto' => 'Contacto', 'seo' => 'SEO', 'habitaciones' => 'Habitaciones', 'textos' => 'Textos']
             : ['idioma' => 'Idioma', 'cabecera' => 'Cabecera', 'reserva' => 'Botón de reserva', 'ubicacion' => 'Ubicación', 'galeria' => 'Galería', 'hero' => 'Hero', 'servicios' => 'Servicios', 'descripcion' => 'Descripción', 'faq' => 'Preguntas frecuentes', 'contacto' => 'Contacto', 'seo' => 'SEO', 'textos' => 'Textos'];
         $orderedLocales = array_values(array_unique(array_merge([$defaultLocale], $enabled)));
     @endphp
@@ -174,6 +174,25 @@
                                 <option value="google" @selected(old('reviews_source', $hotel->reviews_source) === 'google')>Google</option>
                             </select>
                             @error('reviews_source')<span class="field__error">{{ $message }}</span>@enderror
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Restauración: tipo (define si se muestra la página) — solo Premium --}}
+                <div class="form-section ed-sec" data-sec="restauracion_cfg">
+                    <h2 class="form-section__title">Restauración</h2>
+                    <p class="field__hint" style="margin-bottom:1rem">Elige el tipo. Con «Ninguna» no se muestra la página de restauración. Los textos y los lugares se editan aquí mismo, abajo, por idioma.</p>
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="restauracion_type">Tipo de restauración</label>
+                            <select id="restauracion_type" name="restauracion_type">
+                                <option value="none" @selected(old('restauracion_type', $hotel->restauracion_type ?? 'none') === 'none')>Ninguna (ocultar página)</option>
+                                <option value="breakfast" @selected(old('restauracion_type', $hotel->restauracion_type) === 'breakfast')>Desayunos</option>
+                                <option value="restaurant" @selected(old('restauracion_type', $hotel->restauracion_type) === 'restaurant')>Restaurante propio</option>
+                                <option value="kitchen" @selected(old('restauracion_type', $hotel->restauracion_type) === 'kitchen')>Cocina equipada</option>
+                                <option value="nearby" @selected(old('restauracion_type', $hotel->restauracion_type) === 'nearby')>Recomendaciones cercanas</option>
+                            </select>
+                            @error('restauracion_type')<span class="field__error">{{ $message }}</span>@enderror
                         </div>
                     </div>
                 </div>
@@ -619,6 +638,65 @@
                     </div>
                     @endif
 
+                    @if($plan === 'premium')
+                    <div class="ed-field" data-fgroup="restauracion">
+                        <div class="ed-field__head">
+                            <label>Título de la página «Restauración»</label>
+                            <span class="ed-field__hint">Por defecto según el tipo elegido. Se traduce.</span>
+                        </div>
+                        <input type="text" name="t[{{ $loc }}][restauracion_title]" data-field-restauracion-title="{{ $loc }}"
+                               value="{{ old('t.'.$loc.'.restauracion_title', $c->restauracion_title) }}" maxlength="150" placeholder="Restauración">
+                    </div>
+                    <div class="ed-field" data-fgroup="restauracion">
+                        <div class="ed-field__head">
+                            <label>Subtítulo de «Restauración» (opcional)</label>
+                            <span class="ed-field__hint">Si lo dejas vacío, no se muestra. Se traduce.</span>
+                        </div>
+                        <input type="text" name="t[{{ $loc }}][restauracion_subtitle]" data-field-restauracion-subtitle="{{ $loc }}"
+                               value="{{ old('t.'.$loc.'.restauracion_subtitle', $c->restauracion_subtitle) }}" maxlength="300">
+                    </div>
+                    <div class="ed-field" data-fgroup="restauracion">
+                        <div class="ed-field__head">
+                            <label>Sitios (hasta 8)</label>
+                            <span class="ed-field__hint">Imagen, etiqueta, título y descripción; y opcionalmente horario, precio, distancia y enlace. La imagen y los datos son iguales en todos los idiomas; el título y la descripción se traducen.</span>
+                        </div>
+                        @php $restRows = (array) old('t.'.$loc.'.restauracion', $c->restauracion_items ?? []); @endphp
+                        <div class="rest-list" id="restauracion-{{ $loc }}" data-rest-list data-rest-name="t[{{ $loc }}][restauracion]">
+                            @foreach(($restRows ?: [[]]) as $i => $re)
+                                @php $re = is_array($re) ? $re : []; @endphp
+                                <div class="rest__row">
+                                    <div class="rest__top">
+                                        <div class="ent__img">
+                                            <div class="ent__preview" data-rest-preview>@if(!empty($re['image']))<img src="{{ $re['image'] }}" alt="">@endif</div>
+                                            <input type="hidden" data-rest-field="image" name="t[{{ $loc }}][restauracion][{{ $i }}][image]" value="{{ $re['image'] ?? '' }}">
+                                            <label class="ent__upload"><input type="file" data-rest-image-input accept="image/jpeg,image/png,image/webp"><span>📷 Subir imagen</span></label>
+                                        </div>
+                                        <select data-rest-shared data-rest-field="tag" name="t[{{ $loc }}][restauracion][{{ $i }}][tag]">
+                                            <option value="" @selected(($re['tag'] ?? '') === '')>Sin etiqueta</option>
+                                            <option value="breakfast" @selected(($re['tag'] ?? '') === 'breakfast')>Desayuno</option>
+                                            <option value="lunch" @selected(($re['tag'] ?? '') === 'lunch')>Comida</option>
+                                            <option value="dinner" @selected(($re['tag'] ?? '') === 'dinner')>Cena</option>
+                                            <option value="recommended" @selected(($re['tag'] ?? '') === 'recommended')>Recomendado</option>
+                                        </select>
+                                    </div>
+                                    <input type="text" data-rest-title name="t[{{ $loc }}][restauracion][{{ $i }}][title]"
+                                           value="{{ $re['title'] ?? '' }}" placeholder="Título (p. ej. Restaurante La Era)" maxlength="150">
+                                    <textarea data-rest-desc name="t[{{ $loc }}][restauracion][{{ $i }}][description]" rows="2"
+                                              placeholder="Descripción" maxlength="1200">{{ $re['description'] ?? '' }}</textarea>
+                                    <div class="rest__meta">
+                                        <input type="text" data-rest-shared data-rest-field="hours" name="t[{{ $loc }}][restauracion][{{ $i }}][hours]" value="{{ $re['hours'] ?? '' }}" placeholder="Horario (8:00–10:30)" maxlength="80">
+                                        <input type="text" data-rest-shared data-rest-field="price" name="t[{{ $loc }}][restauracion][{{ $i }}][price]" value="{{ $re['price'] ?? '' }}" placeholder="Precio (€€)" maxlength="40">
+                                        <input type="text" data-rest-shared data-rest-field="distance" name="t[{{ $loc }}][restauracion][{{ $i }}][distance]" value="{{ $re['distance'] ?? '' }}" placeholder="Distancia (a 300 m)" maxlength="80">
+                                        <input type="url" data-rest-shared data-rest-field="link" name="t[{{ $loc }}][restauracion][{{ $i }}][link]" value="{{ $re['link'] ?? '' }}" placeholder="Enlace (carta/reserva)" maxlength="500">
+                                    </div>
+                                    <button type="button" class="rest__remove" aria-label="quitar">×</button>
+                                </div>
+                            @endforeach
+                        </div>
+                        <button type="button" class="btn btn--ghost btn--sm" data-rest-add="restauracion-{{ $loc }}">+ Añadir sitio</button>
+                    </div>
+                    @endif
+
                     <div class="ed-field">
                         <div class="ed-field__head">
                             <label>Título de la sección «Contacto y reservas»</label>
@@ -899,6 +977,17 @@
         .ent__upload { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.5rem 0.85rem; border: 1px dashed var(--line); border-radius: 8px; cursor: pointer; font-size: 0.85rem; background: #fff; white-space: nowrap; }
         .ent__upload:hover { background: #f3f0ea; }
         .ent__upload input { display: none; }
+        .ent__upload.is-drop { background: #e9f0e0; border-color: #6d7b43; color: #46532a; }
+
+        /* Repetidor de Restauración */
+        .rest-list { display: flex; flex-direction: column; gap: 0.8rem; margin-bottom: 0.6rem; }
+        .rest__row { position: relative; padding: 0.9rem 2.8rem 0.9rem 0.9rem; border: 1px solid var(--line); border-radius: 8px; background: #fafaf7; display: flex; flex-direction: column; gap: 0.55rem; }
+        .rest__top { display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap; }
+        .rest__top select { flex: 0 0 auto; max-width: 180px; }
+        .rest__meta { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 0.5rem; }
+        @media (max-width: 760px) { .rest__meta { grid-template-columns: 1fr 1fr; } }
+        .rest__remove { position: absolute; top: 0.6rem; right: 0.6rem; width: 30px; height: 30px; border-radius: 8px; background: #f3f0ea; color: #9a3b3b; font-size: 1.1rem; line-height: 1; }
+        .rest__remove:hover { background: #ecdede; }
 
         /* Modal de importación de FAQ */
         .faq-modal {
@@ -1154,6 +1243,8 @@
             { key: 'reviews_title', sel: 'data-field-reviews-title', label: 'título de reseñas' },
             { key: 'entorno_title', sel: 'data-field-entorno-title', label: 'título de el entorno' },
             { key: 'entorno_subtitle', sel: 'data-field-entorno-subtitle', label: 'subtítulo de el entorno' },
+            { key: 'restauracion_title', sel: 'data-field-restauracion-title', label: 'título de restauración' },
+            { key: 'restauracion_subtitle', sel: 'data-field-restauracion-subtitle', label: 'subtítulo de restauración' },
             { key: 'contact_title', sel: 'data-field-contact-title', label: 'título de contacto' },
             { key: 'contact_subtitle', sel: 'data-field-contact-subtitle', label: 'subtítulo de contacto' },
             { key: 'meta_title', sel: 'data-field-meta-title', label: 'meta título' },
@@ -1183,6 +1274,7 @@
                 const srcFaq = readFaq(document.getElementById('faq-' + SRC));
                 const srcReviews = readReviews(document.getElementById('reviews-' + SRC));
                 const srcEnt = readEntorno(document.getElementById('entorno-' + SRC));
+                const srcRest = readRestauracion(document.getElementById('restauracion-' + SRC));
 
                 if (!srcFlat.hero_titulo && !srcDesc) { alert('Rellena al menos el título o la descripción en ' + SRC.toUpperCase() + '.'); return; }
 
@@ -1198,6 +1290,8 @@
                     if (rv) setReviews(rv, srcReviews.map((r) => ({ photo: r.photo, name: r.name, date: r.date, rating: r.rating, source: r.source, text: '' })));
                     const enl = document.getElementById('entorno-' + t);
                     if (enl) setEntorno(enl, srcEnt.map((e) => ({ image: e.image, title: '', description: '' })));
+                    const rest = document.getElementById('restauracion-' + t);
+                    if (rest) setRestauracion(rest, srcRest.map((re) => Object.assign({}, re, { title: '', description: '' })));
                 });
 
                 // Cola de tareas: una por campo / item y por idioma (peticiones pequeñas).
@@ -1210,6 +1304,7 @@
                     srcFaq.forEach((it, i) => { if (it.q || it.a) tasks.push({ kind: 'faq', t: t, i: i, q: it.q, a: it.a }); });
                     srcReviews.forEach((it, i) => { if (it.text) tasks.push({ kind: 'review', t: t, i: i, text: it.text }); });
                     srcEnt.forEach((it, i) => { if (it.title || it.description) tasks.push({ kind: 'entorno', t: t, i: i, title: it.title, description: it.description }); });
+                    srcRest.forEach((it, i) => { if (it.title || it.description) tasks.push({ kind: 'restauracion', t: t, i: i, title: it.title, description: it.description }); });
                 });
                 if (!tasks.length) { alert('No hay nada que traducir.'); return; }
 
@@ -1260,6 +1355,12 @@
                             const list = document.getElementById('entorno-' + task.t);
                             const row = list && list.querySelectorAll('.ent__row')[task.i];
                             if (row) { row.querySelector('[data-ent-title]').value = out.title || ''; row.querySelector('[data-ent-desc]').value = out.description || ''; }
+                        } else if (task.kind === 'restauracion') {
+                            status('Traduciendo sitio ' + (task.i + 1) + ' al ' + langName(task.t) + '…');
+                            const out = await callUnit(task.t, { title: task.title, description: task.description });
+                            const list = document.getElementById('restauracion-' + task.t);
+                            const row = list && list.querySelectorAll('.rest__row')[task.i];
+                            if (row) { row.querySelector('[data-rest-title]').value = out.title || ''; row.querySelector('[data-rest-desc]').value = out.description || ''; }
                         }
                     } catch (e) { errors++; }
                     advance();
@@ -1674,6 +1775,133 @@
                 closeModal();
             });
         })();
+
+        // ---- Restauración (repetidor por idioma; imagen + datos compartidos, texto por idioma) ----
+        const REST_SHARED = ['tag', 'hours', 'price', 'distance', 'link'];
+        const buildRestRow = (name, idx, re) => {
+            re = re || {};
+            const row = document.createElement('div');
+            row.className = 'rest__row';
+            const prev = re.image ? '<img src="' + esc(re.image) + '" alt="">' : '';
+            const tagOpt = (v, l) => '<option value="' + v + '"' + ((re.tag || '') === v ? ' selected' : '') + '>' + l + '</option>';
+            row.innerHTML =
+                '<div class="rest__top">' +
+                    '<div class="ent__img">' +
+                        '<div class="ent__preview" data-rest-preview>' + prev + '</div>' +
+                        '<input type="hidden" data-rest-field="image" name="' + name + '[' + idx + '][image]" value="' + esc(re.image) + '">' +
+                        '<label class="ent__upload"><input type="file" data-rest-image-input accept="image/jpeg,image/png,image/webp"><span>📷 Subir imagen</span></label>' +
+                    '</div>' +
+                    '<select data-rest-shared data-rest-field="tag" name="' + name + '[' + idx + '][tag]">' +
+                        tagOpt('', 'Sin etiqueta') + tagOpt('breakfast', 'Desayuno') + tagOpt('lunch', 'Comida') + tagOpt('dinner', 'Cena') + tagOpt('recommended', 'Recomendado') +
+                    '</select>' +
+                '</div>' +
+                '<input type="text" data-rest-title name="' + name + '[' + idx + '][title]" value="' + esc(re.title) + '" placeholder="Título" maxlength="150">' +
+                '<textarea data-rest-desc name="' + name + '[' + idx + '][description]" rows="2" placeholder="Descripción" maxlength="1200">' + esc(re.description) + '</textarea>' +
+                '<div class="rest__meta">' +
+                    '<input type="text" data-rest-shared data-rest-field="hours" name="' + name + '[' + idx + '][hours]" value="' + esc(re.hours) + '" placeholder="Horario (8:00–10:30)" maxlength="80">' +
+                    '<input type="text" data-rest-shared data-rest-field="price" name="' + name + '[' + idx + '][price]" value="' + esc(re.price) + '" placeholder="Precio (€€)" maxlength="40">' +
+                    '<input type="text" data-rest-shared data-rest-field="distance" name="' + name + '[' + idx + '][distance]" value="' + esc(re.distance) + '" placeholder="Distancia (a 300 m)" maxlength="80">' +
+                    '<input type="url" data-rest-shared data-rest-field="link" name="' + name + '[' + idx + '][link]" value="' + esc(re.link) + '" placeholder="Enlace (carta/reserva)" maxlength="500">' +
+                '</div>' +
+                '<button type="button" class="rest__remove" aria-label="quitar">×</button>';
+            return row;
+        };
+        const readRestauracion = (listEl) => listEl ? Array.prototype.map.call(listEl.querySelectorAll('.rest__row'), (r) => {
+            const o = {
+                image: (r.querySelector('[data-rest-field="image"]') || {}).value || '',
+                title: r.querySelector('[data-rest-title]').value.trim(),
+                description: r.querySelector('[data-rest-desc]').value.trim(),
+            };
+            REST_SHARED.forEach((f) => { const el = r.querySelector('[data-rest-field="' + f + '"]'); o[f] = el ? el.value.trim() : ''; });
+            return o;
+        }) : [];
+        const setRestauracion = (listEl, items) => {
+            const name = listEl.getAttribute('data-rest-name');
+            listEl.innerHTML = '';
+            ((items && items.length) ? items : [{}]).forEach((re, idx) => listEl.appendChild(buildRestRow(name, idx, re)));
+        };
+        const restLists = () => document.querySelectorAll('[data-rest-list]');
+        const restRowIndex = (row) => Array.prototype.indexOf.call(row.parentNode.children, row);
+        const REST_MAX = 8;
+        const mirrorAddRest = () => restLists().forEach((list) => {
+            if (list.querySelectorAll('.rest__row').length >= REST_MAX) return;
+            list.appendChild(buildRestRow(list.getAttribute('data-rest-name'), list.querySelectorAll('.rest__row').length, {}));
+        });
+        const mirrorRemoveRest = (index) => restLists().forEach((list) => {
+            const rows = list.querySelectorAll('.rest__row');
+            if (rows[index]) rows[index].remove();
+            if (!list.querySelectorAll('.rest__row').length) list.appendChild(buildRestRow(list.getAttribute('data-rest-name'), 0, {}));
+        });
+        const mirrorRestShared = (index, field, value) => restLists().forEach((list) => {
+            const row = list.querySelectorAll('.rest__row')[index];
+            if (!row) return;
+            const el = row.querySelector('[data-rest-field="' + field + '"]');
+            if (el) el.value = value;
+        });
+        const setRestImage = (index, url) => restLists().forEach((list) => {
+            const row = list.querySelectorAll('.rest__row')[index];
+            if (!row) return;
+            const hidden = row.querySelector('[data-rest-field="image"]');
+            if (hidden) hidden.value = url;
+            const prev = row.querySelector('[data-rest-preview]');
+            if (prev) prev.innerHTML = url ? '<img src="' + esc(url) + '" alt="">' : '';
+        });
+        const onRestShared = (e) => {
+            if (!e.target.matches('[data-rest-shared]')) return;
+            mirrorRestShared(restRowIndex(e.target.closest('.rest__row')), e.target.getAttribute('data-rest-field'), e.target.value);
+        };
+        restLists().forEach((list) => {
+            list.addEventListener('input', onRestShared);
+            list.addEventListener('change', (e) => {
+                if (e.target.matches('[data-rest-shared]')) { onRestShared(e); return; }
+                if (!e.target.matches('[data-rest-image-input]')) return;
+                const input = e.target;
+                if (!input.files || !input.files.length) return;
+                const idx = restRowIndex(input.closest('.rest__row'));
+                const fd = new FormData(); fd.append('image', input.files[0]);
+                input.disabled = true;
+                fetch(ENT_UPLOAD_URL, { method: 'POST', headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': token() }, body: fd })
+                    .then((r) => r.json()).then((j) => { if (j.error) alert(j.error); else if (j.url) setRestImage(idx, j.url); })
+                    .catch((err) => alert('Error: ' + err.message))
+                    .finally(() => { input.disabled = false; input.value = ''; });
+            });
+            list.addEventListener('click', (e) => { if (e.target.matches('.rest__remove')) mirrorRemoveRest(restRowIndex(e.target.closest('.rest__row'))); });
+        });
+        document.querySelectorAll('[data-rest-add]').forEach((btn) => btn.addEventListener('click', () => mirrorAddRest()));
+        (function () {
+            const source = document.getElementById('restauracion-' + SRC);
+            if (!source) return;
+            const src = readRestauracion(source);
+            restLists().forEach((list) => {
+                if (list === source) return;
+                const titles = Array.prototype.map.call(list.querySelectorAll('[data-rest-title]'), (t) => t.value);
+                const descs = Array.prototype.map.call(list.querySelectorAll('[data-rest-desc]'), (t) => t.value);
+                setRestauracion(list, src.map((re, i) => Object.assign({}, re, { title: titles[i] || '', description: descs[i] || '' })));
+            });
+        })();
+
+        // Arrastrar y soltar una imagen sobre el botón "Subir imagen" (entorno y restauración).
+        document.addEventListener('dragover', (e) => {
+            const lbl = e.target.closest('.ent__upload');
+            if (lbl) { e.preventDefault(); lbl.classList.add('is-drop'); }
+        });
+        document.addEventListener('dragleave', (e) => {
+            const lbl = e.target.closest('.ent__upload');
+            if (lbl) lbl.classList.remove('is-drop');
+        });
+        document.addEventListener('drop', (e) => {
+            const lbl = e.target.closest('.ent__upload');
+            if (!lbl) return;
+            e.preventDefault();
+            lbl.classList.remove('is-drop');
+            const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+            const input = lbl.querySelector('input[type="file"]');
+            if (!file || !input) return;
+            if (! /^image\//.test(file.type)) { alert('Suelta un archivo de imagen.'); return; }
+            try { const dt = new DataTransfer(); dt.items.add(file); input.files = dt.files; }
+            catch (err) { return; }
+            input.dispatchEvent(new Event('change', { bubbles: true }));
+        });
         (function () {
             const source = document.getElementById('entorno-' + SRC);
             if (!source) return;
@@ -1766,6 +1994,7 @@
             ['faq', ['[data-field-faq-title]', '[data-faq-list]']],
             ['entorno', ['[data-field-entorno-title]', '[data-field-entorno-subtitle]', '[data-ent-list]']],
             ['opiniones', ['[data-field-reviews-title]', '[data-rev-list]']],
+            ['restauracion', ['[data-field-restauracion-title]', '[data-field-restauracion-subtitle]', '[data-rest-list]']],
             ['seo', ['[data-field-meta-title]', '[data-field-meta-description]']],
             ['contacto', ['[data-field-contact-title]', '[data-field-contact-subtitle]']],
         ];
@@ -1781,8 +2010,10 @@
             if (sec.querySelector('input[name="about_image"]')) sec.dataset.fgroup = 'descripcion';
         });
 
-        const ZONA_A_KEYS = ['idioma', 'sub', 'resenas', 'cabecera', 'reserva', 'ubicacion', 'galeria'];
-        const SEC_GROUP = { hero: 'hero', servicios: 'servicios', descripcion: 'descripcion', faq: 'faq', entorno: 'entorno', opiniones: 'opiniones', contacto: 'contacto', seo: 'seo', textos: 'all' };
+        const ZONA_A_KEYS = ['idioma', 'sub', 'resenas', 'restauracion_cfg', 'cabecera', 'reserva', 'ubicacion', 'galeria'];
+        const SEC_GROUP = { hero: 'hero', servicios: 'servicios', descripcion: 'descripcion', faq: 'faq', entorno: 'entorno', opiniones: 'opiniones', restauracion: 'restauracion', contacto: 'contacto', seo: 'seo', textos: 'all' };
+        // Secciones que muestran config (Zona A) + contenido por idioma (Zona B) a la vez.
+        const SEC_CONFIG = { opiniones: 'resenas', restauracion: 'restauracion_cfg' };
 
         const applyGroup = (group) => {
             if (!cardB) return;
@@ -1816,17 +2047,17 @@
         const showSection = (key) => {
             const isA = ZONA_A_KEYS.includes(key);
             const isB = Object.prototype.hasOwnProperty.call(SEC_GROUP, key);
-            const isOpiniones = key === 'opiniones'; // config de reseñas (Zona A) + textos (Zona B)
+            const cfgKey = SEC_CONFIG[key] || null; // bloque de config (Zona A) asociado
             const isRooms = key === 'habitaciones';
             const showLangUI = (key === 'textos');
 
-            if (cardA) cardA.style.display = (isA || isOpiniones) ? '' : 'none';
+            if (cardA) cardA.style.display = (isA || cfgKey) ? '' : 'none';
             if (cardB) cardB.style.display = isB ? '' : 'none';
             if (roomsMgr) roomsMgr.style.display = isRooms ? '' : 'none';
             if (webFooter) webFooter.style.display = isRooms ? 'none' : '';
 
             if (cardA) {
-                const aKey = isOpiniones ? 'resenas' : key;
+                const aKey = cfgKey || key;
                 cardA.querySelectorAll('.ed-sec').forEach((s) => s.classList.toggle('is-active', s.dataset.sec === aKey));
             }
             if (isB) {
