@@ -278,6 +278,24 @@
                 <h2 class="form-section__title">Botón de reserva</h2>
                 <div class="form-grid">
                     <div class="field">
+                        <label for="reservation_label">Texto del botón</label>
+                        <select id="reservation_label" name="reservation_label">
+                            <option value="disponibilidad" @selected(old('reservation_label', $hotel->reservation_label ?: 'disponibilidad') === 'disponibilidad')>DISPONIBILIDAD</option>
+                            <option value="reservar" @selected(old('reservation_label', $hotel->reservation_label) === 'reservar')>RESERVAR</option>
+                            <option value="custom" @selected(old('reservation_label', $hotel->reservation_label) === 'custom')>Otro (lo escribo yo)</option>
+                        </select>
+                        <span class="field__hint">«DISPONIBILIDAD» y «RESERVAR» se traducen solos. Con «Otro», escribes el texto por idioma en la pestaña Textos.</span>
+                    </div>
+                    <div class="field">
+                        <label for="reservation_mode">Comportamiento del botón</label>
+                        <select id="reservation_mode" name="reservation_mode">
+                            <option value="modal" @selected(old('reservation_mode', $hotel->reservation_mode ?: 'modal') === 'modal')>Abrir formulario de disponibilidad</option>
+                            <option value="booking" @selected(old('reservation_mode', $hotel->reservation_mode) === 'booking')>Ir directo a la plataforma (Booking…)</option>
+                            <option value="whatsapp" @selected(old('reservation_mode', $hotel->reservation_mode) === 'whatsapp')>Abrir WhatsApp del hotel</option>
+                        </select>
+                        <span class="field__hint">El formulario pide fechas y viajeros y abre la plataforma con la búsqueda hecha. Para WhatsApp, rellena el número en la sub-cabecera.</span>
+                    </div>
+                    <div class="field">
                         <label for="reservation_platform">Plataforma</label>
                         <select id="reservation_platform" name="reservation_platform">
                             @foreach($platforms as $val => $lbl)
@@ -407,7 +425,7 @@
                     <div class="ed-field">
                         <div class="ed-field__head">
                             <label>Texto del botón de reserva</label>
-                            <span class="ed-field__hint">Ej: «Reservar en Booking». Se traduce con el resto.</span>
+                            <span class="ed-field__hint">Solo se usa si en «Botón de reserva» eliges «Otro». Ej: «Reservar en Booking». Se traduce con el resto.</span>
                         </div>
                         <input type="text" name="t[{{ $loc }}][reservation_button_text]" data-field-reservation-button-text="{{ $loc }}"
                                value="{{ old('t.'.$loc.'.reservation_button_text', $c->reservation_button_text) }}" maxlength="80"

@@ -72,6 +72,8 @@ class Hotel extends Model
         'reservation_platform',
         'reservation_url',
         'reservation_button_text',
+        'reservation_mode',
+        'reservation_label',
         'google_place_id',
         'capacity',
         'bedrooms',
@@ -229,6 +231,58 @@ class Hotel extends Model
             $digits = substr($digits, 2);
         }
         return $digits !== '' ? 'https://wa.me/'.$digits : null;
+    }
+
+    /**
+     * Datos del botón de reserva, resueltos para un idioma:
+     *  - mode: 'modal' (formulario de disponibilidad) | 'booking' (link directo) | 'whatsapp'
+     *  - text: etiqueta ya traducida (preset RESERVAR/DISPONIBILIDAD o el texto propio)
+     *  - url: href directo "que siempre funciona" (Booking, o wa.me, o la base de Booking)
+     *  - bookingBase: URL base de la plataforma (la usa el modal para montar la búsqueda)
+     *  - whatsapp: enlace wa.me del hotel
+     *  - platform: plataforma detectada
+     *
+     * @return array{mode:string, text:string, url:?string, bookingBase:?string, whatsapp:?string, platform:?string}
+     */
+    public function reservationData(string $locale, ?HotelContent $content = null): array
+    {
+        $base = \App\Support\BookingUrl::resolve($this);
+        $bookingBase = $base['url'];
+
+        // Compatibilidad: fuente antigua en hotel_content.booking_url
+        if (! $bookingBase && $content && $content->booking_url) {
+            $bookingBase = \App\Support\BookingUrl::withAid($content->booking_url, $this);
+            $base['platform'] = 'booking';
+        }
+
+        $mode = $this->reservation_mode ?: 'modal';
+        $whatsapp = $this->whatsappLink();
+
+        // Etiqueta del botón traducida según el tipo elegido.
+        $maps = [
+            'reservar' => ['es' => 'Reservar', 'en' => 'Book now', 'it' => 'Prenota', 'fr' => 'Réserver', 'de' => 'Buchen', 'nl' => 'Boeken', 'pt' => 'Reservar'],
+            'disponibilidad' => ['es' => 'Disponibilidad', 'en' => 'Availability', 'it' => 'Disponibilità', 'fr' => 'Disponibilité', 'de' => 'Verfügbarkeit', 'nl' => 'Beschikbaarheid', 'pt' => 'Disponibilidade'],
+        ];
+        $labelType = $this->reservation_label ?: 'disponibilidad';
+        if ($labelType === 'custom') {
+            $text = ($content?->reservation_button_text)
+                ?: $this->reservation_button_text
+                ?: ($maps['reservar'][$locale] ?? 'Reservar');
+        } else {
+            $text = $maps[$labelType][$locale] ?? $maps['reservar'][$locale] ?? 'Reservar';
+        }
+
+        // href directo: WhatsApp, Booking directo, o la base (para contextos sin modal, p. ej. web básica)
+        $url = $mode === 'whatsapp' ? $whatsapp : $bookingBase;
+
+        return [
+            'mode' => $mode,
+            'text' => $text,
+            'url' => $url,
+            'bookingBase' => $bookingBase,
+            'whatsapp' => $whatsapp,
+            'platform' => $base['platform'] ?? null,
+        ];
     }
 
     /**

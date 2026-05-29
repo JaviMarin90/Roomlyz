@@ -203,14 +203,9 @@
                 </ul>
             @endif
 
-            {{-- Botones (ambos llevan a la plataforma de reserva) --}}
+            {{-- Botón de reserva (configurable: modal de disponibilidad, Booking directo o WhatsApp) --}}
             <div class="b-hero__cta">
-                @if(! empty($reserve['url']))
-                    <a href="{{ $reserve['url'] }}" target="_blank" rel="nofollow noopener"
-                       data-track="booking_click" class="b-btn b-btn--primary b-btn--lg">{{ $reserveText }}</a>
-                    <a href="{{ $reserve['url'] }}" target="_blank" rel="nofollow noopener"
-                       data-track="booking_click" class="b-btn b-btn--outline b-btn--lg">{{ $L['availability'] }}</a>
-                @endif
+                @include('public.components.reserve-cta', ['reserve' => $reserve, 'reserveText' => $reserveText, 'ctaClass' => 'b-btn b-btn--primary b-btn--lg', 'ctaStyle' => 'hero'])
             </div>
         </div>
     </section>

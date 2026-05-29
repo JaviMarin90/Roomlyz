@@ -96,6 +96,8 @@ class WebEditorController extends Controller
             // Botón de reserva (plataforma + URL en el hotel; el texto va por idioma)
             'reservation_platform' => ['nullable', Rule::in(['booking', 'airbnb', 'hotelescom', 'expedia', 'vrbo', 'direct', 'other'])],
             'reservation_url' => ['nullable', 'url', 'max:500'],
+            'reservation_mode' => ['nullable', Rule::in(['modal', 'booking', 'whatsapp'])],
+            'reservation_label' => ['nullable', Rule::in(['reservar', 'disponibilidad', 'custom'])],
             // Sub-cabecera Premium (teléfono/email del hotel + redes sociales)
             'phone' => ['nullable', 'string', 'max:40'],
             'email' => ['nullable', 'email:rfc', 'max:255'],
@@ -160,6 +162,8 @@ class WebEditorController extends Controller
             $hotel->nav_house_label = ($data['nav_house_label'] ?? 'auto') === 'auto' ? null : $data['nav_house_label'];
             $hotel->reservation_platform = $data['reservation_platform'] ?? null;
             $hotel->reservation_url = $data['reservation_url'] ?? null;
+            $hotel->reservation_mode = $data['reservation_mode'] ?? 'modal';
+            $hotel->reservation_label = $data['reservation_label'] ?? 'disponibilidad';
 
             // Sub-cabecera Premium: teléfono/email del hotel + redes (solo desde el editor premium).
             if ($plan === 'premium') {

@@ -174,20 +174,7 @@ class PublicSiteController extends Controller
             ]);
         }
 
-        $reserve = BookingUrl::resolve($hotel);
-        if (! $reserve['url'] && $content->booking_url) {
-            $reserve = [
-                'url' => BookingUrl::withAid($content->booking_url, $hotel),
-                'text' => $hotel->reservation_button_text ?: 'Reservar en Booking',
-                'platform' => 'booking',
-            ];
-        }
-
-        // El texto del botón se traduce por idioma: si el contenido del idioma
-        // actual lo define, tiene prioridad sobre el texto global del hotel.
-        if (! empty($content->reservation_button_text)) {
-            $reserve['text'] = $content->reservation_button_text;
-        }
+        $reserve = $hotel->reservationData($locale, $content);
 
         $googleReviews = null;
         if ($plan === 'premium' && $hotel->google_place_id) {
@@ -219,7 +206,7 @@ class PublicSiteController extends Controller
             return $this->placeholderResponse($hotel, 'premium');
         }
 
-        $reserve = $this->resolveReserve($hotel, $content);
+        $reserve = $hotel->reservationData($locale, $content);
 
         return view('public.premium.contact', [
             'hotel' => $hotel,
@@ -255,7 +242,7 @@ class PublicSiteController extends Controller
             'currentLocale' => $locale,
             'defaultLocale' => $hotel->idioma_default ?? 'es',
             'availableLocales' => $this->availableLocalesForHotel($hotel, 'premium'),
-            'reserve' => $this->resolveReserve($hotel, $content),
+            'reserve' => $hotel->reservationData($locale, $content),
             'rooms' => $rooms,
         ]);
     }
