@@ -20,10 +20,10 @@ return [
 
     // ===== HERO (TOFU) =====
     'hero_eyebrow' => 'Para hoteleros que quieren control sobre su marca',
-    'hero_h1' => 'La web profesional que tu hotel se merece.',
-    'hero_sub' => 'Tus huéspedes te buscan en Google antes de reservar. Sin web propia, esa búsqueda termina en Booking o en ninguna parte. Te montamos tu web en 24 horas, en tu propio dominio, en siete idiomas.',
-    'hero_cta_primary' => 'Ver precios',
-    'hero_cta_secondary' => 'Hablar con nosotros',
+    'hero_h1' => 'Tu hotel está pagando comisión por reservas que ya eran tuyas.',
+    'hero_sub' => 'Cada cliente que llega por Booking deja entre un 15% y un 18% por el camino. Cada uno que te busca en Google y no te encuentra, se va a la competencia. Te montamos tu web profesional en 24 horas, en tu propio dominio, traducida a 7 idiomas. La pruebas 14 días. Sin tarjeta. Si no convierte mejor que la tuya actual, no pagas.',
+    'hero_cta_primary' => 'Probar gratis 14 días',
+    'hero_cta_secondary' => 'Ver precios',
     'hero_image_alt' => 'Habitación luminosa de B&B mediterráneo',
     'hero_demo_label' => 'Demo en vivo',
 
@@ -174,8 +174,8 @@ return [
 
     // ===== FINAL CTA (formulario + WhatsApp) =====
     'final_eyebrow' => 'Tu siguiente paso',
-    'final_h2' => 'Cuéntanos cómo es tu hotel.',
-    'final_sub' => 'Te montamos una demo gratuita en tu dominio en 48 horas. Sin compromiso, sin permanencia, sin letra pequeña. Te contestamos en menos de un día laborable.',
+    'final_h2' => '¿Y si tu próxima reserva no pasa por Booking?',
+    'final_sub' => 'Te montamos tu web profesional en 48 horas, en tu propio dominio, sin tarjeta y sin compromiso. Si en 14 días no te encanta, se desactiva sola. Cuéntanos cómo es tu hotel y te respondemos en menos de un día.',
     'final_form_name' => 'Tu nombre',
     'final_form_hotel' => 'Nombre de tu hotel o alojamiento',
     'final_form_email' => 'Tu email',

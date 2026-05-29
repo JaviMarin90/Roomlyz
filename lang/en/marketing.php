@@ -20,10 +20,10 @@ return [
 
     // ===== HERO =====
     'hero_eyebrow' => 'For hoteliers who want control over their brand',
-    'hero_h1' => 'The professional website your hotel deserves.',
-    'hero_sub' => 'Your guests look you up on Google before booking. Without your own website that search ends up on Booking or nowhere. We build your website in 24 hours, on your own domain, in seven languages.',
-    'hero_cta_primary' => 'See pricing',
-    'hero_cta_secondary' => 'Talk to us',
+    'hero_h1' => 'Your hotel is paying commission on bookings that were already yours.',
+    'hero_sub' => 'Every guest that arrives via Booking leaves 15-18% on the table. Every guest who searches you on Google and does not find you, goes to the competition. We build your professional website in 24 hours, on your own domain, translated into 7 languages. You try it 14 days. No card. If it does not convert better than yours, you do not pay.',
+    'hero_cta_primary' => 'Try free for 14 days',
+    'hero_cta_secondary' => 'See pricing',
     'hero_image_alt' => 'Bright room in a Mediterranean B&B',
     'hero_demo_label' => 'Live demo',
 
@@ -174,8 +174,8 @@ return [
 
     // ===== FINAL CTA =====
     'final_eyebrow' => 'Your next step',
-    'final_h2' => 'Tell us about your hotel.',
-    'final_sub' => 'We build a free demo on your domain within 48 hours. No commitment, no lock-in, no fine print. We reply within one business day.',
+    'final_h2' => 'What if your next booking did not go through Booking?',
+    'final_sub' => 'We build your professional website in 48 hours, on your own domain, with no card and no commitment. If you do not love it in 14 days, it deactivates on its own. Tell us about your hotel and we reply in under a day.',
     'final_form_name' => 'Your name',
     'final_form_hotel' => 'Name of your hotel or property',
     'final_form_email' => 'Your email',
