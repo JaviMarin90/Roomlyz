@@ -3,12 +3,15 @@
 namespace App\Http\Controllers\Hotel;
 
 use App\Http\Controllers\Controller;
+use App\Mail\SubscriptionCanceledMail;
 use App\Models\Hotel;
 use App\Models\Subscription;
+use App\Models\User;
 use App\Services\AuditService;
 use App\Services\StripePricingService;
 use App\Services\StripeService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
 
 class BillingController extends Controller
@@ -137,6 +140,21 @@ class BillingController extends Controller
             $subscription->update(['canceled_at' => now()]);
 
             AuditService::log('billing.subscription.cancel_requested', $hotel->id);
+
+            // Email de confirmacion al propietario en su idioma.
+            $owner = User::where('hotel_id', $hotel->id)
+                ->where('rol', 'hotel_owner')
+                ->first(['email', 'idioma_panel']);
+            $effectiveDate = $subscription->current_period_end?->format('d/m/Y') ?? '—';
+            if ($owner?->email) {
+                try {
+                    Mail::to($owner->email)
+                        ->locale($owner->idioma_panel ?? 'es')
+                        ->send(new SubscriptionCanceledMail($hotel, $subscription, $effectiveDate));
+                } catch (\Throwable $e) {
+                    report($e);
+                }
+            }
 
             $msg = 'Tu suscripción se cancelará al final del periodo actual';
             if ($subscription->current_period_end) {

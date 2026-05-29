@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Mail\InvoicePaidMail;
+use App\Mail\PaymentFailedMail;
 use App\Models\Hotel;
 use App\Models\Invoice;
 use App\Models\Subscription;
@@ -259,6 +260,23 @@ class StripeWebhookController extends Controller
                 hotelId: $hotel->id,
                 datosNuevos: ['invoice_id' => $invoice->id, 'amount_due' => $invoice->amount_due],
             );
+
+            // Aviso al propietario: actualiza metodo de pago antes de que suspendamos.
+            $owner = User::where('hotel_id', $hotel->id)
+                ->where('rol', 'hotel_owner')
+                ->first(['email', 'idioma_panel']);
+            $to = $owner?->email ?: $hotel->email_contacto;
+            if ($to) {
+                try {
+                    Mail::to($to)
+                        ->locale($owner?->idioma_panel ?: ($hotel->idioma_default ?? 'es'))
+                        ->send(new PaymentFailedMail($hotel));
+                } catch (\Throwable $e) {
+                    Log::warning('No se pudo enviar email payment_failed', [
+                        'hotel' => $hotel->id, 'err' => $e->getMessage(),
+                    ]);
+                }
+            }
         }
     }
 

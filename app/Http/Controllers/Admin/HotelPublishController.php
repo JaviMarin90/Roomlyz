@@ -3,10 +3,13 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Mail\DomainPublishedMail;
 use App\Models\Hotel;
+use App\Models\User;
 use App\Services\AuditService;
 use App\Services\HotelPublisher;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 
 class HotelPublishController extends Controller
 {
@@ -45,6 +48,21 @@ class HotelPublishController extends Controller
             hotelId: $hotel->id,
             datosNuevos: ['domain' => $result->domain],
         );
+
+        // Notificamos al propietario que su web esta oficialmente online.
+        $owner = User::where('hotel_id', $hotel->id)
+            ->where('rol', 'hotel_owner')
+            ->first(['email', 'idioma_panel']);
+        $to = $owner?->email ?: $hotel->email_contacto;
+        if ($to) {
+            try {
+                Mail::to($to)
+                    ->locale($owner?->idioma_panel ?: ($hotel->idioma_default ?? 'es'))
+                    ->send(new DomainPublishedMail($hotel, $result->domain));
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
 
         return back()->with('flash_success',
             'Hotel publicado correctamente en https://'.$result->domain.'.'
