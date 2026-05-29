@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\InvoicePaidMail;
 use App\Models\Hotel;
+use App\Models\Invoice;
 use App\Models\Subscription;
+use App\Models\User;
 use App\Services\AuditService;
 use App\Services\InvoiceService;
 use App\Services\StripeService;
@@ -11,6 +14,7 @@ use App\Services\ViesService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Stripe\Event;
 
 class StripeWebhookController extends Controller
@@ -80,13 +84,14 @@ class StripeWebhookController extends Controller
                 datosNuevos: ['session_id' => $session->id, 'amount' => $session->amount_total ?? null],
             );
 
-            $this->invoices->createFromPayment($hotel, [
+            $invoice = $this->invoices->createFromPayment($hotel, [
                 'amount_cents_total' => (int) ($session->amount_total ?? 0),
                 'concept' => 'recovery',
                 'plan' => null,
                 'period_label' => 'Pago único · Compra de dominio',
                 'stripe_payment_intent_id' => $session->payment_intent ?? null,
             ]);
+            $this->sendInvoiceEmail($hotel, $invoice);
             return;
         }
 
@@ -194,7 +199,7 @@ class StripeWebhookController extends Controller
         $periodStart = $stripeInvoice->period_start ? now()->createFromTimestamp($stripeInvoice->period_start) : null;
         $periodEnd = $stripeInvoice->period_end ? now()->createFromTimestamp($stripeInvoice->period_end) : null;
 
-        $this->invoices->createFromPayment($hotel, [
+        $invoice = $this->invoices->createFromPayment($hotel, [
             'amount_cents_total' => (int) ($stripeInvoice->amount_paid ?? $stripeInvoice->total ?? 0),
             'concept' => 'subscription',
             'plan' => $plan,
@@ -204,6 +209,40 @@ class StripeWebhookController extends Controller
             'stripe_invoice_id' => $stripeInvoice->id,
             'stripe_payment_intent_id' => $stripeInvoice->payment_intent ?? null,
         ]);
+
+        $this->sendInvoiceEmail($hotel, $invoice);
+    }
+
+    /**
+     * Envia la factura al propietario con el PDF adjunto.
+     * Prioridad de destinatario: User propietario -> email_contacto del hotel.
+     */
+    private function sendInvoiceEmail(Hotel $hotel, ?Invoice $invoice): void
+    {
+        if (! $invoice) {
+            return;
+        }
+
+        $to = User::where('hotel_id', $hotel->id)
+            ->where('rol', 'hotel_owner')
+            ->value('email');
+
+        if (! $to) {
+            $to = $hotel->email_contacto;
+        }
+
+        if (! $to) {
+            return;
+        }
+
+        try {
+            Mail::to($to)->send(new InvoicePaidMail($invoice));
+        } catch (\Throwable $e) {
+            Log::warning('No se pudo enviar email de factura', [
+                'invoice' => $invoice->number ?? null,
+                'err' => $e->getMessage(),
+            ]);
+        }
     }
 
     private function onPaymentFailed(Event $event): void

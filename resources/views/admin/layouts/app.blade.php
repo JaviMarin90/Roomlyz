@@ -89,8 +89,8 @@
                     </svg>
                     Administradores
                 </a>
-                <a href="#" class="sidebar__link" style="opacity:0.5;cursor:not-allowed" aria-disabled="true"
-                   title="Disponible cuando integremos Stripe (Fase 4)">
+                <a href="{{ route('admin.subscriptions.index') }}"
+                   class="sidebar__link {{ ($currentRoute ?? '') === 'subscriptions' ? 'is-active' : '' }}">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                         <rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>
                     </svg>

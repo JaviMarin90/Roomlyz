@@ -99,7 +99,12 @@
 
     <div class="header">
         <div class="header__brand">
-            <div class="brand-name">{{ $invoice->issuer_name }}</div>
+            @php $logoPath = public_path('img/logo.png'); @endphp
+            @if(file_exists($logoPath))
+                <img src="{{ $logoPath }}" alt="{{ $invoice->issuer_name }}" style="height:46pt;max-width:200pt;display:block;margin-bottom:6pt">
+            @else
+                <div class="brand-name">{{ $invoice->issuer_name }}</div>
+            @endif
             <div class="brand-tagline">Webs profesionales para hoteles europeos</div>
         </div>
         <div class="header__meta">

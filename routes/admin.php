@@ -12,6 +12,8 @@ use App\Http\Controllers\Admin\HotelContentController;
 use App\Http\Controllers\Admin\HotelController;
 use App\Http\Controllers\Admin\HotelEditorController;
 use App\Http\Controllers\Admin\HotelOwnerController;
+use App\Http\Controllers\Admin\InvoiceAdminController;
+use App\Http\Controllers\Admin\SubscriptionController as AdminSubscriptionController;
 use App\Http\Controllers\Admin\HotelPublishController;
 use App\Http\Controllers\Admin\RoomController;
 use App\Http\Controllers\Admin\HotelAmenityController;
@@ -148,6 +150,14 @@ Route::domain('app.'.config('roomlyz.base_domain'))->group(function () {
         Route::get('/estadisticas', [AnalyticsController::class, 'index'])->name('admin.analytics.index');
         Route::get('/estadisticas/hoteles/{hotel}', [AnalyticsController::class, 'showHotel'])->name('admin.analytics.hotel');
         Route::get('/estadisticas/export', AnalyticsExportController::class)->name('admin.analytics.export');
+        // Suscripciones (Stripe es la fuente de verdad)
+        Route::get('/suscripciones', [AdminSubscriptionController::class, 'index'])->name('admin.subscriptions.index');
+        Route::post('/suscripciones/{subscription}/cancelar', [AdminSubscriptionController::class, 'cancel'])->name('admin.subscriptions.cancel');
+        Route::post('/suscripciones/{subscription}/reactivar', [AdminSubscriptionController::class, 'reactivate'])->name('admin.subscriptions.reactivate');
+
+        // Facturas (generadas automaticamente al recibir el pago de Stripe)
+        Route::get('/facturas', [InvoiceAdminController::class, 'index'])->name('admin.invoices.index');
+        Route::get('/facturas/{invoice}/descargar', [InvoiceAdminController::class, 'download'])->name('admin.invoices.download');
 
         // Tickets de soporte (clientes <-> admin)
         Route::get('/tickets', [AdminTicketController::class, 'index'])->name('admin.tickets.index');
