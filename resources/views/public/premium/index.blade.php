@@ -254,22 +254,7 @@
 
     {{-- La galería vive ahora en la página "La casa" (/la-casa). --}}
 
-    {{-- ===================== ALOJAMIENTO, SERVICIOS Y ZONAS COMUNES ===================== --}}
-    @if(count($featureCards))
-        <section class="b-services" id="servicios">
-            <div class="b-container">
-                <h2 class="b-section-title b-section-title--center">{{ $servicesTitle }}</h2>
-                <ul class="b-amenities">
-                    @foreach($featureCards as $f)
-                        <li class="b-amenity">
-                            <span class="b-amenity__icon">{!! Icons::svg($f['icon'] ?: 'star') !!}</span>
-                            <span class="b-amenity__text">{{ $f['text'] }}</span>
-                        </li>
-                    @endforeach
-                </ul>
-            </div>
-        </section>
-    @endif
+    {{-- Los servicios y zonas comunes se muestran ahora en la página "La casa". --}}
 
     {{-- ===================== EL ENTORNO ===================== --}}
     @php
@@ -387,59 +372,8 @@
         </section>
     @endif
 
-    {{-- ===================== CONTACTO (card flotante con mapa) ===================== --}}
-    @php
-        $ccLabels = [
-            'es' => ['eyebrow' => 'Ubicación', 'address' => 'Dirección', 'email' => 'Email', 'phone' => 'Teléfono'],
-            'en' => ['eyebrow' => 'Location', 'address' => 'Address', 'email' => 'Email', 'phone' => 'Phone'],
-            'it' => ['eyebrow' => 'Posizione', 'address' => 'Indirizzo', 'email' => 'Email', 'phone' => 'Telefono'],
-            'fr' => ['eyebrow' => 'Emplacement', 'address' => 'Adresse', 'email' => 'E-mail', 'phone' => 'Téléphone'],
-            'de' => ['eyebrow' => 'Lage', 'address' => 'Adresse', 'email' => 'E-Mail', 'phone' => 'Telefon'],
-            'nl' => ['eyebrow' => 'Locatie', 'address' => 'Adres', 'email' => 'E-mail', 'phone' => 'Telefoon'],
-            'pt' => ['eyebrow' => 'Localização', 'address' => 'Endereço', 'email' => 'Email', 'phone' => 'Telefone'],
-        ][$locale] ?? ['eyebrow' => 'Ubicación', 'address' => 'Dirección', 'email' => 'Email', 'phone' => 'Teléfono'];
-        $contactSubtitle = trim((string) ($content->contact_subtitle ?? ''));
-        $mapQuery = trim($hotel->nombre.' '.($content->ciudad ?? '').' '.($hotel->pais ?? ''));
-        $mapSrc = 'https://maps.google.com/maps?q='.urlencode($mapQuery).'&z=15&hl='.$locale.'&output=embed';
-        $showContactCard = $contactAddress !== '' || $subEmail || $subPhone;
-        $pinSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.2-6-10a6 6 0 0 1 12 0c0 4.8-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>';
-    @endphp
-    @if($showContactCard)
-        <section class="b-contact" id="contacto">
-            <div class="b-container">
-                <div class="b-contact__card">
-                    <div class="b-contact__info">
-                        <span class="b-contact__eyebrow">{{ $ccLabels['eyebrow'] }}</span>
-                        <h2 class="b-contact__title">{{ $contactTitle }}</h2>
-                        @if($contactAddress !== '')
-                            <div class="b-contact__row">
-                                <span class="b-contact__ic">{!! $pinSvg !!}</span>
-                                <div><strong>{{ $ccLabels['address'] }}</strong><span>{{ $contactAddress }}</span></div>
-                            </div>
-                        @endif
-                        @if($subEmail)
-                            <div class="b-contact__row">
-                                <span class="b-contact__ic">{!! Icons::svg('mail') !!}</span>
-                                <div><strong>{{ $ccLabels['email'] }}</strong><a href="mailto:{{ $subEmail }}" data-track="email_click">{{ $subEmail }}</a></div>
-                            </div>
-                        @endif
-                        @if($subPhone)
-                            <div class="b-contact__row">
-                                <span class="b-contact__ic">{!! Icons::svg('phone') !!}</span>
-                                <div><strong>{{ $ccLabels['phone'] }}</strong><a href="tel:{{ $subPhone }}" data-track="phone_click">{{ $subPhone }}</a></div>
-                            </div>
-                        @endif
-                        @if($contactSubtitle !== '')
-                            <p class="b-contact__note">{{ $contactSubtitle }}</p>
-                        @endif
-                    </div>
-                    <div class="b-contact__map">
-                        <iframe src="{{ $mapSrc }}" title="{{ $hotel->nombre }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
-                    </div>
-                </div>
-            </div>
-        </section>
-    @endif
+    {{-- ===================== CONTACTO (card flotante con mapa + botón de reserva) ===================== --}}
+    @include('public.premium.partials.contact-card')
 
 </main>
 

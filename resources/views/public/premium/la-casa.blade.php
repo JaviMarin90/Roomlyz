@@ -68,6 +68,7 @@
     $aboutDefaults = ['es' => 'Acerca de este espacio', 'en' => 'About this place', 'it' => 'Informazioni su questo spazio', 'fr' => 'À propos de cet espace', 'de' => 'Über diese Unterkunft', 'nl' => 'Over deze plek', 'pt' => 'Sobre este espaço'];
     $aboutTitle = $content->about_title ?: ($aboutDefaults[$locale] ?? $aboutDefaults['es']);
     $heroSub = trim((string) ($content->hero_subtitulo ?? ''));
+    $featureCards = $content->featureCards(); // servicios y zonas comunes
 
     $descHtml = trim((string) $content->descripcion);
     if ($descHtml !== '' && strip_tags($descHtml) === $descHtml) {
@@ -145,6 +146,7 @@
     <nav class="b-lctoc" aria-label="{{ $aboutTitle }}">
         <div class="b-container b-lctoc__inner">
             <a href="#alojamiento" class="b-lctoc__btn">{{ $tocAlojamiento }}</a>
+            @if(count($featureCards))<a href="#servicios" class="b-lctoc__btn">{{ $L['servicios'] }}</a>@endif
             @if(count($roomCards))<a href="#habitaciones" class="b-lctoc__btn">{{ $roomsLabel }}</a>@endif
             @if(count($galleryUrls))<a href="#galeria" class="b-lctoc__btn">{{ $L['galeria'] }}</a>@endif
         </div>
@@ -154,8 +156,24 @@
     @if($descHtml !== '')
         <section class="b-lcsection" id="alojamiento">
             <div class="b-container b-container--narrow">
-                <h2 class="b-section-title">{{ $tocAlojamiento }}</h2>
+                <h2 class="b-section-title b-section-title--center">{{ $tocAlojamiento }}</h2>
                 <div class="b-prose">{!! $descHtml !!}</div>
+            </div>
+        </section>
+    @endif
+
+    {{-- Servicios y zonas comunes (sin título, fondo verdoso; va justo tras la descripción) --}}
+    @if(count($featureCards))
+        <section class="b-services" id="servicios">
+            <div class="b-container">
+                <ul class="b-amenities">
+                    @foreach($featureCards as $f)
+                        <li class="b-amenity">
+                            <span class="b-amenity__icon">{!! Icons::svg($f['icon'] ?: 'star') !!}</span>
+                            <span class="b-amenity__text">{{ $f['text'] }}</span>
+                        </li>
+                    @endforeach
+                </ul>
             </div>
         </section>
     @endif
@@ -204,6 +222,9 @@
             <button class="b-lightbox__nav b-lightbox__nav--next" data-lightbox-next aria-label="Siguiente">›</button>
         </div>
     @endif
+
+    {{-- Contacto y reservas (misma card que en la home) --}}
+    @include('public.premium.partials.contact-card')
 </main>
 
 @include('public.premium.partials.footer')

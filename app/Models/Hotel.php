@@ -269,7 +269,8 @@ class Hotel extends Model
                 ?: $this->reservation_button_text
                 ?: ($maps['reservar'][$locale] ?? 'Reservar');
         } else {
-            $text = $maps[$labelType][$locale] ?? $maps['reservar'][$locale] ?? 'Reservar';
+            // Las etiquetas predefinidas se muestran en mayúsculas (RESERVAR / DISPONIBILIDAD).
+            $text = mb_strtoupper($maps[$labelType][$locale] ?? $maps['reservar'][$locale] ?? 'Reservar', 'UTF-8');
         }
 
         // href directo: WhatsApp, Booking directo, o la base (para contextos sin modal, p. ej. web básica)

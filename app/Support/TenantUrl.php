@@ -67,9 +67,9 @@ class TenantUrl
         $default = $hotel->idioma_default ?? 'es';
 
         if ($locale === $default) {
-            return $base.'/basico';
+            return $base.'/basico/';
         }
-        return $base.'/'.$locale.'/basico';
+        return $base.'/'.$locale.'/basico/';
     }
 
     /**
@@ -89,8 +89,8 @@ class TenantUrl
         $default = $hotel->idioma_default ?? 'es';
 
         return $locale === $default
-            ? $base.'/legal/'.$doc
-            : $base.'/'.$locale.'/legal/'.$doc;
+            ? $base.'/legal/'.$doc.'/'
+            : $base.'/'.$locale.'/legal/'.$doc.'/';
     }
 
     /** Slug de contacto en el idioma dado (fallback inglés). */
@@ -111,8 +111,8 @@ class TenantUrl
         $slug = self::contactSlug($locale);
 
         return $locale === $default
-            ? $base.'/'.$slug
-            : $base.'/'.$locale.'/'.$slug;
+            ? $base.'/'.$slug.'/'
+            : $base.'/'.$locale.'/'.$slug.'/';
     }
 
     /** Slug de habitaciones en el idioma dado (fallback inglés). */
@@ -155,8 +155,8 @@ class TenantUrl
         $slug = self::laCasaSlug($locale);
 
         return $locale === $default
-            ? $base.'/'.$slug
-            : $base.'/'.$locale.'/'.$slug;
+            ? $base.'/'.$slug.'/'
+            : $base.'/'.$locale.'/'.$slug.'/';
     }
 
     /**
