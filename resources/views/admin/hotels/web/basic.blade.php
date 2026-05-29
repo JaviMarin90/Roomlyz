@@ -721,7 +721,7 @@
                                             </div>
                                         @endforeach
                                         @if(count($rmPhotos) < 3)
-                                            <label class="ent__upload room2__add"><input type="file" data-room-photo-input accept="image/jpeg,image/png,image/webp"><span>📷 Añadir</span></label>
+                                            <label class="ent__upload room2__add"><input type="file" multiple data-room-photo-input accept="image/jpeg,image/png,image/webp"><span>📷 Añadir</span></label>
                                         @endif
                                     </div>
                                     <input type="text" data-room-title name="t[{{ $loc }}][rooms][{{ $i }}][title]" value="{{ $rm['title'] ?? '' }}" placeholder="Nombre de la habitación" maxlength="150">
@@ -1920,12 +1920,19 @@
             if (!lbl) return;
             e.preventDefault();
             lbl.classList.remove('is-drop');
-            const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+            const dropped = e.dataTransfer && e.dataTransfer.files;
             const input = lbl.querySelector('input[type="file"]');
-            if (!file || !input) return;
-            if (! /^image\//.test(file.type)) { alert('Suelta un archivo de imagen.'); return; }
-            try { const dt = new DataTransfer(); dt.items.add(file); input.files = dt.files; }
-            catch (err) { return; }
+            if (!dropped || !dropped.length || !input) return;
+            try {
+                const dt = new DataTransfer();
+                Array.prototype.forEach.call(dropped, (f) => { if (/^image\//.test(f.type)) dt.items.add(f); });
+                if (!dt.files.length) { alert('Suelta archivos de imagen.'); return; }
+                if (input.multiple) {
+                    input.files = dt.files; // habitaciones: varias a la vez
+                } else {
+                    const one = new DataTransfer(); one.items.add(dt.files[0]); input.files = one.files; // entorno/restauración: una
+                }
+            } catch (err) { return; }
             input.dispatchEvent(new Event('change', { bubbles: true }));
         });
 
@@ -1986,7 +1993,7 @@
                     (p === 0 ? '<span class="room2__main">Principal</span>' : '') +
                     '</div>';
             });
-            if (photos.length < 3) html += '<label class="ent__upload room2__add"><input type="file" data-room-photo-input accept="image/jpeg,image/png,image/webp"><span>📷 Añadir</span></label>';
+            if (photos.length < 3) html += '<label class="ent__upload room2__add"><input type="file" multiple data-room-photo-input accept="image/jpeg,image/png,image/webp"><span>📷 Añadir</span></label>';
             cont.innerHTML = html;
         };
         const setRoomPhotosAll = (index, photos) => roomsLists().forEach((list) => {
@@ -2035,14 +2042,24 @@
                 if (!input.files || !input.files.length) return;
                 const row = input.closest('.room2__row');
                 const idx = roomsRowIndex(row);
-                const photos = getRoomPhotos(row);
-                if (photos.length >= 3) { input.value = ''; return; }
-                const fd = new FormData(); fd.append('image', input.files[0]);
-                input.disabled = true;
-                fetch(ENT_UPLOAD_URL, { method: 'POST', headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': token() }, body: fd })
-                    .then((r) => r.json()).then((j) => { if (j.error) alert(j.error); else if (j.url) setRoomPhotosAll(idx, photos.concat([j.url])); })
-                    .catch((err) => alert('Error: ' + err.message))
-                    .finally(() => { input.disabled = false; });
+                let photos = getRoomPhotos(row);
+                const slots = 3 - photos.length;
+                const files = Array.prototype.slice.call(input.files)
+                    .filter((f) => /^image\//.test(f.type) || /\.(jpe?g|png|webp)$/i.test(f.name))
+                    .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }))
+                    .slice(0, Math.max(0, slots));
+                input.value = '';
+                if (!files.length) return;
+                // Sube las fotos una tras otra (mantiene el orden) y las va añadiendo.
+                const uploadOne = (i) => {
+                    if (i >= files.length) return;
+                    const fd = new FormData(); fd.append('image', files[i]);
+                    fetch(ENT_UPLOAD_URL, { method: 'POST', headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': token() }, body: fd })
+                        .then((r) => r.json())
+                        .then((j) => { if (j.error) { alert(j.error); return; } if (j.url) { photos = photos.concat([j.url]); setRoomPhotosAll(idx, photos); } uploadOne(i + 1); })
+                        .catch((err) => alert('Error: ' + err.message));
+                };
+                uploadOne(0);
             });
             list.addEventListener('click', (e) => {
                 if (e.target.matches('.room2__remove')) { mirrorRemoveRoom(roomsRowIndex(e.target.closest('.room2__row'))); return; }
