@@ -205,7 +205,7 @@ class PublicSiteController extends Controller
             ]);
         }
 
-        $reserve = $hotel->reservationData($locale, $content);
+        $reserve = $hotel->reservationData($locale, $content, $plan);
 
         $googleReviews = null;
         if ($plan === 'premium' && $hotel->google_place_id) {
@@ -237,7 +237,7 @@ class PublicSiteController extends Controller
             return $this->placeholderResponse($hotel, 'premium');
         }
 
-        $reserve = $hotel->reservationData($locale, $content);
+        $reserve = $hotel->reservationData($locale, $content, 'premium');
 
         return view('public.premium.contact', [
             'hotel' => $hotel,
@@ -262,7 +262,7 @@ class PublicSiteController extends Controller
         }
 
         $rooms = $hotel->rooms()->where('publicado', true)->orderBy('orden')->with('translations')->get();
-        $reserve = $hotel->reservationData($locale, $content);
+        $reserve = $hotel->reservationData($locale, $content, 'premium');
 
         return view('public.premium.la-casa', [
             'hotel' => $hotel,
@@ -292,7 +292,7 @@ class PublicSiteController extends Controller
             return $this->placeholderResponse($hotel, 'premium');
         }
 
-        $reserve = $hotel->reservationData($locale, $content);
+        $reserve = $hotel->reservationData($locale, $content, 'premium');
 
         return view('public.premium.restauracion', [
             'hotel' => $hotel,

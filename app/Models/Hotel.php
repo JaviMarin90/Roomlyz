@@ -74,6 +74,9 @@ class Hotel extends Model
         'reservation_button_text',
         'reservation_mode',
         'reservation_label',
+        'basic_reservation_platform',
+        'basic_reservation_url',
+        'basic_reservation_button_text',
         'google_place_id',
         'capacity',
         'bedrooms',
@@ -244,8 +247,37 @@ class Hotel extends Model
      *
      * @return array{mode:string, text:string, url:?string, bookingBase:?string, whatsapp:?string, platform:?string}
      */
-    public function reservationData(string $locale, ?HotelContent $content = null): array
+    public function reservationData(string $locale, ?HotelContent $content = null, string $plan = 'premium'): array
     {
+        // Web BASICA: configuracion independiente (sin modal de disponibilidad).
+        // Si los basic_* estan vacios, hereda lo de premium para no dejar al
+        // hotel sin enlace.
+        if ($plan === 'basic') {
+            $bPlatform = $this->basic_reservation_platform ?: $this->reservation_platform;
+            $bUrl = $this->basic_reservation_url ?: $this->reservation_url;
+            $bText = $this->basic_reservation_button_text ?: $this->reservation_button_text;
+
+            $finalUrl = $bUrl
+                ? \App\Support\BookingUrl::withAid($bUrl, $this)
+                : (\App\Support\BookingUrl::resolve($this)['url'] ?? null);
+
+            $maps = [
+                'reservar' => ['es' => 'Reservar', 'en' => 'Book now', 'it' => 'Prenota', 'fr' => 'Réserver', 'de' => 'Buchen', 'nl' => 'Boeken', 'pt' => 'Reservar'],
+            ];
+            $text = $bText !== null && $bText !== ''
+                ? $bText
+                : mb_strtoupper($maps['reservar'][$locale] ?? 'Reservar', 'UTF-8');
+
+            return [
+                'mode' => 'booking',
+                'text' => $text,
+                'url' => $finalUrl,
+                'bookingBase' => $finalUrl,
+                'whatsapp' => $this->whatsappLink(),
+                'platform' => $bPlatform,
+            ];
+        }
+
         $base = \App\Support\BookingUrl::resolve($this);
         $bookingBase = $base['url'];
 

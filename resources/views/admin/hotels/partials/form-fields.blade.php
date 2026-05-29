@@ -138,9 +138,10 @@
     </div>
 </div>
 
-{{-- ── BOTÓN RESERVAR — 3 datos en una línea ── --}}
+{{-- ── BOTÓN RESERVAR (web PREMIUM, con modal de disponibilidad) ── --}}
 <div class="form-section">
-    <h2 class="form-section__title">Botón Reservar</h2>
+    <h2 class="form-section__title">Botón Reservar · web premium</h2>
+    <p class="field__hint" style="margin-bottom:1rem">La web premium abre el modal de disponibilidad y luego lleva a la plataforma.</p>
 
     <div class="form-grid form-grid--3">
         <div class="field">
@@ -165,6 +166,38 @@
                    value="{{ old('reservation_button_text', $hotel->reservation_button_text) }}"
                    placeholder="Reservar en Booking">
             <span class="field__hint">Vacío = texto por defecto.</span>
+        </div>
+    </div>
+</div>
+
+{{-- ── BOTÓN RESERVAR (web BÁSICA, enlace directo SIN modal) ── --}}
+<div class="form-section">
+    <h2 class="form-section__title">Botón Reservar · web básica</h2>
+    <p class="field__hint" style="margin-bottom:1rem">La web básica no tiene comprobador de fechas: el botón abre directamente la URL que pongas. Si lo dejas vacío, hereda los datos de premium.</p>
+
+    <div class="form-grid form-grid--3">
+        <div class="field">
+            <label for="basic_reservation_platform">Plataforma</label>
+            <select id="basic_reservation_platform" name="basic_reservation_platform">
+                <option value="">— heredar de premium —</option>
+                @foreach(['booking' => 'Booking.com', 'airbnb' => 'Airbnb', 'hotelescom' => 'Hoteles.com', 'expedia' => 'Expedia', 'vrbo' => 'Vrbo', 'direct' => 'Reserva directa', 'other' => 'Otra'] as $val => $lbl)
+                    <option value="{{ $val }}" @selected(old('basic_reservation_platform', $hotel->basic_reservation_platform) === $val)>{{ $lbl }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div class="field">
+            <label for="basic_reservation_url">URL de reserva</label>
+            <input id="basic_reservation_url" name="basic_reservation_url" type="url" maxlength="500"
+                   value="{{ old('basic_reservation_url', $hotel->basic_reservation_url) }}"
+                   placeholder="https://www.booking.com/hotel/...">
+            @error('basic_reservation_url')<span class="field__error">{{ $message }}</span>@enderror
+        </div>
+        <div class="field">
+            <label for="basic_reservation_button_text">Texto del botón</label>
+            <input id="basic_reservation_button_text" name="basic_reservation_button_text" type="text" maxlength="80"
+                   value="{{ old('basic_reservation_button_text', $hotel->basic_reservation_button_text) }}"
+                   placeholder="Reservar en Booking">
+            <span class="field__hint">Vacío = mismo texto que premium.</span>
         </div>
     </div>
 </div>

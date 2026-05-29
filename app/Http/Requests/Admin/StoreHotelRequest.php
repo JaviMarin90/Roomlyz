@@ -48,10 +48,14 @@ class StoreHotelRequest extends FormRequest
             'beds' => ['nullable', 'integer', 'min:0', 'max:100'],
             'bathrooms' => ['nullable', 'integer', 'min:0', 'max:50'],
 
-            // Botón Reservar
+            // Boton Reservar (web premium)
             'reservation_platform' => ['nullable', Rule::in(['booking', 'airbnb', 'hotelescom', 'expedia', 'vrbo', 'direct', 'other'])],
             'reservation_url' => ['nullable', 'url', 'max:500'],
             'reservation_button_text' => ['nullable', 'string', 'max:80'],
+            // Boton Reservar (web basica)
+            'basic_reservation_platform' => ['nullable', Rule::in(['booking', 'airbnb', 'hotelescom', 'expedia', 'vrbo', 'direct', 'other'])],
+            'basic_reservation_url' => ['nullable', 'url', 'max:500'],
+            'basic_reservation_button_text' => ['nullable', 'string', 'max:80'],
 
             // Google Places
             'google_place_id' => ['nullable', 'string', 'max:191', 'regex:/^[A-Za-z0-9_\-]+$/'],
