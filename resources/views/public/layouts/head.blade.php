@@ -27,7 +27,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ $metaTitle }}</title>
     <meta name="description" content="{{ $metaDescription }}">
-    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+    <meta name="robots" content="{{ ($plan ?? 'premium') === 'basic' ? 'noindex, nofollow' : 'index, follow, max-snippet:-1, max-image-preview:large' }}">
 
     <link rel="canonical" href="{{ $currentUrl }}">
 
