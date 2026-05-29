@@ -92,7 +92,7 @@
                             <td><strong>{{ $i + 1 }}</strong></td>
                             <td>
                                 <a href="{{ route('admin.analytics.hotel', $row['uuid']) }}" class="table__name">{{ $row['nombre'] }}</a>
-                                @if($row['domain'])<br><small style="color:var(--ink-soft)">{{ $row['domain'] }}</small>@endif
+                                @if($row['domain'])<small style="display:block;color:var(--ink-soft);margin-top:2px">{{ $row['domain'] }}</small>@endif
                             </td>
                             <td class="text-right"><strong>{{ number_format($row['pageviews'], 0, ',', '.') }}</strong></td>
                             <td class="text-right">{{ number_format($row['uniques'], 0, ',', '.') }}</td>

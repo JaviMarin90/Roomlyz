@@ -42,7 +42,7 @@
                         <tr>
                             <td>
                                 <a href="{{ route('admin.tickets.show', $t) }}" class="table__name">{{ $t->subject }}</a>
-                                <br><small style="color:var(--ink-soft)">{{ $t->user->nombre ?? '—' }} · {{ $t->user->email ?? '' }}</small>
+                                <small style="display:block;color:var(--ink-soft);margin-top:2px">{{ $t->user->nombre ?? '—' }} · {{ $t->user->email ?? '' }}</small>
                             </td>
                             <td>{{ $t->hotel->nombre ?? '—' }}</td>
                             <td><span style="background:{{ $bc }}1a;color:{{ $bc }};border-radius:999px;padding:3px 10px;font-weight:600;font-size:.78rem">{{ $t->estadoLabel() }}</span></td>
