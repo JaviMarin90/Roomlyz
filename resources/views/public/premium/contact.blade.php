@@ -136,7 +136,7 @@
         @endif
         <div class="b-pagehero__inner">
             <h1 class="b-pagehero__title">{{ $contactTitle }}</h1>
-            <p class="b-pagehero__sub">{{ $C['intro'] }}</p>
+            <p class="b-pagehero__sub">{{ trim((string) ($content->contact_subtitle ?? '')) ?: $C['intro'] }}</p>
         </div>
     </section>
 
