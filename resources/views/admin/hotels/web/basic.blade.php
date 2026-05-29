@@ -1261,36 +1261,60 @@
 
                 const targets = LOCALES.filter((l) => l !== SRC);
 
-                // Alinea la estructura (iconos / nº de filas) en los idiomas destino, con texto vacío.
+                // Alinea estructura (nº de filas, iconos, fotos y campos compartidos) en los
+                // idiomas destino SIN borrar el texto ya traducido (lo conserva por posición).
                 targets.forEach((t) => {
-                    const hf = document.getElementById('hero-features-' + t); if (hf) setFeatures(hf, srcHero.map((i) => ({ icon: i.icon, text: '' })));
-                    const ff = document.getElementById('features-' + t); if (ff) setFeatures(ff, srcFeat.map((i) => ({ icon: i.icon, text: '' })));
-                    const fq = document.getElementById('faq-' + t); if (fq) setFaq(fq, srcFaq.map(() => ({ q: '', a: '' })));
-                    // Reseñas: foto/nombre/fecha/valoración se copian; el texto se traduce.
+                    const hf = document.getElementById('hero-features-' + t);
+                    if (hf) { const c = readFeatures(hf); setFeatures(hf, srcHero.map((i, k) => ({ icon: i.icon, text: (c[k] && c[k].text) || '' }))); }
+                    const ff = document.getElementById('features-' + t);
+                    if (ff) { const c = readFeatures(ff); setFeatures(ff, srcFeat.map((i, k) => ({ icon: i.icon, text: (c[k] && c[k].text) || '' }))); }
+                    const fq = document.getElementById('faq-' + t);
+                    if (fq) { const c = readFaq(fq); setFaq(fq, srcFaq.map((it, k) => ({ q: (c[k] && c[k].q) || '', a: (c[k] && c[k].a) || '' }))); }
                     const rv = document.getElementById('reviews-' + t);
-                    if (rv) setReviews(rv, srcReviews.map((r) => ({ photo: r.photo, name: r.name, date: r.date, rating: r.rating, source: r.source, text: '' })));
+                    if (rv) { const c = readReviews(rv); setReviews(rv, srcReviews.map((r, k) => ({ photo: r.photo, name: r.name, date: r.date, rating: r.rating, source: r.source, text: (c[k] && c[k].text) || '' }))); }
                     const enl = document.getElementById('entorno-' + t);
-                    if (enl) setEntorno(enl, srcEnt.map((e) => ({ image: e.image, title: '', description: '' })));
+                    if (enl) { const c = readEntorno(enl); setEntorno(enl, srcEnt.map((e, k) => ({ image: e.image, title: (c[k] && c[k].title) || '', description: (c[k] && c[k].description) || '' }))); }
                     const rest = document.getElementById('restauracion-' + t);
-                    if (rest) setRestauracion(rest, srcRest.map((re) => Object.assign({}, re, { title: '', description: '' })));
+                    if (rest) { const c = readRestauracion(rest); setRestauracion(rest, srcRest.map((re, k) => Object.assign({}, re, { title: (c[k] && c[k].title) || '', description: (c[k] && c[k].description) || '' }))); }
                     const rms = document.getElementById('rooms-' + t);
-                    if (rms) setRooms(rms, srcRooms.map((rm) => ({ photos: rm.photos, title: '', subtitle: '' })));
+                    if (rms) { const c = readRooms(rms); setRooms(rms, srcRooms.map((rm, k) => ({ photos: rm.photos, title: (c[k] && c[k].title) || '', subtitle: (c[k] && c[k].subtitle) || '' }))); }
                 });
 
-                // Cola de tareas: una por campo / item y por idioma (peticiones pequeñas).
+                // Cola de tareas: SOLO los campos que falten por traducir. Contamos total y hechos.
+                const srcHasDesc = quills[SRC] ? quills[SRC].getText().trim() !== '' : false;
                 const tasks = [];
+                let totalFields = 0, alreadyDone = 0;
+                const need = (has, filled) => { if (has) { totalFields++; if (filled) alreadyDone++; } return has && ! filled; };
                 targets.forEach((t) => {
-                    FLAT_FIELDS.forEach((f) => { if (srcFlat[f.key]) tasks.push({ kind: 'flat', t: t, field: f }); });
-                    if (srcDesc) tasks.push({ kind: 'desc', t: t });
-                    srcHero.forEach((it, i) => { if (it.text) tasks.push({ kind: 'feat', list: 'hero-features-', label: 'destacado', t: t, i: i, text: it.text }); });
-                    srcFeat.forEach((it, i) => { if (it.text) tasks.push({ kind: 'feat', list: 'features-', label: 'característica', t: t, i: i, text: it.text }); });
-                    srcFaq.forEach((it, i) => { if (it.q || it.a) tasks.push({ kind: 'faq', t: t, i: i, q: it.q, a: it.a }); });
-                    srcReviews.forEach((it, i) => { if (it.text) tasks.push({ kind: 'review', t: t, i: i, text: it.text }); });
-                    srcEnt.forEach((it, i) => { if (it.title || it.description) tasks.push({ kind: 'entorno', t: t, i: i, title: it.title, description: it.description }); });
-                    srcRest.forEach((it, i) => { if (it.title || it.description) tasks.push({ kind: 'restauracion', t: t, i: i, title: it.title, description: it.description }); });
-                    srcRooms.forEach((it, i) => { if (it.title || it.subtitle) tasks.push({ kind: 'rooms', t: t, i: i, title: it.title, subtitle: it.subtitle }); });
+                    FLAT_FIELDS.forEach((f) => {
+                        const el = document.querySelector('[' + f.sel + '="' + t + '"]');
+                        if (need(!! srcFlat[f.key], !! (el && el.value.trim()))) tasks.push({ kind: 'flat', t: t, field: f });
+                    });
+                    const tDesc = quills[t] ? quills[t].getText().trim() : '';
+                    if (need(srcHasDesc, tDesc !== '')) tasks.push({ kind: 'desc', t: t });
+                    const tHero = readFeatures(document.getElementById('hero-features-' + t));
+                    srcHero.forEach((it, i) => { if (need(!! it.text, !! (tHero[i] && tHero[i].text))) tasks.push({ kind: 'feat', list: 'hero-features-', label: 'destacado', t: t, i: i, text: it.text }); });
+                    const tFeat = readFeatures(document.getElementById('features-' + t));
+                    srcFeat.forEach((it, i) => { if (need(!! it.text, !! (tFeat[i] && tFeat[i].text))) tasks.push({ kind: 'feat', list: 'features-', label: 'característica', t: t, i: i, text: it.text }); });
+                    const tFaq = readFaq(document.getElementById('faq-' + t));
+                    srcFaq.forEach((it, i) => { if (need(!! (it.q || it.a), !! (tFaq[i] && tFaq[i].q))) tasks.push({ kind: 'faq', t: t, i: i, q: it.q, a: it.a }); });
+                    const tRev = readReviews(document.getElementById('reviews-' + t));
+                    srcReviews.forEach((it, i) => { if (need(!! it.text, !! (tRev[i] && tRev[i].text))) tasks.push({ kind: 'review', t: t, i: i, text: it.text }); });
+                    const tEnt = readEntorno(document.getElementById('entorno-' + t));
+                    srcEnt.forEach((it, i) => { if (need(!! (it.title || it.description), !! (tEnt[i] && tEnt[i].title))) tasks.push({ kind: 'entorno', t: t, i: i, title: it.title, description: it.description }); });
+                    const tRest = readRestauracion(document.getElementById('restauracion-' + t));
+                    srcRest.forEach((it, i) => { if (need(!! (it.title || it.description), !! (tRest[i] && tRest[i].title))) tasks.push({ kind: 'restauracion', t: t, i: i, title: it.title, description: it.description }); });
+                    const tRoom = readRooms(document.getElementById('rooms-' + t));
+                    srcRooms.forEach((it, i) => { if (need(!! (it.title || it.subtitle), !! (tRoom[i] && tRoom[i].title))) tasks.push({ kind: 'rooms', t: t, i: i, title: it.title, subtitle: it.subtitle }); });
                 });
-                if (!tasks.length) { alert('No hay nada que traducir.'); return; }
+
+                if (! tasks.length) {
+                    alert(totalFields > 0
+                        ? ('✓ Todo está traducido: ' + totalFields + ' campos en ' + targets.length + ' idiomas. No hay nada pendiente.')
+                        : ('No hay nada que traducir todavía. Rellena el contenido en ' + SRC.toUpperCase() + ' primero.'));
+                    return;
+                }
+                if (! confirm('Campos traducibles: ' + totalFields + '\nYa traducidos: ' + alreadyDone + '\nPendientes: ' + tasks.length + '\n\n¿Traducir ahora los ' + tasks.length + ' que faltan? (los ya traducidos no se tocan)')) return;
 
                 tbtn.disabled = true;
                 const orig = tbtn.innerHTML;
@@ -1361,8 +1385,8 @@
                 // Guardamos automáticamente para que las traducciones queden persistidas
                 // (si no, se quedan solo en el editor y la web pública no las ve).
                 status(errors
-                    ? ('Terminado con ' + errors + ' error(es). Guardando lo traducido…')
-                    : ('✓ Traducido a ' + targets.length + ' idiomas. Guardando…'));
+                    ? ('Guardando… ' + errors + ' campo(s) fallaron: vuelve a pulsar «Traducir» y solo reintentará los que falten.')
+                    : ('✓ Traducidos ' + done + ' campos. Guardando…'));
                 if (typeof saveWeb === 'function') saveWeb();
             });
         }
