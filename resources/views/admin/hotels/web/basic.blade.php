@@ -997,6 +997,7 @@
         .ent__upload:hover { background: #f3f0ea; }
         .ent__upload input { display: none; }
         .ent__upload.is-drop { background: #e9f0e0; border-color: #6d7b43; color: #46532a; }
+        .gallery-upload__drop.is-drop { background: #e9f0e0; outline: 2px dashed #6d7b43; outline-offset: 2px; border-radius: 8px; }
 
         /* Repetidor de Restauración */
         .rest-list { display: flex; flex-direction: column; gap: 0.8rem; margin-bottom: 0.6rem; }
@@ -1460,6 +1461,26 @@
                     .catch((e) => alert('Error: ' + e.message))
                     .finally(() => { galInput.disabled = false; galInput.value = ''; });
             });
+
+            // Arrastrar y soltar fotos sobre el botón "Subir fotos".
+            const galDrop = galInput.closest('.gallery-upload__drop');
+            if (galDrop) {
+                galDrop.addEventListener('dragover', (e) => { e.preventDefault(); galDrop.classList.add('is-drop'); });
+                galDrop.addEventListener('dragleave', () => galDrop.classList.remove('is-drop'));
+                galDrop.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    galDrop.classList.remove('is-drop');
+                    const files = e.dataTransfer && e.dataTransfer.files;
+                    if (!files || !files.length) return;
+                    try {
+                        const dt = new DataTransfer();
+                        Array.prototype.forEach.call(files, (f) => { if (/^image\//.test(f.type)) dt.items.add(f); });
+                        if (!dt.files.length) { alert('Suelta archivos de imagen.'); return; }
+                        galInput.files = dt.files;
+                    } catch (err) { return; }
+                    galInput.dispatchEvent(new Event('change', { bubbles: true }));
+                });
+            }
         }
 
         if (galWrap) {
