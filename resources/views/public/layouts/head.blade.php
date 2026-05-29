@@ -68,36 +68,92 @@
         body { --color-primary: {{ $colorPrimary }}; --color-accent: {{ $colorAccent }}; }
     </style>
 
-    {{-- Schema.org Hotel/LodgingBusiness --}}
+    {{-- Schema.org: ficha de alojamiento (por idioma) + breadcrumb en subpáginas --}}
+    @php
+        $ldType = match ($hotel->property_type ?? 'hotel') {
+            'villa' => 'House', 'apartment' => 'Apartment', 'rural' => 'Campground', default => 'Hotel',
+        };
+        // Imágenes (galería; si no hay, la del hero)
+        $ldImages = [];
+        foreach ((array) ($content->galeria_fotos ?? []) as $g) {
+            $u = $content->imageUrl(is_array($g) ? ($g['path'] ?? null) : $g);
+            if ($u) { $ldImages[] = $u; }
+            if (count($ldImages) >= 12) { break; }
+        }
+        if (empty($ldImages)) { $ldImages = [$heroImageUrl]; }
+        // Redes sociales
+        $ldSameAs = array_values(array_filter([$hotel->social_facebook, $hotel->social_instagram, $hotel->social_x, $hotel->social_tiktok]));
+        // Reseñas → review[] + aggregateRating
+        $ldReviews = []; $ldRatingSum = 0; $ldRatingN = 0;
+        foreach ((array) ($content->reviews ?? []) as $rv) {
+            if (! is_array($rv)) { continue; }
+            $rN = trim($rv['name'] ?? ''); $rT = trim($rv['text'] ?? ''); $rR = (int) ($rv['rating'] ?? 0);
+            if ($rN === '' && $rT === '') { continue; }
+            if ($rR >= 1) { $ldRatingSum += $rR; $ldRatingN++; }
+            $ldReviews[] = array_filter([
+                '@type' => 'Review',
+                'author' => $rN !== '' ? ['@type' => 'Person', 'name' => $rN] : null,
+                'reviewRating' => $rR >= 1 ? ['@type' => 'Rating', 'ratingValue' => $rR, 'bestRating' => 5, 'worstRating' => 1] : null,
+                'reviewBody' => $rT !== '' ? $rT : null,
+                'datePublished' => ! empty($rv['date']) ? $rv['date'] : null,
+            ]);
+            if (count($ldReviews) >= 12) { break; }
+        }
+        $ldAggregate = $ldRatingN > 0 ? ['@type' => 'AggregateRating', 'ratingValue' => round($ldRatingSum / $ldRatingN, 1), 'reviewCount' => $ldRatingN, 'bestRating' => 5, 'worstRating' => 1] : null;
+        // Servicios / amenities
+        $ldAmenities = [];
+        foreach ($content->featureCards() as $f) {
+            $t = trim($f['text'] ?? '');
+            if ($t !== '') { $ldAmenities[] = ['@type' => 'LocationFeatureSpecification', 'name' => $t, 'value' => true]; }
+        }
+        $ldRoomsCount = $hotel->relationLoaded('rooms') ? $hotel->rooms->count() : $hotel->rooms()->where('publicado', true)->count();
+        $ldMapQuery = trim($hotel->nombre.' '.($content->ciudad ?? '').' '.($hotel->pais ?? ''));
+        $ldDesc = $content->meta_description ?: \Illuminate\Support\Str::limit(trim(strip_tags((string) $content->descripcion)), 300);
+
+        $ldSchema = array_filter([
+            '@context' => 'https://schema.org',
+            '@type' => $ldType,
+            'name' => $hotel->nombre,
+            'description' => $ldDesc,
+            'image' => $ldImages,
+            'url' => $currentUrl,
+            'telephone' => $hotel->telefono,
+            'email' => $hotel->email_contacto,
+            'priceRange' => '€€',
+            'inLanguage' => $iso,
+            'address' => array_filter([
+                '@type' => 'PostalAddress',
+                'streetAddress' => $content->direccion,
+                'addressLocality' => $content->ciudad,
+                'postalCode' => $content->codigo_postal,
+                'addressCountry' => $hotel->pais,
+            ]),
+            'geo' => $content->latitud ? ['@type' => 'GeoCoordinates', 'latitude' => (float) $content->latitud, 'longitude' => (float) $content->longitud] : null,
+            'hasMap' => $ldMapQuery !== '' ? 'https://maps.google.com/maps?q='.urlencode($ldMapQuery) : null,
+            'sameAs' => $ldSameAs ?: null,
+            'aggregateRating' => $ldAggregate,
+            'review' => $ldReviews ?: null,
+            'amenityFeature' => $ldAmenities ?: null,
+            'numberOfRooms' => $ldRoomsCount > 0 ? $ldRoomsCount : null,
+        ], fn ($v) => $v !== null && $v !== [] && $v !== '');
+        $ldSchema = $ldSchema + ($content->schema_markup ?? []);
+
+        // Breadcrumb solo en subpáginas (contacto, la casa…)
+        $ldBreadcrumb = null;
+        if (($pageUrl ?? null)) {
+            $ldHomeName = ['es' => 'Inicio', 'en' => 'Home', 'it' => 'Home', 'fr' => 'Accueil', 'de' => 'Start', 'nl' => 'Start', 'pt' => 'Início'][$currentLocale] ?? 'Inicio';
+            $ldBreadcrumb = ['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => [
+                ['@type' => 'ListItem', 'position' => 1, 'name' => $ldHomeName, 'item' => $homeUrl],
+                ['@type' => 'ListItem', 'position' => 2, 'name' => $pageTitle ?: $hotel->nombre, 'item' => $currentUrl],
+            ]];
+        }
+    @endphp
     <script type="application/ld+json" @nonce>
-    {!! json_encode(array_filter([
-        '@context' => 'https://schema.org',
-        '@type' => match($hotel->property_type ?? 'hotel') {
-            'villa' => 'House',
-            'apartment' => 'Apartment',
-            'rural' => 'Campground',
-            default => 'Hotel',
-        },
-        'name' => $hotel->nombre,
-        'description' => $content->descripcion,
-        'image' => $heroImageUrl,
-        'url' => $currentUrl,
-        'priceRange' => '€€',
-        'inLanguage' => $iso,
-        'address' => array_filter([
-            '@type' => 'PostalAddress',
-            'streetAddress' => $content->direccion,
-            'addressLocality' => $content->ciudad,
-            'postalCode' => $content->codigo_postal,
-            'addressCountry' => $hotel->pais,
-        ]),
-        'geo' => $content->latitud ? [
-            '@type' => 'GeoCoordinates',
-            'latitude' => (float) $content->latitud,
-            'longitude' => (float) $content->longitud,
-        ] : null,
-        'telephone' => $hotel->telefono,
-        'email' => $hotel->email_contacto,
-    ]) + ($content->schema_markup ?? []), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+    {!! json_encode($ldSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
     </script>
+    @if($ldBreadcrumb)
+    <script type="application/ld+json" @nonce>
+    {!! json_encode($ldBreadcrumb, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+    </script>
+    @endif
 </head>
