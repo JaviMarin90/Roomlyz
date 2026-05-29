@@ -67,8 +67,8 @@
     {{-- Pestañas de sección: cambian el apartado a editar sin recargar la página. --}}
     @php
         $sections = $plan === 'premium'
-            ? ['sub' => 'Sub-cabecera', 'cabecera' => 'Cabecera', 'reserva' => 'Botón de reserva', 'ubicacion' => 'Ubicación', 'galeria' => 'Galería', 'resenas' => 'Reseñas', 'textos' => 'Textos']
-            : ['cabecera' => 'Cabecera', 'reserva' => 'Botón de reserva', 'ubicacion' => 'Ubicación', 'galeria' => 'Galería', 'textos' => 'Textos'];
+            ? ['sub' => 'Sub-cabecera', 'cabecera' => 'Cabecera', 'reserva' => 'Botón de reserva', 'ubicacion' => 'Ubicación', 'galeria' => 'Galería', 'hero' => 'Hero', 'servicios' => 'Servicios', 'descripcion' => 'Descripción', 'faq' => 'Preguntas frecuentes', 'opiniones' => 'Opiniones', 'seo' => 'SEO', 'habitaciones' => 'Habitaciones', 'textos' => 'Textos']
+            : ['cabecera' => 'Cabecera', 'reserva' => 'Botón de reserva', 'ubicacion' => 'Ubicación', 'galeria' => 'Galería', 'hero' => 'Hero', 'servicios' => 'Servicios', 'descripcion' => 'Descripción', 'faq' => 'Preguntas frecuentes', 'seo' => 'SEO', 'textos' => 'Textos'];
     @endphp
     <nav class="ed-sectabs" aria-label="Secciones de la web">
         @foreach($sections as $key => $label)
@@ -323,7 +323,7 @@
         </div>
 
         {{-- ===================== ZONA B · TEXTOS (por idioma) ===================== --}}
-        <div class="editor-card ed-sec" data-sec="textos">
+        <div class="editor-card" id="card-textos" style="display:none">
 
             <nav class="editor-tabs" role="tablist">
                 @foreach($enabled as $loc)
@@ -608,14 +608,11 @@
             @endif
         </div>
 
-        <div class="form-footer">
+        <div class="form-footer" id="web-footer">
             <a href="{{ route('admin.hotels.edit', $hotel) }}" class="btn btn--ghost">Cancelar</a>
             <button type="submit" class="btn btn--primary">Guardar web {{ $planLabel }}</button>
         </div>
     </form>
-
-    {{-- Botón de guardar siempre visible (envía el formulario desde cualquier sección) --}}
-    <button type="submit" form="web-form" class="btn btn--primary web-save-fab" title="Guardar todos los cambios">💾 Guardar</button>
 
     @if($plan === 'premium')
         {{-- ===== Habitaciones (incrustado): cada una es un formulario independiente ===== --}}
@@ -627,7 +624,7 @@
             $backToEditor = route('admin.hotels.web.show', [$hotel, 'premium']);
             $roomDefaultLoc = $hotel->idioma_default ?? 'es';
         @endphp
-        <section class="rooms-manager">
+        <section class="rooms-manager" id="rooms-mgr" style="display:none">
             <h2 class="rooms-manager__title">Habitaciones</h2>
             <p class="field__hint" style="margin-bottom:1rem">Cada habitación se guarda por separado con su propio botón. Las fotos, características e idiomas se editan aquí mismo. En la web pública aparecen en la página de Habitaciones.</p>
 
@@ -833,14 +830,6 @@
         .ai-progress__track { height: 9px; background: #e6e3da; border-radius: 6px; overflow: hidden; }
         .ai-progress__fill { display: block; height: 100%; width: 0; background: #6d7b43; border-radius: 6px; transition: width 220ms ease; }
         .ai-progress__status { margin: 0.5rem 0 0; font-size: 0.85rem; color: var(--ink-mute, #5b6371); }
-
-        /* Botón de guardar siempre visible (flotante) */
-        .web-save-fab {
-            position: fixed; right: 22px; bottom: 22px; z-index: 90;
-            border-radius: 30px; padding: 0.85rem 1.6rem;
-            box-shadow: 0 16px 36px -12px rgba(0,0,0,0.5);
-        }
-        @media (max-width: 600px) { .web-save-fab { right: 14px; bottom: 14px; padding: 0.75rem 1.2rem; } }
 
         /* Secciones planas dentro de la tarjeta (sin cajas redondeadas anidadas) */
         .editor-card .form-section {
@@ -1527,12 +1516,63 @@
 
         // ---- Pestañas de sección + guardado por pestaña (AJAX, sin recargar) ----
         const webForm = document.getElementById('web-form');
-        const ZONA_A = ['sub', 'resenas', 'cabecera', 'reserva', 'ubicacion', 'galeria'];
         const cardA = document.getElementById('card-ajustes');
+        const cardB = document.getElementById('card-textos');
+        const roomsMgr = document.getElementById('rooms-mgr');
+        const webFooter = document.getElementById('web-footer');
+
+        // Cada bloque de "Textos" pertenece a un grupo; cada pestaña enseña solo el suyo.
+        // Son los MISMOS campos, así que editar en Hero edita también en Textos (y viceversa).
+        const GROUP_BY_SEL = [
+            ['hero', ['[data-field-hero-titulo]', '[data-field-hero-subtitulo]', '[data-field-reservation-button-text]', '[data-feat-type="hero_features"]']],
+            ['servicios', ['[data-field-services-title]', '[data-feat-type="features"]']],
+            ['descripcion', ['[data-field-about-title]', '[data-regen-source]', '[data-quill-locale]', '[data-field-descripcion]']],
+            ['faq', ['[data-field-faq-title]', '[data-faq-list]']],
+            ['opiniones', ['[data-field-reviews-title]', '[data-rev-list]']],
+            ['seo', ['[data-field-meta-title]', '[data-field-meta-description]']],
+            ['contacto', ['[data-field-contact-title]']],
+            ['rooms_meta', ['[data-field-rooms-title]', '[data-field-rooms-subtitle]']],
+        ];
+        const groupOf = (el) => {
+            for (const pair of GROUP_BY_SEL) { if (pair[1].some((s) => el.querySelector(s))) return pair[0]; }
+            return null;
+        };
+        document.querySelectorAll('.editor-panel .ed-field, .editor-panel .ed-row').forEach((el) => {
+            const g = groupOf(el);
+            if (g) el.dataset.fgroup = g;
+        });
+        if (cardB) cardB.querySelectorAll('.form-section').forEach((sec) => {
+            if (sec.querySelector('input[name="about_image"]')) sec.dataset.fgroup = 'descripcion';
+            else if (sec.querySelector('input[name="rooms_hero_image"]')) sec.dataset.fgroup = 'rooms_meta';
+        });
+
+        const ZONA_A_KEYS = ['sub', 'resenas', 'cabecera', 'reserva', 'ubicacion', 'galeria'];
+        const SEC_GROUP = { hero: 'hero', servicios: 'servicios', descripcion: 'descripcion', faq: 'faq', opiniones: 'opiniones', seo: 'seo', textos: 'all' };
+
+        const applyGroup = (group) => {
+            if (!cardB) return;
+            cardB.querySelectorAll('[data-fgroup]').forEach((el) => {
+                el.style.display = (group === 'all' || el.dataset.fgroup === group) ? '' : 'none';
+            });
+        };
 
         const showSection = (key) => {
-            document.querySelectorAll('.ed-sec').forEach((s) => s.classList.toggle('is-active', s.dataset.sec === key));
-            if (cardA) cardA.style.display = ZONA_A.includes(key) ? '' : 'none';
+            const isA = ZONA_A_KEYS.includes(key);
+            const isB = Object.prototype.hasOwnProperty.call(SEC_GROUP, key);
+            const isOpiniones = key === 'opiniones'; // config de reseñas (Zona A) + textos (Zona B)
+            const isRooms = key === 'habitaciones';
+
+            if (cardA) cardA.style.display = (isA || isOpiniones) ? '' : 'none';
+            if (cardB) cardB.style.display = isB ? '' : 'none';
+            if (roomsMgr) roomsMgr.style.display = isRooms ? '' : 'none';
+            if (webFooter) webFooter.style.display = isRooms ? 'none' : '';
+
+            if (cardA) {
+                const aKey = isOpiniones ? 'resenas' : key;
+                cardA.querySelectorAll('.ed-sec').forEach((s) => s.classList.toggle('is-active', s.dataset.sec === aKey));
+            }
+            if (isB) applyGroup(SEC_GROUP[key]);
+
             document.querySelectorAll('.ed-sectab').forEach((t) => t.classList.toggle('is-active', t.dataset.sectab === key));
         };
         document.querySelectorAll('.ed-sectab').forEach((t) => t.addEventListener('click', () => showSection(t.dataset.sectab)));
@@ -1550,14 +1590,17 @@
             toastTimer = setTimeout(() => toastEl.classList.remove('is-show'), 3200);
         };
 
-        // Botón "Guardar" al final de cada sección (la galería se guarda sola)
-        document.querySelectorAll('.ed-sec').forEach((sec) => {
-            if (sec.dataset.sec === 'galeria') return;
+        // Botón "Guardar" en cada sección de Zona A (salvo galería y reseñas) y uno al final de Textos.
+        const addSaveBar = (host) => {
             const bar = document.createElement('div');
             bar.className = 'ed-savebar';
             bar.innerHTML = '<button type="button" class="btn btn--primary" data-save-web>💾 Guardar</button><span class="ed-savebar__status" data-save-status></span>';
-            sec.appendChild(bar);
+            host.appendChild(bar);
+        };
+        if (cardA) cardA.querySelectorAll('.form-section.ed-sec').forEach((sec) => {
+            if (sec.dataset.sec !== 'galeria' && sec.dataset.sec !== 'resenas') addSaveBar(sec);
         });
+        if (cardB) addSaveBar(cardB);
 
         let saving = false;
         const saveWeb = (btn) => {
