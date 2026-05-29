@@ -88,12 +88,29 @@ Route::middleware('tenant')->group(function () use ($localesRegex) {
             ->where(['locale' => $localesRegex, 'rest' => $restRegex])->name('tenant.restauracion.locale');
     });
 
-    // Páginas legales (aviso legal, privacidad, cookies)
+    // Páginas legales (aviso legal, privacidad, cookies).
+    // Ahora cuelgan de la RAÍZ: /aviso-legal/, /privacidad/, /cookies/.
+    // Las rutas antiguas /legal/{doc} hacen 301 hacia las nuevas para no perder enlaces.
     $docRegex = 'aviso-legal|privacidad|cookies';
-    Route::get('/legal/{doc}', [PublicLegalController::class, 'show'])
+
+    // NUEVAS rutas en raíz (las definitivas).
+    Route::get('/{doc}', [PublicLegalController::class, 'show'])
         ->where('doc', $docRegex)->name('tenant.legal');
-    Route::get('/{locale}/legal/{doc}', [PublicLegalController::class, 'showLocale'])
+    Route::get('/{locale}/{doc}', [PublicLegalController::class, 'showLocale'])
         ->where(['locale' => $localesRegex, 'doc' => $docRegex])->name('tenant.legal.locale');
+
+    // REDIRECT 301 de las URLs antiguas /legal/{doc} (compatibilidad SEO).
+    Route::get('/legal/{doc}', function (\Illuminate\Http\Request $r, string $doc) use ($docRegex) {
+        abort_unless(preg_match('#^('.$docRegex.')$#', $doc), 404);
+        $hotel = $r->attributes->get('hotel');
+        $locale = $hotel->idioma_default ?? 'es';
+        return redirect(\App\Support\TenantUrl::legal($hotel, $locale, $doc), 301);
+    })->where('doc', $docRegex);
+    Route::get('/{locale}/legal/{doc}', function (\Illuminate\Http\Request $r, string $locale, string $doc) use ($docRegex) {
+        abort_unless(preg_match('#^('.$docRegex.')$#', $doc), 404);
+        $hotel = $r->attributes->get('hotel');
+        return redirect(\App\Support\TenantUrl::legal($hotel, $locale, $doc), 301);
+    })->where(['locale' => $localesRegex, 'doc' => $docRegex]);
 
     // Endpoint de tracking (POST, no se cuenta como pageview)
     Route::post('/track', TrackController::class)->name('tenant.track');

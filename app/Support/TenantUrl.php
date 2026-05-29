@@ -93,6 +93,7 @@ class TenantUrl
 
     /**
      * URL de una página legal (aviso-legal | privacidad | cookies) en el idioma dado.
+     * Ahora cuelgan de la RAIZ (sin /legal/) — las antiguas /legal/{doc} hacen 301.
      */
     public static function legal(Hotel $hotel, string $locale, string $doc): string
     {
@@ -100,8 +101,8 @@ class TenantUrl
         $default = $hotel->idioma_default ?? 'es';
 
         return $locale === $default
-            ? $base.'/legal/'.$doc.'/'
-            : $base.'/'.$locale.'/legal/'.$doc.'/';
+            ? $base.'/'.$doc.'/'
+            : $base.'/'.$locale.'/'.$doc.'/';
     }
 
     /** Slug de contacto en el idioma dado (fallback inglés). */
