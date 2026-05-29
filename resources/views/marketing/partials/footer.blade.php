@@ -1,6 +1,21 @@
-@php use App\Support\LocalizedUrl; @endphp
+@php
+    use App\Support\LocalizedUrl;
+    $panelLoginUrl = 'https://panel.'.config('roomlyz.base_domain', 'roomlyz.com').'/login';
+@endphp
 <footer class="footer">
     <div class="container">
+
+        {{-- ─── CTA final: empujón antes del footer ─── --}}
+        <div class="footer__cta">
+            <div class="footer__cta-text">
+                <strong>{{ __('marketing.footer_cta_title') }}</strong>
+                <span>{{ __('marketing.footer_cta_sub') }}</span>
+            </div>
+            <a href="{{ LocalizedUrl::to('contact', $currentLocale) }}" class="footer__cta-btn">
+                {{ __('marketing.footer_cta_btn') }} →
+            </a>
+        </div>
+
         <div class="footer__grid">
             <div class="footer__brand">
                 <img src="{{ asset('img/logo.png') }}" alt="Roomlyz">
@@ -17,6 +32,7 @@
                 <h4>{{ __('marketing.footer_company') }}</h4>
                 <a href="{{ LocalizedUrl::to('advantages', $currentLocale) }}">{{ __('marketing.nav_advantages') }}</a>
                 <a href="{{ LocalizedUrl::to('contact', $currentLocale) }}">{{ __('marketing.nav_contact') }}</a>
+                <a href="{{ $panelLoginUrl }}" rel="nofollow">{{ __('marketing.footer_pro_access') }}</a>
             </div>
             <div class="footer__col">
                 <h4>{{ __('marketing.footer_legal') }}</h4>
@@ -27,7 +43,6 @@
         </div>
         <div class="footer__bottom">
             <span>© {{ date('Y') }} Roomlyz. {{ __('roomlyz.all_rights_reserved') }}.</span>
-            <a href="{{ LocalizedUrl::to('contact', $currentLocale) }}">{{ __('marketing.nav_contact') }} →</a>
         </div>
     </div>
 </footer>

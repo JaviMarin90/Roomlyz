@@ -246,6 +246,10 @@ return [
     'footer_terms' => 'Terms and conditions',
     'footer_privacy' => 'Privacy policy',
     'footer_cookies' => 'Cookie policy',
+    'footer_pro_access' => 'Pros area',
+    'footer_cta_title' => 'Is your hotel still not on Roomlyz?',
+    'footer_cta_sub' => 'We set up your trial site in 24h. No card, no commitment, 14 days free.',
+    'footer_cta_btn' => 'Try free',
 
     // ===== COOKIE BANNER (GDPR) =====
     'cookies_title' => 'Your privacy matters',

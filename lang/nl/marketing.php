@@ -185,6 +185,10 @@ return [
     'footer_terms' => 'Algemene voorwaarden',
     'footer_privacy' => 'Privacybeleid',
     'footer_cookies' => 'Cookiebeleid',
+    'footer_pro_access' => 'Toegang voor profs',
+    'footer_cta_title' => 'Staat jouw hotel nog niet op Roomlyz?',
+    'footer_cta_sub' => 'We bouwen je proefsite in 24u. Geen kaart, geen verplichting, 14 dagen gratis.',
+    'footer_cta_btn' => 'Gratis proberen',
 
     // Contact
     'contact_title' => 'Contact · Roomlyz',

@@ -171,6 +171,10 @@ return [
     'footer_terms' => 'Termos e condições',
     'footer_privacy' => 'Política de privacidade',
     'footer_cookies' => 'Política de cookies',
+    'footer_pro_access' => 'Acesso profissionais',
+    'footer_cta_title' => 'O teu hotel ainda nao esta na Roomlyz?',
+    'footer_cta_sub' => 'Montamos o teu site de teste em 24h. Sem cartao, sem compromisso, 14 dias gratis.',
+    'footer_cta_btn' => 'Experimentar gratis',
 
     'contact_title' => 'Contacto · Roomlyz',
     'contact_description' => 'Escreve-nos pelo WhatsApp ou preenche o formulário.',

@@ -246,6 +246,10 @@ return [
     'footer_terms' => 'Términos y condiciones',
     'footer_privacy' => 'Política de privacidad',
     'footer_cookies' => 'Política de cookies',
+    'footer_pro_access' => 'Acceso profesionales',
+    'footer_cta_title' => '¿Tu hotel todavía no está en Roomlyz?',
+    'footer_cta_sub' => 'Te montamos tu web de prueba en 24h. Sin tarjeta, sin compromiso, 14 días gratis.',
+    'footer_cta_btn' => 'Probar gratis',
 
     // ===== COOKIE BANNER (RGPD) =====
     'cookies_title' => 'Tu privacidad importa',
