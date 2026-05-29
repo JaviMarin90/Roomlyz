@@ -1103,12 +1103,32 @@
             Object.keys(ICON_OPTIONS).forEach((k) => { h += '<option value="' + k + '"' + (k === sel ? ' selected' : '') + '>' + ICON_OPTIONS[k] + '</option>'; });
             return h;
         };
+        // Construye el dropdown custom de icono (mismo HTML que el partial _feature-list).
+        const buildIconselHtml = (name, idx, icon) => {
+            icon = icon || '';
+            const lbl = icon ? (ICON_OPTIONS[icon] || icon) : '— icono —';
+            const svgBtn = icon ? (ICON_SVGS[icon] || '') : '';
+            let menu = '<div class="ed-iconsel__item' + (icon === '' ? ' is-active' : '') + '" data-iconsel-item data-value="" role="option"><span data-iconsel-label>— icono —</span></div>';
+            Object.keys(ICON_OPTIONS).forEach((k) => {
+                const active = k === icon ? ' is-active' : '';
+                menu += '<div class="ed-iconsel__item' + active + '" data-iconsel-item data-value="' + k + '" role="option">' + (ICON_SVGS[k] || '') + '<span data-iconsel-label>' + ICON_OPTIONS[k] + '</span></div>';
+            });
+            return '<div class="ed-iconsel" data-icon-select>' +
+                '<select name="' + name + '[' + idx + '][icon]" data-feat-icon class="ed-iconsel__native">' + optionsHtml(icon) + '</select>' +
+                '<button type="button" class="ed-iconsel__btn" data-iconsel-toggle>' +
+                    '<span data-iconsel-btn-icon>' + svgBtn + '</span>' +
+                    '<span class="ed-iconsel__btn-label" data-iconsel-btn-label>' + lbl + '</span>' +
+                    '<svg class="ed-iconsel__btn-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>' +
+                '</button>' +
+                '<div class="ed-iconsel__menu" role="listbox">' + menu + '</div>' +
+            '</div>';
+        };
         const buildRow = (name, idx, icon, text) => {
             const row = document.createElement('div');
             row.className = 'feat__row';
             row.innerHTML =
                 '<span class="feat__preview" data-feat-preview>' + wrap(ICON_SVGS[icon] || '') + '</span>' +
-                '<select name="' + name + '[' + idx + '][icon]" data-feat-icon>' + optionsHtml(icon || '') + '</select>' +
+                buildIconselHtml(name, idx, icon || '') +
                 '<input type="text" name="' + name + '[' + idx + '][text]" value="' + esc(text) + '" placeholder="Texto a mostrar" maxlength="60">' +
                 '<button type="button" class="feat__remove" aria-label="quitar">×</button>';
             return row;
@@ -1141,6 +1161,22 @@
             if (sel) sel.value = icon || '';
             const prev = row.querySelector('[data-feat-preview]');
             if (prev) prev.innerHTML = wrap(ICON_SVGS[icon] || '');
+            // Sincronizar el dropdown custom (botón visible + item activo).
+            const wrap2 = row.querySelector('.ed-iconsel');
+            if (wrap2) {
+                const lbl = icon ? (ICON_OPTIONS[icon] || icon) : '— icono —';
+                const svgBtn = icon ? (ICON_SVGS[icon] || '') : '';
+                const btn = wrap2.querySelector('[data-iconsel-toggle]');
+                if (btn) {
+                    const iEl = btn.querySelector('[data-iconsel-btn-icon]');
+                    const lEl = btn.querySelector('[data-iconsel-btn-label]');
+                    if (iEl) iEl.innerHTML = svgBtn;
+                    if (lEl) lEl.textContent = lbl;
+                }
+                wrap2.querySelectorAll('.ed-iconsel__item').forEach((it) => it.classList.remove('is-active'));
+                const act = wrap2.querySelector('[data-iconsel-item][data-value="' + (icon || '') + '"]');
+                if (act) act.classList.add('is-active');
+            }
         };
         const mirrorAddRow = (type) => listsOfType(type).forEach((list) => {
             const name = list.getAttribute('data-feat-name');
