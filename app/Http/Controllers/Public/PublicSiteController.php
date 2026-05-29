@@ -94,19 +94,22 @@ class PublicSiteController extends Controller
         return $this->handleContactSubmit($request, $hotel, $resolved);
     }
 
-    // ---- Página de habitaciones (premium) ----
-    public function roomsPage(Request $request, string $rooms)
+    // ---- Página "La casa" (premium): descripción + habitaciones (resumen) + galería ----
+    public function laCasaPage(Request $request, string $lacasa)
     {
         $hotel = $request->attributes->get('hotel');
         $locale = $this->resolveLocale($hotel, null, 'premium');
-        return $this->renderRooms($hotel, $locale);
+        return $this->renderLaCasa($hotel, $locale);
     }
 
-    public function roomsPageLocale(Request $request, string $locale, string $rooms)
+    public function laCasaPageLocale(Request $request, string $locale, string $lacasa)
     {
         $hotel = $request->attributes->get('hotel');
+        if ($locale === ($hotel->idioma_default ?? 'es')) {
+            return redirect(TenantUrl::laCasa($hotel, $locale), 301);
+        }
         $resolved = $this->resolveLocale($hotel, $locale, 'premium');
-        return $this->renderRooms($hotel, $resolved);
+        return $this->renderLaCasa($hotel, $resolved);
     }
 
     /**
@@ -230,29 +233,28 @@ class PublicSiteController extends Controller
         ]);
     }
 
-    private function renderRooms(Hotel $hotel, string $locale)
+    private function renderLaCasa(Hotel $hotel, string $locale)
     {
         $content = $hotel->content('premium', $locale)
             ?? $hotel->content('premium', $hotel->idioma_default ?? 'es')
             ?? $hotel->content('premium', 'en');
 
-        if (! $content || ! $content->publicado || ! view()->exists('public.premium.rooms')) {
+        if (! $content || ! $content->publicado || ! view()->exists('public.premium.la-casa')) {
             return $this->placeholderResponse($hotel, 'premium');
         }
 
-        $rooms = $hotel->rooms()->where('publicado', true)->with('translations')->get();
-        if ($rooms->isEmpty()) {
-            return $this->placeholderResponse($hotel, 'premium');
-        }
+        $rooms = $hotel->rooms()->where('publicado', true)->orderBy('orden')->with('translations')->get();
+        $reserve = $hotel->reservationData($locale, $content);
 
-        return view('public.premium.rooms', [
+        return view('public.premium.la-casa', [
             'hotel' => $hotel,
             'content' => $content,
             'plan' => 'premium',
             'currentLocale' => $locale,
             'defaultLocale' => $hotel->idioma_default ?? 'es',
             'availableLocales' => $this->availableLocalesForHotel($hotel, 'premium'),
-            'reserve' => $hotel->reservationData($locale, $content),
+            'reserve' => $reserve,
+            'bookingUrl' => $reserve['url'] ?? null,
             'rooms' => $rooms,
         ]);
     }

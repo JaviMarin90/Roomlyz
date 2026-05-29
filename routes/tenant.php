@@ -63,14 +63,15 @@ Route::middleware('tenant')->group(function () use ($localesRegex) {
     Route::post('/{locale}/{contact}', [PublicSiteController::class, 'contactSubmitLocale'])
         ->where(['locale' => $localesRegex, 'contact' => $contactRegex])->name('tenant.contact.submit.locale');
 
-    // Página de habitaciones (premium) — slug traducido por idioma
-    $roomsRegex = implode('|', array_unique(array_values(TenantUrl::ROOMS_SLUGS)));
+    // Página "La casa" (premium) — slug traducido por idioma. Incluye la descripción,
+    // las habitaciones (resumen) y la galería. La antigua /habitaciones ya no existe.
+    $laCasaRegex = implode('|', array_unique(array_values(TenantUrl::LA_CASA_SLUGS)));
 
-    Route::middleware('track.pageview')->group(function () use ($localesRegex, $roomsRegex) {
-        Route::get('/{rooms}', [PublicSiteController::class, 'roomsPage'])
-            ->where('rooms', $roomsRegex)->name('tenant.rooms');
-        Route::get('/{locale}/{rooms}', [PublicSiteController::class, 'roomsPageLocale'])
-            ->where(['locale' => $localesRegex, 'rooms' => $roomsRegex])->name('tenant.rooms.locale');
+    Route::middleware('track.pageview')->group(function () use ($localesRegex, $laCasaRegex) {
+        Route::get('/{lacasa}', [PublicSiteController::class, 'laCasaPage'])
+            ->where('lacasa', $laCasaRegex)->name('tenant.lacasa');
+        Route::get('/{locale}/{lacasa}', [PublicSiteController::class, 'laCasaPageLocale'])
+            ->where(['locale' => $localesRegex, 'lacasa' => $laCasaRegex])->name('tenant.lacasa.locale');
     });
 
     // Páginas legales (aviso legal, privacidad, cookies)

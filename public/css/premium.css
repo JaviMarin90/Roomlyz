@@ -815,3 +815,28 @@
 .b-entorno__more { margin-top: 0.5rem; background: none; border: 0; color: var(--b-accent, #c9a25a); font-weight: 600; cursor: pointer; padding: 0; font-size: 0.9rem; }
 .b-entorno__more:hover { text-decoration: underline; }
 @media (max-width: 720px) { .b-entorno__grid { grid-template-columns: 1fr; } }
+
+/* La casa: botón "Ver alojamiento" en la home */
+.b-about__more { display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 1.3rem; font-weight: 600; color: var(--b-navy, #20232a); text-decoration: none; border-bottom: 2px solid var(--b-accent, #c9a25a); padding-bottom: 2px; }
+.b-about__more:hover { color: var(--b-accent, #c9a25a); }
+
+/* La casa: tabla de contenidos (anclas) */
+.b-lctoc { border-bottom: 1px solid #ece8df; position: sticky; top: 0; background: rgba(255,255,255,.96); backdrop-filter: blur(6px); z-index: 40; }
+.b-lctoc__inner { display: flex; flex-wrap: wrap; gap: 0.6rem; padding-top: 1rem; padding-bottom: 1rem; }
+.b-lctoc__btn { padding: 0.55rem 1.1rem; border-radius: 999px; background: #f4f1ea; color: var(--b-ink, #20232a); font-weight: 600; font-size: 0.92rem; text-decoration: none; transition: background .2s, color .2s; }
+.b-lctoc__btn:hover { background: var(--b-accent, #c9a25a); color: #fff; }
+
+/* La casa: secciones */
+.b-lcsection { padding: 3.5rem 0; scroll-margin-top: 70px; }
+.b-lcsection--alt { background: #faf8f3; }
+
+/* La casa: habitaciones en 2 columnas */
+.b-lcrooms { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem 2.4rem; margin-top: 1.5rem; }
+.b-lcroom { background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 20px 50px -30px rgba(0,0,0,.4); }
+.b-lcroom__media { aspect-ratio: 16 / 10; overflow: hidden; }
+.b-lcroom__media img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s ease; }
+.b-lcroom:hover .b-lcroom__media img { transform: scale(1.04); }
+.b-lcroom__body { padding: 1.2rem 1.4rem 1.5rem; }
+.b-lcroom__name { font-family: var(--b-serif, 'Playfair Display', serif); font-size: 1.35rem; margin: 0 0 0.4rem; color: var(--b-ink, #20232a); }
+.b-lcroom__sub { margin: 0; color: #5b6371; line-height: 1.6; }
+@media (max-width: 720px) { .b-lcrooms { grid-template-columns: 1fr; } }

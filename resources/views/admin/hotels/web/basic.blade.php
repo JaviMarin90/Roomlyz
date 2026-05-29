@@ -679,7 +679,7 @@
         @endphp
         <section class="rooms-manager" id="rooms-mgr" style="display:none">
             <h2 class="rooms-manager__title">Habitaciones</h2>
-            <p class="field__hint" style="margin-bottom:1rem">Cada habitación se guarda por separado con su propio botón. Las fotos, características e idiomas se editan aquí mismo. En la web pública aparecen en la página de Habitaciones.</p>
+            <p class="field__hint" style="margin-bottom:1rem">Cada habitación se guarda por separado con su propio botón. En la web pública aparecen dentro de la página «La casa» (imagen + nombre + descripción breve). Para ese resumen basta con el nombre, una foto y el subtítulo de cada habitación.</p>
 
             @foreach($roomsList as $room)
                 @php $roomName = $room->translation($roomDefaultLoc)?->nombre ?: ($room->translations->first()?->nombre ?: $room->slug); @endphp

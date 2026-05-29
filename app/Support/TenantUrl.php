@@ -39,6 +39,17 @@ class TenantUrl
         'pt' => 'quartos',
     ];
 
+    /** Slug de la página "La casa" por idioma. */
+    public const LA_CASA_SLUGS = [
+        'es' => 'la-casa',
+        'en' => 'the-house',
+        'it' => 'la-casa',
+        'fr' => 'la-maison',
+        'de' => 'das-haus',
+        'nl' => 'het-huis',
+        'pt' => 'a-casa',
+    ];
+
     public static function premium(Hotel $hotel, string $locale): string
     {
         $base = self::base($hotel);
@@ -120,6 +131,28 @@ class TenantUrl
         $base = self::base($hotel);
         $default = $hotel->idioma_default ?? 'es';
         $slug = self::roomsSlug($locale);
+
+        return $locale === $default
+            ? $base.'/'.$slug
+            : $base.'/'.$locale.'/'.$slug;
+    }
+
+    /** Slug de "La casa" en el idioma dado (fallback inglés). */
+    public static function laCasaSlug(string $locale): string
+    {
+        return self::LA_CASA_SLUGS[$locale] ?? 'the-house';
+    }
+
+    /**
+     * URL de la página "La casa" en el idioma dado.
+     *   default:  https://dominio.com/la-casa
+     *   otro:     https://dominio.com/{locale}/the-house
+     */
+    public static function laCasa(Hotel $hotel, string $locale): string
+    {
+        $base = self::base($hotel);
+        $default = $hotel->idioma_default ?? 'es';
+        $slug = self::laCasaSlug($locale);
 
         return $locale === $default
             ? $base.'/'.$slug

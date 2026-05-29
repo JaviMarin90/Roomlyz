@@ -9,10 +9,8 @@
     $contactUrl = $contactUrl ?? ($navBase.'#contacto');
     $activeNav = $activeNav ?? 'home';
     $localeUrls = $localeUrls ?? [];
-    // Enlace a la página de Habitaciones (solo si el hotel tiene habitaciones publicadas)
-    $roomsUrl = \App\Support\TenantUrl::rooms($hotel, $currentLocale);
-    $hasRooms = $hotel->rooms()->where('publicado', true)->exists();
-    $roomsLabel = ['es' => 'Habitaciones', 'en' => 'Rooms', 'it' => 'Camere', 'fr' => 'Chambres', 'de' => 'Zimmer', 'nl' => 'Kamers', 'pt' => 'Quartos'][$currentLocale] ?? 'Habitaciones';
+    // "La casa" es ahora una página propia (incluye habitaciones y galería).
+    $laCasaUrl = \App\Support\TenantUrl::laCasa($hotel, $currentLocale);
     $opinionesLabel = ['es' => 'Opiniones', 'en' => 'Reviews', 'it' => 'Opinioni', 'fr' => 'Avis', 'de' => 'Bewertungen', 'nl' => 'Beoordelingen', 'pt' => 'Opiniões'][$currentLocale] ?? 'Opiniones';
     $entornoNav = ['es' => 'El entorno', 'en' => 'The area', 'it' => 'I dintorni', 'fr' => 'Les alentours', 'de' => 'Die Umgebung', 'nl' => 'De omgeving', 'pt' => 'Os arredores'][$currentLocale] ?? 'El entorno';
     $hasEntorno = ($plan ?? 'premium') === 'premium' && is_array($content->entorno_items ?? null)
@@ -64,11 +62,7 @@
         {{-- Navegación (anclas a las secciones de la home; en otras páginas llevan a la home) --}}
         <nav class="b-nav" data-nav aria-label="{{ $L['menu'] }}">
             <a href="{{ $navBase ?: '#inicio' }}" class="b-nav__link {{ $activeNav === 'home' ? 'is-active' : '' }}">{{ $L['inicio'] }}</a>
-            <a href="{{ $navBase }}#la-casa" class="b-nav__link">{{ $houseLabel }}</a>
-            @if($hasRooms)
-                <a href="{{ $roomsUrl }}" class="b-nav__link {{ $activeNav === 'rooms' ? 'is-active' : '' }}">{{ $roomsLabel }}</a>
-            @endif
-            <a href="{{ $navBase }}#galeria" class="b-nav__link">{{ $L['galeria'] }}</a>
+            <a href="{{ $laCasaUrl }}" class="b-nav__link {{ $activeNav === 'lacasa' ? 'is-active' : '' }}">{{ $houseLabel }}</a>
             <a href="{{ $navBase }}#servicios" class="b-nav__link">{{ $L['servicios'] }}</a>
             @if($hasEntorno)
                 <a href="{{ $navBase }}#entorno" class="b-nav__link">{{ $entornoNav }}</a>

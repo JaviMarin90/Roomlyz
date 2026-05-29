@@ -226,14 +226,21 @@
         </div>
     </section>
 
-    {{-- ===================== ACERCA DE ESTE ESPACIO ===================== --}}
+    {{-- ===================== ACERCA DE ESTE ESPACIO (resumen → La casa) ===================== --}}
     @if($descHtml !== '' || $aboutImg)
+        @php
+            $laCasaUrl = \App\Support\TenantUrl::laCasa($hotel, $currentLocale);
+            // En la home mostramos solo el primer párrafo; el resto vive en /la-casa.
+            $firstPara = preg_match('/<p\b[^>]*>.*?<\/p>/is', $descHtml, $m) ? $m[0] : $descHtml;
+            $seeMore = ['es' => 'Ver alojamiento', 'en' => 'View the property', 'it' => 'Scopri la struttura', 'fr' => 'Voir le logement', 'de' => 'Unterkunft ansehen', 'nl' => 'Bekijk de accommodatie', 'pt' => 'Ver alojamento'][$locale] ?? 'Ver alojamiento';
+        @endphp
         <section class="b-about" id="la-casa">
             <div class="b-container">
                 <div class="b-about__grid {{ $aboutImg ? '' : 'b-about__grid--solo' }}">
                     <div class="b-about__text">
                         <h2 class="b-section-title">{{ $aboutTitle }}</h2>
-                        <div class="b-prose">{!! $descHtml !!}</div>
+                        <div class="b-prose">{!! $firstPara !!}</div>
+                        <a href="{{ $laCasaUrl }}" class="b-about__more">{{ $seeMore }} →</a>
                     </div>
                     @if($aboutImg)
                         <figure class="b-about__media">
@@ -245,28 +252,7 @@
         </section>
     @endif
 
-    {{-- ===================== GALERÍA ===================== --}}
-    @if(count($galleryUrls))
-        <section class="b-gallery" id="galeria">
-            <div class="b-container">
-                <h2 class="b-section-title b-section-title--center">{{ $L['galeria'] }}</h2>
-                <div class="b-gallery__grid">
-                    @foreach($galleryUrls as $i => $url)
-                        <button type="button" class="b-gallery__item" data-lightbox-open="{{ $i }}">
-                            <img src="{{ $url }}" alt="" loading="lazy">
-                        </button>
-                    @endforeach
-                </div>
-            </div>
-        </section>
-
-        <div class="b-lightbox" data-lightbox hidden>
-            <button class="b-lightbox__close" data-lightbox-close aria-label="Cerrar">×</button>
-            <button class="b-lightbox__nav b-lightbox__nav--prev" data-lightbox-prev aria-label="Anterior">‹</button>
-            <img class="b-lightbox__img" data-lightbox-img src="" alt="">
-            <button class="b-lightbox__nav b-lightbox__nav--next" data-lightbox-next aria-label="Siguiente">›</button>
-        </div>
-    @endif
+    {{-- La galería vive ahora en la página "La casa" (/la-casa). --}}
 
     {{-- ===================== ALOJAMIENTO, SERVICIOS Y ZONAS COMUNES ===================== --}}
     @if(count($featureCards))
