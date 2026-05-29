@@ -1356,11 +1356,14 @@
                     advance();
                 }
 
-                status(errors
-                    ? ('Terminado con ' + errors + ' error(es). Revisa y guarda; puedes volver a darle para reintentar.')
-                    : ('✓ Traducido a ' + targets.length + ' idiomas. Revisa y guarda.'));
                 tbtn.disabled = false;
                 tbtn.innerHTML = orig;
+                // Guardamos automáticamente para que las traducciones queden persistidas
+                // (si no, se quedan solo en el editor y la web pública no las ve).
+                status(errors
+                    ? ('Terminado con ' + errors + ' error(es). Guardando lo traducido…')
+                    : ('✓ Traducido a ' + targets.length + ' idiomas. Guardando…'));
+                if (typeof saveWeb === 'function') saveWeb();
             });
         }
 
