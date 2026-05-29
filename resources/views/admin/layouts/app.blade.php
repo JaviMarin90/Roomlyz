@@ -69,6 +69,19 @@
                         <span class="sidebar__badge">{{ $pendingDrafts }}</span>
                     @endif
                 </a>
+                @php
+                    $openTickets = \App\Models\Ticket::where('estado', 'abierto')->count();
+                @endphp
+                <a href="{{ route('admin.tickets.index') }}"
+                   class="sidebar__link {{ ($currentRoute ?? '') === 'tickets' ? 'is-active' : '' }}">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M21 12a4 4 0 0 1-4 4H8l-5 4V6a2 2 0 0 1 2-2h12a4 4 0 0 1 4 4z"/>
+                    </svg>
+                    Tickets de soporte
+                    @if($openTickets > 0)
+                        <span class="sidebar__badge" style="background:#d92d20;color:#fff;border-radius:999px;padding:1px 8px;font-weight:700">{{ $openTickets }}</span>
+                    @endif
+                </a>
                 <a href="{{ route('admin.users.index') }}"
                    class="sidebar__link {{ ($currentRoute ?? '') === 'admins' ? 'is-active' : '' }}">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">

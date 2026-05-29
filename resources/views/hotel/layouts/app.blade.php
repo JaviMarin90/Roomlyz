@@ -67,6 +67,14 @@
                     Suscripción
                 </a>
 
+                <a href="{{ route('hotel.tickets.index') }}"
+                   class="sidebar__link {{ $currentRoute === 'tickets' ? 'is-active' : '' }}">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M21 12a4 4 0 0 1-4 4H8l-5 4V6a2 2 0 0 1 2-2h12a4 4 0 0 1 4 4z"/>
+                    </svg>
+                    Soporte
+                </a>
+
                 <a href="{{ route('hotel.cuenta') }}"
                    class="sidebar__link {{ in_array($currentRoute, array_merge(['cuenta'], $accountRoutes)) ? 'is-active' : '' }}">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">

@@ -17,6 +17,7 @@ use App\Http\Controllers\Admin\RoomController;
 use App\Http\Controllers\Admin\HotelAmenityController;
 use App\Http\Controllers\Admin\ProfileController as AdminProfileController;
 use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\Admin\TicketController as AdminTicketController;
 use App\Http\Controllers\Admin\WebEditorController;
 use App\Http\Controllers\StripeWebhookController;
 use Illuminate\Support\Facades\Route;
@@ -147,6 +148,12 @@ Route::domain('app.'.config('roomlyz.base_domain'))->group(function () {
         Route::get('/estadisticas', [AnalyticsController::class, 'index'])->name('admin.analytics.index');
         Route::get('/estadisticas/hoteles/{hotel}', [AnalyticsController::class, 'showHotel'])->name('admin.analytics.hotel');
         Route::get('/estadisticas/export', AnalyticsExportController::class)->name('admin.analytics.export');
+
+        // Tickets de soporte (clientes <-> admin)
+        Route::get('/tickets', [AdminTicketController::class, 'index'])->name('admin.tickets.index');
+        Route::get('/tickets/{ticket}', [AdminTicketController::class, 'show'])->name('admin.tickets.show');
+        Route::post('/tickets/{ticket}/responder', [AdminTicketController::class, 'reply'])->name('admin.tickets.reply');
+        Route::post('/tickets/{ticket}/estado', [AdminTicketController::class, 'changeStatus'])->name('admin.tickets.status');
 
         // Audit log
         Route::get('/auditoria', [AuditLogController::class, 'index'])->name('admin.audit.index');

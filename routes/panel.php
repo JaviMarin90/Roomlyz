@@ -22,6 +22,7 @@ use App\Http\Controllers\Hotel\DashboardController;
 use App\Http\Controllers\Hotel\HotelContentController;
 use App\Http\Controllers\Hotel\InvoiceController;
 use App\Http\Controllers\Hotel\RecoveryController;
+use App\Http\Controllers\Hotel\TicketController as HotelTicketController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -140,6 +141,13 @@ Route::domain('panel.'.config('roomlyz.base_domain'))->group(function () {
         Route::get('/perfil/2fa', [HotelTwoFactorController::class, 'show'])->name('hotel.2fa.show');
         Route::post('/perfil/2fa/activar', [HotelTwoFactorController::class, 'activate'])->name('hotel.2fa.activate');
         Route::post('/perfil/2fa/desactivar', [HotelTwoFactorController::class, 'deactivate'])->name('hotel.2fa.deactivate');
+
+        // Tickets de soporte (el propietario abre tickets que recibe el admin)
+        Route::get('/tickets', [HotelTicketController::class, 'index'])->name('hotel.tickets.index');
+        Route::get('/tickets/nuevo', [HotelTicketController::class, 'create'])->name('hotel.tickets.create');
+        Route::post('/tickets', [HotelTicketController::class, 'store'])->name('hotel.tickets.store');
+        Route::get('/tickets/{ticket}', [HotelTicketController::class, 'show'])->name('hotel.tickets.show');
+        Route::post('/tickets/{ticket}/responder', [HotelTicketController::class, 'reply'])->name('hotel.tickets.reply');
 
         // GDPR
         Route::get('/gdpr', [GdprController::class, 'show'])->name('hotel.gdpr.show');
