@@ -151,13 +151,13 @@ class WebEditorController extends Controller
             $rules["t.$loc.entorno"] = ['nullable', 'array', 'max:6'];
             $rules["t.$loc.entorno.*.image"] = ['nullable', 'string', 'max:500'];
             $rules["t.$loc.entorno.*.title"] = ['nullable', 'string', 'max:150'];
-            $rules["t.$loc.entorno.*.description"] = ['nullable', 'string', 'max:1200'];
+            $rules["t.$loc.entorno.*.description"] = ['nullable', 'string', 'max:5000'];
             $rules["t.$loc.restauracion_title"] = ['nullable', 'string', 'max:150'];
             $rules["t.$loc.restauracion_subtitle"] = ['nullable', 'string', 'max:300'];
             $rules["t.$loc.restauracion"] = ['nullable', 'array', 'max:8'];
             $rules["t.$loc.restauracion.*.image"] = ['nullable', 'string', 'max:500'];
             $rules["t.$loc.restauracion.*.title"] = ['nullable', 'string', 'max:150'];
-            $rules["t.$loc.restauracion.*.description"] = ['nullable', 'string', 'max:1200'];
+            $rules["t.$loc.restauracion.*.description"] = ['nullable', 'string', 'max:5000'];
             $rules["t.$loc.restauracion.*.tag"] = ['nullable', 'string', 'max:20'];
             $rules["t.$loc.restauracion.*.hours"] = ['nullable', 'string', 'max:80'];
             $rules["t.$loc.restauracion.*.price"] = ['nullable', 'string', 'max:40'];
@@ -167,7 +167,7 @@ class WebEditorController extends Controller
             $rules["t.$loc.rooms.*.photos"] = ['nullable', 'array', 'max:3'];
             $rules["t.$loc.rooms.*.photos.*"] = ['nullable', 'string', 'max:500'];
             $rules["t.$loc.rooms.*.title"] = ['nullable', 'string', 'max:150'];
-            $rules["t.$loc.rooms.*.subtitle"] = ['nullable', 'string', 'max:300'];
+            $rules["t.$loc.rooms.*.subtitle"] = ['nullable', 'string', 'max:5000'];
         }
 
         $data = $request->validate($rules);

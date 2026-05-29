@@ -626,7 +626,7 @@
                                     <input type="text" data-ent-title name="t[{{ $loc }}][entorno][{{ $i }}][title]"
                                            value="{{ $en['title'] ?? '' }}" placeholder="Título (p. ej. El Acebo)" maxlength="150">
                                     <textarea data-ent-desc name="t[{{ $loc }}][entorno][{{ $i }}][description]" rows="2"
-                                              placeholder="Descripción" maxlength="1200">{{ $en['description'] ?? '' }}</textarea>
+                                              placeholder="Descripción" maxlength="5000">{{ $en['description'] ?? '' }}</textarea>
                                     <button type="button" class="ent__remove" aria-label="quitar">×</button>
                                 </div>
                             @endforeach
@@ -682,7 +682,7 @@
                                     <input type="text" data-rest-title name="t[{{ $loc }}][restauracion][{{ $i }}][title]"
                                            value="{{ $re['title'] ?? '' }}" placeholder="Título (p. ej. Restaurante La Era)" maxlength="150">
                                     <textarea data-rest-desc name="t[{{ $loc }}][restauracion][{{ $i }}][description]" rows="2"
-                                              placeholder="Descripción" maxlength="1200">{{ $re['description'] ?? '' }}</textarea>
+                                              placeholder="Descripción" maxlength="5000">{{ $re['description'] ?? '' }}</textarea>
                                     <div class="rest__meta">
                                         <input type="text" data-rest-shared data-rest-field="hours" name="t[{{ $loc }}][restauracion][{{ $i }}][hours]" value="{{ $re['hours'] ?? '' }}" placeholder="Horario (8:00–10:30)" maxlength="80">
                                         <input type="text" data-rest-shared data-rest-field="price" name="t[{{ $loc }}][restauracion][{{ $i }}][price]" value="{{ $re['price'] ?? '' }}" placeholder="Precio (€€)" maxlength="40">
@@ -725,7 +725,7 @@
                                         @endif
                                     </div>
                                     <input type="text" data-room-title name="t[{{ $loc }}][rooms][{{ $i }}][title]" value="{{ $rm['title'] ?? '' }}" placeholder="Nombre de la habitación" maxlength="150">
-                                    <input type="text" data-room-subtitle name="t[{{ $loc }}][rooms][{{ $i }}][subtitle]" value="{{ $rm['subtitle'] ?? '' }}" placeholder="Subtítulo / descripción breve" maxlength="300">
+                                    <textarea data-room-subtitle name="t[{{ $loc }}][rooms][{{ $i }}][subtitle]" rows="2" placeholder="Descripción de la habitación" maxlength="5000">{{ $rm['subtitle'] ?? '' }}</textarea>
                                     <button type="button" class="room2__remove" aria-label="quitar">×</button>
                                 </div>
                             @endforeach
@@ -1708,7 +1708,7 @@
                     '<label class="ent__upload"><input type="file" data-ent-image-input accept="image/jpeg,image/png,image/webp"><span>📷 Subir imagen</span></label>' +
                 '</div>' +
                 '<input type="text" data-ent-title name="' + name + '[' + idx + '][title]" value="' + esc(en.title) + '" placeholder="Título" maxlength="150">' +
-                '<textarea data-ent-desc name="' + name + '[' + idx + '][description]" rows="2" placeholder="Descripción" maxlength="1200">' + esc(en.description) + '</textarea>' +
+                '<textarea data-ent-desc name="' + name + '[' + idx + '][description]" rows="2" placeholder="Descripción" maxlength="5000">' + esc(en.description) + '</textarea>' +
                 '<button type="button" class="ent__remove" aria-label="quitar">×</button>';
             return row;
         };
@@ -1822,7 +1822,7 @@
                     '</select>' +
                 '</div>' +
                 '<input type="text" data-rest-title name="' + name + '[' + idx + '][title]" value="' + esc(re.title) + '" placeholder="Título" maxlength="150">' +
-                '<textarea data-rest-desc name="' + name + '[' + idx + '][description]" rows="2" placeholder="Descripción" maxlength="1200">' + esc(re.description) + '</textarea>' +
+                '<textarea data-rest-desc name="' + name + '[' + idx + '][description]" rows="2" placeholder="Descripción" maxlength="5000">' + esc(re.description) + '</textarea>' +
                 '<div class="rest__meta">' +
                     '<input type="text" data-rest-shared data-rest-field="hours" name="' + name + '[' + idx + '][hours]" value="' + esc(re.hours) + '" placeholder="Horario (8:00–10:30)" maxlength="80">' +
                     '<input type="text" data-rest-shared data-rest-field="price" name="' + name + '[' + idx + '][price]" value="' + esc(re.price) + '" placeholder="Precio (€€)" maxlength="40">' +
@@ -2007,7 +2007,7 @@
             row.innerHTML =
                 '<div class="room2__photos" data-room-photos></div>' +
                 '<input type="text" data-room-title name="' + name + '[' + idx + '][title]" value="' + esc(room.title) + '" placeholder="Nombre de la habitación" maxlength="150">' +
-                '<input type="text" data-room-subtitle name="' + name + '[' + idx + '][subtitle]" value="' + esc(room.subtitle) + '" placeholder="Subtítulo / descripción breve" maxlength="300">' +
+                '<textarea data-room-subtitle name="' + name + '[' + idx + '][subtitle]" rows="2" placeholder="Descripción de la habitación" maxlength="5000">' + esc(room.subtitle) + '</textarea>' +
                 '<button type="button" class="room2__remove" aria-label="quitar">×</button>';
             return row;
         };

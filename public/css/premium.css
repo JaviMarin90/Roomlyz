@@ -123,6 +123,20 @@
 .b-nav__link.is-active::after,
 .b-nav__link:hover::after { transform: scaleX(1); }
 
+/* Submenú de "La casa" (desktop: desplegable al pasar el ratón) */
+.b-nav__item { position: relative; display: inline-flex; align-items: center; }
+.b-nav__sub {
+  position: absolute; top: 100%; left: 0; min-width: 210px;
+  background: #fff; border-radius: 12px; box-shadow: 0 24px 50px -24px rgba(0,0,0,.35);
+  padding: 0.5rem; display: flex; flex-direction: column;
+  opacity: 0; visibility: hidden; transform: translateY(8px);
+  transition: opacity .2s ease, transform .2s ease, visibility .2s; z-index: 60;
+}
+.b-nav__item--has-sub:hover .b-nav__sub,
+.b-nav__item--has-sub:focus-within .b-nav__sub { opacity: 1; visibility: visible; transform: translateY(0); }
+.b-nav__sublink { padding: 0.55rem 0.85rem; border-radius: 8px; color: var(--b-ink); text-decoration: none; font-size: 0.9rem; font-weight: 500; white-space: nowrap; transition: background .15s ease; }
+.b-nav__sublink:hover { background: #f3f0ea; }
+
 /* --- Acciones derecha --- */
 .b-header__actions {
   display: flex;
@@ -648,6 +662,9 @@
   .b-nav__link { width: 100%; padding: 0.85rem 0; border-bottom: 1px solid var(--b-line); }
   .b-nav__link::after { display: none; }
   .b-nav__link:last-child { border-bottom: 0; }
+  .b-nav__item { width: 100%; flex-direction: column; align-items: flex-start; }
+  .b-nav__sub { position: static; opacity: 1; visibility: visible; transform: none; box-shadow: none; border-radius: 0; min-width: 0; padding: 0 0 0.7rem 1rem; background: transparent; }
+  .b-nav__sublink { padding: 0.5rem 0; font-size: 0.85rem; color: var(--b-mute); }
   .b-burger { display: flex; }
 }
 
@@ -851,9 +868,13 @@
 .b-lcroom__dots { position: absolute; bottom: 10px; left: 0; right: 0; display: flex; justify-content: center; gap: 6px; z-index: 2; }
 .b-lcroom__dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.55); cursor: pointer; border: 0; padding: 0; }
 .b-lcroom__dot.is-active { background: #fff; }
-.b-lcroom__body { padding: 1.2rem 1.4rem 1.5rem; }
-.b-lcroom__name { font-family: var(--b-serif, 'Playfair Display', serif); font-size: 1.35rem; margin: 0 0 0.4rem; color: var(--b-ink, #20232a); }
-.b-lcroom__sub { margin: 0; color: #5b6371; line-height: 1.6; }
+.b-lcroom__body { padding: 1.4rem 1.5rem 1.6rem; }
+.b-lcroom__name { font-family: var(--b-serif, 'Playfair Display', serif); font-size: 1.45rem; margin: 0 0 0.7rem; color: var(--b-ink, #20232a); position: relative; padding-bottom: 0.6rem; }
+.b-lcroom__name::after { content: ''; position: absolute; left: 0; bottom: 0; width: 42px; height: 3px; border-radius: 3px; background: var(--b-accent, #c9a25a); }
+.b-lcroom__sub { margin: 0; color: #5b6371; line-height: 1.75; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.b-lcroom.is-expanded .b-lcroom__sub { -webkit-line-clamp: unset; overflow: visible; }
+.b-lcroom__more { margin-top: 0.7rem; background: none; border: 0; color: var(--b-accent, #c9a25a); font-weight: 600; cursor: pointer; padding: 0; font-size: 0.9rem; }
+.b-lcroom__more:hover { text-decoration: underline; }
 @media (max-width: 720px) { .b-lcrooms { grid-template-columns: 1fr; } }
 
 /* Restauración: cabecera limpia (sin foto) + tarjetas */

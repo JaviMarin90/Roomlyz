@@ -105,6 +105,7 @@
     // Etiquetas de la tabla de contenidos
     $tocAlojamiento = ['es' => 'El alojamiento', 'en' => 'The property', 'it' => 'La struttura', 'fr' => 'Le logement', 'de' => 'Die Unterkunft', 'nl' => 'De accommodatie', 'pt' => 'O alojamento'][$locale] ?? 'El alojamiento';
     $roomsLabel = ['es' => 'Habitaciones', 'en' => 'Rooms', 'it' => 'Camere', 'fr' => 'Chambres', 'de' => 'Zimmer', 'nl' => 'Kamers', 'pt' => 'Quartos'][$locale] ?? 'Habitaciones';
+    $lcMore = ['es' => ['more' => 'Leer más', 'less' => 'Leer menos'], 'en' => ['more' => 'Read more', 'less' => 'Read less'], 'it' => ['more' => 'Leggi tutto', 'less' => 'Mostra meno'], 'fr' => ['more' => 'Voir plus', 'less' => 'Voir moins'], 'de' => ['more' => 'Mehr lesen', 'less' => 'Weniger lesen'], 'nl' => ['more' => 'Meer lezen', 'less' => 'Minder lezen'], 'pt' => ['more' => 'Ler mais', 'less' => 'Ler menos']][$locale] ?? ['more' => 'Leer más', 'less' => 'Leer menos'];
 
     // URLs por idioma (canonical, hreflang y selector apuntan a esta página)
     $laCasaLocaleUrls = [];
@@ -202,7 +203,10 @@
                             @endif
                             <div class="b-lcroom__body">
                                 <h3 class="b-lcroom__name">{{ $rc['name'] }}</h3>
-                                @if($rc['sub'] !== '')<p class="b-lcroom__sub">{{ $rc['sub'] }}</p>@endif
+                                @if($rc['sub'] !== '')
+                                    <p class="b-lcroom__sub">{{ $rc['sub'] }}</p>
+                                    <button type="button" class="b-lcroom__more" data-room-more hidden>{{ $lcMore['more'] }}</button>
+                                @endif
                             </div>
                         </article>
                     @endforeach
@@ -321,6 +325,21 @@
         if (next) next.addEventListener('click', function () { go(cur + 1); });
         dots.forEach(function (d, i) { d.addEventListener('click', function () { go(i); }); });
     });
+
+    // "Leer más / Leer menos" en la descripción de las habitaciones.
+    (function () {
+        var labels = @json($lcMore);
+        document.querySelectorAll('.b-lcroom').forEach(function (card) {
+            var text = card.querySelector('.b-lcroom__sub');
+            var more = card.querySelector('[data-room-more]');
+            if (!text || !more) return;
+            if (text.scrollHeight - text.clientHeight > 4) more.hidden = false;
+            more.addEventListener('click', function () {
+                var open = card.classList.toggle('is-expanded');
+                more.textContent = open ? labels.less : labels.more;
+            });
+        });
+    })();
 })();
 </script>
 
