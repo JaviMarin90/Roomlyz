@@ -144,6 +144,12 @@ class WebEditorController extends Controller
             $rules["t.$loc.reviews.*.rating"] = ['nullable', 'integer', 'min:1', 'max:5'];
             $rules["t.$loc.reviews.*.source"] = ['nullable', 'string', 'max:20'];
             $rules["t.$loc.reviews.*.text"] = ['nullable', 'string', 'max:3000'];
+            $rules["t.$loc.entorno_title"] = ['nullable', 'string', 'max:150'];
+            $rules["t.$loc.entorno_subtitle"] = ['nullable', 'string', 'max:300'];
+            $rules["t.$loc.entorno"] = ['nullable', 'array', 'max:6'];
+            $rules["t.$loc.entorno.*.image"] = ['nullable', 'string', 'max:500'];
+            $rules["t.$loc.entorno.*.title"] = ['nullable', 'string', 'max:150'];
+            $rules["t.$loc.entorno.*.description"] = ['nullable', 'string', 'max:1200'];
         }
 
         $data = $request->validate($rules);
@@ -235,9 +241,11 @@ class WebEditorController extends Controller
                 $features = $this->cleanFeatures($t['features'] ?? null);
                 $faq = $this->cleanFaq($t['faq'] ?? null);
                 $reviews = $plan === 'premium' ? $this->cleanReviews($t['reviews'] ?? null) : [];
+                $entornoItems = $plan === 'premium' ? $this->cleanEntorno($t['entorno'] ?? null) : [];
 
                 $hasContent = ! empty($t['hero_titulo']) || ! empty($t['descripcion'])
-                    || ! empty($heroFeatures) || ! empty($features) || ! empty($faq) || ! empty($reviews);
+                    || ! empty($heroFeatures) || ! empty($features) || ! empty($faq) || ! empty($reviews)
+                    || ! empty($entornoItems) || ! empty($t['entorno_title']);
                 if (! $hasContent) {
                     continue; // idioma sin rellenar: no creamos fila vacía
                 }
@@ -266,6 +274,9 @@ class WebEditorController extends Controller
                 if ($plan === 'premium') {
                     $current['reviews_title'] = $t['reviews_title'] ?? null;
                     $current['reviews'] = $reviews;
+                    $current['entorno_title'] = $t['entorno_title'] ?? null;
+                    $current['entorno_subtitle'] = $t['entorno_subtitle'] ?? null;
+                    $current['entorno_items'] = $entornoItems;
                 }
                 HotelContent::updateOrCreate(
                     ['hotel_id' => $hotel->id, 'plan' => $plan, 'idioma' => $loc],
@@ -635,6 +646,31 @@ class WebEditorController extends Controller
                 'text' => $text,
             ];
             if (count($out) >= 9) {
+                break;
+            }
+        }
+        return $out;
+    }
+
+    /** Limpia los elementos de "El entorno": descarta los vacíos (máx 6). */
+    private function cleanEntorno(mixed $list): array
+    {
+        if (! is_array($list)) {
+            return [];
+        }
+        $out = [];
+        foreach ($list as $item) {
+            if (! is_array($item)) {
+                continue;
+            }
+            $title = isset($item['title']) ? trim((string) $item['title']) : '';
+            $desc = isset($item['description']) ? trim((string) $item['description']) : '';
+            $img = isset($item['image']) ? trim((string) $item['image']) : '';
+            if ($title === '' && $desc === '' && $img === '') {
+                continue;
+            }
+            $out[] = ['image' => $img, 'title' => $title, 'description' => $desc];
+            if (count($out) >= 6) {
                 break;
             }
         }

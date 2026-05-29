@@ -285,6 +285,46 @@
         </section>
     @endif
 
+    {{-- ===================== EL ENTORNO ===================== --}}
+    @php
+        $entornoItems = is_array($content->entorno_items)
+            ? array_values(array_filter($content->entorno_items, fn ($x) => is_array($x) && (trim($x['title'] ?? '') !== '' || trim($x['description'] ?? '') !== '')))
+            : [];
+        $entornoTitleDefaults = ['es' => 'El entorno', 'en' => 'The area', 'it' => 'I dintorni', 'fr' => 'Les alentours', 'de' => 'Die Umgebung', 'nl' => 'De omgeving', 'pt' => 'Os arredores'];
+        $entornoTitle = $content->entorno_title ?: ($entornoTitleDefaults[$locale] ?? $entornoTitleDefaults['es']);
+        $entornoSubtitle = trim((string) ($content->entorno_subtitle ?? ''));
+        $showEntorno = $plan === 'premium' && count($entornoItems) > 0;
+    @endphp
+    @if($showEntorno)
+        <section class="b-entorno" id="entorno">
+            <div class="b-container">
+                <h2 class="b-section-title b-section-title--center">{{ $entornoTitle }}</h2>
+                @if($entornoSubtitle !== '')
+                    <p class="b-entorno__subtitle">{{ $entornoSubtitle }}</p>
+                @endif
+                <div class="b-entorno__grid">
+                    @foreach($entornoItems as $en)
+                        @php
+                            $enImg = trim($en['image'] ?? '');
+                            $enTitle = trim($en['title'] ?? '');
+                            $enDesc = trim($en['description'] ?? '');
+                        @endphp
+                        <article class="b-entorno__item">
+                            @if($enImg !== '')
+                                <div class="b-entorno__media"><img src="{{ $enImg }}" alt="{{ $enTitle }}" loading="lazy"></div>
+                            @endif
+                            @if($enTitle !== '')<h3 class="b-entorno__title">{{ $enTitle }}</h3>@endif
+                            @if($enDesc !== '')
+                                <p class="b-entorno__text">{{ $enDesc }}</p>
+                                <button type="button" class="b-entorno__more" data-entorno-more hidden>{{ $reviewMoreLabels['more'] }}</button>
+                            @endif
+                        </article>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
+
     {{-- ===================== RESEÑAS ===================== --}}
     @if($showReviews)
         <section class="b-reviews" id="reviews">
@@ -548,6 +588,21 @@
             var more = card.querySelector('[data-review-more]');
             if (!text || !more) return;
             // Solo muestra el botón si el texto está recortado por el max-height.
+            if (text.scrollHeight - text.clientHeight > 4) more.hidden = false;
+            more.addEventListener('click', function () {
+                var open = card.classList.toggle('is-expanded');
+                more.textContent = open ? labels.less : labels.more;
+            });
+        });
+    })();
+
+    // "Leer más / Leer menos" en los lugares de El entorno.
+    (function () {
+        var labels = @json($reviewMoreLabels);
+        document.querySelectorAll('.b-entorno__item').forEach(function (card) {
+            var text = card.querySelector('.b-entorno__text');
+            var more = card.querySelector('[data-entorno-more]');
+            if (!text || !more) return;
             if (text.scrollHeight - text.clientHeight > 4) more.hidden = false;
             more.addEventListener('click', function () {
                 var open = card.classList.toggle('is-expanded');

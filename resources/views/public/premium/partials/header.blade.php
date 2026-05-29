@@ -14,6 +14,9 @@
     $hasRooms = $hotel->rooms()->where('publicado', true)->exists();
     $roomsLabel = ['es' => 'Habitaciones', 'en' => 'Rooms', 'it' => 'Camere', 'fr' => 'Chambres', 'de' => 'Zimmer', 'nl' => 'Kamers', 'pt' => 'Quartos'][$currentLocale] ?? 'Habitaciones';
     $opinionesLabel = ['es' => 'Opiniones', 'en' => 'Reviews', 'it' => 'Opinioni', 'fr' => 'Avis', 'de' => 'Bewertungen', 'nl' => 'Beoordelingen', 'pt' => 'Opiniões'][$currentLocale] ?? 'Opiniones';
+    $entornoNav = ['es' => 'El entorno', 'en' => 'The area', 'it' => 'I dintorni', 'fr' => 'Les alentours', 'de' => 'Die Umgebung', 'nl' => 'De omgeving', 'pt' => 'Os arredores'][$currentLocale] ?? 'El entorno';
+    $hasEntorno = ($plan ?? 'premium') === 'premium' && is_array($content->entorno_items ?? null)
+        && count(array_filter((array) $content->entorno_items, fn ($x) => is_array($x) && (trim($x['title'] ?? '') !== '' || trim($x['description'] ?? '') !== ''))) > 0;
 @endphp
 
 {{-- ============================ SUB-CABECERA ============================ --}}
@@ -67,6 +70,9 @@
             @endif
             <a href="{{ $navBase }}#galeria" class="b-nav__link">{{ $L['galeria'] }}</a>
             <a href="{{ $navBase }}#servicios" class="b-nav__link">{{ $L['servicios'] }}</a>
+            @if($hasEntorno)
+                <a href="{{ $navBase }}#entorno" class="b-nav__link">{{ $entornoNav }}</a>
+            @endif
             @if($showReviews)
                 <a href="{{ $navBase }}#reviews" class="b-nav__link">{{ $opinionesLabel }}</a>
             @endif

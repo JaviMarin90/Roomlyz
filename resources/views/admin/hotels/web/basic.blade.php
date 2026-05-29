@@ -67,7 +67,7 @@
     {{-- Pestañas de sección: cambian el apartado a editar sin recargar la página. --}}
     @php
         $sections = $plan === 'premium'
-            ? ['idioma' => 'Idioma', 'sub' => 'Sub-cabecera', 'cabecera' => 'Cabecera', 'reserva' => 'Botón de reserva', 'ubicacion' => 'Ubicación', 'galeria' => 'Galería', 'hero' => 'Hero', 'servicios' => 'Servicios', 'descripcion' => 'Descripción', 'faq' => 'Preguntas frecuentes', 'opiniones' => 'Opiniones', 'contacto' => 'Contacto', 'seo' => 'SEO', 'habitaciones' => 'Habitaciones', 'textos' => 'Textos']
+            ? ['idioma' => 'Idioma', 'sub' => 'Sub-cabecera', 'cabecera' => 'Cabecera', 'reserva' => 'Botón de reserva', 'ubicacion' => 'Ubicación', 'galeria' => 'Galería', 'hero' => 'Hero', 'servicios' => 'Servicios', 'descripcion' => 'Descripción', 'faq' => 'Preguntas frecuentes', 'entorno' => 'El entorno', 'opiniones' => 'Opiniones', 'contacto' => 'Contacto', 'seo' => 'SEO', 'habitaciones' => 'Habitaciones', 'textos' => 'Textos']
             : ['idioma' => 'Idioma', 'cabecera' => 'Cabecera', 'reserva' => 'Botón de reserva', 'ubicacion' => 'Ubicación', 'galeria' => 'Galería', 'hero' => 'Hero', 'servicios' => 'Servicios', 'descripcion' => 'Descripción', 'faq' => 'Preguntas frecuentes', 'contacto' => 'Contacto', 'seo' => 'SEO', 'textos' => 'Textos'];
         $orderedLocales = array_values(array_unique(array_merge([$defaultLocale], $enabled)));
     @endphp
@@ -572,6 +572,47 @@
                     </div>
                     @endif
 
+                    @if($plan === 'premium')
+                    <div class="ed-field" data-fgroup="entorno">
+                        <div class="ed-field__head">
+                            <label>Título de la sección «El entorno»</label>
+                            <span class="ed-field__hint">Por defecto «El entorno». Se traduce.</span>
+                        </div>
+                        <input type="text" name="t[{{ $loc }}][entorno_title]" data-field-entorno-title="{{ $loc }}"
+                               value="{{ old('t.'.$loc.'.entorno_title', $c->entorno_title) }}" maxlength="150" placeholder="El entorno">
+                    </div>
+                    <div class="ed-field" data-fgroup="entorno">
+                        <div class="ed-field__head">
+                            <label>Subtítulo de «El entorno» (opcional)</label>
+                            <span class="ed-field__hint">Si lo dejas vacío, no se muestra. Se traduce.</span>
+                        </div>
+                        <input type="text" name="t[{{ $loc }}][entorno_subtitle]" data-field-entorno-subtitle="{{ $loc }}"
+                               value="{{ old('t.'.$loc.'.entorno_subtitle', $c->entorno_subtitle) }}" maxlength="300">
+                    </div>
+                    <div class="ed-field" data-fgroup="entorno">
+                        <div class="ed-field__head">
+                            <label>Lugares del entorno (hasta 6)</label>
+                            <span class="ed-field__hint">Imagen (URL), título y descripción. La imagen es igual en todos los idiomas; el texto se traduce. Edítalos en el idioma por defecto y pulsa «Traducir».</span>
+                        </div>
+                        @php $entRows = (array) old('t.'.$loc.'.entorno', $c->entorno_items ?? []); @endphp
+                        <div class="ent-list" id="entorno-{{ $loc }}" data-ent-list data-ent-name="t[{{ $loc }}][entorno]">
+                            @foreach(($entRows ?: [[]]) as $i => $en)
+                                @php $en = is_array($en) ? $en : []; @endphp
+                                <div class="ent__row">
+                                    <input type="url" data-ent-shared data-ent-field="image" name="t[{{ $loc }}][entorno][{{ $i }}][image]"
+                                           value="{{ $en['image'] ?? '' }}" placeholder="URL de la imagen (16:9)">
+                                    <input type="text" data-ent-title name="t[{{ $loc }}][entorno][{{ $i }}][title]"
+                                           value="{{ $en['title'] ?? '' }}" placeholder="Título (p. ej. El Acebo)" maxlength="150">
+                                    <textarea data-ent-desc name="t[{{ $loc }}][entorno][{{ $i }}][description]" rows="2"
+                                              placeholder="Descripción" maxlength="1200">{{ $en['description'] ?? '' }}</textarea>
+                                    <button type="button" class="ent__remove" aria-label="quitar">×</button>
+                                </div>
+                            @endforeach
+                        </div>
+                        <button type="button" class="btn btn--ghost btn--sm" data-ent-add="entorno-{{ $loc }}">+ Añadir lugar</button>
+                    </div>
+                    @endif
+
                     <div class="ed-field">
                         <div class="ed-field__head">
                             <label>Título de la sección «Contacto y reservas»</label>
@@ -815,6 +856,21 @@
             background: #f3f0ea; color: #9a3b3b; font-size: 1.1rem; line-height: 1;
         }
         .rev__remove:hover { background: #ecdede; }
+
+        /* Filas de "El entorno" */
+        .ent-list { display: flex; flex-direction: column; gap: 0.7rem; margin-bottom: 0.6rem; }
+        .ent__row {
+            position: relative;
+            padding: 0.85rem 2.8rem 0.85rem 0.85rem;
+            border: 1px solid var(--line); border-radius: 8px; background: #fafaf7;
+            display: flex; flex-direction: column; gap: 0.5rem;
+        }
+        .ent__remove {
+            position: absolute; top: 0.6rem; right: 0.6rem;
+            width: 30px; height: 30px; border-radius: 8px;
+            background: #f3f0ea; color: #9a3b3b; font-size: 1.1rem; line-height: 1;
+        }
+        .ent__remove:hover { background: #ecdede; }
 
         /* Modal de importación de FAQ */
         .faq-modal {
@@ -1068,6 +1124,8 @@
             { key: 'services_title', sel: 'data-field-services-title', label: 'título de servicios' },
             { key: 'faq_title', sel: 'data-field-faq-title', label: 'título de FAQ' },
             { key: 'reviews_title', sel: 'data-field-reviews-title', label: 'título de reseñas' },
+            { key: 'entorno_title', sel: 'data-field-entorno-title', label: 'título de el entorno' },
+            { key: 'entorno_subtitle', sel: 'data-field-entorno-subtitle', label: 'subtítulo de el entorno' },
             { key: 'contact_title', sel: 'data-field-contact-title', label: 'título de contacto' },
             { key: 'contact_subtitle', sel: 'data-field-contact-subtitle', label: 'subtítulo de contacto' },
             { key: 'meta_title', sel: 'data-field-meta-title', label: 'meta título' },
@@ -1096,6 +1154,7 @@
                 const srcFeat = readFeatures(document.getElementById('features-' + SRC));
                 const srcFaq = readFaq(document.getElementById('faq-' + SRC));
                 const srcReviews = readReviews(document.getElementById('reviews-' + SRC));
+                const srcEnt = readEntorno(document.getElementById('entorno-' + SRC));
 
                 if (!srcFlat.hero_titulo && !srcDesc) { alert('Rellena al menos el título o la descripción en ' + SRC.toUpperCase() + '.'); return; }
 
@@ -1109,6 +1168,8 @@
                     // Reseñas: foto/nombre/fecha/valoración se copian; el texto se traduce.
                     const rv = document.getElementById('reviews-' + t);
                     if (rv) setReviews(rv, srcReviews.map((r) => ({ photo: r.photo, name: r.name, date: r.date, rating: r.rating, source: r.source, text: '' })));
+                    const enl = document.getElementById('entorno-' + t);
+                    if (enl) setEntorno(enl, srcEnt.map((e) => ({ image: e.image, title: '', description: '' })));
                 });
 
                 // Cola de tareas: una por campo / item y por idioma (peticiones pequeñas).
@@ -1120,6 +1181,7 @@
                     srcFeat.forEach((it, i) => { if (it.text) tasks.push({ kind: 'feat', list: 'features-', label: 'característica', t: t, i: i, text: it.text }); });
                     srcFaq.forEach((it, i) => { if (it.q || it.a) tasks.push({ kind: 'faq', t: t, i: i, q: it.q, a: it.a }); });
                     srcReviews.forEach((it, i) => { if (it.text) tasks.push({ kind: 'review', t: t, i: i, text: it.text }); });
+                    srcEnt.forEach((it, i) => { if (it.title || it.description) tasks.push({ kind: 'entorno', t: t, i: i, title: it.title, description: it.description }); });
                 });
                 if (!tasks.length) { alert('No hay nada que traducir.'); return; }
 
@@ -1164,6 +1226,12 @@
                             const list = document.getElementById('reviews-' + task.t);
                             const row = list && list.querySelectorAll('.rev__row')[task.i];
                             if (row) row.querySelector('[data-rev-text]').value = out.v || '';
+                        } else if (task.kind === 'entorno') {
+                            status('Traduciendo lugar ' + (task.i + 1) + ' al ' + langName(task.t) + '…');
+                            const out = await callUnit(task.t, { title: task.title, description: task.description });
+                            const list = document.getElementById('entorno-' + task.t);
+                            const row = list && list.querySelectorAll('.ent__row')[task.i];
+                            if (row) { row.querySelector('[data-ent-title]').value = out.title || ''; row.querySelector('[data-ent-desc]').value = out.description || ''; }
                         }
                     } catch (e) { errors++; }
                     advance();
@@ -1472,6 +1540,63 @@
             });
         })();
 
+        // ---- El entorno (repetidor por idioma; imagen compartida, texto por idioma) ----
+        const buildEntRow = (name, idx, en) => {
+            en = en || {};
+            const row = document.createElement('div');
+            row.className = 'ent__row';
+            row.innerHTML =
+                '<input type="url" data-ent-shared data-ent-field="image" name="' + name + '[' + idx + '][image]" value="' + esc(en.image) + '" placeholder="URL de la imagen (16:9)">' +
+                '<input type="text" data-ent-title name="' + name + '[' + idx + '][title]" value="' + esc(en.title) + '" placeholder="Título" maxlength="150">' +
+                '<textarea data-ent-desc name="' + name + '[' + idx + '][description]" rows="2" placeholder="Descripción" maxlength="1200">' + esc(en.description) + '</textarea>' +
+                '<button type="button" class="ent__remove" aria-label="quitar">×</button>';
+            return row;
+        };
+        const readEntorno = (listEl) => listEl ? Array.prototype.map.call(listEl.querySelectorAll('.ent__row'), (r) => ({
+            image: r.querySelector('[data-ent-field="image"]').value.trim(),
+            title: r.querySelector('[data-ent-title]').value.trim(),
+            description: r.querySelector('[data-ent-desc]').value.trim(),
+        })) : [];
+        const setEntorno = (listEl, items) => {
+            const name = listEl.getAttribute('data-ent-name');
+            listEl.innerHTML = '';
+            ((items && items.length) ? items : [{}]).forEach((en, idx) => listEl.appendChild(buildEntRow(name, idx, en)));
+        };
+        const entLists = () => document.querySelectorAll('[data-ent-list]');
+        const entRowIndex = (row) => Array.prototype.indexOf.call(row.parentNode.children, row);
+        const ENT_MAX = 6;
+        const mirrorAddEnt = () => entLists().forEach((list) => {
+            if (list.querySelectorAll('.ent__row').length >= ENT_MAX) return;
+            list.appendChild(buildEntRow(list.getAttribute('data-ent-name'), list.querySelectorAll('.ent__row').length, {}));
+        });
+        const mirrorRemoveEnt = (index) => entLists().forEach((list) => {
+            const rows = list.querySelectorAll('.ent__row');
+            if (rows[index]) rows[index].remove();
+            if (!list.querySelectorAll('.ent__row').length) list.appendChild(buildEntRow(list.getAttribute('data-ent-name'), 0, {}));
+        });
+        const mirrorEntShared = (index, value) => entLists().forEach((list) => {
+            const row = list.querySelectorAll('.ent__row')[index];
+            if (!row) return;
+            const el = row.querySelector('[data-ent-field="image"]');
+            if (el) el.value = value;
+        });
+        entLists().forEach((list) => {
+            list.addEventListener('input', (e) => { if (e.target.matches('[data-ent-shared]')) mirrorEntShared(entRowIndex(e.target.closest('.ent__row')), e.target.value); });
+            list.addEventListener('click', (e) => { if (e.target.matches('.ent__remove')) mirrorRemoveEnt(entRowIndex(e.target.closest('.ent__row'))); });
+        });
+        document.querySelectorAll('[data-ent-add]').forEach((btn) => btn.addEventListener('click', () => mirrorAddEnt()));
+        (function () {
+            const source = document.getElementById('entorno-' + SRC);
+            if (!source) return;
+            const src = readEntorno(source);
+            entLists().forEach((list) => {
+                if (list === source) return;
+                const titles = Array.prototype.map.call(list.querySelectorAll('[data-ent-title]'), (t) => t.value);
+                const descs = Array.prototype.map.call(list.querySelectorAll('[data-ent-desc]'), (t) => t.value);
+                setEntorno(list, src.map((en, i) => ({ image: en.image, title: titles[i] || '', description: descs[i] || '' })));
+            });
+        })();
+
         // Importar destacados / características desde JSON
         (function () {
             const modal = document.querySelector('[data-feat-modal]');
@@ -1550,6 +1675,7 @@
             ['servicios', ['[data-field-services-title]', '[data-feat-type="features"]']],
             ['descripcion', ['[data-field-about-title]', '[data-regen-source]', '[data-quill-locale]', '[data-field-descripcion]']],
             ['faq', ['[data-field-faq-title]', '[data-faq-list]']],
+            ['entorno', ['[data-field-entorno-title]', '[data-field-entorno-subtitle]', '[data-ent-list]']],
             ['opiniones', ['[data-field-reviews-title]', '[data-rev-list]']],
             ['seo', ['[data-field-meta-title]', '[data-field-meta-description]']],
             ['contacto', ['[data-field-contact-title]', '[data-field-contact-subtitle]']],
@@ -1567,7 +1693,7 @@
         });
 
         const ZONA_A_KEYS = ['idioma', 'sub', 'resenas', 'cabecera', 'reserva', 'ubicacion', 'galeria'];
-        const SEC_GROUP = { hero: 'hero', servicios: 'servicios', descripcion: 'descripcion', faq: 'faq', opiniones: 'opiniones', contacto: 'contacto', seo: 'seo', textos: 'all' };
+        const SEC_GROUP = { hero: 'hero', servicios: 'servicios', descripcion: 'descripcion', faq: 'faq', entorno: 'entorno', opiniones: 'opiniones', contacto: 'contacto', seo: 'seo', textos: 'all' };
 
         const applyGroup = (group) => {
             if (!cardB) return;
