@@ -31,9 +31,10 @@
 
     <link rel="canonical" href="{{ $currentUrl }}">
 
-    {{-- Hreflangs por idioma habilitado (cada idioma = URL distinta indexable) --}}
+    {{-- Hreflangs por idioma habilitado (código de idioma simple: es, en, it…).
+         El idioma por defecto va sin prefijo; el resto con su prefijo. x-default = home. --}}
     @foreach($availableLocales as $loc)
-        <link rel="alternate" hreflang="{{ $localeMeta[$loc]['iso'] ?? $loc }}"
+        <link rel="alternate" hreflang="{{ $loc }}"
               href="{{ $localeUrls[$loc] ?? \App\Support\TenantUrl::forPlanLocale($hotel, $plan, $loc) }}">
     @endforeach
     <link rel="alternate" hreflang="x-default" href="{{ $homeUrl }}">

@@ -44,6 +44,10 @@ class PublicSiteController extends Controller
     public function indexLocale(Request $request, string $locale)
     {
         $hotel = $request->attributes->get('hotel');
+        // Si el prefijo es el idioma por defecto, la URL canónica es sin prefijo (301 a /).
+        if ($locale === ($hotel->idioma_default ?? 'es')) {
+            return redirect(TenantUrl::premium($hotel, $locale), 301);
+        }
         $resolved = $this->resolveLocale($hotel, $locale, 'premium');
         return $this->renderPlan($request, 'premium', $resolved);
     }
@@ -51,6 +55,9 @@ class PublicSiteController extends Controller
     public function basicLocale(Request $request, string $locale)
     {
         $hotel = $request->attributes->get('hotel');
+        if ($locale === ($hotel->idioma_default ?? 'es')) {
+            return redirect(TenantUrl::basic($hotel, $locale), 301);
+        }
         $resolved = $this->resolveLocale($hotel, $locale, 'basic');
         return $this->renderPlan($request, 'basic', $resolved);
     }
@@ -66,6 +73,9 @@ class PublicSiteController extends Controller
     public function contactLocale(Request $request, string $locale, string $contact)
     {
         $hotel = $request->attributes->get('hotel');
+        if ($locale === ($hotel->idioma_default ?? 'es')) {
+            return redirect(TenantUrl::contact($hotel, $locale), 301);
+        }
         $resolved = $this->resolveLocale($hotel, $locale, 'premium');
         return $this->renderContact($hotel, $resolved);
     }

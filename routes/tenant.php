@@ -21,18 +21,16 @@ use Illuminate\Support\Facades\Route;
 | Si no está habilitado, 404.
 |
 | Locales soportados: es, it, fr, de, en, nl, pt.
-| El locale "es" en la URL NO se acepta (el default va sin prefijo, para evitar
-| duplicados SEO). Si alguien pone /es/, redirigimos 301 a /.
+| El idioma POR DEFECTO del hotel (idioma_default) va SIN prefijo en la URL.
+| Si se pide /{default}/ (p. ej. /it cuando el default es italiano), redirigimos
+| 301 a / (evita duplicados). Los demás idiomas usan su prefijo: /es, /en, ...
+| La redirección la decide el controlador (depende del idioma_default del hotel).
 |
 */
 
-$localesRegex = 'it|fr|de|en|nl|pt';
+$localesRegex = 'es|it|fr|de|en|nl|pt';
 
 Route::middleware('tenant')->group(function () use ($localesRegex) {
-
-    // /es/ → redirect 301 a / (evitar contenido duplicado)
-    Route::get('/es', fn () => redirect('/', 301));
-    Route::get('/es/basico', fn () => redirect('/basico', 301));
 
     Route::middleware('track.pageview')->group(function () use ($localesRegex) {
         // Default (idioma del hotel)

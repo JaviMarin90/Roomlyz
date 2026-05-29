@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
 use App\Models\Hotel;
+use App\Support\TenantUrl;
 use Illuminate\Http\Request;
 
 /**
@@ -28,6 +29,11 @@ class PublicLegalController extends Controller
     public function showLocale(Request $request, string $locale, string $doc)
     {
         $hotel = $request->attributes->get('hotel');
+        // El idioma por defecto va sin prefijo: /{default}/legal/... → 301 a /legal/...
+        if ($locale === ($hotel->idioma_default ?? 'es')) {
+            abort_unless(in_array($doc, self::DOCS, true), 404);
+            return redirect(TenantUrl::legal($hotel, $locale, $doc), 301);
+        }
         $enabled = is_array($hotel->languages_enabled) && ! empty($hotel->languages_enabled)
             ? $hotel->languages_enabled
             : [$hotel->idioma_default ?? 'es'];
