@@ -599,8 +599,11 @@
                             @foreach(($entRows ?: [[]]) as $i => $en)
                                 @php $en = is_array($en) ? $en : []; @endphp
                                 <div class="ent__row">
-                                    <input type="url" data-ent-shared data-ent-field="image" name="t[{{ $loc }}][entorno][{{ $i }}][image]"
-                                           value="{{ $en['image'] ?? '' }}" placeholder="URL de la imagen (16:9)">
+                                    <div class="ent__img">
+                                        <div class="ent__preview" data-ent-preview>@if(!empty($en['image']))<img src="{{ $en['image'] }}" alt="">@endif</div>
+                                        <input type="hidden" data-ent-field="image" name="t[{{ $loc }}][entorno][{{ $i }}][image]" value="{{ $en['image'] ?? '' }}">
+                                        <label class="ent__upload"><input type="file" data-ent-image-input accept="image/jpeg,image/png,image/webp"><span>📷 Subir imagen</span></label>
+                                    </div>
                                     <input type="text" data-ent-title name="t[{{ $loc }}][entorno][{{ $i }}][title]"
                                            value="{{ $en['title'] ?? '' }}" placeholder="Título (p. ej. El Acebo)" maxlength="150">
                                     <textarea data-ent-desc name="t[{{ $loc }}][entorno][{{ $i }}][description]" rows="2"
@@ -609,7 +612,10 @@
                                 </div>
                             @endforeach
                         </div>
-                        <button type="button" class="btn btn--ghost btn--sm" data-ent-add="entorno-{{ $loc }}">+ Añadir lugar</button>
+                        <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+                            <button type="button" class="btn btn--ghost btn--sm" data-ent-add="entorno-{{ $loc }}">+ Añadir lugar</button>
+                            <button type="button" class="btn btn--ghost btn--sm" data-ent-import="entorno-{{ $loc }}">Importar JSON</button>
+                        </div>
                     </div>
                     @endif
 
@@ -788,6 +794,22 @@
         </div>
     </div>
 
+    {{-- Modal: importar lugares de "El entorno" desde JSON (título + descripción) --}}
+    <div class="faq-modal" data-ent-modal hidden>
+        <div class="faq-modal__box">
+            <div class="faq-modal__head">
+                <h3>Importar lugares del entorno (JSON)</h3>
+                <button type="button" class="faq-modal__close" data-ent-modal-close aria-label="Cerrar">×</button>
+            </div>
+            <p class="field__hint">Pega un JSON con formato <code>[{"titulo":"…","descripcion":"…"}, …]</code>. Importa solo el título y la descripción; las imágenes las subes tú en cada lugar.</p>
+            <textarea data-ent-import-source rows="10" placeholder='[{"titulo": "Playa de Merón", "descripcion": "..."}]'></textarea>
+            <div class="faq-modal__foot">
+                <button type="button" class="btn btn--ghost" data-ent-modal-close>Cancelar</button>
+                <button type="button" class="btn btn--primary" data-ent-import-run>Importar lugares</button>
+            </div>
+        </div>
+    </div>
+
     <style>
         .feat-list { display: flex; flex-direction: column; gap: 0.6rem; margin-bottom: 0.6rem; }
         .feat__row { display: flex; align-items: center; gap: 0.6rem; }
@@ -871,6 +893,12 @@
             background: #f3f0ea; color: #9a3b3b; font-size: 1.1rem; line-height: 1;
         }
         .ent__remove:hover { background: #ecdede; }
+        .ent__img { display: flex; align-items: center; gap: 0.6rem; }
+        .ent__preview { width: 84px; height: 52px; flex: 0 0 auto; border-radius: 6px; border: 1px solid var(--line); background: #f0ede6; overflow: hidden; }
+        .ent__preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .ent__upload { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.5rem 0.85rem; border: 1px dashed var(--line); border-radius: 8px; cursor: pointer; font-size: 0.85rem; background: #fff; white-space: nowrap; }
+        .ent__upload:hover { background: #f3f0ea; }
+        .ent__upload input { display: none; }
 
         /* Modal de importación de FAQ */
         .faq-modal {
@@ -1545,8 +1573,13 @@
             en = en || {};
             const row = document.createElement('div');
             row.className = 'ent__row';
+            const prev = en.image ? '<img src="' + esc(en.image) + '" alt="">' : '';
             row.innerHTML =
-                '<input type="url" data-ent-shared data-ent-field="image" name="' + name + '[' + idx + '][image]" value="' + esc(en.image) + '" placeholder="URL de la imagen (16:9)">' +
+                '<div class="ent__img">' +
+                    '<div class="ent__preview" data-ent-preview>' + prev + '</div>' +
+                    '<input type="hidden" data-ent-field="image" name="' + name + '[' + idx + '][image]" value="' + esc(en.image) + '">' +
+                    '<label class="ent__upload"><input type="file" data-ent-image-input accept="image/jpeg,image/png,image/webp"><span>📷 Subir imagen</span></label>' +
+                '</div>' +
                 '<input type="text" data-ent-title name="' + name + '[' + idx + '][title]" value="' + esc(en.title) + '" placeholder="Título" maxlength="150">' +
                 '<textarea data-ent-desc name="' + name + '[' + idx + '][description]" rows="2" placeholder="Descripción" maxlength="1200">' + esc(en.description) + '</textarea>' +
                 '<button type="button" class="ent__remove" aria-label="quitar">×</button>';
@@ -1585,6 +1618,62 @@
             list.addEventListener('click', (e) => { if (e.target.matches('.ent__remove')) mirrorRemoveEnt(entRowIndex(e.target.closest('.ent__row'))); });
         });
         document.querySelectorAll('[data-ent-add]').forEach((btn) => btn.addEventListener('click', () => mirrorAddEnt()));
+
+        // Subida de imagen por lugar (AJAX). La imagen es la misma en todos los idiomas.
+        const ENT_UPLOAD_URL = @json(route('admin.hotels.web.entorno.upload', [$hotel, $plan]));
+        const setEntImage = (index, url) => entLists().forEach((list) => {
+            const row = list.querySelectorAll('.ent__row')[index];
+            if (!row) return;
+            const hidden = row.querySelector('[data-ent-field="image"]');
+            if (hidden) hidden.value = url;
+            const prev = row.querySelector('[data-ent-preview]');
+            if (prev) prev.innerHTML = url ? '<img src="' + esc(url) + '" alt="">' : '';
+        });
+        entLists().forEach((list) => {
+            list.addEventListener('change', (e) => {
+                if (!e.target.matches('[data-ent-image-input]')) return;
+                const input = e.target;
+                if (!input.files || !input.files.length) return;
+                const idx = entRowIndex(input.closest('.ent__row'));
+                const fd = new FormData(); fd.append('image', input.files[0]);
+                input.disabled = true;
+                fetch(ENT_UPLOAD_URL, { method: 'POST', headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': token() }, body: fd })
+                    .then((r) => r.json())
+                    .then((j) => { if (j.error) alert(j.error); else if (j.url) setEntImage(idx, j.url); })
+                    .catch((err) => alert('Error: ' + err.message))
+                    .finally(() => { input.disabled = false; input.value = ''; });
+            });
+        });
+        // Importar lugares desde JSON (solo título + descripción; las imágenes se suben aparte).
+        (function () {
+            const modal = document.querySelector('[data-ent-modal]');
+            if (!modal) return;
+            const ta = modal.querySelector('[data-ent-import-source]');
+            let targetId = null;
+            const closeModal = () => { modal.hidden = true; targetId = null; };
+            document.querySelectorAll('[data-ent-import]').forEach((btn) => {
+                btn.addEventListener('click', () => { targetId = btn.getAttribute('data-ent-import'); ta.value = ''; modal.hidden = false; ta.focus(); });
+            });
+            modal.querySelectorAll('[data-ent-modal-close]').forEach((b) => b.addEventListener('click', closeModal));
+            modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+            document.addEventListener('keydown', (e) => { if (!modal.hidden && e.key === 'Escape') closeModal(); });
+            modal.querySelector('[data-ent-import-run]').addEventListener('click', () => {
+                let data;
+                try { data = JSON.parse(ta.value); } catch (err) { alert('JSON no válido: ' + err.message); return; }
+                if (!Array.isArray(data)) { alert('El JSON debe ser una lista [ … ].'); return; }
+                let items = data.map((it) => ({
+                    image: '',
+                    title: String((it && (it.titulo ?? it.title)) || '').trim(),
+                    description: String((it && (it.descripcion ?? it.description)) || '').trim(),
+                })).filter((it) => it.title !== '' || it.description !== '');
+                if (!items.length) { alert('No se encontraron lugares en el JSON.'); return; }
+                if (items.length > 6) items = items.slice(0, 6);
+                const target = document.getElementById(targetId);
+                if (target) setEntorno(target, items);
+                entLists().forEach((list) => { if (list !== target) setEntorno(list, items.map(() => ({ image: '', title: '', description: '' }))); });
+                closeModal();
+            });
+        })();
         (function () {
             const source = document.getElementById('entorno-' + SRC);
             if (!source) return;

@@ -523,6 +523,21 @@ class WebEditorController extends Controller
         return response()->json(['gallery' => $this->galleryPayload($content, $ordered)]);
     }
 
+    /** AJAX: sube una imagen para un lugar de "El entorno" y devuelve su URL pública. */
+    public function entornoImageUpload(Request $request, Hotel $hotel, string $plan)
+    {
+        abort_unless(in_array($plan, self::PLANS, true), 404);
+        $request->validate([
+            'image' => ['required', 'file', 'image', 'mimes:jpeg,png,webp', 'max:8192'],
+        ]);
+
+        // store() devuelve "{id}/archivo"; devolvemos la URL pública completa
+        // (se guarda tal cual en entorno_items, igual que la foto de una reseña).
+        $stored = $this->images->store($hotel, $request->file('image'));
+
+        return response()->json(['url' => asset('hotels/'.$hotel->id.'/'.basename($stored))]);
+    }
+
     /** Fila de contenido del idioma por defecto (la crea vacía si no existe). */
     private function defaultContent(Hotel $hotel, string $plan): HotelContent
     {
