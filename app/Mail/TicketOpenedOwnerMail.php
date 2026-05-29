@@ -20,7 +20,7 @@ class TicketOpenedOwnerMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: '✓ Hemos recibido tu ticket: '.$this->ticket->subject,
+            subject: __('emails.ticket_owner_subject_opened', ['subject' => $this->ticket->subject]),
         );
     }
 

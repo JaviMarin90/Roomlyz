@@ -63,21 +63,22 @@ class TicketController extends Controller
         ]);
 
         $freshTicket = $ticket->fresh(['hotel', 'user']);
+        $adminLocale = $this->adminLocale();
 
-        // Notificamos al admin que hay un ticket nuevo.
+        // Notificamos al admin que hay un ticket nuevo (en su idioma de panel).
         $adminEmail = $this->adminEmail();
         if ($adminEmail) {
             try {
-                Mail::to($adminEmail)->send(new TicketOpenedAdminMail($freshTicket));
+                Mail::to($adminEmail)->locale($adminLocale)->send(new TicketOpenedAdminMail($freshTicket));
             } catch (\Throwable $e) {
                 report($e);
             }
         }
 
-        // Confirmacion al propietario de que su ticket llego.
+        // Confirmacion al propietario de que su ticket llego (en SU idioma).
         if ($user->email) {
             try {
-                Mail::to($user->email)->send(new TicketOpenedOwnerMail($freshTicket));
+                Mail::to($user->email)->locale($user->idioma_panel ?? 'es')->send(new TicketOpenedOwnerMail($freshTicket));
             } catch (\Throwable $e) {
                 report($e);
             }
@@ -121,11 +122,11 @@ class TicketController extends Controller
             'last_message_at' => now(),
         ]);
 
-        // Avisamos al admin de que hay nueva respuesta del propietario.
+        // Avisamos al admin de que hay nueva respuesta del propietario (idioma del admin).
         $adminEmail = $this->adminEmail();
         if ($adminEmail) {
             try {
-                Mail::to($adminEmail)->send(new TicketReplyAdminMail($ticket->fresh(['hotel', 'user'])));
+                Mail::to($adminEmail)->locale($this->adminLocale())->send(new TicketReplyAdminMail($ticket->fresh(['hotel', 'user'])));
             } catch (\Throwable $e) {
                 report($e);
             }
@@ -163,5 +164,13 @@ class TicketController extends Controller
         }
 
         return config('mail.from.address');
+    }
+
+    /**
+     * Idioma del panel del admin que recibe los avisos. Cae a 'es' si no se sabe.
+     */
+    private function adminLocale(): string
+    {
+        return Admin::where('activo', true)->orderBy('id')->value('idioma_panel') ?: 'es';
     }
 }

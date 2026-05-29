@@ -83,10 +83,12 @@ class TicketController extends Controller
 
         AuditService::log('ticket.reply.admin', $ticket->hotel_id, datosNuevos: ['ticket_uuid' => $ticket->uuid]);
 
-        // Avisamos por email al propietario (si tiene email).
+        // Avisamos por email al propietario en SU idioma (si tiene email).
         if ($ticket->user?->email) {
             try {
-                Mail::to($ticket->user->email)->send(new TicketRepliedOwnerMail($ticket->fresh(['hotel', 'user'])));
+                Mail::to($ticket->user->email)
+                    ->locale($ticket->user->idioma_panel ?? 'es')
+                    ->send(new TicketRepliedOwnerMail($ticket->fresh(['hotel', 'user'])));
             } catch (\Throwable $e) {
                 report($e);
             }

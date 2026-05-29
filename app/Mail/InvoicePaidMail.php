@@ -22,8 +22,8 @@ class InvoicePaidMail extends Mailable
     public function envelope(): Envelope
     {
         $subject = $this->invoice->concept === 'subscription'
-            ? '✓ Suscripción renovada · Factura '.$this->invoice->number
-            : '✓ Pago recibido · Factura '.$this->invoice->number;
+            ? __('emails.invoice_subject_subscription', ['number' => $this->invoice->number])
+            : __('emails.invoice_subject_one_time', ['number' => $this->invoice->number]);
 
         return new Envelope(subject: $subject);
     }

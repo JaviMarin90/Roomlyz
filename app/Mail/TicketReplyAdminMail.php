@@ -20,7 +20,7 @@ class TicketReplyAdminMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: '↩ Nueva respuesta en ticket: '.$this->ticket->subject,
+            subject: __('emails.ticket_admin_subject_reply', ['subject' => $this->ticket->subject]),
         );
     }
 

@@ -20,7 +20,7 @@ class TicketOpenedAdminMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: '🆕 Nuevo ticket de soporte: '.$this->ticket->subject,
+            subject: __('emails.ticket_admin_subject_opened', ['subject' => $this->ticket->subject]),
         );
     }
 

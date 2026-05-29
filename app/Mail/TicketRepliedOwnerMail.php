@@ -20,7 +20,7 @@ class TicketRepliedOwnerMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: '💬 Han respondido a tu ticket: '.$this->ticket->subject,
+            subject: __('emails.ticket_owner_subject_replied', ['subject' => $this->ticket->subject]),
         );
     }
 

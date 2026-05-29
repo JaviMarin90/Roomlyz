@@ -223,20 +223,21 @@ class StripeWebhookController extends Controller
             return;
         }
 
-        $to = User::where('hotel_id', $hotel->id)
+        // Buscamos el owner para coger su email y su idioma de panel.
+        $owner = User::where('hotel_id', $hotel->id)
             ->where('rol', 'hotel_owner')
-            ->value('email');
+            ->first(['email', 'idioma_panel']);
 
-        if (! $to) {
-            $to = $hotel->email_contacto;
-        }
-
+        $to = $owner?->email ?: $hotel->email_contacto;
         if (! $to) {
             return;
         }
 
+        // Idioma del email: del owner > idioma_default del hotel > 'es'.
+        $locale = $owner?->idioma_panel ?: ($hotel->idioma_default ?? 'es');
+
         try {
-            Mail::to($to)->send(new InvoicePaidMail($invoice));
+            Mail::to($to)->locale($locale)->send(new InvoicePaidMail($invoice));
         } catch (\Throwable $e) {
             Log::warning('No se pudo enviar email de factura', [
                 'invoice' => $invoice->number ?? null,
