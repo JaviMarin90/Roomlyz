@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Hotel;
 
 use App\Http\Controllers\Controller;
 use App\Mail\TicketOpenedAdminMail;
+use App\Mail\TicketOpenedOwnerMail;
 use App\Mail\TicketReplyAdminMail;
 use App\Models\Admin;
 use App\Models\Ticket;
@@ -61,11 +62,22 @@ class TicketController extends Controller
             'body' => $data['body'],
         ]);
 
+        $freshTicket = $ticket->fresh(['hotel', 'user']);
+
         // Notificamos al admin que hay un ticket nuevo.
         $adminEmail = $this->adminEmail();
         if ($adminEmail) {
             try {
-                Mail::to($adminEmail)->send(new TicketOpenedAdminMail($ticket->fresh(['hotel', 'user'])));
+                Mail::to($adminEmail)->send(new TicketOpenedAdminMail($freshTicket));
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+
+        // Confirmacion al propietario de que su ticket llego.
+        if ($user->email) {
+            try {
+                Mail::to($user->email)->send(new TicketOpenedOwnerMail($freshTicket));
             } catch (\Throwable $e) {
                 report($e);
             }
