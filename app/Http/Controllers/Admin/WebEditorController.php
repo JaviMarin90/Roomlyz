@@ -286,9 +286,16 @@ class WebEditorController extends Controller
             AuditService::log('hotel.web.save', $hotel->id, datosNuevos: ['plan' => $plan, 'idiomas' => $enabled]);
         });
 
+        $msg = 'Web '.($plan === 'basic' ? 'básica' : 'premium').' guardada.';
+
+        // Guardado por pestaña (AJAX): respondemos JSON y la página no se recarga.
+        if ($request->expectsJson()) {
+            return response()->json(['ok' => true, 'message' => $msg]);
+        }
+
         return redirect()
             ->route('admin.hotels.web.show', [$hotel, $plan])
-            ->with('flash_success', 'Web '.($plan === 'basic' ? 'básica' : 'premium').' guardada.');
+            ->with('flash_success', $msg);
     }
 
     /**

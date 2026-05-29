@@ -64,20 +64,28 @@
         <div class="flash flash--error">Revisa los campos: {{ $errors->first() }}</div>
     @endif
 
+    {{-- Pestañas de sección: cambian el apartado a editar sin recargar la página. --}}
+    @php
+        $sections = $plan === 'premium'
+            ? ['sub' => 'Sub-cabecera', 'cabecera' => 'Cabecera', 'reserva' => 'Botón de reserva', 'ubicacion' => 'Ubicación', 'galeria' => 'Galería', 'resenas' => 'Reseñas', 'textos' => 'Textos']
+            : ['cabecera' => 'Cabecera', 'reserva' => 'Botón de reserva', 'ubicacion' => 'Ubicación', 'galeria' => 'Galería', 'textos' => 'Textos'];
+    @endphp
+    <nav class="ed-sectabs" aria-label="Secciones de la web">
+        @foreach($sections as $key => $label)
+            <button type="button" class="ed-sectab {{ $loop->first ? 'is-active' : '' }}" data-sectab="{{ $key }}">{{ $label }}</button>
+        @endforeach
+    </nav>
+
     <form method="POST" action="{{ route('admin.hotels.web.save', [$hotel, $plan]) }}"
           class="form" enctype="multipart/form-data" id="web-form">
         @csrf
 
         {{-- ===================== ZONA A · AJUSTES DE LA WEB ===================== --}}
-        <div class="editor-card">
-            <div class="editor-card__head">
-                <h2>Ajustes de la web</h2>
-                <p>Estos datos son iguales en todos los idiomas.</p>
-            </div>
+        <div class="editor-card" id="card-ajustes">
 
             @if($plan === 'premium')
                 {{-- Sub-cabecera (barra superior) — solo Premium --}}
-                <div class="form-section">
+                <div class="form-section ed-sec is-active" data-sec="sub">
                     <h2 class="form-section__title">Sub-cabecera (barra superior)</h2>
                     <p class="field__hint" style="margin-bottom:1rem">Barra superior oscura con teléfono, email y redes sociales. Cualquier campo que dejes vacío no se muestra.</p>
                     <div class="form-grid">
@@ -135,7 +143,7 @@
                 </div>
 
                 {{-- Reseñas: fuente + valoración media + nº de valoraciones — solo Premium --}}
-                <div class="form-section">
+                <div class="form-section ed-sec" data-sec="resenas">
                     <h2 class="form-section__title">Reseñas</h2>
                     <p class="field__hint" style="margin-bottom:1rem">Elige de dónde son las reseñas (se muestra su logo) y la valoración media. Si pones «Ninguna», la sección no aparece en la web. Las reseñas se escriben más abajo, en cada idioma.</p>
                     <div class="form-grid">
@@ -166,7 +174,7 @@
             @endif
 
             {{-- Cabecera / logo --}}
-            <div class="form-section">
+            <div class="form-section ed-sec {{ $plan === 'premium' ? '' : 'is-active' }}" data-sec="cabecera">
                 <h2 class="form-section__title">Cabecera</h2>
                 <div style="display:flex;gap:1.5rem;flex-wrap:wrap;margin-bottom:0.6rem">
                     <label class="check">
@@ -247,7 +255,7 @@
             </div>
 
             {{-- Botón de reserva --}}
-            <div class="form-section">
+            <div class="form-section ed-sec" data-sec="reserva">
                 <h2 class="form-section__title">Botón de reserva</h2>
                 <div class="form-grid">
                     <div class="field">
@@ -269,7 +277,7 @@
             </div>
 
             {{-- Ubicación --}}
-            <div class="form-section">
+            <div class="form-section ed-sec" data-sec="ubicacion">
                 <h2 class="form-section__title">Ubicación</h2>
                 <div class="form-grid">
                     <div class="field field--col-2">
@@ -299,7 +307,7 @@
             </div>
 
             {{-- Galería (compartida entre idiomas; la 1ª foto es la portada/hero) --}}
-            <div class="form-section">
+            <div class="form-section ed-sec" data-sec="galeria">
                 <h2 class="form-section__title">Galería</h2>
                 <p class="field__hint">La primera foto es la <strong>portada</strong> (imagen del hero). Máximo {{ $galleryMax }} fotos. Las fotos son las mismas en todos los idiomas. Los cambios aquí se guardan al instante.</p>
                 <div class="gallery-upload">
@@ -315,11 +323,7 @@
         </div>
 
         {{-- ===================== ZONA B · TEXTOS (por idioma) ===================== --}}
-        <div class="editor-card">
-            <div class="editor-card__head">
-                <h2>Textos de la web</h2>
-                <p>Rellena el idioma principal y pulsa «Traducir» para completar el resto.</p>
-            </div>
+        <div class="editor-card ed-sec" data-sec="textos">
 
             <nav class="editor-tabs" role="tablist">
                 @foreach($enabled as $loc)
@@ -864,6 +868,30 @@
             .feat__row { flex-wrap: wrap; }
             .feat__row select, .feat__row input[type="text"] { flex: 1 1 100%; max-width: none; }
         }
+
+        /* Pestañas de sección + guardado por pestaña */
+        .ed-sectabs { display: flex; gap: 0.4rem; flex-wrap: wrap; margin: 0 0 1.2rem; }
+        .ed-sectab {
+            padding: 0.5rem 0.95rem; border-radius: 8px; font-size: 0.9rem; font-weight: 600;
+            color: var(--ink-mute, #5b6371); background: #fff; border: 1px solid var(--line, #e6e3da);
+            cursor: pointer; white-space: nowrap;
+        }
+        .ed-sectab:hover { background: #f3f0ea; }
+        .ed-sectab.is-active { background: #20232a; color: #fff; border-color: #20232a; }
+        .ed-sec:not(.is-active) { display: none !important; }
+        #card-ajustes .form-section.ed-sec { border-bottom: 0; }
+        .ed-savebar { display: flex; align-items: center; gap: 0.9rem; margin-top: 1.4rem; padding-top: 1rem; border-top: 1px dashed var(--line, #e6e3da); }
+        .ed-savebar__status { font-size: 0.88rem; font-weight: 600; }
+        .ed-savebar__status.is-ok { color: #246b3a; }
+        .ed-savebar__status.is-err { color: #9a3b3b; }
+        .web-toast {
+            position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(20px);
+            background: #20232a; color: #fff; padding: 0.7rem 1.2rem; border-radius: 10px;
+            font-size: 0.92rem; font-weight: 600; box-shadow: 0 16px 40px -14px rgba(0,0,0,0.6);
+            opacity: 0; pointer-events: none; transition: opacity 220ms ease, transform 220ms ease; z-index: 200;
+        }
+        .web-toast.is-show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        .web-toast.is-err { background: #8c2b2b; }
     </style>
 
     <link href="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.snow.css" rel="stylesheet">
@@ -1496,6 +1524,82 @@
             const src = document.querySelector('[data-size="' + kind + '"][data-size-loc="' + SRC + '"]');
             if (src) apply(src.value);
         });
+
+        // ---- Pestañas de sección + guardado por pestaña (AJAX, sin recargar) ----
+        const webForm = document.getElementById('web-form');
+        const ZONA_A = ['sub', 'resenas', 'cabecera', 'reserva', 'ubicacion', 'galeria'];
+        const cardA = document.getElementById('card-ajustes');
+
+        const showSection = (key) => {
+            document.querySelectorAll('.ed-sec').forEach((s) => s.classList.toggle('is-active', s.dataset.sec === key));
+            if (cardA) cardA.style.display = ZONA_A.includes(key) ? '' : 'none';
+            document.querySelectorAll('.ed-sectab').forEach((t) => t.classList.toggle('is-active', t.dataset.sectab === key));
+        };
+        document.querySelectorAll('.ed-sectab').forEach((t) => t.addEventListener('click', () => showSection(t.dataset.sectab)));
+        const firstTab = document.querySelector('.ed-sectab');
+        if (firstTab) showSection(firstTab.dataset.sectab);
+
+        // Toast de aviso (guardado / error)
+        let toastEl = null, toastTimer = null;
+        const toast = (msg, isErr) => {
+            if (!toastEl) { toastEl = document.createElement('div'); toastEl.className = 'web-toast'; document.body.appendChild(toastEl); }
+            toastEl.textContent = msg;
+            toastEl.classList.toggle('is-err', !!isErr);
+            toastEl.classList.add('is-show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toastEl.classList.remove('is-show'), 3200);
+        };
+
+        // Botón "Guardar" al final de cada sección (la galería se guarda sola)
+        document.querySelectorAll('.ed-sec').forEach((sec) => {
+            if (sec.dataset.sec === 'galeria') return;
+            const bar = document.createElement('div');
+            bar.className = 'ed-savebar';
+            bar.innerHTML = '<button type="button" class="btn btn--primary" data-save-web>💾 Guardar</button><span class="ed-savebar__status" data-save-status></span>';
+            sec.appendChild(bar);
+        });
+
+        let saving = false;
+        const saveWeb = (btn) => {
+            if (saving || !webForm) return;
+            saving = true;
+            // Volcamos las descripciones (Quill) a sus textareas antes de enviar.
+            Object.keys(quills).forEach((loc) => {
+                const h = document.querySelector('[data-field-descripcion="' + loc + '"]');
+                if (h) h.value = quills[loc].root.innerHTML;
+            });
+            const status = btn ? btn.parentNode.querySelector('[data-save-status]') : null;
+            const orig = btn ? btn.innerHTML : '';
+            if (btn) { btn.disabled = true; btn.innerHTML = 'Guardando…'; }
+            if (status) { status.className = 'ed-savebar__status'; status.textContent = ''; }
+
+            fetch(webForm.action, {
+                method: 'POST',
+                headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                body: new FormData(webForm),
+            })
+            .then((r) => r.json().then((j) => ({ ok: r.ok, j })))
+            .then(({ ok, j }) => {
+                if (ok && j.ok) {
+                    toast('Guardado ✓');
+                    if (status) { status.classList.add('is-ok'); status.textContent = 'Guardado ✓'; }
+                    // Limpiamos los file inputs para no reenviar la misma imagen al volver a guardar.
+                    webForm.querySelectorAll('input[type="file"]').forEach((f) => { if (!f.hasAttribute('data-gallery-input')) f.value = ''; });
+                } else {
+                    const msg = (j && j.errors) ? Object.values(j.errors)[0][0] : ((j && j.message) || 'Error al guardar');
+                    toast(msg, true);
+                    if (status) { status.classList.add('is-err'); status.textContent = msg; }
+                }
+            })
+            .catch((e) => { toast('Error: ' + e.message, true); if (status) { status.classList.add('is-err'); status.textContent = e.message; } })
+            .finally(() => { saving = false; if (btn) { btn.disabled = false; btn.innerHTML = orig; } });
+        };
+
+        document.addEventListener('click', (e) => {
+            const b = e.target.closest('[data-save-web]');
+            if (b) { e.preventDefault(); saveWeb(b); }
+        });
+        if (webForm) webForm.addEventListener('submit', (e) => { e.preventDefault(); saveWeb(); });
     })();
     </script>
 @endsection

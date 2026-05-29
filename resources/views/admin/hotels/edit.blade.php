@@ -29,12 +29,49 @@
         <div class="flash flash--success">{{ session('flash_success') }}</div>
     @endif
 
-    {{-- ── Tarjeta: Acceso del propietario ── --}}
+    {{-- ── Edición de contenido + Acceso del propietario (misma fila) ── --}}
     @php
         $owner = \App\Models\User::where('hotel_id', $hotel->id)->where('rol', 'hotel_owner')->first();
         $flashCred = session('flash_credentials');
     @endphp
-    <div class="owner-card">
+
+    <style>
+        .edit-hub{display:grid;grid-template-columns:1fr 1fr 1.7fr;gap:1rem;align-items:start;margin-bottom:1.5rem}
+        .edit-hub .hub-card{margin:0}
+        .edit-hub .owner-card{margin:0}
+        @media (max-width:1100px){.edit-hub{grid-template-columns:1fr 1fr}.edit-hub .owner-card{grid-column:1 / -1}}
+        @media (max-width:640px){.edit-hub{grid-template-columns:1fr}.edit-hub .owner-card{grid-column:auto}}
+        .hub-card--primary{border-color:var(--accent,#c9a25a);box-shadow:0 6px 18px rgba(0,0,0,.07)}
+        .hub-card__flag{display:inline-block;font-size:.7rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--accent,#c9a25a);margin-bottom:.4rem}
+    </style>
+
+    <h2 style="margin:0 0 1rem">Edición de contenido</h2>
+    <div class="edit-hub">
+        {{-- Premium primero: la básica hereda sus datos --}}
+        <a href="{{ route('admin.hotels.web.show', [$hotel, 'premium']) }}" class="hub-card hub-card--primary">
+            <span class="hub-card__flag">Empieza por aquí</span>
+            <div class="hub-card__icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                    <path d="m12 3 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.2l1-5.8L3.5 9.2l5.9-.9z"/>
+                </svg>
+            </div>
+            <h3>Web premium</h3>
+            <p>Web completa: hereda los datos de la básica y añade galería ampliada, habitaciones, el entorno, opiniones y más.</p>
+        </a>
+
+        {{-- Básica: comparte la información con la premium --}}
+        <a href="{{ route('admin.hotels.web.show', [$hotel, 'basic']) }}" class="hub-card">
+            <div class="hub-card__icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                    <rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><path d="M7 6.5h.01M10 6.5h.01"/>
+                </svg>
+            </div>
+            <h3>Web básica</h3>
+            <p>Landing de una página. Comparte la información con la premium, así que al guardar la premium queda casi lista.</p>
+        </a>
+
+        {{-- Acceso del propietario: a la derecha, aprovechando el hueco --}}
+        <div class="owner-card">
         <div class="owner-card__head">
             <h2>🔑 Acceso del propietario</h2>
             <span class="owner-card__sub">El propietario usa estas credenciales en <strong>panel.roomlyz.com</strong></span>
@@ -99,31 +136,8 @@
                 </form>
             </div>
         @endif
-    </div>
-
-    {{-- ── Edición de contenido: las dos webs ── --}}
-    <h2 style="margin:2rem 0 1rem">Edición de contenido</h2>
-    <div class="hub-grid">
-        <a href="{{ route('admin.hotels.web.show', [$hotel, 'basic']) }}" class="hub-card">
-            <div class="hub-card__icon">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-                    <rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><path d="M7 6.5h.01M10 6.5h.01"/>
-                </svg>
-            </div>
-            <h3>Web básica</h3>
-            <p>Landing de una página: cabecera, hero, características, descripción y contacto. Todo en una pantalla, con traducción a los 7 idiomas.</p>
-        </a>
-
-        <a href="{{ route('admin.hotels.web.show', [$hotel, 'premium']) }}" class="hub-card">
-            <div class="hub-card__icon">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-                    <path d="m12 3 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.2l1-5.8L3.5 9.2l5.9-.9z"/>
-                </svg>
-            </div>
-            <h3>Web premium</h3>
-            <p>Web completa: hereda los datos de la básica y añade galería ampliada, habitaciones, servicios y más.</p>
-        </a>
-    </div>
+        </div>{{-- /owner-card --}}
+    </div>{{-- /edit-hub --}}
 
     {{-- ── Estadísticas de este hotel ── --}}
     <div class="topbar__row" style="margin:2.5rem 0 1rem;align-items:center;gap:1rem;flex-wrap:wrap">
