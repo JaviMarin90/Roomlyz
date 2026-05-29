@@ -32,6 +32,10 @@ $localesRegex = 'es|it|fr|de|en|nl|pt';
 
 Route::middleware('tenant')->group(function () use ($localesRegex) {
 
+    // SEO: robots.txt y sitemap.xml dinamicos por tenant (sin track.pageview - no son visitas).
+    Route::get('/robots.txt', [\App\Http\Controllers\Public\PublicSeoController::class, 'robots'])->name('tenant.robots');
+    Route::get('/sitemap.xml', [\App\Http\Controllers\Public\PublicSeoController::class, 'sitemap'])->name('tenant.sitemap');
+
     Route::middleware('track.pageview')->group(function () use ($localesRegex) {
         // Default (idioma del hotel)
         Route::get('/', [PublicSiteController::class, 'index'])->name('tenant.home');
