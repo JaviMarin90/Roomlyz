@@ -142,6 +142,7 @@ class WebEditorController extends Controller
             $rules["t.$loc.reviews.*.name"] = ['nullable', 'string', 'max:120'];
             $rules["t.$loc.reviews.*.date"] = ['nullable', 'string', 'max:60'];
             $rules["t.$loc.reviews.*.rating"] = ['nullable', 'integer', 'min:1', 'max:5'];
+            $rules["t.$loc.reviews.*.source"] = ['nullable', 'string', 'max:20'];
             $rules["t.$loc.reviews.*.text"] = ['nullable', 'string', 'max:3000'];
         }
 
@@ -630,6 +631,7 @@ class WebEditorController extends Controller
                 'name' => $name,
                 'date' => isset($item['date']) ? trim((string) $item['date']) : '',
                 'rating' => max(1, min(5, $rating ?: 5)),
+                'source' => in_array(($item['source'] ?? ''), ['google', 'booking'], true) ? (string) $item['source'] : '',
                 'text' => $text,
             ];
             if (count($out) >= 9) {

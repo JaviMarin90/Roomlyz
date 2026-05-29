@@ -7,13 +7,13 @@
 
     // Textos fijos del interfaz (nav, botones) en los 7 idiomas.
     $T = [
-        'es' => ['inicio' => 'Inicio', 'galeria' => 'Galería', 'servicios' => 'Servicios', 'contacto' => 'Contacto', 'availability' => 'Consultar disponibilidad', 'book' => 'Reservar', 'menu' => 'Menú', 'rights' => 'Todos los derechos reservados', 'powered' => 'Web creada con Roomlyz'],
-        'en' => ['inicio' => 'Home', 'galeria' => 'Gallery', 'servicios' => 'Amenities', 'contacto' => 'Contact', 'availability' => 'Check availability', 'book' => 'Book now', 'menu' => 'Menu', 'rights' => 'All rights reserved', 'powered' => 'Website by Roomlyz'],
-        'it' => ['inicio' => 'Home', 'galeria' => 'Galleria', 'servicios' => 'Servizi', 'contacto' => 'Contatti', 'availability' => 'Verifica disponibilità', 'book' => 'Prenota', 'menu' => 'Menu', 'rights' => 'Tutti i diritti riservati', 'powered' => 'Sito creato con Roomlyz'],
-        'fr' => ['inicio' => 'Accueil', 'galeria' => 'Galerie', 'servicios' => 'Services', 'contacto' => 'Contact', 'availability' => 'Vérifier la disponibilité', 'book' => 'Réserver', 'menu' => 'Menu', 'rights' => 'Tous droits réservés', 'powered' => 'Site créé avec Roomlyz'],
-        'de' => ['inicio' => 'Start', 'galeria' => 'Galerie', 'servicios' => 'Ausstattung', 'contacto' => 'Kontakt', 'availability' => 'Verfügbarkeit prüfen', 'book' => 'Buchen', 'menu' => 'Menü', 'rights' => 'Alle Rechte vorbehalten', 'powered' => 'Website mit Roomlyz'],
-        'nl' => ['inicio' => 'Start', 'galeria' => 'Galerij', 'servicios' => 'Voorzieningen', 'contacto' => 'Contact', 'availability' => 'Beschikbaarheid bekijken', 'book' => 'Boeken', 'menu' => 'Menu', 'rights' => 'Alle rechten voorbehouden', 'powered' => 'Website door Roomlyz'],
-        'pt' => ['inicio' => 'Início', 'galeria' => 'Galeria', 'servicios' => 'Serviços', 'contacto' => 'Contacto', 'availability' => 'Ver disponibilidade', 'book' => 'Reservar', 'menu' => 'Menu', 'rights' => 'Todos os direitos reservados', 'powered' => 'Site criado com Roomlyz'],
+        'es' => ['inicio' => 'Inicio', 'galeria' => 'Galería', 'servicios' => 'Servicios', 'contacto' => 'Contacto', 'opiniones' => 'Opiniones', 'entorno' => 'El entorno', 'availability' => 'Consultar disponibilidad', 'book' => 'Reservar', 'menu' => 'Menú', 'rights' => 'Todos los derechos reservados', 'powered' => 'Web creada con Roomlyz'],
+        'en' => ['inicio' => 'Home', 'galeria' => 'Gallery', 'servicios' => 'Amenities', 'contacto' => 'Contact', 'opiniones' => 'Reviews', 'entorno' => 'The area', 'availability' => 'Check availability', 'book' => 'Book now', 'menu' => 'Menu', 'rights' => 'All rights reserved', 'powered' => 'Website by Roomlyz'],
+        'it' => ['inicio' => 'Home', 'galeria' => 'Galleria', 'servicios' => 'Servizi', 'contacto' => 'Contatti', 'opiniones' => 'Opinioni', 'entorno' => 'I dintorni', 'availability' => 'Verifica disponibilità', 'book' => 'Prenota', 'menu' => 'Menu', 'rights' => 'Tutti i diritti riservati', 'powered' => 'Sito creato con Roomlyz'],
+        'fr' => ['inicio' => 'Accueil', 'galeria' => 'Galerie', 'servicios' => 'Services', 'contacto' => 'Contact', 'opiniones' => 'Avis', 'entorno' => 'Les alentours', 'availability' => 'Vérifier la disponibilité', 'book' => 'Réserver', 'menu' => 'Menu', 'rights' => 'Tous droits réservés', 'powered' => 'Site créé avec Roomlyz'],
+        'de' => ['inicio' => 'Start', 'galeria' => 'Galerie', 'servicios' => 'Ausstattung', 'contacto' => 'Kontakt', 'opiniones' => 'Bewertungen', 'entorno' => 'Die Umgebung', 'availability' => 'Verfügbarkeit prüfen', 'book' => 'Buchen', 'menu' => 'Menü', 'rights' => 'Alle Rechte vorbehalten', 'powered' => 'Website mit Roomlyz'],
+        'nl' => ['inicio' => 'Start', 'galeria' => 'Galerij', 'servicios' => 'Voorzieningen', 'contacto' => 'Contact', 'opiniones' => 'Beoordelingen', 'entorno' => 'De omgeving', 'availability' => 'Beschikbaarheid bekijken', 'book' => 'Boeken', 'menu' => 'Menu', 'rights' => 'Alle rechten voorbehouden', 'powered' => 'Website door Roomlyz'],
+        'pt' => ['inicio' => 'Início', 'galeria' => 'Galeria', 'servicios' => 'Serviços', 'contacto' => 'Contacto', 'opiniones' => 'Opiniões', 'entorno' => 'Os arredores', 'availability' => 'Ver disponibilidade', 'book' => 'Reservar', 'menu' => 'Menu', 'rights' => 'Todos os direitos reservados', 'powered' => 'Site criado com Roomlyz'],
     ];
     $L = $T[$locale] ?? $T['es'];
 
@@ -75,8 +75,24 @@
 
     // Reseñas (solo Premium): fuente, valoración media, nº y lista traducida.
     $reviewsSource = $hotel->reviews_source ?? 'none';
-    $reviewsTitleDefaults = ['es' => 'Reseñas', 'en' => 'Reviews', 'it' => 'Recensioni', 'fr' => 'Avis', 'de' => 'Bewertungen', 'nl' => 'Beoordelingen', 'pt' => 'Avaliações'];
+    $reviewsTitleDefaults = ['es' => 'Lo que opinan nuestros huéspedes', 'en' => 'What our guests say', 'it' => 'Cosa dicono i nostri ospiti', 'fr' => 'Ce que disent nos hôtes', 'de' => 'Was unsere Gäste sagen', 'nl' => 'Wat onze gasten zeggen', 'pt' => 'O que dizem os nossos hóspedes'];
     $reviewsTitle = $content->reviews_title ?: ($reviewsTitleDefaults[$locale] ?? $reviewsTitleDefaults['es']);
+    $reviewsSubtitle = [
+        'es' => 'Lee las opiniones de los huéspedes sobre su estancia en '.$hotel->nombre,
+        'en' => 'Read what guests say about their stay at '.$hotel->nombre,
+        'it' => 'Leggi le opinioni degli ospiti sul loro soggiorno a '.$hotel->nombre,
+        'fr' => 'Découvrez les avis des voyageurs sur leur séjour à '.$hotel->nombre,
+        'de' => 'Lies, was Gäste über ihren Aufenthalt in '.$hotel->nombre.' sagen',
+        'nl' => 'Lees wat gasten zeggen over hun verblijf in '.$hotel->nombre,
+        'pt' => 'Lê as opiniões dos hóspedes sobre a sua estadia em '.$hotel->nombre,
+    ][$locale] ?? ('Opiniones · '.$hotel->nombre);
+    // Badge redondo de la fuente (Google / Booking) que se superpone a la foto.
+    $googleG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.2a5.3 5.3 0 0 1-2.3 3.5v2.9h3.7c2.2-2 3.4-5 3.4-8.6z"/><path fill="#34A853" d="M12 24c3.1 0 5.7-1 7.6-2.8l-3.7-2.9c-1 .7-2.3 1.1-3.9 1.1-3 0-5.5-2-6.4-4.7H1.7v3C3.6 21.3 7.5 24 12 24z"/><path fill="#FBBC05" d="M5.6 14.7a7.2 7.2 0 0 1 0-4.6v-3H1.7a12 12 0 0 0 0 10.6l3.9-3z"/><path fill="#EA4335" d="M12 4.8c1.7 0 3.2.6 4.4 1.7l3.3-3.3C17.7 1.2 15.1 0 12 0 7.5 0 3.6 2.7 1.7 6.6l3.9 3C6.5 6.8 9 4.8 12 4.8z"/></svg>';
+    $sourceBadge = function ($src) use ($googleG) {
+        if ($src === 'google') return '<span class="b-review__src b-review__src--google" aria-label="Google">'.$googleG.'</span>';
+        if ($src === 'booking') return '<span class="b-review__src b-review__src--booking" aria-label="Booking.com">B.</span>';
+        return '';
+    };
     $reviews = is_array($content->reviews)
         ? array_values(array_filter($content->reviews, fn ($x) => is_array($x) && (trim($x['name'] ?? '') !== '' || trim($x['text'] ?? '') !== '')))
         : [];
@@ -282,25 +298,7 @@
             </defs></svg>
             <div class="b-container">
                 <h2 class="b-section-title b-section-title--center">{{ $reviewsTitle }}</h2>
-
-                <div class="b-reviews__summary">
-                    <div class="b-reviews__source">
-                        @if($reviewsSource === 'google')
-                            <span class="b-glogo" aria-label="Google"><span style="color:#4285F4">G</span><span style="color:#EA4335">o</span><span style="color:#FBBC05">o</span><span style="color:#4285F4">g</span><span style="color:#34A853">l</span><span style="color:#EA4335">e</span></span>
-                        @else
-                            <span class="b-blogo" aria-label="Booking.com">Booking.com</span>
-                        @endif
-                    </div>
-                    @if($reviewsRating !== null)
-                        <div class="b-reviews__score">
-                            <span class="b-reviews__num">{{ rtrim(rtrim(number_format($reviewsRating, 1), '0'), '.') }}</span>
-                            {!! $starsHtml($reviewsRating) !!}
-                        </div>
-                    @endif
-                    @if($reviewsCount)
-                        <p class="b-reviews__count">{{ number_format($reviewsCount, 0, ',', '.') }} {{ $revCountWord }} {{ $revOnWord }} {{ $reviewSourceName }}</p>
-                    @endif
-                </div>
+                <p class="b-reviews__subtitle">{{ $reviewsSubtitle }}</p>
 
                 <div class="b-reviews__track" data-reviews>
                     @foreach($reviews as $rv)
@@ -311,6 +309,7 @@
                             $rvPhoto = trim($rv['photo'] ?? '');
                             $rvRating = (int) ($rv['rating'] ?? 5);
                             $rvInitial = $rvName !== '' ? mb_strtoupper(mb_substr($rvName, 0, 1)) : '·';
+                            $rvSource = trim($rv['source'] ?? '') ?: $reviewsSource;
                         @endphp
                         <article class="b-review">
                             <header class="b-review__head">
@@ -320,6 +319,7 @@
                                     @else
                                         {{ $rvInitial }}
                                     @endif
+                                    @if($rvSource === 'google' || $rvSource === 'booking'){!! $sourceBadge($rvSource) !!}@endif
                                 </span>
                                 <span class="b-review__meta">
                                     <span class="b-review__name">{{ $rvName }}</span>

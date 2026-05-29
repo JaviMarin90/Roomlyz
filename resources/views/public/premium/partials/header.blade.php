@@ -13,6 +13,7 @@
     $roomsUrl = \App\Support\TenantUrl::rooms($hotel, $currentLocale);
     $hasRooms = $hotel->rooms()->where('publicado', true)->exists();
     $roomsLabel = ['es' => 'Habitaciones', 'en' => 'Rooms', 'it' => 'Camere', 'fr' => 'Chambres', 'de' => 'Zimmer', 'nl' => 'Kamers', 'pt' => 'Quartos'][$currentLocale] ?? 'Habitaciones';
+    $opinionesLabel = ['es' => 'Opiniones', 'en' => 'Reviews', 'it' => 'Opinioni', 'fr' => 'Avis', 'de' => 'Bewertungen', 'nl' => 'Beoordelingen', 'pt' => 'Opiniões'][$currentLocale] ?? 'Opiniones';
 @endphp
 
 {{-- ============================ SUB-CABECERA ============================ --}}
@@ -67,7 +68,7 @@
             <a href="{{ $navBase }}#galeria" class="b-nav__link">{{ $L['galeria'] }}</a>
             <a href="{{ $navBase }}#servicios" class="b-nav__link">{{ $L['servicios'] }}</a>
             @if($showReviews)
-                <a href="{{ $navBase }}#reviews" class="b-nav__link">{{ $reviewsTitle }}</a>
+                <a href="{{ $navBase }}#reviews" class="b-nav__link">{{ $opinionesLabel }}</a>
             @endif
             <a href="{{ $contactUrl }}" class="b-nav__link {{ $activeNav === 'contact' ? 'is-active' : '' }}">{{ $L['contacto'] }}</a>
         </nav>

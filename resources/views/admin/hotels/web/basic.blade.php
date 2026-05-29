@@ -163,29 +163,17 @@
 
                 {{-- Reseñas: fuente + valoración media + nº de valoraciones — solo Premium --}}
                 <div class="form-section ed-sec" data-sec="resenas">
-                    <h2 class="form-section__title">Reseñas</h2>
-                    <p class="field__hint" style="margin-bottom:1rem">Elige de dónde son las reseñas (se muestra su logo) y la valoración media. Si pones «Ninguna», la sección no aparece en la web. Las reseñas se escriben más abajo, en cada idioma.</p>
+                    <h2 class="form-section__title">Opiniones</h2>
+                    <p class="field__hint" style="margin-bottom:1rem">Activa la sección de opiniones y elige la fuente por defecto. Cada opinión puede tener su propia fuente (Google/Booking) más abajo, en «Opiniones». Con «Ninguna» la sección no aparece. La media y el nº de valoraciones ya no se muestran.</p>
                     <div class="form-grid">
                         <div class="field">
-                            <label for="reviews_source">Fuente</label>
+                            <label for="reviews_source">Mostrar opiniones / fuente por defecto</label>
                             <select id="reviews_source" name="reviews_source">
                                 <option value="none" @selected(old('reviews_source', $hotel->reviews_source ?? 'none') === 'none')>Ninguna (ocultar sección)</option>
                                 <option value="booking" @selected(old('reviews_source', $hotel->reviews_source) === 'booking')>Booking</option>
                                 <option value="google" @selected(old('reviews_source', $hotel->reviews_source) === 'google')>Google</option>
                             </select>
                             @error('reviews_source')<span class="field__error">{{ $message }}</span>@enderror
-                        </div>
-                        <div class="field">
-                            <label for="reviews_rating">Valoración media (0-5)</label>
-                            <input id="reviews_rating" name="reviews_rating" type="number" min="0" max="5" step="0.1"
-                                   value="{{ old('reviews_rating', $hotel->reviews_rating) }}" placeholder="4.8">
-                            @error('reviews_rating')<span class="field__error">{{ $message }}</span>@enderror
-                        </div>
-                        <div class="field">
-                            <label for="reviews_count">Nº de valoraciones</label>
-                            <input id="reviews_count" name="reviews_count" type="number" min="0"
-                                   value="{{ old('reviews_count', $hotel->reviews_count) }}" placeholder="124">
-                            @error('reviews_count')<span class="field__error">{{ $message }}</span>@enderror
                         </div>
                     </div>
                 </div>
@@ -568,6 +556,11 @@
                                                 <option value="{{ $s }}" @selected((int) ($rv['rating'] ?? 5) === $s)>{{ $s }} ★</option>
                                             @endfor
                                         </select>
+                                        <select data-rev-shared data-rev-field="source" name="t[{{ $loc }}][reviews][{{ $i }}][source]">
+                                            <option value="" @selected(($rv['source'] ?? '') === '')>Fuente…</option>
+                                            <option value="google" @selected(($rv['source'] ?? '') === 'google')>Google</option>
+                                            <option value="booking" @selected(($rv['source'] ?? '') === 'booking')>Booking</option>
+                                        </select>
                                     </div>
                                     <textarea data-rev-text name="t[{{ $loc }}][reviews][{{ $i }}][text]" rows="2"
                                               placeholder="Texto de la reseña" maxlength="2000">{{ $rv['text'] ?? '' }}</textarea>
@@ -814,7 +807,7 @@
             border: 1px solid var(--line); border-radius: 8px; background: #fafaf7;
             display: flex; flex-direction: column; gap: 0.5rem;
         }
-        .rev__grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 0.7fr; gap: 0.5rem; }
+        .rev__grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 0.7fr 0.9fr; gap: 0.5rem; }
         @media (max-width: 760px) { .rev__grid { grid-template-columns: 1fr 1fr; } }
         .rev__remove {
             position: absolute; top: 0.6rem; right: 0.6rem;
@@ -1115,7 +1108,7 @@
                     const fq = document.getElementById('faq-' + t); if (fq) setFaq(fq, srcFaq.map(() => ({ q: '', a: '' })));
                     // Reseñas: foto/nombre/fecha/valoración se copian; el texto se traduce.
                     const rv = document.getElementById('reviews-' + t);
-                    if (rv) setReviews(rv, srcReviews.map((r) => ({ photo: r.photo, name: r.name, date: r.date, rating: r.rating, text: '' })));
+                    if (rv) setReviews(rv, srcReviews.map((r) => ({ photo: r.photo, name: r.name, date: r.date, rating: r.rating, source: r.source, text: '' })));
                 });
 
                 // Cola de tareas: una por campo / item y por idioma (peticiones pequeñas).
@@ -1403,6 +1396,10 @@
             for (let s = 5; s >= 1; s--) h += '<option value="' + s + '"' + (parseInt(sel, 10) === s ? ' selected' : '') + '>' + s + ' ★</option>';
             return h;
         };
+        const revSourceOptions = (sel) => {
+            const o = (v, l) => '<option value="' + v + '"' + ((sel || '') === v ? ' selected' : '') + '>' + l + '</option>';
+            return o('', 'Fuente…') + o('google', 'Google') + o('booking', 'Booking');
+        };
         const buildRevRow = (name, idx, rv) => {
             rv = rv || {};
             const row = document.createElement('div');
@@ -1413,6 +1410,7 @@
                 '<input type="text" data-rev-shared data-rev-field="name" name="' + name + '[' + idx + '][name]" value="' + esc(rv.name) + '" placeholder="Nombre" maxlength="120">' +
                 '<input type="date" data-rev-shared data-rev-field="date" name="' + name + '[' + idx + '][date]" value="' + esc(rv.date) + '" title="Fecha de la reseña (se mostrará como «Hace X…»)">' +
                 '<select data-rev-shared data-rev-field="rating" name="' + name + '[' + idx + '][rating]">' + revRatingOptions(rv.rating || 5) + '</select>' +
+                '<select data-rev-shared data-rev-field="source" name="' + name + '[' + idx + '][source]">' + revSourceOptions(rv.source || '') + '</select>' +
                 '</div>' +
                 '<textarea data-rev-text name="' + name + '[' + idx + '][text]" rows="2" placeholder="Texto de la reseña" maxlength="2000">' + esc(rv.text) + '</textarea>' +
                 '<button type="button" class="rev__remove" aria-label="quitar">×</button>';
@@ -1423,6 +1421,7 @@
             name: r.querySelector('[data-rev-field="name"]').value.trim(),
             date: r.querySelector('[data-rev-field="date"]').value.trim(),
             rating: parseInt(r.querySelector('[data-rev-field="rating"]').value, 10) || 5,
+            source: (r.querySelector('[data-rev-field="source"]') || {}).value || '',
             text: r.querySelector('[data-rev-text]').value.trim(),
         })) : [];
         const setReviews = (listEl, items) => {
@@ -1469,7 +1468,7 @@
             revLists().forEach((list) => {
                 if (list === source) return;
                 const texts = Array.prototype.map.call(list.querySelectorAll('[data-rev-text]'), (t) => t.value);
-                setReviews(list, src.map((rv, i) => ({ photo: rv.photo, name: rv.name, date: rv.date, rating: rv.rating, text: texts[i] || '' })));
+                setReviews(list, src.map((rv, i) => ({ photo: rv.photo, name: rv.name, date: rv.date, rating: rv.rating, source: rv.source, text: texts[i] || '' })));
             });
         })();
 
