@@ -11,7 +11,6 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\HotelContentController;
 use App\Http\Controllers\Admin\HotelController;
 use App\Http\Controllers\Admin\HotelEditorController;
-use App\Http\Controllers\Admin\HotelImporterController;
 use App\Http\Controllers\Admin\HotelOwnerController;
 use App\Http\Controllers\Admin\HotelPublishController;
 use App\Http\Controllers\Admin\RoomController;
@@ -56,13 +55,6 @@ Route::domain('app.'.config('roomlyz.base_domain'))->group(function () {
         Route::get('/hoteles', [HotelController::class, 'index'])->name('admin.hotels.index');
         Route::get('/hoteles/nuevo', [HotelController::class, 'create'])->name('admin.hotels.create');
         Route::post('/hoteles', [HotelController::class, 'store'])->name('admin.hotels.store');
-
-        // Importador wizard (URL Booking/Airbnb/etc → datos auto)
-        Route::get('/hoteles/importar', [HotelImporterController::class, 'showStart'])->name('admin.hotels.importer.start');
-        Route::post('/hoteles/importar/preview', [HotelImporterController::class, 'preview'])->name('admin.hotels.importer.preview');
-        Route::post('/hoteles/importar/preview-paste', [HotelImporterController::class, 'previewPaste'])->name('admin.hotels.importer.preview.paste');
-        Route::post('/hoteles/importar/rewrite', [HotelImporterController::class, 'rewrite'])->name('admin.hotels.importer.rewrite');
-        Route::post('/hoteles/importar', [HotelImporterController::class, 'store'])->name('admin.hotels.importer.store');
         Route::get('/hoteles/{hotel}', [HotelController::class, 'edit'])->name('admin.hotels.edit');
         Route::put('/hoteles/{hotel}', [HotelController::class, 'update'])->name('admin.hotels.update');
         Route::delete('/hoteles/{hotel}', [HotelController::class, 'destroy'])->name('admin.hotels.destroy');

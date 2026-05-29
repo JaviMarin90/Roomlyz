@@ -91,7 +91,7 @@
                         <tr>
                             <td><strong>{{ $i + 1 }}</strong></td>
                             <td>
-                                <a href="{{ route('admin.analytics.hotel', $row['id']) }}" class="table__name">{{ $row['nombre'] }}</a>
+                                <a href="{{ route('admin.analytics.hotel', $row['uuid']) }}" class="table__name">{{ $row['nombre'] }}</a>
                                 @if($row['domain'])<br><small style="color:var(--ink-soft)">{{ $row['domain'] }}</small>@endif
                             </td>
                             <td class="text-right"><strong>{{ number_format($row['pageviews'], 0, ',', '.') }}</strong></td>
@@ -103,7 +103,7 @@
                                 </strong>
                             </td>
                             <td class="table__actions">
-                                <a href="{{ route('admin.analytics.hotel', $row['id']) }}" class="btn btn--secondary" style="padding:0.4rem 0.75rem;font-size:0.8rem">
+                                <a href="{{ route('admin.analytics.hotel', $row['uuid']) }}" class="btn btn--secondary" style="padding:0.4rem 0.75rem;font-size:0.8rem">
                                     {{ __('admin.analytics_view_detail') }}
                                 </a>
                             </td>

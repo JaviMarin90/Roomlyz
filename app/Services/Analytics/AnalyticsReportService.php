@@ -209,21 +209,21 @@ class AnalyticsReportService
         return DB::table('analytics_events')
             ->join('hotels', 'hotels.id', '=', 'analytics_events.hotel_id')
             ->selectRaw('
-                hotels.id, hotels.nombre, hotels.slug, hotels.dominio_demo, hotels.dominio_custom,
+                hotels.id, hotels.uuid, hotels.nombre, hotels.dominio_demo, hotels.dominio_custom,
                 SUM(CASE WHEN event_type = "pageview" THEN 1 ELSE 0 END) as pageviews,
                 COUNT(DISTINCT CASE WHEN event_type = "pageview" THEN visitor_hash END) as uniques,
                 SUM(CASE WHEN event_type = "booking_click" THEN 1 ELSE 0 END) as booking_clicks
             ')
             ->whereBetween('analytics_events.created_at', [$start->startOfDay(), $end->endOfDay()])
             ->whereNotNull('analytics_events.hotel_id')
-            ->groupBy('hotels.id', 'hotels.nombre', 'hotels.slug', 'hotels.dominio_demo', 'hotels.dominio_custom')
+            ->groupBy('hotels.id', 'hotels.uuid', 'hotels.nombre', 'hotels.dominio_demo', 'hotels.dominio_custom')
             ->orderByDesc('pageviews')
             ->limit($limit)
             ->get()
             ->map(fn ($r) => [
                 'id' => $r->id,
+                'uuid' => $r->uuid,
                 'nombre' => $r->nombre,
-                'slug' => $r->slug,
                 'domain' => $r->dominio_custom ?: $r->dominio_demo,
                 'pageviews' => (int) $r->pageviews,
                 'uniques' => (int) $r->uniques,
