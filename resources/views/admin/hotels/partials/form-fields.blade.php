@@ -286,6 +286,29 @@
     </div>
 </div>
 
+{{-- Al cambiar el idioma por defecto del hotel, sincronizamos el código de país.
+     Lee el ISO definido en config('roomlyz.locales') (es-ES → ES, en-GB → GB, etc.). --}}
+@php
+    $localeToCountry = [];
+    foreach (config('roomlyz.locales', []) as $code => $meta) {
+        $iso = $meta['iso'] ?? '';
+        $parts = explode('-', $iso);
+        $localeToCountry[$code] = isset($parts[1]) ? strtoupper($parts[1]) : strtoupper($code);
+    }
+@endphp
+<script @nonce>
+(function () {
+    const map = {!! json_encode($localeToCountry) !!};
+    const idi = document.getElementById('idioma_default');
+    const pais = document.getElementById('pais');
+    if (! idi || ! pais) return;
+    idi.addEventListener('change', function () {
+        const country = map[idi.value] || idi.value.toUpperCase();
+        pais.value = country;
+    });
+})();
+</script>
+
 {{-- ── NOTAS INTERNAS ── --}}
 <div class="form-section">
     <h2 class="form-section__title">{{ __('admin.hotel_section_internal') }}</h2>

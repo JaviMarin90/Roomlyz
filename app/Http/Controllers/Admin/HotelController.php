@@ -84,7 +84,7 @@ class HotelController extends Controller
                 'plan_activo' => 'none',
                 'estado' => 'demo',
                 'idioma_default' => config('roomlyz.default_locale', 'es'),
-                'pais' => 'IT',
+                'pais' => 'ES',
                 // Trial gratis: 7 días por defecto (configurable en roomlyz.trial_days).
                 // demo_expires_at se usa también como fecha fin del trial.
                 'demo_expires_at' => now()->addDays((int) config('roomlyz.trial_days', 7))->format('Y-m-d'),
