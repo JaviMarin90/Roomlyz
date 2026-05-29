@@ -143,5 +143,9 @@ class TwoFactorController extends Controller
 
         // 15 días en minutos
         Cookie::queue($cookieName, $value, 60 * 24 * 15);
+
+        // Dispositivo de confianza: recordamos también el 2FA mientras dure la cookie
+        // (15 días), ligado al remember_token; se invalida al cerrar sesión.
+        Cookie::queue('admin_tfa_trust', (string) $admin->getRememberToken(), 60 * 24 * 15);
     }
 }

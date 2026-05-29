@@ -7,6 +7,7 @@ use App\Models\Admin;
 use App\Services\AuditService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
@@ -91,6 +92,9 @@ class LoginController extends Controller
         Auth::guard('admin')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+
+        // Olvidamos el dispositivo de confianza del 2FA.
+        Cookie::queue(Cookie::forget('admin_tfa_trust'));
 
         return redirect()->route('admin.login');
     }

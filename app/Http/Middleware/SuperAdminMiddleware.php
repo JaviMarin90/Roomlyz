@@ -36,9 +36,17 @@ class SuperAdminMiddleware
             return redirect()->route('admin.2fa.setup');
         }
 
-        // Si esta sesión aún no ha pasado el challenge 2FA, exigirlo
+        // Si esta sesión aún no ha pasado el challenge 2FA, exigirlo.
+        // Excepción: dispositivo de confianza (marcó «Recuérdame») con cookie válida
+        // ligada al remember_token → saltamos el 2FA mientras dure (15 días).
         if (! $request->session()->get('admin.two_factor_passed')) {
-            return redirect()->route('admin.2fa.challenge');
+            $trust = (string) $request->cookie('admin_tfa_trust');
+            $token = (string) $admin->getRememberToken();
+            if ($trust !== '' && $token !== '' && hash_equals($token, $trust)) {
+                $request->session()->put('admin.two_factor_passed', true);
+            } else {
+                return redirect()->route('admin.2fa.challenge');
+            }
         }
 
         return $next($request);
