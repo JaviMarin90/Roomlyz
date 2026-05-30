@@ -3,13 +3,21 @@
     $hotel = $user?->hotel;
     $initial = $user ? strtoupper(mb_substr($user->nombre, 0, 1)) : 'H';
 
-    // Agrupamos las páginas internas en 4 secciones grandes
+    // Agrupamos las páginas internas en secciones del menú.
     $currentRoute = $currentRoute ?? '';
     $webRoutes = ['editor', 'rooms', 'amenities', 'gallery', 'restaurant', 'languages', 'contents'];
     $accountRoutes = ['profile', 'password', '2fa', 'notifications', 'gdpr'];
     $billingRoutes = ['billing', 'invoices', 'recovery', 'domain'];
 
     $unread = $user ? \App\Models\UserNotification::where('user_id', $user->id)->whereNull('read_at')->count() : 0;
+
+    // Estadísticas: solo en plan premium (en demo se ven con banner; en básico bloqueado).
+    $isPremium = ($hotel?->plan_activo === 'premium');
+    $isTrial = ($hotel?->estado === 'demo');
+    $statsRestricted = ! $isPremium;  // muestra la corona en el sidebar
+
+    // Dominio del hotel (custom > demo > original) para mostrarlo en el footer del sidebar.
+    $sidebarDomain = $hotel?->dominio_custom ?: ($hotel?->dominio_demo ?: ($hotel?->dominio_original ?: null));
 @endphp
 <!DOCTYPE html>
 <html lang="es">
@@ -40,6 +48,7 @@
             </div>
 
             <nav class="sidebar__nav" aria-label="Panel">
+                {{-- 1. Dashboard --}}
                 <a href="{{ route('hotel.dashboard') }}"
                    class="sidebar__link {{ $currentRoute === 'dashboard' ? 'is-active' : '' }}">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -51,6 +60,7 @@
                     Dashboard
                 </a>
 
+                {{-- 2. Mi web --}}
                 <a href="{{ route('hotel.mi-web') }}"
                    class="sidebar__link {{ in_array($currentRoute, array_merge(['mi-web'], $webRoutes)) ? 'is-active' : '' }}">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -59,6 +69,24 @@
                     Mi web
                 </a>
 
+                {{-- 3. Estadísticas (con corona si no es premium) --}}
+                <a href="{{ route('hotel.analytics.index') }}"
+                   class="sidebar__link {{ $currentRoute === 'analytics' ? 'is-active' : '' }}">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>
+                    </svg>
+                    Estadísticas
+                    @if($statsRestricted)
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="#f5b400" stroke="#c98a00" stroke-width="1.2" style="margin-left:auto" aria-label="Solo Premium">
+                            <path d="M3 18l2-10 5 5 4-8 4 8 5-5 2 10H3z"/>
+                            <circle cx="5" cy="6" r="1.5"/>
+                            <circle cx="12" cy="3" r="1.5"/>
+                            <circle cx="19" cy="6" r="1.5"/>
+                        </svg>
+                    @endif
+                </a>
+
+                {{-- 4. Suscripción --}}
                 <a href="{{ route('hotel.billing.index') }}"
                    class="sidebar__link {{ in_array($currentRoute, $billingRoutes) ? 'is-active' : '' }}">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -67,6 +95,7 @@
                     Suscripción
                 </a>
 
+                {{-- 5. Soporte --}}
                 <a href="{{ route('hotel.tickets.index') }}"
                    class="sidebar__link {{ $currentRoute === 'tickets' ? 'is-active' : '' }}">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -75,6 +104,7 @@
                     Soporte
                 </a>
 
+                {{-- 6. Cuenta --}}
                 <a href="{{ route('hotel.cuenta') }}"
                    class="sidebar__link {{ in_array($currentRoute, array_merge(['cuenta'], $accountRoutes)) ? 'is-active' : '' }}">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -84,6 +114,7 @@
                     @if($unread > 0)<span class="sidebar__badge">{{ $unread }}</span>@endif
                 </a>
 
+                {{-- Oferta dominio: condicional, fuera del menú principal --}}
                 @if($hotel?->recovery_offer_enabled && ! $hotel?->recovery_offer_paid_at)
                     <a href="{{ route('hotel.recovery.show') }}"
                        class="sidebar__link {{ $currentRoute === 'recovery' ? 'is-active' : '' }}"
@@ -101,8 +132,14 @@
                     <div class="sidebar__user-avatar">{{ $initial }}</div>
                     <div class="sidebar__user-info">
                         <span class="sidebar__user-name">{{ $user?->nombre ?? '—' }}</span>
-                        <span class="sidebar__user-email">{{ $hotel?->nombre ?? '' }}</span>
+                        <span class="sidebar__user-email" title="{{ $sidebarDomain }}">{{ $sidebarDomain ?: '—' }}</span>
                     </div>
+                    <a href="{{ route('hotel.cuenta') }}" class="sidebar__user-edit" title="Editar perfil" aria-label="Editar perfil">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4Z"/>
+                        </svg>
+                    </a>
                 </div>
                 <form method="POST" action="{{ route('hotel.logout') }}">
                     @csrf
