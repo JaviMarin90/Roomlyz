@@ -407,17 +407,56 @@ strong { font-weight: 700; }
 .quick-action:hover { background: var(--bg-card); border-color: var(--ink); }
 .quick-action svg { color: var(--terracotta); flex-shrink: 0; }
 
+/* Toggle hamburguesa: oculto en desktop, visible en mobile */
+.sidebar__toggle {
+  display: none;
+  background: transparent;
+  border: 0;
+  color: var(--bg);
+  padding: 0.4rem;
+  cursor: pointer;
+  border-radius: 4px;
+}
+.sidebar__toggle:hover { background: rgba(250,246,238,0.08); }
+
 /* Responsive app */
 @media (max-width: 900px) {
   .app { grid-template-columns: 1fr; }
-  .sidebar { position: relative; max-height: none; flex-direction: row;
-             align-items: center; padding: 1rem; }
-  .sidebar__brand { border-bottom: 0; padding: 0; margin: 0; flex: 1; }
-  .sidebar__brand img { height: 30px; }
-  .sidebar__nav { display: none; }
-  .sidebar__foot { margin: 0; padding: 0; border: 0; }
-  .sidebar__user-info { display: none; }
-  .sidebar__logout { padding: 0.4rem; }
+  .sidebar {
+    position: sticky; top: 0; z-index: 60;
+    max-height: none;
+    flex-direction: column;
+    padding: 0.6rem 0.9rem;
+  }
+  .sidebar__brand {
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 0; padding: 0; margin: 0;
+  }
+  .sidebar__brand a { display: inline-flex; }
+  .sidebar__brand img { height: 28px; }
+  .sidebar__toggle { display: inline-flex; }
+
+  /* Nav y foot ocultos por defecto; el toggle (.is-open) los muestra como drawer */
+  .sidebar__nav,
+  .sidebar__foot { display: none; }
+
+  .sidebar.is-open .sidebar__nav {
+    display: flex;
+    flex-direction: column;
+    margin-top: 0.6rem;
+    padding: 0;
+    gap: 0.1rem;
+    max-height: 70vh;
+    overflow-y: auto;
+  }
+  .sidebar.is-open .sidebar__foot {
+    display: block;
+    margin: 0.6rem 0 0;
+    padding: 0.6rem 0 0;
+    border-top: 1px solid rgba(250,246,238,0.08);
+  }
+  .sidebar__user-info { display: flex !important; }
+  .sidebar__logout { padding: 0.55rem 0.85rem; }
 }
 
 /* ============ TOPBAR con acciones ============ */

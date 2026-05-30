@@ -130,7 +130,23 @@
         .we-section__sub{margin:0 0 1.2rem;color:var(--ink-soft,#6b7785);font-size:.9rem}
         .we-field-lock{position:relative;opacity:.55;pointer-events:none}
         .we-field-lock::after{content:'🔒 @lang('panel.web_only_premium')';position:absolute;top:.5rem;right:.7rem;background:#fff;padding:.15rem .55rem;border-radius:999px;font-size:.7rem;color:#a06c00;font-weight:700;border:1px solid rgba(160,108,0,.2)}
+        /* Footer sticky: en desktop se pega al final del form; en mobile pasa a fixed para
+           garantizar que los botones SIEMPRE son visibles sin necesidad de scrollear. */
         .we-footer{position:sticky;bottom:0;background:rgba(245,247,250,.95);backdrop-filter:blur(6px);padding:1rem 1.2rem;border-top:1px solid var(--line,#e6e9ef);display:flex;gap:.7rem;justify-content:flex-end;flex-wrap:wrap;margin:0 -1.4rem -1.4rem;z-index:5}
+        @media (max-width: 760px) {
+            .we-footer{position:fixed;left:0;right:0;bottom:0;margin:0;padding:.75rem .9rem;border-radius:0;box-shadow:0 -6px 18px rgba(14,58,95,.10)}
+            .we-footer .btn{flex:1;padding:.65rem .85rem;text-align:center;font-size:.88rem}
+            /* Espacio extra debajo del form para que el ultimo contenido no quede
+               oculto por el footer fixed (60px aprox + safe-area para iOS). */
+            form.form{padding-bottom:calc(72px + env(safe-area-inset-bottom, 0px))}
+            .we-tabs{padding-bottom:.2rem}
+            .we-section{padding:1.2rem 1.1rem}
+        }
+        @media (max-width: 480px) {
+            .web-head h1{font-size:1.35rem}
+            .web-head__cta{width:100%}
+            .web-head__cta .btn{flex:1;padding:.55rem .9rem;font-size:.85rem}
+        }
     </style>
 
     <form method="POST" action="{{ route('hotel.mi-web.save') }}" class="form" novalidate>
@@ -380,30 +396,230 @@
             </div>
         </div>
 
-        {{-- ── PANELES BLOQUEADOS PARA BASIC ── --}}
-        @foreach(['habitaciones' => 'panel.web_tab_rooms', 'entorno' => 'panel.web_tab_area', 'restauracion' => 'panel.web_tab_dining', 'opiniones' => 'panel.web_tab_reviews'] as $key => $label)
-            <div class="we-panel" data-panel="{{ $key }}">
-                @if($isBasic)
-                    <div class="we-lock">
-                        <div class="we-lock__crown">
-                            <svg width="36" height="36" viewBox="0 0 24 24"><defs><linearGradient id="lock-{{ $key }}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffd766"/><stop offset="100%" stop-color="#d99404"/></linearGradient></defs>
-                                <path d="M3 18l1.5-8.5 4.5 4.2L12 6l3 7.7 4.5-4.2L21 18z" fill="url(#lock-{{ $key }})" stroke="#a06c00" stroke-width=".7"/>
-                                <rect x="3" y="18" width="18" height="2.5" rx=".4" fill="#a06c00"/>
-                                <circle cx="12" cy="6" r="1.3" fill="#fff8dc"/>
-                            </svg>
+        {{-- ── PANELES PREMIUM (locked si Basic) ── --}}
+
+        @php
+            // Items existentes para los repeaters. Si hay menos de N, completamos con
+            // huecos vacios para que el cliente vea slots editables.
+            $entorno = is_array($content->entorno_items ?? null) ? $content->entorno_items : [];
+            $reviews = is_array($content->reviews ?? null) ? $content->reviews : [];
+            $restInfo = is_array($content->restaurant_info ?? null) ? $content->restaurant_info : [];
+        @endphp
+
+        {{-- HABITACIONES --}}
+        <div class="we-panel" data-panel="habitaciones">
+            @if($isBasic)
+                <div class="we-lock">
+                    <div class="we-lock__crown">
+                        <svg width="36" height="36" viewBox="0 0 24 24"><defs><linearGradient id="lock-h" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffd766"/><stop offset="100%" stop-color="#d99404"/></linearGradient></defs>
+                            <path d="M3 18l1.5-8.5 4.5 4.2L12 6l3 7.7 4.5-4.2L21 18z" fill="url(#lock-h)" stroke="#a06c00" stroke-width=".7"/>
+                            <rect x="3" y="18" width="18" height="2.5" rx=".4" fill="#a06c00"/>
+                            <circle cx="12" cy="6" r="1.3" fill="#fff8dc"/>
+                        </svg>
+                    </div>
+                    <h3>@lang('panel.web_locked_title', ['section' => __('panel.web_tab_rooms')])</h3>
+                    <p>@lang('panel.web_locked_body_habitaciones')</p>
+                    <a href="{{ route('hotel.billing.index') }}" class="btn btn--primary">@lang('panel.web_locked_cta') →</a>
+                </div>
+            @else
+                <div class="we-section">
+                    <h3>@lang('panel.web_tab_rooms')</h3>
+                    <p class="we-section__sub">Habitaciones publicadas en tu web. La edición detallada por habitación (fotos, capacidad, camas) requiere contactar con soporte por ahora.</p>
+
+                    @php $rooms = $hotel->rooms()->orderBy('orden')->get(); @endphp
+                    @if($rooms->isEmpty())
+                        <p style="padding:1.4rem;background:#f8f9fb;border-radius:8px;color:var(--ink-soft);text-align:center">
+                            Aún no tienes habitaciones publicadas. Contacta con soporte para añadirlas.
+                        </p>
+                    @else
+                        <div style="display:flex;flex-direction:column;gap:.6rem">
+                            @foreach($rooms as $room)
+                                <div style="display:flex;align-items:center;gap:.8rem;padding:.7rem 1rem;background:#fafbfc;border:1px solid var(--line,#e6e9ef);border-radius:8px">
+                                    <strong style="flex:1">{{ $room->nombre }}</strong>
+                                    @if($room->capacidad)<span style="color:var(--ink-soft);font-size:.85rem">👤 {{ $room->capacidad }}</span>@endif
+                                    @if($room->publicado)
+                                        <span style="background:#dcfce7;color:#166534;padding:1px 8px;border-radius:99px;font-size:.7rem;font-weight:600">Publicada</span>
+                                    @else
+                                        <span style="background:#f1f5f9;color:#64748b;padding:1px 8px;border-radius:99px;font-size:.7rem;font-weight:600">Borrador</span>
+                                    @endif
+                                </div>
+                            @endforeach
                         </div>
-                        <h3>@lang('panel.web_locked_title', ['section' => __($label)])</h3>
-                        <p>@lang('panel.web_locked_body_'.$key)</p>
-                        <a href="{{ route('hotel.billing.index') }}" class="btn btn--primary">@lang('panel.web_locked_cta') →</a>
+                    @endif
+
+                    <div style="margin-top:1.2rem;padding:.9rem 1.1rem;background:#f0f9ff;border-left:3px solid #0ea5e9;border-radius:6px;font-size:.88rem;color:#075985">
+                        ℹ Para añadir o modificar habitaciones (fotos, capacidad, descripción), escríbenos a <a href="mailto:support@roomlyz.com" style="color:#0284c7">support@roomlyz.com</a> y te lo configuramos en menos de 24h.
                     </div>
-                @else
-                    <div class="we-section">
-                        <h3>@lang($label)</h3>
-                        <p class="we-section__sub">@lang('panel.web_section_soon')</p>
+                </div>
+            @endif
+        </div>
+
+        {{-- EL ENTORNO --}}
+        <div class="we-panel" data-panel="entorno">
+            @if($isBasic)
+                <div class="we-lock">
+                    <div class="we-lock__crown">
+                        <svg width="36" height="36" viewBox="0 0 24 24"><defs><linearGradient id="lock-e" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffd766"/><stop offset="100%" stop-color="#d99404"/></linearGradient></defs>
+                            <path d="M3 18l1.5-8.5 4.5 4.2L12 6l3 7.7 4.5-4.2L21 18z" fill="url(#lock-e)" stroke="#a06c00" stroke-width=".7"/>
+                            <rect x="3" y="18" width="18" height="2.5" rx=".4" fill="#a06c00"/>
+                            <circle cx="12" cy="6" r="1.3" fill="#fff8dc"/>
+                        </svg>
                     </div>
-                @endif
-            </div>
-        @endforeach
+                    <h3>@lang('panel.web_locked_title', ['section' => __('panel.web_tab_area')])</h3>
+                    <p>@lang('panel.web_locked_body_entorno')</p>
+                    <a href="{{ route('hotel.billing.index') }}" class="btn btn--primary">@lang('panel.web_locked_cta') →</a>
+                </div>
+            @else
+                <div class="we-section">
+                    <h3>@lang('panel.web_tab_area')</h3>
+                    <p class="we-section__sub">Lugares de interés cerca de tu hotel: playas, monumentos, restaurantes, miradores… (hasta 8).</p>
+
+                    <div id="entorno-repeater" style="display:flex;flex-direction:column;gap:.8rem">
+                        @php
+                            // Mostramos los items existentes + 2 vacios extra para que pueda anyadir
+                            $entornoSlots = $entorno;
+                            $entornoExtra = max(0, 3 - count($entornoSlots));
+                            for ($i = 0; $i < $entornoExtra; $i++) { $entornoSlots[] = ['title' => '', 'description' => '', 'link' => '']; }
+                        @endphp
+
+                        @foreach($entornoSlots as $i => $item)
+                            <div style="padding:1rem 1.1rem;background:#fafbfc;border:1px solid var(--line,#e6e9ef);border-radius:8px">
+                                <div class="form-grid">
+                                    <div class="field field--col-2">
+                                        <label>Título</label>
+                                        <input type="text" name="entorno_items[{{ $i }}][title]" maxlength="120"
+                                               value="{{ old('entorno_items.'.$i.'.title', $item['title'] ?? '') }}"
+                                               placeholder="Ej: Playa de las Catedrales">
+                                    </div>
+                                    <div class="field field--col-2">
+                                        <label>Descripción corta</label>
+                                        <textarea name="entorno_items[{{ $i }}][description]" rows="2" maxlength="400"
+                                                  placeholder="A 10 minutos en coche, ideal al atardecer">{{ old('entorno_items.'.$i.'.description', $item['description'] ?? '') }}</textarea>
+                                    </div>
+                                    <div class="field field--col-2">
+                                        <label>Enlace (opcional)</label>
+                                        <input type="url" name="entorno_items[{{ $i }}][link]" maxlength="300"
+                                               value="{{ old('entorno_items.'.$i.'.link', $item['link'] ?? '') }}"
+                                               placeholder="https://maps.google.com/...">
+                                    </div>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+
+                    <p style="margin-top:1rem;font-size:.85rem;color:var(--ink-soft)">
+                        Deja en blanco los que no uses. Los items vacíos no se publican.
+                    </p>
+                </div>
+            @endif
+        </div>
+
+        {{-- RESTAURACIÓN --}}
+        <div class="we-panel" data-panel="restauracion">
+            @if($isBasic)
+                <div class="we-lock">
+                    <div class="we-lock__crown">
+                        <svg width="36" height="36" viewBox="0 0 24 24"><defs><linearGradient id="lock-r" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffd766"/><stop offset="100%" stop-color="#d99404"/></linearGradient></defs>
+                            <path d="M3 18l1.5-8.5 4.5 4.2L12 6l3 7.7 4.5-4.2L21 18z" fill="url(#lock-r)" stroke="#a06c00" stroke-width=".7"/>
+                            <rect x="3" y="18" width="18" height="2.5" rx=".4" fill="#a06c00"/>
+                            <circle cx="12" cy="6" r="1.3" fill="#fff8dc"/>
+                        </svg>
+                    </div>
+                    <h3>@lang('panel.web_locked_title', ['section' => __('panel.web_tab_dining')])</h3>
+                    <p>@lang('panel.web_locked_body_restauracion')</p>
+                    <a href="{{ route('hotel.billing.index') }}" class="btn btn--primary">@lang('panel.web_locked_cta') →</a>
+                </div>
+            @else
+                <div class="we-section">
+                    <h3>@lang('panel.web_tab_dining')</h3>
+                    <p class="we-section__sub">Cuenta a tus huéspedes qué ofreces de comida: desayuno, restaurante, cocina equipada, recomendaciones cercanas.</p>
+
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="restauracion_type">Tipo</label>
+                            <select id="restauracion_type" name="restauracion_type">
+                                @foreach([
+                                    'none' => 'Sin servicio de comida',
+                                    'breakfast' => 'Desayuno incluido',
+                                    'restaurant' => 'Restaurante propio',
+                                    'kitchen' => 'Cocina equipada',
+                                    'nearby' => 'Restaurantes recomendados cerca',
+                                ] as $k => $lbl)
+                                    <option value="{{ $k }}" @selected(old('restauracion_type', $hotel->restauracion_type ?? 'none') === $k)>{{ $lbl }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div class="field field--col-2">
+                            <label for="restaurant_description">Descripción</label>
+                            <textarea id="restaurant_description" name="restaurant_description" rows="6" maxlength="2000"
+                                      placeholder="Nuestro desayuno incluye productos locales: pan recién horneado, embutidos, fruta de temporada...">{{ old('restaurant_description', $restInfo['description'] ?? '') }}</textarea>
+                        </div>
+                    </div>
+                </div>
+            @endif
+        </div>
+
+        {{-- OPINIONES --}}
+        <div class="we-panel" data-panel="opiniones">
+            @if($isBasic)
+                <div class="we-lock">
+                    <div class="we-lock__crown">
+                        <svg width="36" height="36" viewBox="0 0 24 24"><defs><linearGradient id="lock-o" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffd766"/><stop offset="100%" stop-color="#d99404"/></linearGradient></defs>
+                            <path d="M3 18l1.5-8.5 4.5 4.2L12 6l3 7.7 4.5-4.2L21 18z" fill="url(#lock-o)" stroke="#a06c00" stroke-width=".7"/>
+                            <rect x="3" y="18" width="18" height="2.5" rx=".4" fill="#a06c00"/>
+                            <circle cx="12" cy="6" r="1.3" fill="#fff8dc"/>
+                        </svg>
+                    </div>
+                    <h3>@lang('panel.web_locked_title', ['section' => __('panel.web_tab_reviews')])</h3>
+                    <p>@lang('panel.web_locked_body_opiniones')</p>
+                    <a href="{{ route('hotel.billing.index') }}" class="btn btn--primary">@lang('panel.web_locked_cta') →</a>
+                </div>
+            @else
+                <div class="we-section">
+                    <h3>@lang('panel.web_tab_reviews')</h3>
+                    <p class="we-section__sub">Añade opiniones reales de tus huéspedes (de Booking, Google, o cualquier comentario que te envíen). Hasta 12.</p>
+
+                    <div id="reviews-repeater" style="display:flex;flex-direction:column;gap:.8rem">
+                        @php
+                            $reviewSlots = $reviews;
+                            $reviewExtra = max(0, 3 - count($reviewSlots));
+                            for ($i = 0; $i < $reviewExtra; $i++) { $reviewSlots[] = ['name' => '', 'rating' => 5, 'text' => '']; }
+                        @endphp
+
+                        @foreach($reviewSlots as $i => $r)
+                            <div style="padding:1rem 1.1rem;background:#fafbfc;border:1px solid var(--line,#e6e9ef);border-radius:8px">
+                                <div class="form-grid">
+                                    <div class="field">
+                                        <label>Nombre</label>
+                                        <input type="text" name="reviews[{{ $i }}][name]" maxlength="120"
+                                               value="{{ old('reviews.'.$i.'.name', $r['name'] ?? '') }}"
+                                               placeholder="Marta R.">
+                                    </div>
+                                    <div class="field">
+                                        <label>Puntuación</label>
+                                        <select name="reviews[{{ $i }}][rating]">
+                                            @for($s = 5; $s >= 1; $s--)
+                                                <option value="{{ $s }}" @selected(old('reviews.'.$i.'.rating', $r['rating'] ?? 5) == $s)>{{ str_repeat('★', $s).str_repeat('☆', 5 - $s) }} ({{ $s }})</option>
+                                            @endfor
+                                        </select>
+                                    </div>
+                                    <div class="field field--col-2">
+                                        <label>Comentario</label>
+                                        <textarea name="reviews[{{ $i }}][text]" rows="3" maxlength="1000"
+                                                  placeholder="Una experiencia única, volveremos sin duda">{{ old('reviews.'.$i.'.text', $r['text'] ?? '') }}</textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+
+                    <p style="margin-top:1rem;font-size:.85rem;color:var(--ink-soft)">
+                        Deja en blanco las opiniones que no uses. Las vacías no se publican.
+                    </p>
+                </div>
+            @endif
+        </div>
 
         {{-- ── FOOTER ── --}}
         <div class="we-footer">

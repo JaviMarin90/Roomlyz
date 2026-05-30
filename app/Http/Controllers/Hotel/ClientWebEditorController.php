@@ -96,20 +96,84 @@ class ClientWebEditorController extends Controller
             'reservation_platform' => ['nullable', Rule::in(['booking', 'airbnb', 'hotelescom', 'expedia', 'vrbo', 'direct', 'other'])],
             'reservation_url' => ['nullable', 'url', 'max:500'],
             'reservation_button_text' => ['nullable', 'string', 'max:80'],
+
+            // ── Editables solo en Premium ──
+            // El entorno: array de items con title + description + link.
+            'entorno_items' => ['nullable', 'array', 'max:8'],
+            'entorno_items.*.title' => ['nullable', 'string', 'max:120'],
+            'entorno_items.*.description' => ['nullable', 'string', 'max:400'],
+            'entorno_items.*.link' => ['nullable', 'url', 'max:300'],
+
+            // Opiniones: array con name + rating + text.
+            'reviews' => ['nullable', 'array', 'max:12'],
+            'reviews.*.name' => ['nullable', 'string', 'max:120'],
+            'reviews.*.rating' => ['nullable', 'integer', 'min:1', 'max:5'],
+            'reviews.*.text' => ['nullable', 'string', 'max:1000'],
+
+            // Restauración: tipo + descripción.
+            'restauracion_type' => ['nullable', Rule::in(['none', 'breakfast', 'restaurant', 'kitchen', 'nearby'])],
+            'restaurant_description' => ['nullable', 'string', 'max:2000'],
         ]);
 
         $changesCreated = 0;
 
         // 1) Cambios sobre el HotelContent (textos)
+        // En Premium tambien aceptamos los repeaters (entorno, opiniones, restauracion).
+        // En Basic solo hero/descripcion (los repeaters estan locked en la UI y los ignoramos).
         $contentPayload = array_filter([
             'hero_titulo' => $data['hero_titulo'] ?? null,
             'hero_subtitulo' => $data['hero_subtitulo'] ?? null,
             'descripcion' => $data['descripcion'] ?? null,
         ], fn ($v) => $v !== null);
 
+        if ($plan === 'premium') {
+            // El entorno: limpiamos items vacios (sin titulo ni descripcion).
+            if (isset($data['entorno_items'])) {
+                $cleanEntorno = [];
+                foreach ((array) $data['entorno_items'] as $it) {
+                    $t = trim((string) ($it['title'] ?? ''));
+                    $d = trim((string) ($it['description'] ?? ''));
+                    if ($t === '' && $d === '') continue;
+                    $cleanEntorno[] = [
+                        'title' => $t,
+                        'description' => $d,
+                        'link' => trim((string) ($it['link'] ?? '')) ?: null,
+                    ];
+                }
+                $contentPayload['entorno_items'] = $cleanEntorno;
+            }
+
+            // Opiniones: solo guardamos las que tengan nombre o texto.
+            if (isset($data['reviews'])) {
+                $cleanReviews = [];
+                foreach ((array) $data['reviews'] as $r) {
+                    $n = trim((string) ($r['name'] ?? ''));
+                    $t = trim((string) ($r['text'] ?? ''));
+                    if ($n === '' && $t === '') continue;
+                    $cleanReviews[] = [
+                        'name' => $n,
+                        'rating' => isset($r['rating']) ? max(1, min(5, (int) $r['rating'])) : null,
+                        'text' => $t,
+                    ];
+                }
+                $contentPayload['reviews'] = $cleanReviews;
+            }
+        }
+
         if (! empty($contentPayload)) {
             $draft = $this->drafts->proposeHotelContent($hotel, $plan, $locale, $contentPayload, $user);
             if ($draft) $changesCreated++;
+        }
+
+        // 1b) Restauracion: vive en hotel.restauracion_type (modelo Hotel) + el texto
+        //     descriptivo en hotel_content.restaurant_info (JSON). Lo gestionamos aparte
+        //     porque mezcla 2 modelos. Solo Premium.
+        if ($plan === 'premium' && (isset($data['restauracion_type']) || isset($data['restaurant_description']))) {
+            $info = trim((string) ($data['restaurant_description'] ?? '')) !== ''
+                ? ['description' => $data['restaurant_description']]
+                : null;
+            $draftR = $this->drafts->proposeRestaurant($hotel, $info, $user);
+            if ($draftR) $changesCreated++;
         }
 
         // 2) Cambios sobre datos del Hotel (contacto + redes + idioma + botón reserva)

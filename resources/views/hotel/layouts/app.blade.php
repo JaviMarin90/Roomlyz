@@ -40,11 +40,20 @@
 <body>
     <div class="app">
 
-        <aside class="sidebar">
+        <aside class="sidebar" id="rmlz-sidebar">
             <div class="sidebar__brand">
                 <a href="{{ route('hotel.dashboard') }}">
                     <img src="{{ asset('img/logo.png') }}" alt="Roomlyz">
                 </a>
+                {{-- Boton hamburguesa SOLO visible en mobile (CSS oculta en >900px) --}}
+                <button type="button" class="sidebar__toggle" aria-controls="rmlz-sidebar" aria-label="Abrir menú"
+                        onclick="document.getElementById('rmlz-sidebar').classList.toggle('is-open')">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="3" y1="6" x2="21" y2="6"/>
+                        <line x1="3" y1="12" x2="21" y2="12"/>
+                        <line x1="3" y1="18" x2="21" y2="18"/>
+                    </svg>
+                </button>
             </div>
 
             <nav class="sidebar__nav" aria-label="Panel">
