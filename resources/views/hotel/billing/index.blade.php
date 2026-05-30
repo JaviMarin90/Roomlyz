@@ -124,12 +124,14 @@
         @if($subscription) Cambiar de plan @else Elige tu plan @endif
     </h2>
 
-    <div class="billing-toggle" data-billing-toggle>
-        <button type="button" class="billing-toggle__btn is-active" data-billing-mode="monthly">Mensual</button>
-        <button type="button" class="billing-toggle__btn" data-billing-mode="yearly">
-            Anual
-            <span class="billing-toggle__badge">2 meses gratis</span>
-        </button>
+    <div style="display:flex;justify-content:center;margin:0 0 1.4rem">
+        <div class="billing-toggle" data-billing-toggle>
+            <button type="button" class="billing-toggle__btn is-active" data-billing-mode="monthly">Mensual</button>
+            <button type="button" class="billing-toggle__btn" data-billing-mode="yearly">
+                Anual
+                <span class="billing-toggle__badge">2 meses gratis</span>
+            </button>
+        </div>
     </div>
 
     <div class="plan-grid">
