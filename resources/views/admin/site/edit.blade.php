@@ -19,48 +19,105 @@
 <input type="hidden" id="site-csrf" value="{{ csrf_token() }}">
 
 <style>
-.site-editor{max-width:920px}
-.topbar__title h1{font-size:1.25rem;margin:0}
-.topbar__title p{margin:.15rem 0 0;color:var(--ink-soft,#6b7785);font-size:.85rem}
-.site-panel{padding:1.2rem 0}
-.site-h{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--ochre,#c9a04a);margin:1.6rem 0 .8rem;font-weight:700}
+/* ===== Editor Web Roomlyz.com (tema admin: crema / terracota / ocre) ===== */
+.site-editor{max-width:1000px}
+.topbar__title h1{font-size:1.3rem;margin:0}
+.topbar__title p{margin:.2rem 0 0;color:var(--mute);font-size:.85rem;font-weight:500}
+
+/* ----- Pestañas como botones (envuelven, sin scroll) ----- */
+.site-editor .editor-tabs{display:flex;flex-wrap:wrap;gap:.5rem;border:none;padding:0;margin:0 0 1.6rem;overflow:visible}
+.site-editor .editor-tab{margin:0;padding:.55rem 1.05rem;border:1px solid var(--line-strong);border-radius:999px;background:var(--bg-card);color:var(--ink-soft);font-size:.84rem;font-weight:600;white-space:nowrap;display:inline-flex;align-items:center;gap:.45rem;transition:all .15s ease;box-shadow:0 1px 2px rgba(13,40,64,.04)}
+.site-editor .editor-tab:hover{border-color:var(--navy);color:var(--navy);transform:translateY(-1px)}
+.site-editor .editor-tab.is-active{background:var(--navy);border-color:var(--navy);color:#fff;box-shadow:0 6px 16px rgba(13,40,64,.18)}
+.site-editor .editor-tab img{border-radius:2px}
+.site-editor .editor-tabs--sub{margin:.6rem 0 0}
+.site-editor .editor-tabs--sub .editor-tab.is-active{background:var(--ochre);border-color:var(--ochre);color:var(--navy)}
+
+/* ----- Panel = tarjeta ----- */
+.site-editor .editor-panel{padding:0}
+.site-editor .site-panel{background:var(--bg-card);border:1px solid var(--line);border-radius:16px;padding:1.9rem 2rem;box-shadow:0 10px 34px rgba(13,40,64,.06)}
+
+/* ----- Subtítulos de sección ----- */
+.site-h{font-size:.74rem;text-transform:uppercase;letter-spacing:.09em;color:var(--terracotta);margin:2rem 0 1rem;font-weight:800;padding-bottom:.5rem;border-bottom:1px solid var(--line)}
 .site-h:first-child{margin-top:0}
-.site-grid{display:grid;gap:1rem}
+
+/* ----- Campos ----- */
+.site-editor .ed-field{margin-bottom:1.05rem}
+.site-editor .ed-field__head{display:flex;justify-content:space-between;align-items:baseline;gap:.6rem;margin-bottom:.35rem}
+.site-editor label{font-weight:600;color:var(--ink);font-size:.86rem}
+.site-editor .ed-field__hint,.site-editor .field__hint{color:var(--mute);font-size:.77rem;font-weight:500;line-height:1.4}
+.site-editor input[type=text],.site-editor input[type=email],.site-editor input[type=url],.site-editor input[type=number],.site-editor textarea,.site-editor select{
+    width:100%;font:inherit;font-size:.92rem;padding:.7rem .85rem;color:var(--ink);
+    background:#fff;border:1px solid var(--line-strong);border-radius:9px;
+    transition:border-color .15s ease,box-shadow .15s ease}
+.site-editor textarea{resize:vertical;min-height:66px;line-height:1.55}
+.site-editor input:focus,.site-editor textarea:focus,.site-editor select:focus{outline:none;border-color:var(--ochre);box-shadow:0 0 0 3px rgba(200,160,74,.2)}
+.site-editor input[type=number]{max-width:170px}
+.site-editor input[type=color]{width:56px;height:42px;padding:4px;border:1px solid var(--line-strong);border-radius:9px;background:#fff;cursor:pointer;vertical-align:middle}
+
+/* ----- Rejillas ----- */
+.site-grid{display:grid;gap:1.1rem}
 .site-grid--2{grid-template-columns:repeat(2,1fr)}
 .site-grid--3{grid-template-columns:repeat(3,1fr)}
-.site-block{border:1px solid var(--line,#e6e9ef);border-radius:12px;padding:1rem 1.1rem;margin-bottom:1rem;background:#fff}
-.site-block__n{display:inline-block;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft,#6b7785);margin-bottom:.6rem}
-.site-foot{display:flex;align-items:center;justify-content:flex-end;gap:1rem;padding-top:1.1rem;margin-top:1rem;border-top:1px solid var(--line,#e6e9ef)}
-.site-foot__status{font-size:.85rem;color:var(--ink-soft,#6b7785)}
-.site-foot__status.is-ok{color:#0a7d33;font-weight:600}
-.site-foot__status.is-err{color:#d92d20;font-weight:600}
-.site-check{display:flex;align-items:center;gap:.5rem;font-weight:600;cursor:pointer}
-.site-img__label{display:block;font-weight:600;margin-bottom:.2rem}
-.site-img__row{display:flex;gap:1rem;align-items:flex-start;margin-top:.4rem}
-.site-img__preview{width:150px;height:95px;border:1px dashed var(--line,#cfd6e0);border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#f7f9fc;flex-shrink:0}
+
+/* ----- Bloques repetidos (items, pasos, planes...) ----- */
+.site-block{background:var(--bg-warm);border:1px solid var(--line);border-left:3px solid var(--ochre);border-radius:12px;padding:1.2rem 1.3rem;margin-bottom:1.1rem}
+.site-block__n{display:block;font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--terracotta);margin-bottom:.8rem}
+
+/* ----- Pie con guardar ----- */
+.site-foot{display:flex;align-items:center;justify-content:flex-end;gap:1.1rem;margin-top:1.7rem;padding-top:1.3rem;border-top:1px solid var(--line)}
+.site-foot__status{font-size:.86rem;color:var(--mute);font-weight:600}
+.site-foot__status.is-ok{color:var(--success)}
+.site-foot__status.is-err{color:var(--danger)}
+
+/* ----- Checkbox ----- */
+.site-check{display:inline-flex;align-items:center;gap:.55rem;font-weight:600;cursor:pointer;color:var(--ink)}
+.site-check input{width:18px;height:18px;accent-color:var(--terracotta)}
+
+/* ----- Imagen única ----- */
+.site-img{margin-bottom:1.1rem}
+.site-img__label{display:block;font-weight:600;margin-bottom:.2rem;font-size:.86rem;color:var(--ink)}
+.site-img__row{display:flex;gap:1.1rem;align-items:flex-start;margin-top:.5rem}
+.site-img__preview{width:170px;height:108px;border:1px dashed var(--line-strong);border-radius:12px;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;background:var(--bg-warm);flex-shrink:0}
 .site-img__preview img{width:100%;height:100%;object-fit:contain}
-.site-img__empty{font-size:.78rem;color:#9aa3b0}
-.site-img__actions{display:flex;flex-direction:column;gap:.5rem}
-.site-imglist__grid{display:flex;flex-wrap:wrap;gap:.6rem;margin:.5rem 0}
-.site-imglist__tile{position:relative;width:96px;height:56px;border:1px solid var(--line,#e6e9ef);border-radius:8px;overflow:hidden;background:#f7f9fc;display:flex;align-items:center;justify-content:center}
-.site-imglist__tile img{width:100%;height:100%;object-fit:contain}
-.site-imglist__remove{position:absolute;top:2px;right:2px;width:18px;height:18px;border-radius:50%;border:none;background:rgba(0,0,0,.6);color:#fff;cursor:pointer;line-height:1;font-size:14px;padding:0}
-.btn--sm{padding:.4rem .7rem;font-size:.82rem}
-.site-note{padding:1rem 1.1rem;margin-bottom:1.2rem}
-.site-note__list{margin:.5rem 0 0;padding-left:1.1rem;font-size:.9rem}
-.site-translate{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:1.1rem;margin-bottom:1rem}
-.site-tprogress{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.4rem}
-.site-chip{display:inline-flex;align-items:center;gap:.35rem;padding:.3rem .6rem;border-radius:999px;border:1px solid var(--line,#e6e9ef);font-size:.78rem;font-weight:600;color:var(--ink-soft,#6b7785);background:#fff}
+.site-img__empty{font-size:.76rem;color:var(--mute);padding:0 .5rem}
+.site-img__actions{display:flex;flex-direction:column;gap:.55rem}
+
+/* ----- Lista de imágenes (logos) ----- */
+.site-imglist{margin-bottom:1.1rem}
+.site-imglist__grid{display:flex;flex-wrap:wrap;gap:.7rem;margin:.6rem 0}
+.site-imglist__tile{position:relative;width:104px;height:60px;border:1px solid var(--line-strong);border-radius:10px;overflow:hidden;background:var(--bg-warm);display:flex;align-items:center;justify-content:center}
+.site-imglist__tile img{width:100%;height:100%;object-fit:contain;padding:6px}
+.site-imglist__remove{position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;border:none;background:rgba(13,40,64,.75);color:#fff;cursor:pointer;line-height:1;font-size:14px;padding:0;display:flex;align-items:center;justify-content:center}
+.site-imglist__remove:hover{background:var(--danger)}
+
+/* ----- Botón pequeño ----- */
+.btn--sm{padding:.45rem .8rem;font-size:.8rem;border-radius:6px}
+
+/* ----- Nota / aviso ----- */
+.site-note{padding:1.1rem 1.2rem;margin-bottom:1.3rem;background:var(--bg-warm);border:1px solid var(--line);border-radius:12px}
+.site-note__list{margin:.6rem 0 0;padding-left:1.2rem;font-size:.9rem;color:var(--ink-soft)}
+
+/* ----- Traducción ----- */
+.site-translate{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:1.2rem 1.3rem;margin-bottom:1.1rem;background:var(--bg-warm);border:1px solid var(--line);border-left:3px solid var(--ochre);border-radius:12px}
+.site-tprogress{display:flex;flex-wrap:wrap;gap:.55rem;margin-bottom:1.4rem}
+.site-chip{display:inline-flex;align-items:center;gap:.4rem;padding:.35rem .7rem;border-radius:999px;border:1px solid var(--line-strong);font-size:.78rem;font-weight:700;color:var(--ink-soft);background:var(--bg-card)}
 .site-chip img{border-radius:2px}
-.site-chip.is-running{border-color:#c9a04a;color:#8a6d1f;background:#fdf6e3}
-.site-chip.is-done{border-color:#0a7d33;color:#0a7d33;background:#eafaf0}
-.site-chip.is-err{border-color:#d92d20;color:#d92d20;background:#fdecea}
-.editor-tabs--sub{margin-top:.5rem;border-bottom:1px solid var(--line,#e6e9ef)}
-.site-lpanel{display:none;padding-top:1.2rem}
+.site-chip.is-running{border-color:var(--ochre);color:#8a6d1f;background:#fbf3df}
+.site-chip.is-done{border-color:var(--success);color:var(--success);background:rgba(45,106,63,.1)}
+.site-chip.is-err{border-color:var(--danger);color:var(--danger);background:rgba(179,38,30,.08)}
+
+/* ----- Pestaña Textos ----- */
+.site-lpanel{display:none;padding-top:1.3rem}
 .site-lpanel.is-active{display:block}
-.site-tfield{margin-bottom:.8rem}
-.site-tref{margin:.2rem 0;font-size:.78rem;color:#9aa3b0}
-@@media (max-width:780px){.site-grid--2,.site-grid--3{grid-template-columns:1fr}}
+.site-tfield{margin-bottom:.9rem;padding-bottom:.9rem;border-bottom:1px dashed var(--line)}
+.site-tfield .ed-field__head label{font-family:var(--font-mono);font-size:.74rem;color:var(--mute);text-transform:none;letter-spacing:0}
+.site-tref{margin:.25rem 0 .4rem;font-size:.8rem;color:var(--ink-soft);background:var(--bg-warm);padding:.4rem .6rem;border-radius:6px;border-left:2px solid var(--line-strong)}
+
+@@media (max-width:820px){
+    .site-editor .site-panel{padding:1.3rem}
+    .site-grid--2,.site-grid--3{grid-template-columns:1fr}
+}
 </style>
 
 <div class="site-editor">

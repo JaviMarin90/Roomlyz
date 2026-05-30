@@ -27,11 +27,28 @@
         });
     }
 
-    // ── Selector de idioma ──
-    var lang = document.getElementById('langsel');
-    if (lang) {
-        lang.addEventListener('change', function () {
-            if (lang.value) window.location.href = lang.value;
+    // ── Selector de idioma (desplegable) ──
+    var langsel = document.querySelector('[data-langsel]');
+    if (langsel) {
+        var langTrigger = langsel.querySelector('[data-langsel-trigger]');
+        var langMenu = langsel.querySelector('[data-langsel-menu]');
+        langTrigger.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var willOpen = langMenu.hidden;
+            langMenu.hidden = !willOpen;
+            langTrigger.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        });
+        document.addEventListener('click', function (e) {
+            if (!langsel.contains(e.target) && !langMenu.hidden) {
+                langMenu.hidden = true;
+                langTrigger.setAttribute('aria-expanded', 'false');
+            }
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && !langMenu.hidden) {
+                langMenu.hidden = true;
+                langTrigger.setAttribute('aria-expanded', 'false');
+            }
         });
     }
 
