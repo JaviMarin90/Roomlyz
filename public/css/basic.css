@@ -33,7 +33,7 @@
 .b-header__inner {
   max-width: var(--container);
   margin-inline: auto;
-  padding: 0 clamp(18px, 4vw, 48px);
+  padding: 0 clamp(24px, 5vw, 48px);
   height: var(--b-header-h);
   display: flex;
   align-items: center;
@@ -524,7 +524,7 @@
     background: #fff;
     border-bottom: 1px solid var(--b-line);
     box-shadow: 0 20px 40px -28px rgba(0,0,0,0.4);
-    padding: 0.4rem clamp(18px, 4vw, 48px) 1rem;
+    padding: 0.4rem clamp(24px, 5vw, 48px) 1rem;
     transform: translateY(-12px);
     opacity: 0;
     pointer-events: none;
