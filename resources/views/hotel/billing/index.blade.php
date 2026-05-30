@@ -161,7 +161,7 @@
                 </div>
             </div>
 
-            <div class="biz-actions">
+            <div class="biz-actions" style="align-items:center">
                 <form method="POST" action="{{ route('hotel.billing.portal') }}" style="display:inline">
                     @csrf
                     <button type="submit" class="btn btn--secondary">
@@ -173,55 +173,127 @@
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:.3rem"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
                     Ver mis facturas
                 </a>
+
+                {{-- Bajada a Basic: enlace discreto a la derecha, sin parecer un boton --}}
+                @if($isPremium && ! $cancelPending)
+                    <form method="POST" action="{{ route('hotel.billing.checkout') }}"
+                          style="display:inline;margin-left:auto"
+                          onsubmit="return confirm('¿Bajar al plan Basic? Perderás estadísticas, galería ampliada, habitaciones detalladas, El entorno, Restauración, 7 idiomas y soporte prioritario.');">
+                        @csrf
+                        <input type="hidden" name="plan" value="basic">
+                        <input type="hidden" name="interval" value="{{ $activeInterval }}">
+                        <button type="submit" style="background:none;border:0;padding:.4rem .2rem;color:var(--ink-soft,#6b7785);font-size:.82rem;text-decoration:underline;cursor:pointer;font-weight:500">
+                            Bajar a Basic
+                        </button>
+                    </form>
+                @endif
             </div>
         </div>
 
-        {{-- ── Cambio de plan ── --}}
-        @if(! $cancelPending)
-            <div class="change-plan">
-                <div class="change-plan__head">
-                    <h2>
-                        @if($isPremium)
-                            ¿Quieres pasar al plan Basic?
-                        @else
-                            ¿Listo para subir a Premium?
-                        @endif
-                    </h2>
-                    <p>
-                        @if($isPremium)
-                            Si tu hotel ya no necesita las funciones premium (estadísticas, galería 100 fotos, opiniones, restauración, 7 idiomas…), puedes bajar al plan Basic.
-                        @else
-                            Con Premium desbloqueas estadísticas en tiempo real, galería de hasta 100 fotos, sección "El entorno", restauración, opiniones reales de Google y Booking, 7 idiomas con traducción automática y soporte prioritario.
-                        @endif
-                    </p>
-                </div>
+        {{-- ── Banner GRANDE de upgrade: solo cuando el plan actual es Basic ── --}}
+        @if(! $isPremium && ! $cancelPending)
+            @php $premiumPp = $planPricing['premium'] ?? null; @endphp
+            <style>
+                .upgrade-banner { position:relative; margin-bottom:1.2rem; border-radius:18px; overflow:hidden; background:linear-gradient(135deg,#0e3a5f 0%, #1a4d7a 60%, #2d6a8e 100%); color:#fff; padding:2.2rem 2.2rem 2rem; }
+                .upgrade-banner::before { content:''; position:absolute; top:-50px; right:-50px; width:200px; height:200px; background:radial-gradient(circle, rgba(255,215,102,.18) 0%, transparent 70%); pointer-events:none }
+                .upgrade-banner__crown { position:absolute; top:1.3rem; right:1.5rem; opacity:.9 }
+                .upgrade-banner__eyebrow { display:inline-block; padding:.3rem .85rem; border-radius:999px; background:rgba(255,215,102,.18); color:#ffd766; font-weight:700; font-size:.72rem; letter-spacing:.12em; text-transform:uppercase; margin-bottom:1rem }
+                .upgrade-banner h2 { margin:0 0 .6rem; color:#fff; font-size:1.7rem; line-height:1.2; max-width:30ch; font-weight:800 }
+                .upgrade-banner__sub { margin:0 0 1.4rem; color:rgba(255,255,255,.82); font-size:1rem; line-height:1.55; max-width:62ch }
+                .upgrade-perks { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:.7rem 1.5rem; margin:0 0 1.8rem; padding:0; list-style:none }
+                .upgrade-perks li { display:flex; gap:.55rem; align-items:flex-start; color:rgba(255,255,255,.92); font-size:.95rem; line-height:1.45 }
+                .upgrade-perks svg { flex:none; color:#ffd766; margin-top:2px }
+                .upgrade-banner__footer { display:flex; align-items:center; gap:1.4rem; flex-wrap:wrap; padding-top:1.4rem; border-top:1px solid rgba(255,255,255,.14) }
+                .upgrade-banner__price { color:#fff }
+                .upgrade-banner__price strong { font-size:1.8rem; font-weight:800 }
+                .upgrade-banner__price small { color:rgba(255,255,255,.7); font-size:.85rem }
+                .upgrade-banner__cta { padding:1rem 1.8rem; background:#ffd766; color:#0e3a5f; border:0; border-radius:10px; font-weight:800; font-size:1rem; cursor:pointer; box-shadow:0 6px 20px rgba(255,215,102,.35); transition:transform 160ms ease, box-shadow 160ms ease; text-decoration:none; display:inline-flex; align-items:center; gap:.5rem }
+                .upgrade-banner__cta:hover { transform:translateY(-1px); box-shadow:0 8px 24px rgba(255,215,102,.45); background:#ffcd45 }
+                .upgrade-banner__note { color:rgba(255,255,255,.7); font-size:.82rem; margin-left:auto }
+                @media (max-width:680px) { .upgrade-perks { grid-template-columns:1fr } .upgrade-banner h2 { font-size:1.4rem } .upgrade-banner__footer { flex-direction:column; align-items:flex-start; gap:1rem } .upgrade-banner__note { margin-left:0 } }
+            </style>
+            <div class="upgrade-banner">
+                <svg class="upgrade-banner__crown" width="46" height="46" viewBox="0 0 24 24">
+                    <defs>
+                        <linearGradient id="up-crown" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#ffd766"/>
+                            <stop offset="100%" stop-color="#d99404"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="M3 18l1.5-8.5 4.5 4.2L12 6l3 7.7 4.5-4.2L21 18z" fill="url(#up-crown)" stroke="#a06c00" stroke-width=".7" stroke-linejoin="round"/>
+                    <rect x="3" y="18" width="18" height="2.5" rx=".4" fill="#a06c00"/>
+                    <circle cx="4.5" cy="9.5" r="1.1" fill="#fff8dc" stroke="#a06c00" stroke-width=".4"/>
+                    <circle cx="12" cy="6" r="1.3" fill="#fff8dc" stroke="#a06c00" stroke-width=".4"/>
+                    <circle cx="19.5" cy="9.5" r="1.1" fill="#fff8dc" stroke="#a06c00" stroke-width=".4"/>
+                    <circle cx="12" cy="19.3" r=".7" fill="#c83d3d"/>
+                </svg>
 
-                @php $opPp = $planPricing[$oppositePlan] ?? null; @endphp
-                <div class="change-plan__opt">
-                    <div class="change-plan__opt-info">
-                        <strong>Plan {{ $oppositeName }}</strong>
-                        <small>{{ $plans[$oppositePlan]['tagline'] ?? '' }}</small>
-                    </div>
-                    <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap">
-                        @if($opPp)
-                            <span class="change-plan__opt-price">
-                                {{ $fmt($opPp['monthly'] ?? 0) }}€<small style="font-weight:500;color:var(--ink-soft,#6b7785)">/mes + IVA</small>
-                            </span>
-                        @endif
-                        <form method="POST" action="{{ route('hotel.billing.checkout') }}" style="display:inline">
-                            @csrf
-                            <input type="hidden" name="plan" value="{{ $oppositePlan }}">
-                            <input type="hidden" name="interval" value="{{ $activeInterval }}">
-                            <button type="submit" class="btn {{ $isPremium ? 'btn--secondary' : 'btn--primary' }}">
-                                @if($isPremium) Bajar a {{ $oppositeName }} @else Subir a {{ $oppositeName }} → @endif
-                            </button>
-                        </form>
-                    </div>
-                </div>
-
-                <p style="margin:1rem 0 0;font-size:.82rem;color:var(--ink-soft,#6b7785)">
-                    El cambio se aplica de inmediato. Stripe ajusta proporcionalmente lo que ya has pagado.
+                <span class="upgrade-banner__eyebrow">Sube a Premium</span>
+                <h2>Tu hotel está dejando dinero sobre la mesa.</h2>
+                <p class="upgrade-banner__sub">
+                    Con Premium tus huéspedes encuentran toda la información que necesitan para reservarte directamente — y tú dejas de pagar comisiones por cada visita que llegaba ya decidida.
                 </p>
+
+                <ul class="upgrade-perks">
+                    <li>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+                        <span><strong>Estadísticas en tiempo real</strong>: visitas, países, clics a reservar, conversión.</span>
+                    </li>
+                    <li>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+                        <span><strong>Galería de hasta 100 fotos</strong> en alta resolución.</span>
+                    </li>
+                    <li>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+                        <span><strong>Habitaciones detalladas</strong> con carrusel, descripción y datos.</span>
+                    </li>
+                    <li>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+                        <span><strong>Sección "El entorno"</strong> con lugares de interés cercanos.</span>
+                    </li>
+                    <li>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+                        <span><strong>Restauración</strong> (desayuno, restaurante, cocina o cercanos).</span>
+                    </li>
+                    <li>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+                        <span><strong>Opiniones reales</strong> de Google y Booking en tu web.</span>
+                    </li>
+                    <li>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+                        <span><strong>Botón reservar con comprobador</strong> de fechas y huéspedes.</span>
+                    </li>
+                    <li>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+                        <span><strong>7 idiomas con traducción automática</strong> (ES, EN, IT, FR, DE, NL, PT).</span>
+                    </li>
+                    <li>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+                        <span><strong>SEO avanzado</strong> + Schema.org + sitemap multi-idioma.</span>
+                    </li>
+                    <li>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+                        <span><strong>Soporte prioritario</strong> en menos de 24h y sin marca Roomlyz.</span>
+                    </li>
+                </ul>
+
+                <div class="upgrade-banner__footer">
+                    <div class="upgrade-banner__price">
+                        @if($premiumPp)
+                            <strong>{{ $fmt($premiumPp['monthly'] ?? 0) }}€</strong>
+                            <small>/mes + IVA · sin permanencia</small>
+                        @endif
+                    </div>
+                    <form method="POST" action="{{ route('hotel.billing.checkout') }}" style="display:inline">
+                        @csrf
+                        <input type="hidden" name="plan" value="premium">
+                        <input type="hidden" name="interval" value="{{ $activeInterval }}">
+                        <button type="submit" class="upgrade-banner__cta">
+                            Pasar a Premium ahora →
+                        </button>
+                    </form>
+                    <span class="upgrade-banner__note">El cambio es inmediato. Stripe ajusta lo ya pagado.</span>
+                </div>
             </div>
         @endif
 
