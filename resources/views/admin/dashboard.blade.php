@@ -31,7 +31,7 @@
         <div class="kpi kpi--accent">
             <span class="kpi__label">Conversiones este mes</span>
             <span class="kpi__value"><strong>{{ number_format($kpis['conversions_month'], 0, ',', '.') }}</strong></span>
-            <span class="kpi__hint">Clics a reservar (todos los hoteles)</span>
+            <span class="kpi__hint">Hoteles que se han suscrito por primera vez este mes</span>
         </div>
         <div class="kpi">
             <span class="kpi__label">Webs en básico</span>

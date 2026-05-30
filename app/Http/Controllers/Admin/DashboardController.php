@@ -7,6 +7,7 @@ use App\Models\AuditLog;
 use App\Models\Hotel;
 use App\Services\Analytics\AnalyticsReportService;
 use App\Services\StripePricingService;
+use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
@@ -18,8 +19,18 @@ class DashboardController extends Controller
 
     public function index()
     {
-        // Conversiones (clics a reservar) del mes en curso, sumando todos los hoteles.
-        $totalsMonth = $this->reports->totalsGlobal(now()->startOfMonth(), now(), includeMarketing: false);
+        // Conversiones del mes = hoteles que se han suscrito por PRIMERA vez este mes
+        // (nuevos clientes pagadores). Lo calculamos buscando la fecha minima de
+        // subscription no cancelada por hotel y filtrando las que caen en el mes.
+        // Los clics a reservar de la web publica de los hoteles se quedan en
+        // /estadisticas (admin) y en el panel del cliente.
+        $convertedHotelIds = DB::table('subscriptions')
+            ->select('hotel_id', DB::raw('MIN(created_at) as first_at'))
+            ->whereNotIn('estado', ['canceled'])
+            ->groupBy('hotel_id')
+            ->having('first_at', '>=', now()->startOfMonth())
+            ->pluck('hotel_id');
+        $conversionsMonth = $convertedHotelIds->count();
 
         // MRR (Monthly Recurring Revenue): ingreso recurrente normalizado a
         // /mes y SIEMPRE NETO (sin IVA — estandar SaaS, el IVA no es ingreso).
@@ -56,7 +67,7 @@ class DashboardController extends Controller
             'hotels_basic' => Hotel::where('plan_activo', 'basic')->count(),
             'hotels_premium' => Hotel::where('plan_activo', 'premium')->count(),
             'domains_recovered' => Hotel::whereNotNull('recovery_offer_paid_at')->count(),
-            'conversions_month' => $totalsMonth['booking_clicks'],
+            'conversions_month' => $conversionsMonth,
             'mrr' => (int) round($mrr),
         ];
 
