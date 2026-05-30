@@ -40,11 +40,12 @@ class PublicLegalController extends Controller
             return redirect(TenantUrl::legal($hotel, $locale, $doc), 301);
         }
 
-        // Las paginas legales son contenido NUESTRO (no del hotel), asi que estan
-        // siempre disponibles en los 7 idiomas configurados, independientemente
-        // de los idiomas habilitados por el hotel para su contenido editorial.
-        $configured = array_keys(config('roomlyz.locales', []));
-        abort_unless(in_array($locale, $configured, true), 404);
+        // El idioma debe estar disponible para este hotel:
+        //   - Premium → los 7 configurados (incluye los que NO publica en su web,
+        //     porque las legales son contenido nuestro y siempre estan traducidas)
+        //   - Basic   → solo los idiomas que el hotel ha activado para su web
+        $available = $this->availableLocales($hotel);
+        abort_unless(in_array($locale, $available, true), 404);
 
         app()->setLocale($locale);
         return $this->render($request, $doc, $locale);
@@ -167,14 +168,25 @@ class PublicLegalController extends Controller
     }
 
     /**
-     * Para las legales devolvemos SIEMPRE los 7 idiomas configurados: las paginas
-     * son nuestras y estan traducidas a todos los idiomas. Asi el selector del
-     * header muestra todas las banderas (no solo las que el hotel tenga habilitadas
-     * para su contenido editorial) y el cliente puede leer las legales en su
-     * propio idioma aunque el hotel no publique en él.
+     * Idiomas en los que se muestran las legales (selector + URLs):
+     *   - Premium: los 7 idiomas configurados (Roomlyz traduce automaticamente
+     *     toda la web premium, asi que ofrecemos las legales tambien en los 7).
+     *   - Basic:   solo los idiomas que el hotel ha activado en su web (1 o 2).
+     *     Las legales no son utiles en idiomas en los que el cliente ni siquiera
+     *     ha publicado contenido.
      */
     private function availableLocales(Hotel $hotel): array
     {
-        return array_keys(config('roomlyz.locales', []));
+        $configured = array_keys(config('roomlyz.locales', []));
+
+        if (($hotel->plan_activo ?? 'none') === 'basic') {
+            $enabled = is_array($hotel->languages_enabled) && ! empty($hotel->languages_enabled)
+                ? $hotel->languages_enabled
+                : [$hotel->idioma_default ?? 'es'];
+            return array_values(array_intersect($configured, $enabled));
+        }
+
+        // premium o demo (none) → todos los configurados
+        return $configured;
     }
 }

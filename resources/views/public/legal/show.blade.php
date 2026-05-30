@@ -197,25 +197,63 @@
     .l-section { padding-top: .5rem; scroll-margin-top: 6rem; }
 </style>
 
-{{-- Scroll-spy del indice lateral --}}
+{{-- Comportamiento de la web pública: dropdown idiomas + menu movil + sombra header --}}
 <script @nonce>
 (function () {
-    var toc = document.querySelectorAll('.l-toc a');
-    var sections = document.querySelectorAll('.l-section');
-    if (! toc.length || ! sections.length) return;
+    // 1) Dropdown del selector de idioma (mismo que en index basic/premium)
+    document.addEventListener('click', function (e) {
+        var trigger = e.target.closest('[data-lang-trigger]');
+        var menu = document.querySelector('[data-lang-menu]');
+        if (! menu) return;
+        if (trigger) {
+            var open = trigger.getAttribute('aria-expanded') === 'true';
+            trigger.setAttribute('aria-expanded', String(! open));
+            menu.hidden = open;
+        } else if (! menu.contains(e.target)) {
+            var t = document.querySelector('[data-lang-trigger]');
+            if (t) t.setAttribute('aria-expanded', 'false');
+            menu.hidden = true;
+        }
+    });
 
-    function onScroll() {
-        var fromTop = window.scrollY + 130;
-        var current = sections[0];
-        sections.forEach(function (s) {
-            if (s.offsetTop <= fromTop) current = s;
+    // 2) Menu movil (hamburguesa)
+    var burger = document.querySelector('[data-burger]');
+    var header = document.querySelector('[data-header]');
+    if (burger && header) {
+        burger.addEventListener('click', function () {
+            var open = header.classList.toggle('is-nav-open');
+            burger.setAttribute('aria-expanded', String(open));
         });
-        toc.forEach(function (a) {
-            a.classList.toggle('is-active', a.getAttribute('href') === '#' + current.id);
+        document.querySelectorAll('[data-nav] a').forEach(function (a) {
+            a.addEventListener('click', function () {
+                header.classList.remove('is-nav-open');
+                burger.setAttribute('aria-expanded', 'false');
+            });
         });
     }
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
+
+    // 3) Sombra del header al hacer scroll
+    if (header) {
+        var onHeaderScroll = function () { header.classList.toggle('is-scrolled', window.scrollY > 8); };
+        onHeaderScroll();
+        window.addEventListener('scroll', onHeaderScroll, { passive: true });
+    }
+
+    // 4) Scroll-spy del indice lateral de las legales
+    var toc = document.querySelectorAll('.l-toc a');
+    var sections = document.querySelectorAll('.l-section');
+    if (toc.length && sections.length) {
+        var onScroll = function () {
+            var fromTop = window.scrollY + 130;
+            var current = sections[0];
+            sections.forEach(function (s) { if (s.offsetTop <= fromTop) current = s; });
+            toc.forEach(function (a) {
+                a.classList.toggle('is-active', a.getAttribute('href') === '#' + current.id);
+            });
+        };
+        window.addEventListener('scroll', onScroll, { passive: true });
+        onScroll();
+    }
 })();
 </script>
 
