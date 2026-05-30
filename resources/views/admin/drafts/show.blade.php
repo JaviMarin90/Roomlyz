@@ -52,86 +52,112 @@
         '_translations' => 'Traducciones',
     ];
 
-    $renderValue = function ($value, string $field) use ($draft) {
-        if ($value === null || $value === '') {
-            return '<em style="color:#94a3b8">vacío</em>';
-        }
-        if (is_bool($value)) {
-            return $value ? '✓ sí' : '— no';
-        }
-        if (is_array($value)) {
-            if ($field === 'gallery' || $field === 'galeria_fotos' || $field === 'photos') {
-                $hotel = $draft->hotel;
-                $html = '<div class="diff-gallery">';
-                foreach ($value as $g) {
-                    $path = is_array($g) ? ($g['path'] ?? null) : $g;
-                    if (! $path) continue;
-                    $src = str_starts_with($path, 'http')
-                        ? $path
-                        : '/storage/hotels/'.($hotel?->id ?? '').'/'.ltrim($path, '/');
-                    $html .= '<div class="diff-gallery__item"><img src="'.e($src).'" loading="lazy"></div>';
-                }
-                $html .= '</div>';
-                return $html;
-            }
-            if ($field === 'languages_enabled' || $field === 'amenities') {
-                $html = '<div class="diff-pills">';
-                foreach ($value as $v) {
-                    $html .= '<span class="diff-pill">'.e((string) $v).'</span>';
-                }
-                $html .= '</div>';
-                return $html;
-            }
-            // Items con estructura tipo {title, description, image, rating, ...}
-            $html = '<div class="diff-items">';
-            foreach ($value as $i => $it) {
-                if (! is_array($it)) {
-                    $html .= '<div class="diff-item">'.e((string) $it).'</div>';
-                    continue;
-                }
-                $title = $it['title'] ?? $it['name'] ?? $it['nombre'] ?? null;
-                $desc = $it['description'] ?? $it['text'] ?? $it['descripcion_html'] ?? null;
-                $rating = $it['rating'] ?? null;
-                $image = $it['image'] ?? $it['photo'] ?? null;
-                $tag = $it['tag'] ?? null;
-                $hours = $it['hours'] ?? null;
-                $distance = $it['distance'] ?? null;
-                $photos = $it['photos'] ?? null;
-
-                $html .= '<div class="diff-item">';
-                if ($image) {
-                    $hotel = $draft->hotel;
-                    $imgSrc = str_starts_with($image, 'http') ? $image : '/storage/hotels/'.($hotel?->id ?? '').'/'.ltrim($image, '/');
-                    $html .= '<img class="diff-item__img" src="'.e($imgSrc).'" loading="lazy">';
-                }
-                if (is_array($photos) && ! empty($photos)) {
-                    $hotel = $draft->hotel;
-                    $first = is_array($photos[0]) ? ($photos[0]['path'] ?? null) : $photos[0];
-                    if ($first) {
-                        $imgSrc = str_starts_with($first, 'http') ? $first : '/storage/hotels/'.($hotel?->id ?? '').'/'.ltrim($first, '/');
-                        $html .= '<img class="diff-item__img" src="'.e($imgSrc).'" loading="lazy">';
-                    }
-                }
-                $html .= '<div class="diff-item__body">';
-                if ($title) $html .= '<div class="diff-item__title">'.e($title).'</div>';
-                if ($rating) $html .= '<div class="diff-item__rating">'.str_repeat('★', (int) $rating).str_repeat('☆', 5 - (int) $rating).'</div>';
-                if ($desc) $html .= '<div class="diff-item__desc">'.nl2br(e((string) $desc)).'</div>';
-                $meta = array_filter([$tag, $hours, $distance], fn ($v) => $v !== null && $v !== '');
-                if (! empty($meta)) {
-                    $html .= '<div class="diff-item__meta">'.implode(' · ', array_map('e', $meta)).'</div>';
-                }
-                $html .= '</div></div>';
-            }
-            $html .= '</div>';
-            return $html;
-        }
-        if ($field === 'descripcion' && is_string($value)) {
-            return '<div class="diff-html">'.$value.'</div>';
-        }
-        return nl2br(e((string) $value));
+    // Construye la URL de una imagen del hotel (handle string|array|otros)
+    $imgUrl = function ($val, $hotel) {
+        if (! is_string($val) || $val === '') return null;
+        if (str_starts_with($val, 'http')) return $val;
+        return '/storage/hotels/'.((string) ($hotel?->id ?? '')).'/'.ltrim($val, '/');
     };
 
-    $fields = collect($payload)->except(['_idioma', '_plan']);
+    $renderValue = function ($value, string $field) use ($draft, $imgUrl) {
+        try {
+            if ($value === null || $value === '') {
+                return '<em style="color:#94a3b8">vacío</em>';
+            }
+            if (is_bool($value)) {
+                return $value ? '✓ sí' : '— no';
+            }
+            if (is_array($value)) {
+                if ($field === 'gallery' || $field === 'galeria_fotos' || $field === 'photos') {
+                    $hotel = $draft->hotel;
+                    $html = '<div class="diff-gallery">';
+                    foreach ($value as $g) {
+                        $path = is_array($g) ? ($g['path'] ?? null) : $g;
+                        $src = $imgUrl($path, $hotel);
+                        if (! $src) continue;
+                        $html .= '<div class="diff-gallery__item"><img src="'.e($src).'" loading="lazy"></div>';
+                    }
+                    $html .= '</div>';
+                    return $html;
+                }
+                if ($field === 'languages_enabled' || $field === 'amenities') {
+                    $html = '<div class="diff-pills">';
+                    foreach ($value as $v) {
+                        $html .= '<span class="diff-pill">'.e((string) $v).'</span>';
+                    }
+                    $html .= '</div>';
+                    return $html;
+                }
+                // Items con estructura tipo {title, description, image, rating, ...}
+                $html = '<div class="diff-items">';
+                foreach ($value as $i => $it) {
+                    if (! is_array($it)) {
+                        $html .= '<div class="diff-item"><div class="diff-item__body">'.e((string) $it).'</div></div>';
+                        continue;
+                    }
+                    $title = $it['title'] ?? $it['name'] ?? $it['nombre'] ?? null;
+                    $desc = $it['description'] ?? $it['text'] ?? $it['descripcion_html'] ?? null;
+                    $rating = $it['rating'] ?? null;
+                    $image = $it['image'] ?? $it['photo'] ?? null;
+                    $tag = $it['tag'] ?? null;
+                    $hours = $it['hours'] ?? null;
+                    $distance = $it['distance'] ?? null;
+                    $photos = $it['photos'] ?? null;
+
+                    $hotel = $draft->hotel;
+                    $html .= '<div class="diff-item">';
+
+                    $imgSrc = $imgUrl($image, $hotel);
+                    if (! $imgSrc && is_array($photos) && ! empty($photos)) {
+                        $firstPhotos = array_values($photos);
+                        $first = is_array($firstPhotos[0]) ? ($firstPhotos[0]['path'] ?? null) : $firstPhotos[0];
+                        $imgSrc = $imgUrl($first, $hotel);
+                    }
+                    if ($imgSrc) {
+                        $html .= '<img class="diff-item__img" src="'.e($imgSrc).'" loading="lazy">';
+                    }
+
+                    $html .= '<div class="diff-item__body">';
+                    if ($title && is_scalar($title)) $html .= '<div class="diff-item__title">'.e((string) $title).'</div>';
+                    if ($rating && is_numeric($rating)) {
+                        $r = max(1, min(5, (int) $rating));
+                        $html .= '<div class="diff-item__rating">'.str_repeat('★', $r).str_repeat('☆', 5 - $r).'</div>';
+                    }
+                    if ($desc !== null && is_scalar($desc) && $desc !== '') {
+                        $html .= '<div class="diff-item__desc">'.nl2br(e((string) $desc)).'</div>';
+                    }
+                    $meta = array_filter(
+                        [$tag, $hours, $distance],
+                        fn ($v) => $v !== null && $v !== '' && is_scalar($v)
+                    );
+                    if (! empty($meta)) {
+                        $html .= '<div class="diff-item__meta">'.implode(' · ', array_map(fn ($v) => e((string) $v), $meta)).'</div>';
+                    }
+                    $html .= '</div></div>';
+                }
+                $html .= '</div>';
+                return $html;
+            }
+            if ($field === 'descripcion' && is_string($value)) {
+                return '<div class="diff-html">'.$value.'</div>';
+            }
+            // Cualquier otro tipo escalar
+            if (is_scalar($value)) {
+                return nl2br(e((string) $value));
+            }
+            // Fallback: JSON formateado
+            return '<pre style="margin:0;padding:.6rem .8rem;background:#0f172a;color:#e2e8f0;border-radius:6px;font-size:.78rem;overflow:auto">'.e(json_encode($value, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)).'</pre>';
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('drafts.show render error', [
+                'field' => $field,
+                'message' => $e->getMessage(),
+            ]);
+            return '<em style="color:#dc2626">No se pudo renderizar el campo «'.e($field).'»: '.e($e->getMessage()).'</em>';
+        }
+    };
+
+    // _translations y otras claves internas no se muestran como diff.
+    $fields = collect($payload)->except(['_idioma', '_plan', '_translations']);
 @endphp
 
 @section('topbar')
