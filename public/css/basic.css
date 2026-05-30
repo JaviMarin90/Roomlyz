@@ -540,4 +540,9 @@
 @media (max-width: 560px) {
   .b-header .b-btn--book { display: none; }   /* en móvil queda el botón del hero */
   .b-brand__name { font-size: 1.3rem; }
+  /* Más respiro lateral en móvil para que el burger no quede pegado al borde */
+  .b-header__inner { padding-left: 20px; padding-right: 20px; }
+}
+@media (max-width: 400px) {
+  .b-header__inner { padding-left: 18px; padding-right: 18px; }
 }
