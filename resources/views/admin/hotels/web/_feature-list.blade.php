@@ -7,8 +7,8 @@
 @once
     {{-- CSS + JS del icon-picker custom: se inserta solo la primera vez que se renderiza el partial. --}}
     <style>
-        /* Wrapper del select custom de icono */
-        .ed-iconsel { position: relative; min-width: 170px; flex: 0 0 200px; max-width: 200px; }
+        /* Wrapper del select custom de icono — ancho mayor porque ya es el unico que muestra el icono */
+        .ed-iconsel { position: relative; min-width: 220px; flex: 0 0 280px; max-width: 280px; }
         @media (max-width: 640px) { .ed-iconsel { flex: 1 1 100%; max-width: none; } }
         .ed-iconsel__native { position: absolute; opacity: 0; pointer-events: none; height: 0; width: 0; }
         .ed-iconsel__btn {
@@ -144,8 +144,6 @@
             $currentLabel = $iconOptions[$f['icon']] ?? '— icono —';
         @endphp
         <div class="feat__row">
-            <span class="feat__preview" data-feat-preview>{!! \App\Support\Icons::svg($f['icon']) !!}</span>
-
             {{-- Dropdown visual + select nativo escondido (sigue siendo el source-of-truth del form). --}}
             <div class="ed-iconsel" data-icon-select>
                 <select name="{{ $name }}[{{ $i }}][icon]" data-feat-icon class="ed-iconsel__native">

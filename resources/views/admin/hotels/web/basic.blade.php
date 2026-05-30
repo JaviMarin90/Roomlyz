@@ -1134,7 +1134,6 @@
             const row = document.createElement('div');
             row.className = 'feat__row';
             row.innerHTML =
-                '<span class="feat__preview" data-feat-preview>' + wrap(ICON_SVGS[icon] || '') + '</span>' +
                 buildIconselHtml(name, idx, icon || '') +
                 '<input type="text" name="' + name + '[' + idx + '][text]" value="' + esc(text) + '" placeholder="Texto a mostrar" maxlength="60">' +
                 '<button type="button" class="feat__remove" aria-label="quitar">×</button>';
@@ -1166,8 +1165,6 @@
             if (!row) return;
             const sel = row.querySelector('[data-feat-icon]');
             if (sel) sel.value = icon || '';
-            const prev = row.querySelector('[data-feat-preview]');
-            if (prev) prev.innerHTML = wrap(ICON_SVGS[icon] || '');
             // Sincronizar el dropdown custom (botón visible + item activo).
             const wrap2 = row.querySelector('.ed-iconsel');
             if (wrap2) {
