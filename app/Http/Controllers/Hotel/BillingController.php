@@ -124,19 +124,30 @@ class BillingController extends Controller
                 returnUrl: route('hotel.billing.index'),
             );
         } catch (\Throwable $e) {
-            // El error tipico en TEST: el Customer Portal no esta activado.
-            // Stripe devuelve: "No configuration provided and your test mode
-            // default configuration has not been created."
+            // Errores tipicos: portal no activado en TEST, customer huerfano,
+            // permiso revocado, etc. Logueamos el detalle completo en laravel.log
+            // para diagnosticar.
             $msg = $e->getMessage();
+            \Illuminate\Support\Facades\Log::error('Stripe Customer Portal error', [
+                'hotel_id' => $hotel->id,
+                'stripe_customer_id' => $hotel->stripe_customer_id,
+                'class' => get_class($e),
+                'error' => $msg,
+            ]);
+
             $hint = '';
-            if (stripos($msg, 'configuration') !== false || stripos($msg, 'portal') !== false) {
-                $hint = ' (Soporte: activa el Customer Portal en Stripe Dashboard → Settings → Billing → Customer Portal → Activate test link)';
+            if (stripos($msg, 'configuration') !== false) {
+                $hint = ' Soporte: activa el Customer Portal en Stripe Dashboard → Settings → Billing → Customer portal y guarda los cambios.';
             } elseif (stripos($msg, 'no such customer') !== false) {
-                $hint = ' (Soporte: el customer ID de este hotel es de otra cuenta Stripe; ponlo a null y vuelve a contratar)';
+                $hint = ' Soporte: el customer ID de este hotel no existe en la cuenta Stripe actual (¿cambiaste de LIVE a TEST?).';
+            } elseif (stripos($msg, 'customer_id') !== false || stripos($msg, 'customer') !== false) {
+                $hint = ' Soporte: problema con el customer de Stripe asociado al hotel.';
             }
+
             AuditService::log('billing.portal.error', $hotel->id, datosNuevos: ['error' => $msg]);
+
             return back()->withErrors([
-                'cancel' => 'No se pudo abrir el portal de Stripe.'.$hint,
+                'portal' => 'No se pudo abrir el portal de Stripe.'.$hint.' (Detalle: '.$msg.')',
             ]);
         }
 

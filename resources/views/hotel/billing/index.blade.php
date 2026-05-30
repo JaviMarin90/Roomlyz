@@ -23,6 +23,12 @@
     @if(session('flash_success'))
         <div class="flash flash--success">{{ session('flash_success') }}</div>
     @endif
+    @if($errors->any())
+        <div class="flash flash--error" style="white-space:pre-wrap;line-height:1.5">
+            @foreach($errors->all() as $err){{ $err }}
+@endforeach
+        </div>
+    @endif
 
     @php
         // Plan activo: lo determina el hotel (lo deja el webhook) — más robusto que
