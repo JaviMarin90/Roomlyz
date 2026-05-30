@@ -4,19 +4,17 @@ namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
 use App\Models\Hotel;
+use App\Models\HotelContent;
 use App\Support\TenantUrl;
 use Illuminate\Http\Request;
 
 /**
- * Páginas legales públicas del tenant:
- *   /aviso-legal/ · /privacidad/ · /cookies/  (en idioma default del hotel)
- *   /{locale}/aviso-legal/ · etc. (otros idiomas habilitados)
+ * Páginas legales públicas del tenant: /aviso-legal · /privacidad · /cookies
  *
- * El texto vive en lang/{locale}/legal.php con la misma estructura para los 7
- * idiomas. Los datos del hotel (nombre, dominio, NIF, dirección, email) se
- * sustituyen como placeholders ":hotel", ":domain", ":vat", ":address", ":email".
- *
- * El RESPONSABLE es el propio hotel; Roomlyz solo figura como desarrollador.
+ * Usan el MISMO header y footer que el resto de la web del hotel (premium
+ * o basic según el plan contratado) — el cliente las debe percibir como
+ * páginas más de su web, no como algo separado. El contenido legal vive
+ * en lang/{locale}/legal.php y se sustituyen placeholders del hotel.
  */
 class PublicLegalController extends Controller
 {
@@ -54,22 +52,36 @@ class PublicLegalController extends Controller
     private function render(Request $request, string $doc, string $locale)
     {
         abort_unless(array_key_exists($doc, self::DOCS), 404);
-        $key = self::DOCS[$doc]; // aviso_legal | privacy | cookies
+        $key = self::DOCS[$doc];
 
         /** @var Hotel $hotel */
         $hotel = $request->attributes->get('hotel');
-
-        // Plan efectivo (decide qué CSS/header/footer usar)
         $plan = $hotel->plan_activo === 'basic' ? 'basic' : 'premium';
 
-        // Datos del hotel para sustituir en los textos
-        $placeholders = $this->resolvePlaceholders($hotel, $locale);
+        // Cargamos el HotelContent del plan + idioma (con fallback al default)
+        // — el header/footer real lo necesita para colores, logo, hero, etc.
+        $content = $hotel->content($plan, $locale)
+            ?? $hotel->content($plan, $hotel->idioma_default ?? 'es')
+            ?? $hotel->content('premium', $locale)
+            ?? $hotel->content('premium', $hotel->idioma_default ?? 'es')
+            ?? new HotelContent(['plan' => $plan, 'idioma' => $locale]);
 
-        // Trae los textos del idioma y sustituye placeholders en intro + sections
+        $reserve = $hotel->reservationData($locale, $content, $plan);
+        $availableLocales = $this->availableLocales($hotel);
+
+        // URLs de la propia pagina legal en los demas idiomas — para el lang switcher
+        $localeUrls = [];
+        foreach ($availableLocales as $loc) {
+            $localeUrls[$loc] = TenantUrl::legal($hotel, $loc, $doc);
+        }
+
+        // Placeholders del contenido legal
+        $placeholders = $this->resolvePlaceholders($hotel, $locale);
         $T = (array) trans('legal', [], $locale);
         $docTexts = $T[$key] ?? [];
 
-        $intro = $this->replacePlaceholders($docTexts['intro'] ?? '', $placeholders);
+        $h1 = $this->replacePlaceholders((string) ($docTexts['h1'] ?? ''), $placeholders);
+        $intro = $this->replacePlaceholders((string) ($docTexts['intro'] ?? ''), $placeholders);
         $sections = [];
         foreach (($docTexts['sections'] ?? []) as $s) {
             $sections[] = [
@@ -78,18 +90,25 @@ class PublicLegalController extends Controller
             ];
         }
 
-        // Idiomas disponibles del hotel (para el selector)
-        $availableLocales = $this->availableLocales($hotel);
-
         return view('public.legal.show', [
             'hotel' => $hotel,
+            'content' => $content,
             'plan' => $plan,
             'doc' => $doc,
             'docKey' => $key,
             'currentLocale' => $locale,
             'defaultLocale' => $hotel->idioma_default ?? 'es',
             'availableLocales' => $availableLocales,
-            'h1' => $this->replacePlaceholders((string) ($docTexts['h1'] ?? ''), $placeholders),
+            'reserve' => $reserve,
+            'bookingUrl' => $reserve['url'] ?? null,
+            'localeUrls' => $localeUrls,
+            // URL canónica para meta tags y page metadata
+            'pageUrl' => TenantUrl::legal($hotel, $locale, $doc),
+            'pageTitle' => $h1.' · '.$hotel->nombre,
+            'pageDescription' => mb_substr(strip_tags($intro), 0, 160),
+
+            // Contenido legal renderizado
+            'h1' => $h1,
             'intro' => $intro,
             'sections' => $sections,
             'lastUpdated' => trans('legal.last_updated', ['date' => $this->lastUpdated()], $locale),
@@ -100,10 +119,6 @@ class PublicLegalController extends Controller
         ]);
     }
 
-    /**
-     * Sustituye los placeholders :hotel, :domain, :email, :vat, :address por los
-     * datos del hotel. Si no hay dato, "[información no disponible]".
-     */
     private function resolvePlaceholders(Hotel $hotel, string $locale): array
     {
         $placeholder = match ($locale) {
@@ -147,8 +162,6 @@ class PublicLegalController extends Controller
 
     private function lastUpdated(): string
     {
-        // Última fecha en la que actualizamos las plantillas legales.
-        // Cambiar manualmente cuando se modifiquen los textos legales.
         return '30/05/2026';
     }
 
