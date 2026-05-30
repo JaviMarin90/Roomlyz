@@ -65,11 +65,30 @@ class TenantUrl
     {
         $base = self::base($hotel);
         $default = $hotel->idioma_default ?? 'es';
+        $prefix = self::previewPrefix();
 
         if ($locale === $default) {
-            return $base.'/';
+            return $base.$prefix.'/';
         }
-        return $base.'/'.$locale.'/';
+        return $base.$prefix.'/'.$locale.'/';
+    }
+
+    /**
+     * Si estamos sirviendo la web Premium en modo "preview" (rutas /premium/*
+     * para hoteles Basic — middleware PremiumPreview), devolvemos '/premium'
+     * como prefijo. Asi todas las URLs internas (nav, lang switcher,
+     * canonical, hreflang) cuelgan de /premium/ y se mantienen en preview.
+     */
+    private static function previewPrefix(): string
+    {
+        try {
+            if (app()->bound('request') && request()->attributes->get('preview_premium')) {
+                return '/premium';
+            }
+        } catch (\Throwable $e) {
+            // En contextos sin request (CLI, sitemap admin) no aplica.
+        }
+        return '';
     }
 
     public static function basic(Hotel $hotel, string $locale): string
@@ -121,10 +140,11 @@ class TenantUrl
         $base = self::base($hotel);
         $default = $hotel->idioma_default ?? 'es';
         $slug = self::contactSlug($locale);
+        $prefix = self::previewPrefix();
 
         return $locale === $default
-            ? $base.'/'.$slug.'/'
-            : $base.'/'.$locale.'/'.$slug.'/';
+            ? $base.$prefix.'/'.$slug.'/'
+            : $base.$prefix.'/'.$locale.'/'.$slug.'/';
     }
 
     /** Slug de habitaciones en el idioma dado (fallback inglés). */
@@ -165,10 +185,11 @@ class TenantUrl
         $base = self::base($hotel);
         $default = $hotel->idioma_default ?? 'es';
         $slug = self::laCasaSlug($locale);
+        $prefix = self::previewPrefix();
 
         return $locale === $default
-            ? $base.'/'.$slug.'/'
-            : $base.'/'.$locale.'/'.$slug.'/';
+            ? $base.$prefix.'/'.$slug.'/'
+            : $base.$prefix.'/'.$locale.'/'.$slug.'/';
     }
 
     /** Slug de "Restauración" en el idioma dado (fallback inglés). */
@@ -183,10 +204,11 @@ class TenantUrl
         $base = self::base($hotel);
         $default = $hotel->idioma_default ?? 'es';
         $slug = self::restauracionSlug($locale);
+        $prefix = self::previewPrefix();
 
         return $locale === $default
-            ? $base.'/'.$slug.'/'
-            : $base.'/'.$locale.'/'.$slug.'/';
+            ? $base.$prefix.'/'.$slug.'/'
+            : $base.$prefix.'/'.$locale.'/'.$slug.'/';
     }
 
     /**

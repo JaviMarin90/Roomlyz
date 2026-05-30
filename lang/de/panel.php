@@ -10,6 +10,7 @@ return [
     'active' => 'Aktiv',
 
     'nav_dashboard' => 'Mein Panel',
+    'nav_my_web' => 'Meine Website',
     'nav_editor' => 'Inhalte bearbeiten',
     'nav_rooms' => 'Zimmer',
     'nav_amenities' => 'Leistungen',
@@ -24,6 +25,9 @@ return [
     'nav_password' => 'Passwort ändern',
     'nav_2fa' => '2-Faktor-Verifizierung',
     'nav_notifications' => 'Benachrichtigungen',
+    'nav_recovery_offer' => 'Domain-Angebot',
+    'nav_support' => 'Support',
+    'nav_account' => 'Konto',
     'nav_logout' => 'Abmelden',
 
     'profile' => 'Profil',

@@ -67,7 +67,7 @@
                         <rect x="14" y="12" width="7" height="9" rx="1"/>
                         <rect x="3" y="16" width="7" height="5" rx="1"/>
                     </svg>
-                    Dashboard
+                    @lang('panel.nav_dashboard')
                 </a>
 
                 {{-- 2. Mi web --}}
@@ -76,7 +76,7 @@
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                         <circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/>
                     </svg>
-                    Mi web
+                    @lang('panel.nav_my_web')
                 </a>
 
                 {{-- 3. Estadísticas (con corona si no es premium) --}}
@@ -85,7 +85,7 @@
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                         <path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>
                     </svg>
-                    Estadísticas
+                    @lang('panel.nav_analytics')
                     @if($statsRestricted)
                         <svg width="16" height="16" viewBox="0 0 24 24" style="margin-left:auto" aria-label="Solo Premium">
                             <defs>
@@ -110,7 +110,7 @@
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                         <rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>
                     </svg>
-                    Suscripción
+                    @lang('panel.nav_billing')
                 </a>
 
                 {{-- 5. Soporte --}}
@@ -119,7 +119,7 @@
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                         <path d="M21 12a4 4 0 0 1-4 4H8l-5 4V6a2 2 0 0 1 2-2h12a4 4 0 0 1 4 4z"/>
                     </svg>
-                    Soporte
+                    @lang('panel.nav_support')
                 </a>
 
                 {{-- 6. Cuenta --}}
@@ -128,7 +128,7 @@
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                         <circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>
                     </svg>
-                    Cuenta
+                    @lang('panel.nav_account')
                     @if($unread > 0)<span class="sidebar__badge">{{ $unread }}</span>@endif
                 </a>
 
@@ -140,7 +140,7 @@
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                             <path d="M3 12a9 9 0 1 0 9-9"/><path d="M3 3v6h6"/>
                         </svg>
-                        Oferta dominio
+                        @lang('panel.nav_recovery_offer')
                     </a>
                 @endif
             </nav>
@@ -202,7 +202,7 @@
                             <path d="M16 17l5-5-5-5"/><path d="M21 12H9"/>
                             <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
                         </svg>
-                        Cerrar sesión
+                        @lang('panel.nav_logout')
                     </button>
                 </form>
             </div>

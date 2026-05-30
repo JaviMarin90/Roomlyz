@@ -879,11 +879,12 @@
         {{-- ── PANELES PREMIUM (locked si Basic) ── --}}
 
         @php
-            // Items existentes para los repeaters. Si hay menos de N, completamos con
-            // huecos vacios para que el cliente vea slots editables.
+            // Items existentes para los repeaters. Misma estructura que guarda el admin
+            // en hotel_content (entorno_items, restauracion_items, rooms_items, reviews).
             $entorno = is_array($content->entorno_items ?? null) ? $content->entorno_items : [];
             $reviews = is_array($content->reviews ?? null) ? $content->reviews : [];
-            $restInfo = is_array($content->restaurant_info ?? null) ? $content->restaurant_info : [];
+            $restItems = is_array($content->restauracion_items ?? null) ? $content->restauracion_items : [];
+            $roomsItems = is_array($content->rooms_items ?? null) ? $content->rooms_items : [];
         @endphp
 
         @php
@@ -909,7 +910,7 @@
             .room-meta__badge--draft{background:#f1f5f9;color:#64748b}
         </style>
 
-        {{-- HABITACIONES --}}
+        {{-- HABITACIONES (Premium) — lee/escribe hotel_content.rooms_items --}}
         <div class="we-panel" data-panel="habitaciones">
             @if($isBasic)
                 <div class="we-lock">
@@ -927,79 +928,66 @@
             @else
                 <div class="we-section">
                     <h3>@lang('panel.web_tab_rooms')</h3>
-                    <p class="we-section__sub">Edita nombre, capacidad, descripción y foto principal de tus habitaciones. Cualquier cambio se envía a revisión.</p>
+                    <p class="we-section__sub">Tus habitaciones tal y como aparecen en la web. Edita título, subtítulo y hasta 3 fotos por habitación.</p>
 
                     @php
-                        $rooms = $hotel->rooms()->with('translations')->orderBy('orden')->get();
+                        $roomsSlots = $roomsItems;
+                        $roomsExtra = max(0, 2 - count($roomsSlots));
+                        for ($i = 0; $i < $roomsExtra; $i++) {
+                            $roomsSlots[] = ['photos' => [], 'title' => '', 'subtitle' => ''];
+                        }
                     @endphp
 
-                    <div style="display:flex;flex-direction:column;gap:.8rem" id="rooms-repeater">
-                        @foreach($rooms as $idx => $room)
+                    <div id="rooms-repeater" data-repeater="rooms_items">
+                        @foreach($roomsSlots as $idx => $room)
                             @php
-                                $tr = $room->translation($locale) ?? $room->translation($hotel->idioma_default ?? 'es');
-                                $firstPhoto = is_array($room->photos) && ! empty($room->photos)
-                                    ? (is_array($room->photos[0]) ? ($room->photos[0]['path'] ?? null) : $room->photos[0])
-                                    : null;
+                                $photos = is_array($room['photos'] ?? null) ? $room['photos'] : [];
+                                $photo1 = $photos[0] ?? '';
+                                $photo2 = $photos[1] ?? '';
+                                $photo3 = $photos[2] ?? '';
                             @endphp
-                            <div class="item-row">
-                                <label class="item-photo {{ $firstPhoto ? 'has-img' : '' }}" data-target="room-photo-{{ $idx }}">
-                                    @if($firstPhoto)
-                                        <img src="{{ $content->imageUrl($firstPhoto) }}" alt="">
-                                    @endif
-                                    <div class="item-photo__empty">
-                                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-                                        <span>Subir foto</span>
-                                    </div>
-                                    <input type="file" accept="image/jpeg,image/png,image/webp" data-photo-input="room-photo-{{ $idx }}">
-                                </label>
+                            <div class="item-row" data-repeater-row>
+                                <div style="display:flex;flex-direction:column;gap:.4rem">
+                                    @foreach([0 => $photo1, 1 => $photo2, 2 => $photo3] as $pi => $p)
+                                        <label class="item-photo item-photo--small {{ $p ? 'has-img' : '' }}" data-target="room-{{ $idx }}-photo-{{ $pi }}">
+                                            @if($p)
+                                                <img src="{{ $content->imageUrl($p) }}" alt="">
+                                            @endif
+                                            <div class="item-photo__empty">
+                                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                                                <span>{{ $pi === 0 ? 'Portada' : 'Foto '.($pi + 1) }}</span>
+                                            </div>
+                                            <input type="file" accept="image/jpeg,image/png,image/webp">
+                                        </label>
+                                        <input type="hidden" name="rooms_items[{{ $idx }}][photos][{{ $pi }}]" id="room-{{ $idx }}-photo-{{ $pi }}" value="{{ old('rooms_items.'.$idx.'.photos.'.$pi, $p) }}">
+                                    @endforeach
+                                </div>
                                 <div class="item-fields">
-                                    <div class="room-meta">
-                                        @if($room->publicado)
-                                            <span class="room-meta__badge">Publicada</span>
-                                        @else
-                                            <span class="room-meta__badge room-meta__badge--draft">Borrador</span>
-                                        @endif
-                                        <span>ID #{{ $room->id }}</span>
-                                    </div>
-                                    <input type="hidden" name="rooms[{{ $idx }}][id]" value="{{ $room->id }}">
-                                    <input type="hidden" name="rooms[{{ $idx }}][photo]" id="room-photo-{{ $idx }}" value="{{ old('rooms.'.$idx.'.photo', $firstPhoto ?? '') }}">
                                     <div class="field">
-                                        <label>Nombre</label>
-                                        <input type="text" name="rooms[{{ $idx }}][nombre]" maxlength="120" value="{{ old('rooms.'.$idx.'.nombre', $tr?->nombre ?? '') }}" placeholder="Suite con vistas al mar">
-                                    </div>
-                                    <div class="form-grid">
-                                        <div class="field">
-                                            <label>Capacidad (huéspedes)</label>
-                                            <input type="number" name="rooms[{{ $idx }}][capacidad]" min="1" max="30" value="{{ old('rooms.'.$idx.'.capacidad', $room->capacity ?? '') }}">
-                                        </div>
-                                        <div class="field">
-                                            <label>Camas</label>
-                                            <input type="number" name="rooms[{{ $idx }}][beds]" min="0" max="20" value="{{ old('rooms.'.$idx.'.beds', $room->beds ?? '') }}">
-                                        </div>
+                                        <label>Título</label>
+                                        <input type="text" name="rooms_items[{{ $idx }}][title]" maxlength="120"
+                                               value="{{ old('rooms_items.'.$idx.'.title', $room['title'] ?? '') }}"
+                                               placeholder="Suite con vistas al mar">
                                     </div>
                                     <div class="field">
-                                        <label>Descripción</label>
-                                        <textarea name="rooms[{{ $idx }}][descripcion]" rows="4" maxlength="2000" placeholder="Una habitación luminosa con cama king-size, terraza privada y vistas al mar.">{{ old('rooms.'.$idx.'.descripcion', $tr?->descripcion_html ?? '') }}</textarea>
+                                        <label>Subtítulo / descripción corta</label>
+                                        <textarea name="rooms_items[{{ $idx }}][subtitle]" rows="3" maxlength="200"
+                                                  placeholder="Cama king-size, baño privado, terraza y vistas al mar.">{{ old('rooms_items.'.$idx.'.subtitle', $room['subtitle'] ?? '') }}</textarea>
                                     </div>
                                 </div>
                             </div>
                         @endforeach
-
-                        @if($rooms->isEmpty())
-                            <div style="padding:1.4rem;background:#f8f9fb;border-radius:8px;color:var(--ink-soft);text-align:center">
-                                Aún no tienes habitaciones publicadas.
-                            </div>
-                        @endif
                     </div>
 
-                    <div style="margin-top:1.2rem;padding:.9rem 1.1rem;background:#f0f9ff;border-left:3px solid #0ea5e9;border-radius:6px;font-size:.88rem;color:#075985">
-                        ℹ Para <strong>añadir</strong> una habitación nueva (con galería completa, tipos de cama, baños, etc.) escríbenos a <a href="mailto:support@roomlyz.com" style="color:#0284c7">support@roomlyz.com</a>.
+                    <div style="margin-top:1rem;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap">
+                        <button type="button" class="btn btn--secondary" data-add-room>+ Añadir habitación</button>
+                        <span style="font-size:.82rem;color:var(--ink-soft)">Máximo 12 habitaciones. La 1ª foto de cada una es la portada.</span>
                     </div>
                 </div>
             @endif
         </div>
 
-        {{-- EL ENTORNO --}}
+        {{-- EL ENTORNO (Premium) — lee/escribe hotel_content.entorno_items --}}
         <div class="we-panel" data-panel="entorno">
             @if($isBasic)
                 <div class="we-lock">
@@ -1017,29 +1005,41 @@
             @else
                 <div class="we-section">
                     <h3>@lang('panel.web_tab_area')</h3>
-                    <p class="we-section__sub">Lugares de interés cerca de tu hotel: playas, monumentos, restaurantes, miradores… (hasta 8). Cada uno con su foto, título y descripción.</p>
+                    <p class="we-section__sub">Lugares de interés cerca de tu hotel: playas, monumentos, restaurantes, miradores… (hasta 6).</p>
 
-                    <div id="entorno-repeater" style="display:flex;flex-direction:column;gap:.7rem">
+                    <div class="form-grid">
+                        <div class="field field--col-2">
+                            <label>Título de la sección (opcional)</label>
+                            <input type="text" name="entorno_title" maxlength="200" value="{{ old('entorno_title', $content->entorno_title ?? '') }}" placeholder="El entorno">
+                        </div>
+                        <div class="field field--col-2">
+                            <label>Subtítulo de la sección (opcional)</label>
+                            <input type="text" name="entorno_subtitle" maxlength="400" value="{{ old('entorno_subtitle', $content->entorno_subtitle ?? '') }}" placeholder="Lo mejor que hay alrededor del hotel">
+                        </div>
+                    </div>
+
+                    <div id="entorno-repeater" data-repeater="entorno_items" style="margin-top:.6rem">
                         @php
                             $entornoSlots = $entorno;
                             $entornoExtra = max(0, 3 - count($entornoSlots));
-                            for ($i = 0; $i < $entornoExtra; $i++) { $entornoSlots[] = ['photo' => null, 'title' => '', 'description' => '']; }
+                            for ($i = 0; $i < $entornoExtra; $i++) { $entornoSlots[] = ['image' => '', 'title' => '', 'description' => '']; }
                         @endphp
 
                         @foreach($entornoSlots as $i => $item)
-                            <div class="item-row">
-                                <label class="item-photo {{ ! empty($item['photo']) ? 'has-img' : '' }}" data-target="entorno-photo-{{ $i }}">
-                                    @if(! empty($item['photo']))
-                                        <img src="{{ $content->imageUrl($item['photo']) }}" alt="">
+                            @php $img = $item['image'] ?? ''; @endphp
+                            <div class="item-row" data-repeater-row>
+                                <label class="item-photo {{ $img ? 'has-img' : '' }}" data-target="entorno-photo-{{ $i }}">
+                                    @if($img)
+                                        <img src="{{ $content->imageUrl($img) }}" alt="">
                                     @endif
                                     <div class="item-photo__empty">
                                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
                                         <span>Subir foto</span>
                                     </div>
-                                    <input type="file" accept="image/jpeg,image/png,image/webp" data-photo-input="entorno-photo-{{ $i }}">
+                                    <input type="file" accept="image/jpeg,image/png,image/webp">
                                 </label>
                                 <div class="item-fields">
-                                    <input type="hidden" name="entorno_items[{{ $i }}][photo]" id="entorno-photo-{{ $i }}" value="{{ old('entorno_items.'.$i.'.photo', $item['photo'] ?? '') }}">
+                                    <input type="hidden" name="entorno_items[{{ $i }}][image]" id="entorno-photo-{{ $i }}" value="{{ old('entorno_items.'.$i.'.image', $img) }}">
                                     <div class="field">
                                         <label>Título</label>
                                         <input type="text" name="entorno_items[{{ $i }}][title]" maxlength="120"
@@ -1056,14 +1056,15 @@
                         @endforeach
                     </div>
 
-                    <p style="margin-top:1rem;font-size:.85rem;color:var(--ink-soft)">
-                        Deja en blanco los que no uses. Los items vacíos no se publican.
-                    </p>
+                    <div style="margin-top:1rem;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap">
+                        <button type="button" class="btn btn--secondary" data-add-entorno>+ Añadir lugar</button>
+                        <span style="font-size:.82rem;color:var(--ink-soft)">Máximo 6 lugares. Los items vacíos no se publican.</span>
+                    </div>
                 </div>
             @endif
         </div>
 
-        {{-- RESTAURACIÓN --}}
+        {{-- RESTAURACIÓN (Premium) — lee/escribe hotel_content.restauracion_items --}}
         <div class="we-panel" data-panel="restauracion">
             @if($isBasic)
                 <div class="we-lock">
@@ -1081,91 +1082,132 @@
             @else
                 <div class="we-section">
                     <h3>@lang('panel.web_tab_dining')</h3>
-                    <p class="we-section__sub">Cuenta a tus huéspedes qué ofreces de comida: desayuno, restaurante, cocina equipada, recomendaciones cercanas.</p>
+                    <p class="we-section__sub">Desayuno, restaurante propio, recomendaciones cercanas. Hasta 8 items con foto + nombre + descripción + horario opcional.</p>
 
                     <div class="form-grid">
-                        <div class="field">
-                            <label for="restauracion_type">Tipo</label>
-                            <select id="restauracion_type" name="restauracion_type">
-                                @foreach([
-                                    'none' => 'Sin servicio de comida',
-                                    'breakfast' => 'Desayuno incluido',
-                                    'restaurant' => 'Restaurante propio',
-                                    'kitchen' => 'Cocina equipada',
-                                    'nearby' => 'Restaurantes recomendados cerca',
-                                ] as $k => $lbl)
-                                    <option value="{{ $k }}" @selected(old('restauracion_type', $hotel->restauracion_type ?? 'none') === $k)>{{ $lbl }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-
                         <div class="field field--col-2">
-                            <label for="restaurant_description">Descripción general</label>
-                            <textarea id="restaurant_description" name="restaurant_description" rows="4" maxlength="2000"
-                                      placeholder="Nuestro desayuno incluye productos locales: pan recién horneado, embutidos, fruta de temporada...">{{ old('restaurant_description', $restInfo['description'] ?? '') }}</textarea>
+                            <label>Título de la sección (opcional)</label>
+                            <input type="text" name="restauracion_title" maxlength="200" value="{{ old('restauracion_title', $content->restauracion_title ?? '') }}" placeholder="Restauración">
+                        </div>
+                        <div class="field field--col-2">
+                            <label>Subtítulo de la sección (opcional)</label>
+                            <input type="text" name="restauracion_subtitle" maxlength="400" value="{{ old('restauracion_subtitle', $content->restauracion_subtitle ?? '') }}" placeholder="Sabores locales en un entorno único">
                         </div>
                     </div>
 
-                    <h4 style="margin:1.4rem 0 .6rem;font-size:.95rem;color:var(--ink,#0e3a5f)">Items (restaurantes / platos / opciones)</h4>
-                    <p style="margin:0 0 1rem;font-size:.85rem;color:var(--ink-soft)">
-                        Si elegiste «Restaurantes recomendados cerca», cada item es un restaurante con su foto.
-                        Si es «Desayuno» o «Restaurante propio», puedes mostrar tus platos estrella aquí. Hasta 8.
-                    </p>
-
-                    <div id="restaurant-repeater" style="display:flex;flex-direction:column;gap:.7rem">
+                    <div id="restaurant-repeater" data-repeater="restauracion_items" style="margin-top:.6rem">
                         @php
-                            $restItems = is_array($restInfo['items'] ?? null) ? $restInfo['items'] : [];
-                            $restExtra = max(0, 3 - count($restItems));
-                            for ($i = 0; $i < $restExtra; $i++) { $restItems[] = ['photo' => null, 'title' => '', 'description' => '']; }
+                            $restSlots = $restItems;
+                            $restExtra = max(0, 3 - count($restSlots));
+                            for ($i = 0; $i < $restExtra; $i++) { $restSlots[] = ['image' => '', 'title' => '', 'description' => '', 'tag' => '', 'hours' => '', 'price' => '', 'distance' => '', 'link' => '']; }
                         @endphp
 
-                        @foreach($restItems as $i => $item)
-                            <div class="item-row">
-                                <label class="item-photo {{ ! empty($item['photo']) ? 'has-img' : '' }}" data-target="restaurant-photo-{{ $i }}">
-                                    @if(! empty($item['photo']))
-                                        <img src="{{ $content->imageUrl($item['photo']) }}" alt="">
+                        @foreach($restSlots as $i => $item)
+                            @php $img = $item['image'] ?? ''; @endphp
+                            <div class="item-row" data-repeater-row>
+                                <label class="item-photo {{ $img ? 'has-img' : '' }}" data-target="rest-photo-{{ $i }}">
+                                    @if($img)
+                                        <img src="{{ $content->imageUrl($img) }}" alt="">
                                     @endif
                                     <div class="item-photo__empty">
                                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
                                         <span>Subir foto</span>
                                     </div>
-                                    <input type="file" accept="image/jpeg,image/png,image/webp" data-photo-input="restaurant-photo-{{ $i }}">
+                                    <input type="file" accept="image/jpeg,image/png,image/webp">
                                 </label>
                                 <div class="item-fields">
-                                    <input type="hidden" name="restaurant_items[{{ $i }}][photo]" id="restaurant-photo-{{ $i }}" value="{{ old('restaurant_items.'.$i.'.photo', $item['photo'] ?? '') }}">
-                                    <div class="field">
-                                        <label>Nombre</label>
-                                        <input type="text" name="restaurant_items[{{ $i }}][title]" maxlength="120"
-                                               value="{{ old('restaurant_items.'.$i.'.title', $item['title'] ?? '') }}"
-                                               placeholder="Restaurante La Marina · Paella tradicional">
+                                    <input type="hidden" name="restauracion_items[{{ $i }}][image]" id="rest-photo-{{ $i }}" value="{{ old('restauracion_items.'.$i.'.image', $img) }}">
+                                    <div class="form-grid">
+                                        <div class="field">
+                                            <label>Nombre</label>
+                                            <input type="text" name="restauracion_items[{{ $i }}][title]" maxlength="120"
+                                                   value="{{ old('restauracion_items.'.$i.'.title', $item['title'] ?? '') }}"
+                                                   placeholder="Restaurante La Marina">
+                                        </div>
+                                        <div class="field">
+                                            <label>Tipo</label>
+                                            <select name="restauracion_items[{{ $i }}][tag]">
+                                                @foreach([
+                                                    '' => '— sin etiqueta —',
+                                                    'breakfast' => 'Desayuno',
+                                                    'lunch' => 'Comida',
+                                                    'dinner' => 'Cena',
+                                                    'recommended' => 'Recomendado',
+                                                ] as $tk => $tl)
+                                                    <option value="{{ $tk }}" @selected(old('restauracion_items.'.$i.'.tag', $item['tag'] ?? '') === $tk)>{{ $tl }}</option>
+                                                @endforeach
+                                            </select>
+                                        </div>
                                     </div>
                                     <div class="field">
                                         <label>Descripción</label>
-                                        <textarea name="restaurant_items[{{ $i }}][description]" rows="3" maxlength="400"
-                                                  placeholder="A 5 minutos andando, especialidad en pescado del día.">{{ old('restaurant_items.'.$i.'.description', $item['description'] ?? '') }}</textarea>
+                                        <textarea name="restauracion_items[{{ $i }}][description]" rows="2" maxlength="400"
+                                                  placeholder="A 5 min andando, especialidad en pescado del día.">{{ old('restauracion_items.'.$i.'.description', $item['description'] ?? '') }}</textarea>
+                                    </div>
+                                    <div class="form-grid">
+                                        <div class="field">
+                                            <label>Horario</label>
+                                            <input type="text" name="restauracion_items[{{ $i }}][hours]" maxlength="60"
+                                                   value="{{ old('restauracion_items.'.$i.'.hours', $item['hours'] ?? '') }}"
+                                                   placeholder="13:00 – 16:00 / 20:00 – 23:00">
+                                        </div>
+                                        <div class="field">
+                                            <label>Precio</label>
+                                            <input type="text" name="restauracion_items[{{ $i }}][price]" maxlength="60"
+                                                   value="{{ old('restauracion_items.'.$i.'.price', $item['price'] ?? '') }}"
+                                                   placeholder="25-40 €">
+                                        </div>
+                                        <div class="field">
+                                            <label>Distancia</label>
+                                            <input type="text" name="restauracion_items[{{ $i }}][distance]" maxlength="60"
+                                                   value="{{ old('restauracion_items.'.$i.'.distance', $item['distance'] ?? '') }}"
+                                                   placeholder="A 200 m">
+                                        </div>
+                                        <div class="field">
+                                            <label>Enlace (opcional)</label>
+                                            <input type="url" name="restauracion_items[{{ $i }}][link]" maxlength="500"
+                                                   value="{{ old('restauracion_items.'.$i.'.link', $item['link'] ?? '') }}"
+                                                   placeholder="https://maps.google.com/...">
+                                        </div>
                                     </div>
                                 </div>
                             </div>
                         @endforeach
                     </div>
+
+                    <div style="margin-top:1rem;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap">
+                        <button type="button" class="btn btn--secondary" data-add-rest>+ Añadir item</button>
+                        <span style="font-size:.82rem;color:var(--ink-soft)">Máximo 8 items. Los vacíos no se publican.</span>
+                    </div>
                 </div>
             @endif
         </div>
 
-        {{-- JS de upload de fotos por item (entorno, restauracion, habitaciones) --}}
+        {{-- CSS extra para item-photo--small (habitaciones, 3 fotos) --}}
+        <style>
+            .item-photo--small{width:80px;height:60px;aspect-ratio:auto;padding:.3rem;font-size:.65rem}
+            .item-photo--small .item-photo__empty svg{width:14px;height:14px}
+        </style>
+
+        {{-- JS de upload de fotos por item + repeaters dinamicos (Premium) --}}
         @if($isPremium)
         <script @nonce>
         (function () {
-            var labels = document.querySelectorAll('.item-photo[data-target]');
             var csrf = document.querySelector('meta[name="csrf-token"]')?.content
                     || document.querySelector('input[name="_token"]')?.value;
-            labels.forEach(function (label) {
+
+            // Sube una foto y actualiza el hidden + miniatura asociados a la label.
+            function bindPhotoUpload(label) {
                 var input = label.querySelector('input[type=file]');
-                var hidden = document.getElementById(label.getAttribute('data-target'));
-                if (!input || !hidden) return;
+                var targetId = label.getAttribute('data-target');
+                var hidden = targetId ? document.getElementById(targetId) : null;
+                if (! input || ! hidden) return;
+                if (label.dataset.bound === '1') return;
+                label.dataset.bound = '1';
+
                 input.addEventListener('change', function () {
                     var file = input.files[0];
-                    if (!file) return;
+                    if (! file) return;
                     var fd = new FormData();
                     fd.append('file', file);
                     fd.append('_token', csrf);
@@ -1173,18 +1215,68 @@
                     fetch('{{ route('hotel.mi-web.photo.upload') }}', { method: 'POST', body: fd, headers: { 'Accept': 'application/json' } })
                         .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
                         .then(function (res) {
-                            if (!res.ok) { alert(res.body.error || 'Error al subir la foto.'); return; }
+                            if (! res.ok) { alert(res.body.error || 'Error al subir la foto.'); return; }
                             hidden.value = res.body.path;
-                            // Renderiza la nueva imagen
                             var img = label.querySelector('img');
-                            if (!img) { img = document.createElement('img'); img.alt = ''; label.insertBefore(img, label.firstChild); }
+                            if (! img) { img = document.createElement('img'); img.alt = ''; label.insertBefore(img, label.firstChild); }
                             img.src = res.body.url;
                             label.classList.add('has-img');
                         })
                         .catch(function () { alert('Error de red.'); })
                         .finally(function () { label.classList.remove('is-uploading'); input.value = ''; });
                 });
-            });
+            }
+
+            // Bind inicial de todas las fotos
+            document.querySelectorAll('.item-photo[data-target]').forEach(bindPhotoUpload);
+
+            // ── Repeaters: clonar la ULTIMA fila para añadir una nueva ──
+            // Cada boton tiene data-add-X y opera sobre el repeater con data-repeater=X.
+            function makeAdder(buttonAttr, repeaterKey, max) {
+                document.querySelectorAll('[' + buttonAttr + ']').forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        var rep = document.querySelector('[data-repeater="' + repeaterKey + '"]');
+                        if (! rep) return;
+                        var rows = rep.querySelectorAll('[data-repeater-row]');
+                        if (rows.length >= max) { alert('Has llegado al máximo de ' + max + '.'); return; }
+                        var last = rows[rows.length - 1];
+                        var clone = last.cloneNode(true);
+                        var newIdx = rows.length;
+
+                        // Renombrar atributos name= e id= para usar el nuevo indice
+                        clone.querySelectorAll('[name]').forEach(function (el) {
+                            var n = el.getAttribute('name');
+                            // Sustituye solo el primer numero entre corchetes: items[N][...] -> items[newIdx][...]
+                            el.setAttribute('name', n.replace(/\[(\d+)\]/, '[' + newIdx + ']'));
+                            if (el.tagName === 'INPUT' && el.type !== 'file') el.value = '';
+                            if (el.tagName === 'TEXTAREA') el.value = '';
+                            if (el.tagName === 'SELECT') el.selectedIndex = 0;
+                        });
+                        clone.querySelectorAll('[id]').forEach(function (el) {
+                            var i = el.getAttribute('id');
+                            // Sustituye el primer numero del id: foo-N-bar -> foo-newIdx-bar
+                            el.setAttribute('id', i.replace(/(-)(\d+)(-|$)/, '$1' + newIdx + '$3'));
+                        });
+                        clone.querySelectorAll('[data-target]').forEach(function (el) {
+                            var t = el.getAttribute('data-target');
+                            el.setAttribute('data-target', t.replace(/(-)(\d+)(-|$)/, '$1' + newIdx + '$3'));
+                        });
+                        // Limpiar foto previa y estado de bind
+                        clone.querySelectorAll('img').forEach(function (img) { img.remove(); });
+                        clone.querySelectorAll('.item-photo').forEach(function (l) {
+                            l.classList.remove('has-img');
+                            delete l.dataset.bound;
+                        });
+
+                        rep.appendChild(clone);
+                        clone.querySelectorAll('.item-photo[data-target]').forEach(bindPhotoUpload);
+                    });
+                });
+            }
+
+            makeAdder('data-add-entorno', 'entorno_items', 6);
+            makeAdder('data-add-rest', 'restauracion_items', 8);
+            makeAdder('data-add-room', 'rooms_items', 12);
         })();
         </script>
         @endif

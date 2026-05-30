@@ -9,7 +9,6 @@
     $locale = $payload['_idioma'] ?? null;
     $plan = $payload['_plan'] ?? null;
 
-    // Etiqueta amigable por tipo de cambio
     $typeLabel = [
         'hotel_content' => 'Textos de la web',
         'hotel' => 'Datos del hotel',
@@ -19,7 +18,6 @@
         'room' => 'Habitación',
     ];
 
-    // Etiqueta amigable por campo
     $fieldLabel = [
         'hero_titulo' => 'Título principal',
         'hero_subtitulo' => 'Subtítulo',
@@ -34,201 +32,292 @@
         'social_x' => 'X / Twitter',
         'social_tiktok' => 'TikTok',
         'idioma_default' => 'Idioma por defecto',
+        'languages_enabled' => 'Idiomas activos',
         'reservation_platform' => 'Plataforma de reserva',
         'reservation_url' => 'URL de reserva',
-        'reservation_button_text' => 'Texto botón reserva',
+        'reservation_button_text' => 'Texto del botón',
         'entorno_items' => 'El entorno',
         'reviews' => 'Opiniones',
+        'restaurant' => 'Restauración',
         'restaurant_info' => 'Restauración',
+        'restauracion_items' => 'Restauración (items)',
+        'rooms_items' => 'Habitaciones',
         'gallery' => 'Galería',
         'amenities' => 'Servicios',
+        'nombre' => 'Nombre',
+        'capacity' => 'Capacidad',
+        'beds' => 'Camas',
+        'bathrooms' => 'Baños',
+        'photos' => 'Fotos',
+        '_translations' => 'Traducciones',
     ];
 
-    // Helper para renderizar un valor de forma segura ante arrays y null
     $renderValue = function ($value, string $field) use ($draft) {
         if ($value === null || $value === '') {
-            return '<em style="color:var(--ink-mute,#94a3b8)">(vacío)</em>';
+            return '<em style="color:#94a3b8">vacío</em>';
         }
-        // Arrays: lista o tarjetas según el campo
+        if (is_bool($value)) {
+            return $value ? '✓ sí' : '— no';
+        }
         if (is_array($value)) {
-            // Galería: thumbnails
-            if ($field === 'gallery' || $field === 'galeria_fotos') {
+            if ($field === 'gallery' || $field === 'galeria_fotos' || $field === 'photos') {
                 $hotel = $draft->hotel;
-                $hotelSlug = $hotel?->slug ?? '';
-                $html = '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:.4rem">';
+                $html = '<div class="diff-gallery">';
                 foreach ($value as $g) {
                     $path = is_array($g) ? ($g['path'] ?? null) : $g;
                     if (! $path) continue;
                     $src = str_starts_with($path, 'http')
                         ? $path
                         : '/storage/hotels/'.($hotel?->id ?? '').'/'.ltrim($path, '/');
-                    $html .= '<div style="aspect-ratio:1;background:#0f172a;border-radius:6px;overflow:hidden"><img src="'.e($src).'" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block"></div>';
+                    $html .= '<div class="diff-gallery__item"><img src="'.e($src).'" loading="lazy"></div>';
                 }
                 $html .= '</div>';
                 return $html;
             }
-            // Items genéricos (entorno, reviews, etc.) — tarjetas
-            $html = '<div style="display:flex;flex-direction:column;gap:.5rem">';
-            foreach ($value as $i => $it) {
-                if (! is_array($it)) {
-                    $html .= '<div style="padding:.5rem .7rem;background:#f8fafc;border-radius:4px;font-size:.85rem">'.e((string) $it).'</div>';
-                    continue;
-                }
-                $title = $it['title'] ?? $it['name'] ?? null;
-                $desc = $it['description'] ?? $it['text'] ?? null;
-                $rating = $it['rating'] ?? null;
-                $html .= '<div style="padding:.6rem .8rem;background:#f8fafc;border-left:3px solid #c9a84c;border-radius:4px">';
-                if ($title) {
-                    $html .= '<strong style="font-size:.88rem">'.e($title).'</strong>';
-                }
-                if ($rating) {
-                    $html .= ' <span style="color:#f59e0b;font-size:.85rem">'.str_repeat('★', (int) $rating).str_repeat('☆', 5 - (int) $rating).'</span>';
-                }
-                if ($desc) {
-                    $html .= '<div style="margin-top:.2rem;font-size:.85rem;color:#475569">'.nl2br(e($desc)).'</div>';
+            if ($field === 'languages_enabled' || $field === 'amenities') {
+                $html = '<div class="diff-pills">';
+                foreach ($value as $v) {
+                    $html .= '<span class="diff-pill">'.e((string) $v).'</span>';
                 }
                 $html .= '</div>';
+                return $html;
+            }
+            // Items con estructura tipo {title, description, image, rating, ...}
+            $html = '<div class="diff-items">';
+            foreach ($value as $i => $it) {
+                if (! is_array($it)) {
+                    $html .= '<div class="diff-item">'.e((string) $it).'</div>';
+                    continue;
+                }
+                $title = $it['title'] ?? $it['name'] ?? $it['nombre'] ?? null;
+                $desc = $it['description'] ?? $it['text'] ?? $it['descripcion_html'] ?? null;
+                $rating = $it['rating'] ?? null;
+                $image = $it['image'] ?? $it['photo'] ?? null;
+                $tag = $it['tag'] ?? null;
+                $hours = $it['hours'] ?? null;
+                $distance = $it['distance'] ?? null;
+                $photos = $it['photos'] ?? null;
+
+                $html .= '<div class="diff-item">';
+                if ($image) {
+                    $hotel = $draft->hotel;
+                    $imgSrc = str_starts_with($image, 'http') ? $image : '/storage/hotels/'.($hotel?->id ?? '').'/'.ltrim($image, '/');
+                    $html .= '<img class="diff-item__img" src="'.e($imgSrc).'" loading="lazy">';
+                }
+                if (is_array($photos) && ! empty($photos)) {
+                    $hotel = $draft->hotel;
+                    $first = is_array($photos[0]) ? ($photos[0]['path'] ?? null) : $photos[0];
+                    if ($first) {
+                        $imgSrc = str_starts_with($first, 'http') ? $first : '/storage/hotels/'.($hotel?->id ?? '').'/'.ltrim($first, '/');
+                        $html .= '<img class="diff-item__img" src="'.e($imgSrc).'" loading="lazy">';
+                    }
+                }
+                $html .= '<div class="diff-item__body">';
+                if ($title) $html .= '<div class="diff-item__title">'.e($title).'</div>';
+                if ($rating) $html .= '<div class="diff-item__rating">'.str_repeat('★', (int) $rating).str_repeat('☆', 5 - (int) $rating).'</div>';
+                if ($desc) $html .= '<div class="diff-item__desc">'.nl2br(e((string) $desc)).'</div>';
+                $meta = array_filter([$tag, $hours, $distance], fn ($v) => $v !== null && $v !== '');
+                if (! empty($meta)) {
+                    $html .= '<div class="diff-item__meta">'.implode(' · ', array_map('e', $meta)).'</div>';
+                }
+                $html .= '</div></div>';
             }
             $html .= '</div>';
             return $html;
         }
-        // String: si parece HTML (campo descripcion) lo renderizamos
         if ($field === 'descripcion' && is_string($value)) {
-            return '<div style="padding:.6rem .8rem;background:#f8fafc;border-radius:4px;font-size:.88rem;line-height:1.5">'.$value.'</div>';
+            return '<div class="diff-html">'.$value.'</div>';
         }
-        // String normal
         return nl2br(e((string) $value));
     };
 
-    // Campos visibles: excluimos las claves técnicas _plan, _idioma y campos internos.
-    $fields = collect($payload)->except(['_idioma', '_plan', '_translations']);
+    $fields = collect($payload)->except(['_idioma', '_plan']);
 @endphp
 
 @section('topbar')
     <div class="topbar__row">
         <div>
             <a href="{{ route('admin.drafts.index') }}" class="topbar__back">← Cambios pendientes</a>
-            <h1>{{ $draft->hotel->nombre ?? 'Hotel' }}</h1>
+            <h1 style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap">
+                {{ $draft->hotel->nombre ?? 'Hotel' }}
+                <span class="draft-pill draft-pill--type">{{ $typeLabel[$draft->subject_type] ?? $draft->subject_type }}</span>
+                @if($draft->action === 'create')
+                    <span class="draft-pill draft-pill--new">NUEVO</span>
+                @endif
+                @if($locale)
+                    <span class="draft-pill draft-pill--lang">
+                        <img src="/img/flags/{{ $locale }}.svg" width="16" height="11" alt="">
+                        {{ strtoupper($locale) }}
+                    </span>
+                @endif
+            </h1>
             <p class="topbar__sub">
-                {{ $typeLabel[$draft->subject_type] ?? $draft->subject_type }} ·
-                propuesto por <strong>{{ $draft->proposedByUser?->nombre ?? 'Sistema' }}</strong>
-                ({{ $draft->proposedByUser?->email ?? '—' }}) · {{ $draft->created_at->diffForHumans() }}
+                Propuesto por <strong>{{ $draft->proposedByUser?->nombre ?? 'Sistema' }}</strong>
+                @if($draft->proposedByUser?->email) ({{ $draft->proposedByUser->email }})@endif
+                · {{ $draft->created_at->diffForHumans() }}
             </p>
         </div>
     </div>
 @endsection
 
 @section('content')
-    @if($draft->status !== 'pending')
-        <div class="flash flash--{{ $draft->status === 'approved' ? 'success' : 'error' }}">
-            Este cambio ya fue <strong>{{ $draft->status === 'approved' ? 'aprobado' : 'rechazado' }}</strong>
-            @if($draft->reviewed_at) el {{ $draft->reviewed_at->format('d/m/Y H:i') }} @endif
-            @if($draft->rejection_reason) — motivo: "{{ $draft->rejection_reason }}" @endif
-        </div>
-    @endif
-
-    <div class="panel" style="margin-bottom:1rem">
-        <div class="form-grid">
-            @if($locale)
-                <div class="field">
-                    <label>Idioma</label>
-                    <span><img src="/img/flags/{{ $locale }}.svg" width="22" height="14" alt="" style="vertical-align:middle;margin-right:6px"> {{ config('roomlyz.locales.'.$locale.'.native') ?? $locale }}</span>
-                </div>
-            @endif
-            @if($plan)
-                <div class="field">
-                    <label>Plan</label>
-                    <span>{{ ucfirst($plan) }}</span>
-                </div>
-            @endif
-            <div class="field">
-                <label>Tipo de cambio</label>
-                <span>{{ $draft->action === 'create' ? 'Nuevo' : 'Modificación' }}</span>
-            </div>
-        </div>
-    </div>
-
-    <h2 style="margin-bottom:1rem;font-size:1.1rem">Comparativa de cambios</h2>
-
     <style>
-        .diff-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
-        .diff-block{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
-        .diff-label{grid-column:1/-1;font-weight:600;color:var(--ink,#0f172a);padding:.4rem 0;border-bottom:1px solid var(--line,#e6e9ef);margin-bottom:.4rem;display:flex;justify-content:space-between;align-items:center}
-        .diff-badge{background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:99px;font-size:.7rem;font-weight:600}
-        .diff-cell{padding:.7rem .85rem;background:#fff;border:1px solid var(--line,#e6e9ef);border-radius:6px;min-height:48px;word-break:break-word}
-        .diff-cell--old{background:#fef2f2;border-color:#fecaca}
-        .diff-cell--new{background:#f0fdf4;border-color:#bbf7d0}
-        .diff-col-head{font-size:.78rem;color:var(--ink-mute,#64748b);font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.3rem}
+        /* ===== Diff diseño bonito ===== */
+        .draft-pill{display:inline-flex;align-items:center;gap:.35rem;padding:.2rem .6rem;border-radius:99px;font-size:.7rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+        .draft-pill--type{background:rgba(14,58,95,.08);color:#0e3a5f}
+        .draft-pill--new{background:#dcfce7;color:#166534}
+        .draft-pill--lang{background:#fef3c7;color:#92400e}
+        .draft-pill--lang img{border-radius:2px;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+
+        .draft-status{margin-bottom:1.4rem;padding:1rem 1.2rem;border-radius:10px;font-size:.92rem;font-weight:500;display:flex;align-items:center;gap:.6rem}
+        .draft-status--approved{background:linear-gradient(135deg,#dcfce7,#bbf7d0);color:#166534;border:1px solid #86efac}
+        .draft-status--rejected{background:linear-gradient(135deg,#fee2e2,#fecaca);color:#991b1b;border:1px solid #fca5a5}
+
+        .draft-empty{padding:3rem 2rem;background:linear-gradient(135deg,#fafbfc,#f1f5f9);border:2px dashed #cbd5e1;border-radius:14px;text-align:center;color:#64748b;font-size:.95rem}
+
+        .diff-stack{display:flex;flex-direction:column;gap:1rem;margin-bottom:1.5rem}
+        .diff-row{background:#fff;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden;transition:box-shadow .15s ease}
+        .diff-row.is-changed{box-shadow:0 4px 14px rgba(14,58,95,.06)}
+        .diff-row__head{display:flex;align-items:center;gap:.5rem;padding:.85rem 1.1rem;border-bottom:1px solid #f1f5f9;background:#fafbfc}
+        .diff-row__head h3{margin:0;font-size:.95rem;font-weight:700;color:#0e3a5f;flex:1}
+        .diff-row__badge{background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:99px;font-size:.66rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+        .diff-row__badge--same{background:#f1f5f9;color:#94a3b8}
+
+        .diff-cells{display:grid;grid-template-columns:1fr 1fr;gap:0}
+        .diff-cell{padding:1rem 1.1rem;font-size:.9rem;color:#1f2937;line-height:1.55;min-height:54px;word-break:break-word}
+        .diff-cell--before{background:linear-gradient(135deg,#fef2f2,#fff5f5);border-right:1px solid #f1f5f9;position:relative}
+        .diff-cell--after{background:linear-gradient(135deg,#f0fdf4,#f7fef9);position:relative}
+        .diff-cell::before{position:absolute;top:.45rem;left:.7rem;font-size:.62rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.55}
+        .diff-cell--before::before{content:'Antes';color:#991b1b}
+        .diff-cell--after::before{content:'Después';color:#166534}
+        .diff-cell-content{margin-top:1.1rem}
+
+        .diff-row.is-same .diff-cells{grid-template-columns:1fr}
+        .diff-row.is-same .diff-cell{background:#fff}
+        .diff-row.is-same .diff-cell::before{content:'Valor actual';color:#94a3b8}
+
+        .diff-html{padding:.7rem .85rem;background:#fff;border-radius:6px;border:1px solid #e5e7eb}
+        .diff-html h2,.diff-html h3{margin:.5rem 0 .3rem;color:#0e3a5f}
+        .diff-html p{margin:0 0 .6rem}
+        .diff-html ul,.diff-html ol{margin:0 0 .6rem;padding-left:1.4rem}
+
+        .diff-pills{display:flex;gap:.35rem;flex-wrap:wrap}
+        .diff-pill{background:#fff;border:1px solid #cbd5e1;padding:.2rem .55rem;border-radius:99px;font-size:.78rem;font-weight:600;color:#475569;text-transform:uppercase;letter-spacing:.04em}
+
+        .diff-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:.4rem}
+        .diff-gallery__item{aspect-ratio:1;background:#0f172a;border-radius:6px;overflow:hidden}
+        .diff-gallery__item img{width:100%;height:100%;object-fit:cover;display:block}
+
+        .diff-items{display:flex;flex-direction:column;gap:.6rem}
+        .diff-item{display:flex;gap:.7rem;background:#fff;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden}
+        .diff-item__img{width:88px;height:88px;flex:none;object-fit:cover;background:#0f172a}
+        .diff-item__body{flex:1;min-width:0;padding:.6rem .8rem}
+        .diff-item__title{font-weight:700;color:#0e3a5f;font-size:.88rem;margin-bottom:.15rem}
+        .diff-item__rating{color:#f59e0b;font-size:.85rem;margin-bottom:.15rem}
+        .diff-item__desc{font-size:.83rem;color:#475569;line-height:1.45}
+        .diff-item__meta{margin-top:.3rem;font-size:.72rem;color:#94a3b8;text-transform:uppercase;letter-spacing:.04em;font-weight:600}
+
+        .draft-actions{display:flex;gap:.8rem;flex-wrap:wrap;align-items:center;padding:1.2rem 1.4rem;background:#fff;border:1px solid #e5e7eb;border-radius:14px;margin-top:1.2rem;position:sticky;bottom:1rem;box-shadow:0 6px 22px rgba(14,58,95,.08)}
+        .draft-actions .btn{padding:.7rem 1.2rem;font-weight:700}
+        .draft-actions__reject-form{flex:1 1 100%;display:none;padding-top:.8rem;border-top:1px solid #f1f5f9}
+        .draft-actions__reject-form.is-open{display:block}
+
         @media (max-width: 760px) {
-            .diff-grid,.diff-block{grid-template-columns:1fr}
+            .diff-cells{grid-template-columns:1fr}
+            .diff-cell--before{border-right:0;border-bottom:1px solid #f1f5f9}
+            .diff-item{flex-direction:column}
+            .diff-item__img{width:100%;height:160px}
         }
     </style>
 
-    <div class="diff-grid">
-        <div><div class="diff-col-head">Antes</div></div>
-        <div><div class="diff-col-head">Después</div></div>
+    @if($draft->status === 'approved')
+        <div class="draft-status draft-status--approved">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Este cambio fue <strong>aprobado</strong>@if($draft->reviewed_at) el {{ $draft->reviewed_at->format('d/m/Y H:i') }}@endif.</span>
+        </div>
+    @elseif($draft->status === 'rejected')
+        <div class="draft-status draft-status--rejected">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            <span>Este cambio fue <strong>rechazado</strong>@if($draft->reviewed_at) el {{ $draft->reviewed_at->format('d/m/Y H:i') }}@endif@if($draft->rejection_reason) — motivo: «{{ $draft->rejection_reason }}»@endif.</span>
+        </div>
+    @endif
 
-        @if($fields->isEmpty())
-            <div style="grid-column:1/-1;padding:1.2rem;background:#fafbfc;border-radius:8px;color:var(--ink-mute,#64748b);text-align:center">
-                Este cambio no tiene contenido visible (payload vacío).
-            </div>
-        @endif
-
-        @foreach($fields as $field => $newValue)
-            @php
-                $oldValue = $previous[$field] ?? null;
-                // Comparar de forma robusta (json para arrays, trim para strings)
-                if (is_array($newValue) || is_array($oldValue)) {
-                    $changed = json_encode($oldValue) !== json_encode($newValue);
-                } else {
-                    $changed = trim((string) $oldValue) !== trim((string) $newValue);
-                }
-                $label = $fieldLabel[$field] ?? $field;
-            @endphp
-            <div class="diff-block">
-                <div class="diff-label">
-                    <span>{{ $label }}</span>
-                    @if($changed)<span class="diff-badge">Modificado</span>@endif
+    @if($fields->isEmpty())
+        <div class="draft-empty">
+            Este cambio no tiene contenido visible. El payload propuesto está vacío.
+        </div>
+    @else
+        <div class="diff-stack">
+            @foreach($fields as $field => $newValue)
+                @php
+                    $oldValue = $previous[$field] ?? null;
+                    if (is_array($newValue) || is_array($oldValue)) {
+                        $changed = json_encode($oldValue) !== json_encode($newValue);
+                    } else {
+                        $changed = trim((string) $oldValue) !== trim((string) $newValue);
+                    }
+                    $label = $fieldLabel[$field] ?? $field;
+                @endphp
+                <div class="diff-row {{ $changed ? 'is-changed' : 'is-same' }}">
+                    <div class="diff-row__head">
+                        <h3>{{ $label }}</h3>
+                        @if($changed)
+                            <span class="diff-row__badge">Modificado</span>
+                        @else
+                            <span class="diff-row__badge diff-row__badge--same">Sin cambios</span>
+                        @endif
+                    </div>
+                    <div class="diff-cells">
+                        @if($changed)
+                            <div class="diff-cell diff-cell--before">
+                                <div class="diff-cell-content">{!! $renderValue($oldValue, $field) !!}</div>
+                            </div>
+                            <div class="diff-cell diff-cell--after">
+                                <div class="diff-cell-content">{!! $renderValue($newValue, $field) !!}</div>
+                            </div>
+                        @else
+                            <div class="diff-cell">
+                                <div class="diff-cell-content">{!! $renderValue($newValue, $field) !!}</div>
+                            </div>
+                        @endif
+                    </div>
                 </div>
-                <div class="diff-cell {{ $changed ? 'diff-cell--old' : '' }}">
-                    {!! $renderValue($oldValue, $field) !!}
-                </div>
-                <div class="diff-cell {{ $changed ? 'diff-cell--new' : '' }}">
-                    {!! $renderValue($newValue, $field) !!}
-                </div>
-            </div>
-        @endforeach
-    </div>
+            @endforeach
+        </div>
+    @endif
 
     @if($draft->status === 'pending')
-        <div class="draft-actions" style="margin-top:1.5rem;display:flex;gap:.8rem;flex-wrap:wrap;align-items:center">
+        <div class="draft-actions">
             <form method="POST" action="{{ route('admin.drafts.approve', $draft) }}" style="display:inline">
                 @csrf
-                <button type="submit" class="btn btn--primary">✓ Aprobar y publicar</button>
+                <button type="submit" class="btn btn--primary">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" style="vertical-align:-3px;margin-right:.3rem"><polyline points="20 6 9 17 4 12"/></svg>
+                    Aprobar y publicar
+                </button>
             </form>
 
             <button type="button" class="btn btn--danger" id="reject-toggle">
-                ✗ Rechazar
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" style="vertical-align:-3px;margin-right:.3rem"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                Rechazar
             </button>
 
-            <form method="POST" action="{{ route('admin.drafts.reject', $draft) }}" id="reject-form" style="display:none;margin-top:1rem;width:100%">
+            <form method="POST" action="{{ route('admin.drafts.reject', $draft) }}" class="draft-actions__reject-form" id="reject-form">
                 @csrf
                 <div class="field">
-                    <label for="reason">Motivo (opcional)</label>
-                    <input type="text" id="reason" name="reason" maxlength="500" placeholder="Ej: Texto contiene información incorrecta">
+                    <label for="reason">Motivo del rechazo (opcional, se envía por email al propietario)</label>
+                    <input type="text" id="reason" name="reason" maxlength="500" placeholder="Ej: El texto contiene información incorrecta sobre las habitaciones.">
                 </div>
-                <button type="submit" class="btn btn--danger" style="margin-top:.5rem">Confirmar rechazo</button>
+                <button type="submit" class="btn btn--danger" style="margin-top:.6rem">Confirmar rechazo</button>
             </form>
         </div>
 
-        {{-- CSP bloquea handlers inline (onclick=…). Movemos al script con nonce. --}}
         <script @nonce>
         (function () {
             var btn = document.getElementById('reject-toggle');
             var form = document.getElementById('reject-form');
             if (! btn || ! form) return;
             btn.addEventListener('click', function () {
-                form.style.display = 'block';
+                form.classList.add('is-open');
                 btn.style.display = 'none';
                 var reason = document.getElementById('reason');
                 if (reason) reason.focus();

@@ -10,6 +10,7 @@ return [
     'active' => 'Active',
 
     'nav_dashboard' => 'My panel',
+    'nav_my_web' => 'My website',
     'nav_editor' => 'Edit content',
     'nav_rooms' => 'Rooms',
     'nav_amenities' => 'Services',
@@ -20,6 +21,9 @@ return [
     'nav_billing' => 'Subscription',
     'nav_invoices' => 'Invoices',
     'nav_recovery' => 'Recover domain',
+    'nav_recovery_offer' => 'Domain offer',
+    'nav_support' => 'Support',
+    'nav_account' => 'Account',
     'nav_profile' => 'Profile',
     'nav_password' => 'Change password',
     'nav_2fa' => '2-step verification',

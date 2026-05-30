@@ -12,6 +12,7 @@ return [
 
     // Sidebar
     'nav_dashboard' => 'Mi panel',
+    'nav_my_web' => 'Mi web',
     'nav_editor' => 'Editar contenidos',
     'nav_rooms' => 'Habitaciones',
     'nav_amenities' => 'Servicios',
@@ -22,6 +23,9 @@ return [
     'nav_billing' => 'Suscripción',
     'nav_invoices' => 'Facturas',
     'nav_recovery' => 'Recuperar dominio',
+    'nav_recovery_offer' => 'Oferta dominio',
+    'nav_support' => 'Soporte',
+    'nav_account' => 'Cuenta',
     'nav_profile' => 'Perfil',
     'nav_password' => 'Cambiar contraseña',
     'nav_2fa' => 'Verificación 2 pasos',

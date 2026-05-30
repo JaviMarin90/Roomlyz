@@ -273,34 +273,42 @@ class ClientWebEditorController extends Controller
             'reservation_button_text' => ['nullable', 'string', 'max:80'],
 
             // ── Editables solo en Premium ──
-            // El entorno: array de items con photo (path) + title + description.
+            // El entorno: array de items con image + title + description.
+            // Misma estructura que el admin (hotel_content.entorno_items).
+            'entorno_title' => ['nullable', 'string', 'max:200'],
+            'entorno_subtitle' => ['nullable', 'string', 'max:400'],
             'entorno_items' => ['nullable', 'array', 'max:8'],
-            'entorno_items.*.photo' => ['nullable', 'string', 'max:300'],
+            'entorno_items.*.image' => ['nullable', 'string', 'max:500'],
             'entorno_items.*.title' => ['nullable', 'string', 'max:120'],
             'entorno_items.*.description' => ['nullable', 'string', 'max:400'],
 
-            // Opiniones: array con name + rating + text.
+            // Opiniones (reviews): name + rating + text + date opcional.
+            'reviews_title' => ['nullable', 'string', 'max:200'],
             'reviews' => ['nullable', 'array', 'max:12'],
             'reviews.*.name' => ['nullable', 'string', 'max:120'],
             'reviews.*.rating' => ['nullable', 'integer', 'min:1', 'max:5'],
             'reviews.*.text' => ['nullable', 'string', 'max:1000'],
 
-            // Restauración: tipo + descripción + items (restaurantes recomendados / platos / etc.).
-            'restauracion_type' => ['nullable', Rule::in(['none', 'breakfast', 'restaurant', 'kitchen', 'nearby'])],
-            'restaurant_description' => ['nullable', 'string', 'max:2000'],
-            'restaurant_items' => ['nullable', 'array', 'max:8'],
-            'restaurant_items.*.photo' => ['nullable', 'string', 'max:300'],
-            'restaurant_items.*.title' => ['nullable', 'string', 'max:120'],
-            'restaurant_items.*.description' => ['nullable', 'string', 'max:400'],
+            // Restauración: titulo + subtitulo + items (mismos campos que el admin).
+            'restauracion_title' => ['nullable', 'string', 'max:200'],
+            'restauracion_subtitle' => ['nullable', 'string', 'max:400'],
+            'restauracion_items' => ['nullable', 'array', 'max:8'],
+            'restauracion_items.*.image' => ['nullable', 'string', 'max:500'],
+            'restauracion_items.*.title' => ['nullable', 'string', 'max:120'],
+            'restauracion_items.*.description' => ['nullable', 'string', 'max:400'],
+            'restauracion_items.*.tag' => ['nullable', Rule::in(['', 'breakfast', 'lunch', 'dinner', 'recommended'])],
+            'restauracion_items.*.hours' => ['nullable', 'string', 'max:60'],
+            'restauracion_items.*.price' => ['nullable', 'string', 'max:60'],
+            'restauracion_items.*.distance' => ['nullable', 'string', 'max:60'],
+            'restauracion_items.*.link' => ['nullable', 'url', 'max:500'],
 
-            // Habitaciones: editar las existentes (id) o crear nuevas (id vacío).
-            'rooms' => ['nullable', 'array', 'max:30'],
-            'rooms.*.id' => ['nullable', 'integer'],
-            'rooms.*.nombre' => ['nullable', 'string', 'max:120'],
-            'rooms.*.capacidad' => ['nullable', 'integer', 'min:1', 'max:30'],
-            'rooms.*.beds' => ['nullable', 'integer', 'min:0', 'max:20'],
-            'rooms.*.descripcion' => ['nullable', 'string', 'max:2000'],
-            'rooms.*.photo' => ['nullable', 'string', 'max:300'],
+            // Habitaciones (rooms_items en hotel_content): photos[] + title + subtitle.
+            // Misma estructura que el admin para mantener compatibilidad.
+            'rooms_items' => ['nullable', 'array', 'max:12'],
+            'rooms_items.*.title' => ['nullable', 'string', 'max:120'],
+            'rooms_items.*.subtitle' => ['nullable', 'string', 'max:200'],
+            'rooms_items.*.photos' => ['nullable', 'array', 'max:3'],
+            'rooms_items.*.photos.*' => ['nullable', 'string', 'max:500'],
         ]);
 
         $changesCreated = 0;
@@ -315,25 +323,31 @@ class ClientWebEditorController extends Controller
         ], fn ($v) => $v !== null);
 
         if ($plan === 'premium') {
-            // El entorno: limpiamos items vacios (sin titulo ni descripcion).
-            // Sin enlace — Javi pidio quitarlo.
+            // El entorno: titulo/subtitulo + items {image, title, description}.
+            // Misma estructura que el admin guarda en hotel_content.entorno_items.
+            if (isset($data['entorno_title'])) {
+                $contentPayload['entorno_title'] = $data['entorno_title'];
+            }
+            if (isset($data['entorno_subtitle'])) {
+                $contentPayload['entorno_subtitle'] = $data['entorno_subtitle'];
+            }
             if (isset($data['entorno_items'])) {
                 $cleanEntorno = [];
                 foreach ((array) $data['entorno_items'] as $it) {
-                    $t = trim((string) ($it['title'] ?? ''));
-                    $d = trim((string) ($it['description'] ?? ''));
-                    $p = trim((string) ($it['photo'] ?? ''));
-                    if ($t === '' && $d === '' && $p === '') continue;
-                    $cleanEntorno[] = [
-                        'photo' => $p ?: null,
-                        'title' => $t,
-                        'description' => $d,
-                    ];
+                    $title = trim((string) ($it['title'] ?? ''));
+                    $desc = trim((string) ($it['description'] ?? ''));
+                    $img = trim((string) ($it['image'] ?? ''));
+                    if ($title === '' && $desc === '' && $img === '') continue;
+                    $cleanEntorno[] = ['image' => $img, 'title' => $title, 'description' => $desc];
+                    if (count($cleanEntorno) >= 6) break;
                 }
                 $contentPayload['entorno_items'] = $cleanEntorno;
             }
 
-            // Opiniones: solo guardamos las que tengan nombre o texto.
+            // Opiniones: title + items {name, rating, text}.
+            if (isset($data['reviews_title'])) {
+                $contentPayload['reviews_title'] = $data['reviews_title'];
+            }
             if (isset($data['reviews'])) {
                 $cleanReviews = [];
                 foreach ((array) $data['reviews'] as $r) {
@@ -347,6 +361,57 @@ class ClientWebEditorController extends Controller
                     ];
                 }
                 $contentPayload['reviews'] = $cleanReviews;
+            }
+
+            // Restauracion: titulo + subtitulo + items completos (image, title, description,
+            // tag, hours, price, distance, link). Misma estructura que el admin.
+            if (isset($data['restauracion_title'])) {
+                $contentPayload['restauracion_title'] = $data['restauracion_title'];
+            }
+            if (isset($data['restauracion_subtitle'])) {
+                $contentPayload['restauracion_subtitle'] = $data['restauracion_subtitle'];
+            }
+            if (isset($data['restauracion_items'])) {
+                $tags = ['', 'breakfast', 'lunch', 'dinner', 'recommended'];
+                $cleanRest = [];
+                foreach ((array) $data['restauracion_items'] as $it) {
+                    $title = trim((string) ($it['title'] ?? ''));
+                    $desc = trim((string) ($it['description'] ?? ''));
+                    $img = trim((string) ($it['image'] ?? ''));
+                    if ($title === '' && $desc === '' && $img === '') continue;
+                    $tag = (string) ($it['tag'] ?? '');
+                    $cleanRest[] = [
+                        'image' => $img,
+                        'title' => $title,
+                        'description' => $desc,
+                        'tag' => in_array($tag, $tags, true) ? $tag : '',
+                        'hours' => trim((string) ($it['hours'] ?? '')),
+                        'price' => trim((string) ($it['price'] ?? '')),
+                        'distance' => trim((string) ($it['distance'] ?? '')),
+                        'link' => trim((string) ($it['link'] ?? '')),
+                    ];
+                    if (count($cleanRest) >= 8) break;
+                }
+                $contentPayload['restauracion_items'] = $cleanRest;
+            }
+
+            // Habitaciones (hotel_content.rooms_items): photos[] + title + subtitle.
+            if (isset($data['rooms_items'])) {
+                $cleanRooms = [];
+                foreach ((array) $data['rooms_items'] as $r) {
+                    $title = trim((string) ($r['title'] ?? ''));
+                    $subtitle = trim((string) ($r['subtitle'] ?? ''));
+                    $photos = [];
+                    foreach ((array) ($r['photos'] ?? []) as $p) {
+                        $p = trim((string) $p);
+                        if ($p !== '') $photos[] = $p;
+                        if (count($photos) >= 3) break;
+                    }
+                    if ($title === '' && empty($photos)) continue;
+                    $cleanRooms[] = ['photos' => $photos, 'title' => $title, 'subtitle' => $subtitle];
+                    if (count($cleanRooms) >= 12) break;
+                }
+                $contentPayload['rooms_items'] = $cleanRooms;
             }
         }
 
@@ -363,77 +428,6 @@ class ClientWebEditorController extends Controller
             if ($draftG) $changesCreated++;
         }
 
-        // 1b) Restauracion (Premium): tipo + descripcion + items (restaurantes recomendados / platos).
-        if ($plan === 'premium' && (isset($data['restauracion_type']) || isset($data['restaurant_description']) || isset($data['restaurant_items']))) {
-            $cleanItems = [];
-            foreach ((array) ($data['restaurant_items'] ?? []) as $it) {
-                $t = trim((string) ($it['title'] ?? ''));
-                $d = trim((string) ($it['description'] ?? ''));
-                $p = trim((string) ($it['photo'] ?? ''));
-                if ($t === '' && $d === '' && $p === '') continue;
-                $cleanItems[] = ['photo' => $p ?: null, 'title' => $t, 'description' => $d];
-            }
-            $desc = trim((string) ($data['restaurant_description'] ?? ''));
-            $info = ($desc !== '' || ! empty($cleanItems))
-                ? array_filter([
-                    'description' => $desc ?: null,
-                    'items' => $cleanItems ?: null,
-                ], fn ($v) => $v !== null)
-                : null;
-            $draftR = $this->drafts->proposeRestaurant($hotel, $info, $user);
-            if ($draftR) $changesCreated++;
-        }
-
-        // 1c) Habitaciones (Premium): drafts independientes por habitacion editada.
-        //     El modelo Room tiene columnas (capacity, beds, photos JSON, ...) y los textos
-        //     (nombre, descripcion) viven en RoomTranslation por idioma. Construimos el
-        //     payload del draft con ambos: campos de Room en raiz + _translations[locale] = {...}.
-        if ($plan === 'premium' && isset($data['rooms']) && is_array($data['rooms'])) {
-            foreach ($data['rooms'] as $r) {
-                $nombre = trim((string) ($r['nombre'] ?? ''));
-                if ($nombre === '') continue;
-
-                $room = isset($r['id']) && $r['id']
-                    ? \App\Models\Room::where('hotel_id', $hotel->id)->where('id', (int) $r['id'])->first()
-                    : null;
-
-                // Campos del modelo Room que pueden cambiar desde el cliente.
-                $roomFields = [];
-                if (isset($r['capacidad']) && $r['capacidad'] !== '') {
-                    $roomFields['capacity'] = (int) $r['capacidad'];
-                }
-                if (isset($r['beds']) && $r['beds'] !== '') {
-                    $roomFields['beds'] = (int) $r['beds'];
-                }
-                // Si subio una foto nueva, la ponemos como primera (portada).
-                // Resto de fotos existentes se conservan a continuacion.
-                $newPhoto = trim((string) ($r['photo'] ?? ''));
-                if ($newPhoto !== '') {
-                    $existing = $room && is_array($room->photos) ? $room->photos : [];
-                    // Si la primera era distinta, sustituimos; si no, mantenemos como esta.
-                    $firstExisting = ! empty($existing)
-                        ? (is_array($existing[0]) ? ($existing[0]['path'] ?? null) : $existing[0])
-                        : null;
-                    if ($firstExisting !== $newPhoto) {
-                        $rest = array_slice($existing, 1);
-                        $roomFields['photos'] = array_values(array_merge([['path' => $newPhoto]], $rest));
-                    }
-                }
-
-                $payload = $roomFields + [
-                    '_translations' => [
-                        $locale => [
-                            'nombre' => $nombre,
-                            'subtitulo' => null,
-                            'descripcion_html' => trim((string) ($r['descripcion'] ?? '')) ?: null,
-                        ],
-                    ],
-                ];
-
-                $draftRoom = $this->drafts->proposeRoom($hotel, $room, $payload, $user);
-                if ($draftRoom) $changesCreated++;
-            }
-        }
 
         // 2) Cambios sobre datos del Hotel (contacto + redes + idioma + botón reserva)
         // Resolvemos languages_enabled a partir del checkbox array nuevo, o el campo

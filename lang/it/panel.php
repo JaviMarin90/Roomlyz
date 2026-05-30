@@ -10,6 +10,10 @@ return [
     'active' => 'Attivo',
 
     'nav_dashboard' => 'Il mio pannello',
+    'nav_my_web' => 'Il mio sito',
+    'nav_support' => 'Supporto',
+    'nav_account' => 'Account',
+    'nav_recovery_offer' => 'Offerta dominio',
     'nav_editor' => 'Modifica contenuti',
     'nav_rooms' => 'Camere',
     'nav_amenities' => 'Servizi',

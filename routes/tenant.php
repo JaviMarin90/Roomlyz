@@ -135,13 +135,28 @@ Route::middleware('tenant')->group(function () use ($localesRegex) {
     // robots.txt bloquea /premium para que Google no indexe el preview.
     Route::prefix('premium')->middleware('premium.preview')->group(function () use ($localesRegex, $contactRegex, $laCasaRegex, $restRegex) {
         Route::middleware('track.pageview')->group(function () use ($localesRegex, $contactRegex, $laCasaRegex, $restRegex) {
+            // Home y home con prefijo de idioma
             Route::get('/', [PublicSiteController::class, 'index'])->name('tenant.preview.home');
+            Route::get('/{locale}', [PublicSiteController::class, 'indexLocale'])
+                ->where('locale', $localesRegex)->name('tenant.preview.home.locale');
+
+            // Contacto
             Route::get('/{contact}', [PublicSiteController::class, 'contact'])
                 ->where('contact', $contactRegex)->name('tenant.preview.contact');
+            Route::get('/{locale}/{contact}', [PublicSiteController::class, 'contactLocale'])
+                ->where(['locale' => $localesRegex, 'contact' => $contactRegex])->name('tenant.preview.contact.locale');
+
+            // La casa
             Route::get('/{lacasa}', [PublicSiteController::class, 'laCasaPage'])
                 ->where('lacasa', $laCasaRegex)->name('tenant.preview.lacasa');
+            Route::get('/{locale}/{lacasa}', [PublicSiteController::class, 'laCasaPageLocale'])
+                ->where(['locale' => $localesRegex, 'lacasa' => $laCasaRegex])->name('tenant.preview.lacasa.locale');
+
+            // Restauracion
             Route::get('/{rest}', [PublicSiteController::class, 'restauracionPage'])
                 ->where('rest', $restRegex)->name('tenant.preview.restauracion');
+            Route::get('/{locale}/{rest}', [PublicSiteController::class, 'restauracionPageLocale'])
+                ->where(['locale' => $localesRegex, 'rest' => $restRegex])->name('tenant.preview.restauracion.locale');
         });
     });
 });
