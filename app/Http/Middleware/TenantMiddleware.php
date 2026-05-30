@@ -43,8 +43,18 @@ class TenantMiddleware
             abort(404, 'Hotel no encontrado');
         }
 
-        // Demo expirada
-        if ($hotel->isDemo() && $hotel->demoIsExpired()) {
+        // ── DEMO EXPIRADA o HOTEL DESACTIVADO ──
+        // Si el admin configuro una expired_redirect_url, hacemos 301 a esa URL
+        // para TODA peticion al dominio (con o sin www, cualquier ruta).
+        // Util para devolver al cliente a su listing original (Booking, Airbnb)
+        // si no contrato plan al expirar la demo.
+        $isExpired = ($hotel->isDemo() && $hotel->demoIsExpired())
+            || in_array($hotel->estado, ['suspendido', 'inactivo'], true);
+
+        if ($isExpired) {
+            if (! empty($hotel->expired_redirect_url)) {
+                return redirect()->away($hotel->expired_redirect_url, 301);
+            }
             abort(410);
         }
 

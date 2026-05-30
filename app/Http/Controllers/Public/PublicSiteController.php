@@ -36,6 +36,11 @@ class PublicSiteController extends Controller
     public function previewBasic(Request $request)
     {
         $hotel = $request->attributes->get('hotel');
+        // /basic solo es accesible en modo demo (preview de la basica).
+        // Si el hotel ya esta suscrito (basic o premium), /basic NO EXISTE -> 404.
+        if (in_array($hotel->plan_activo ?? 'none', ['basic', 'premium'], true)) {
+            abort(404);
+        }
         $locale = $this->resolveLocale($hotel, null, 'basic');
         return $this->renderPlan($request, 'basic', $locale);
     }
@@ -55,6 +60,10 @@ class PublicSiteController extends Controller
     public function basicLocale(Request $request, string $locale)
     {
         $hotel = $request->attributes->get('hotel');
+        // /basic solo es accesible en modo demo (preview de la basica).
+        if (in_array($hotel->plan_activo ?? 'none', ['basic', 'premium'], true)) {
+            abort(404);
+        }
         if ($locale === ($hotel->idioma_default ?? 'es')) {
             return redirect(TenantUrl::basic($hotel, $locale), 301);
         }

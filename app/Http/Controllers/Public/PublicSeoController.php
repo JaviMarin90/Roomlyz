@@ -13,7 +13,7 @@ class PublicSeoController extends Controller
     /**
      * robots.txt dinamico para el tenant actual.
      * - Permite todo lo premium.
-     * - Bloquea /basico (la basica es solo preview, no se indexa).
+     * - Bloquea /basic (la basica es solo preview, no se indexa).
      * - Apunta al sitemap.xml propio del dominio.
      */
     public function robots(Request $request)
@@ -29,8 +29,8 @@ class PublicSeoController extends Controller
         $lines = [
             'User-agent: *',
             'Allow: /',
-            'Disallow: /basico',
-            'Disallow: /basico/',
+            'Disallow: /basic',
+            'Disallow: /basic/',
             '',
             'Sitemap: '.$base.'/sitemap.xml',
         ];

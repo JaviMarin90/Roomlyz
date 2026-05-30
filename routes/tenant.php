@@ -36,17 +36,27 @@ Route::middleware('tenant')->group(function () use ($localesRegex) {
     Route::get('/robots.txt', [\App\Http\Controllers\Public\PublicSeoController::class, 'robots'])->name('tenant.robots');
     Route::get('/sitemap.xml', [\App\Http\Controllers\Public\PublicSeoController::class, 'sitemap'])->name('tenant.sitemap');
 
+    // REDIRECT 301 desde el slug antiguo /basico al nuevo /basic (compat SEO).
+    Route::get('/basico', function (\Illuminate\Http\Request $r) {
+        $hotel = $r->attributes->get('hotel');
+        return redirect(\App\Support\TenantUrl::basic($hotel, $hotel->idioma_default ?? 'es'), 301);
+    });
+    Route::get('/{locale}/basico', function (\Illuminate\Http\Request $r, string $locale) {
+        $hotel = $r->attributes->get('hotel');
+        return redirect(\App\Support\TenantUrl::basic($hotel, $locale), 301);
+    })->where('locale', $localesRegex);
+
     Route::middleware('track.pageview')->group(function () use ($localesRegex) {
         // Default (idioma del hotel)
         Route::get('/', [PublicSiteController::class, 'index'])->name('tenant.home');
-        Route::get('/basico', [PublicSiteController::class, 'previewBasic'])->name('tenant.basic');
+        Route::get('/basic', [PublicSiteController::class, 'previewBasic'])->name('tenant.basic');
 
         // Con prefijo idioma
         Route::get('/{locale}', [PublicSiteController::class, 'indexLocale'])
             ->where('locale', $localesRegex)
             ->name('tenant.home.locale');
 
-        Route::get('/{locale}/basico', [PublicSiteController::class, 'basicLocale'])
+        Route::get('/{locale}/basic', [PublicSiteController::class, 'basicLocale'])
             ->where('locale', $localesRegex)
             ->name('tenant.basic.locale');
     });

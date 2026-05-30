@@ -78,9 +78,9 @@ class TenantUrl
         $default = $hotel->idioma_default ?? 'es';
 
         if ($locale === $default) {
-            return $base.'/basico/';
+            return $base.'/basic/';
         }
-        return $base.'/'.$locale.'/basico/';
+        return $base.'/'.$locale.'/basic/';
     }
 
     /**

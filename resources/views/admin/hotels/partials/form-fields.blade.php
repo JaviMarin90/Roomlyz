@@ -50,6 +50,19 @@
             <span class="field__hint">Dominio en producción del cliente. Sin <code>https://</code> ni <code>www.</code>.</span>
             @error('dominio_custom')<span class="field__error">{{ $message }}</span>@enderror
         </div>
+
+        <div class="field field--col-2">
+            <label for="expired_redirect_url">Redirección 301 (opcional)</label>
+            <input id="expired_redirect_url" name="expired_redirect_url" type="url" maxlength="500"
+                   placeholder="https://www.booking.com/hotel/es/villa-dalias.html"
+                   value="{{ old('expired_redirect_url', $hotel->expired_redirect_url ?? '') }}">
+            <span class="field__hint">
+                Si la demo expira sin contratar plan, todo el tráfico al dominio (con o sin www, cualquier ruta) hace <strong>301</strong> a esta URL.
+                Útil para devolver al cliente a su listing de Booking o Airbnb si no contrata.
+                Déjalo vacío si no quieres redirigir: el dominio mostrará el placeholder.
+            </span>
+            @error('expired_redirect_url')<span class="field__error">{{ $message }}</span>@enderror
+        </div>
     </div>
 </div>
 
