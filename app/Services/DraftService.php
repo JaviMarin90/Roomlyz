@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Mail\DraftDecisionOwnerMail;
+use App\Mail\DraftPendingAdminMail;
 use App\Models\Admin;
 use App\Models\ContentDraft;
 use App\Models\Hotel;
@@ -9,6 +11,7 @@ use App\Models\HotelContent;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 
 /**
  * Workflow de aprobación: el propietario propone cambios → se guardan como drafts
@@ -25,7 +28,6 @@ class DraftService
 {
     public function __construct(
         private TranslationQueueService $translations,
-        private BrevoService $mailer,
     ) {
     }
 
@@ -274,35 +276,40 @@ class DraftService
     /**
      * Notifica al admin (Javier) que hay un nuevo draft pendiente.
      * Llamado desde Observer al crear ContentDraft.
+     *
+     * Usa la Mailable DraftPendingAdminMail con el layout bonito comun.
      */
     public function notifyAdminNewDraft(ContentDraft $draft): void
     {
         $adminEmail = (string) config('roomlyz.superadmin_email', 'javier@roomlyz.com');
-        if (! $adminEmail) return;
+        if (! $adminEmail) {
+            return;
+        }
 
-        $hotel = $draft->hotel;
-        $base = config('roomlyz.base_domain', 'roomlyz.com');
-        $subject = "📝 Cambio pendiente en {$hotel->nombre}";
-        $reviewUrl = 'https://app.'.$base.'/cambios-pendientes/'.$draft->id;
-
-        $html = '<div style="font-family:sans-serif;max-width:560px;margin:0 auto;background:#fff;padding:24px;border-radius:12px">'
-            .'<h2 style="margin:0 0 16px;color:#0071c2">Nuevo cambio pendiente de aprobación</h2>'
-            .'<p>El propietario de <strong>'.e($hotel->nombre).'</strong> ha propuesto un cambio.</p>'
-            .'<p><strong>Tipo:</strong> '.e($draft->subject_type).'</p>'
-            .'<p><a href="'.$reviewUrl.'" style="background:#0071c2;color:#fff;padding:12px 24px;border-radius:6px;text-decoration:none;font-weight:600">Revisar cambio</a></p>'
-            .'</div>';
+        // Cuenta cuantos drafts pendientes tiene este hotel para mostrarlo
+        // en el email (util para que el admin sepa que puede aprobar en lote).
+        $pendingCount = ContentDraft::where('hotel_id', $draft->hotel_id)
+            ->where('status', 'pending')
+            ->count();
 
         try {
-            $this->mailer->send($adminEmail, $subject, $html);
+            Mail::to($adminEmail)->send(new DraftPendingAdminMail($draft, $pendingCount));
         } catch (\Throwable $e) {
             Log::warning('Notify admin draft failed', ['err' => $e->getMessage()]);
         }
     }
 
+    /**
+     * Notifica al owner que su draft fue aprobado/rechazado.
+     * - In-app notification (UserNotification).
+     * - Email con layout bonito (Mailable DraftDecisionOwnerMail) en su idioma.
+     */
     private function notifyOwnerDecision(ContentDraft $draft, string $decision, ?string $reason): void
     {
         $owner = $draft->proposedByUser;
-        if (! $owner) return;
+        if (! $owner) {
+            return;
+        }
 
         // Notificación in-app
         \App\Models\UserNotification::create([
@@ -315,36 +322,12 @@ class DraftService
             'action_url' => null,
         ]);
 
-        if (! $owner->email) return;
-
-        $hotel = $draft->hotel;
-        $isApproved = $decision === 'approved';
-
-        $subject = $isApproved
-            ? "✓ Tu cambio en {$hotel->nombre} fue aprobado"
-            : "Tu cambio en {$hotel->nombre} no fue aprobado";
-
-        $base = config('roomlyz.base_domain', 'roomlyz.com');
-        $panelUrl = 'https://panel.'.$base;
-
-        $html = '<div style="font-family:sans-serif;max-width:560px;margin:0 auto;background:#fff;padding:24px;border-radius:12px">';
-        if ($isApproved) {
-            $html .= '<h2 style="margin:0 0 16px;color:#2d6a3f">¡Tu cambio se ha publicado!</h2>'
-                .'<p>El cambio que propusiste para <strong>'.e($hotel->nombre).'</strong> ha sido revisado y aplicado a tu web.</p>'
-                .'<p>Si activaste la traducción automática, los demás idiomas se generarán en los próximos minutos.</p>';
-        } else {
-            $html .= '<h2 style="margin:0 0 16px;color:#b3261e">Tu cambio no se ha publicado</h2>'
-                .'<p>Hemos revisado tu propuesta para <strong>'.e($hotel->nombre).'</strong> y no la hemos podido aplicar tal cual.</p>';
-            if ($reason) {
-                $html .= '<p><strong>Motivo:</strong> '.e($reason).'</p>';
-            }
-            $html .= '<p>Puedes volver a editarla y enviar una nueva propuesta cuando quieras.</p>';
+        if (! $owner->email) {
+            return;
         }
-        $html .= '<p style="margin-top:24px"><a href="'.$panelUrl.'" style="background:#0071c2;color:#fff;padding:12px 24px;border-radius:6px;text-decoration:none;font-weight:600">Ir al panel</a></p>'
-            .'</div>';
 
         try {
-            $this->mailer->send($owner->email, $subject, $html);
+            Mail::to($owner->email)->send(new DraftDecisionOwnerMail($draft, $owner, $decision, $reason));
         } catch (\Throwable $e) {
             Log::warning('Notify owner decision failed', ['err' => $e->getMessage()]);
         }

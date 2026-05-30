@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ContentDraft;
+use App\Models\Hotel;
 use App\Services\DraftService;
 use Illuminate\Http\Request;
 
@@ -24,15 +25,59 @@ class ContentDraftController extends Controller
             ->with(['hotel:id,nombre,slug,dominio_demo,dominio_custom', 'proposedByUser:id,nombre,email'])
             ->where('status', $status)
             ->orderByDesc('created_at')
-            ->paginate(20);
+            ->get();
+
+        // Agrupamos por hotel para mostrar la lista en bloques con un boton
+        // "Aprobar todos" por hotel. Mas eficiente cuando un cliente envia
+        // varios cambios a la vez (telefono + hero + descripcion + galeria).
+        $grouped = $drafts->groupBy('hotel_id')->map(function ($items) {
+            $first = $items->first();
+            return [
+                'hotel' => $first->hotel,
+                'count' => $items->count(),
+                'latest_at' => $items->max('created_at'),
+                'items' => $items->sortByDesc('created_at')->values(),
+            ];
+        })->sortByDesc('latest_at')->values();
 
         $pendingCount = ContentDraft::where('status', 'pending')->count();
 
         return view('admin.drafts.index', [
-            'drafts' => $drafts,
+            'grouped' => $grouped,
             'pendingCount' => $pendingCount,
             'status' => $status,
         ]);
+    }
+
+    /**
+     * Aprueba TODOS los drafts pendientes de un hotel en una sola accion.
+     * Util cuando un cliente envia varios cambios juntos.
+     */
+    public function approveAllForHotel(Hotel $hotel)
+    {
+        $admin = auth('admin')->user();
+
+        $pending = ContentDraft::where('hotel_id', $hotel->id)
+            ->where('status', 'pending')
+            ->orderBy('created_at') // los mas antiguos primero (orden de propuesta)
+            ->get();
+
+        $approved = 0;
+        $skipped = 0;
+        foreach ($pending as $draft) {
+            if ($this->drafts->approve($draft, $admin)) {
+                $approved++;
+            } else {
+                $skipped++;
+            }
+        }
+
+        $msg = "✓ Aprobados {$approved} cambio(s) de «{$hotel->nombre}».";
+        if ($skipped > 0) {
+            $msg .= " ({$skipped} ya estaban procesados)";
+        }
+
+        return redirect()->route('admin.drafts.index')->with('flash_success', $msg);
     }
 
     public function show(ContentDraft $draft)

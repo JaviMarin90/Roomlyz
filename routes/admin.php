@@ -150,6 +150,8 @@ Route::domain('app.'.config('roomlyz.base_domain'))->group(function () {
         Route::get('/cambios-pendientes/{draft}', [ContentDraftController::class, 'show'])->name('admin.drafts.show');
         Route::post('/cambios-pendientes/{draft}/aprobar', [ContentDraftController::class, 'approve'])->name('admin.drafts.approve');
         Route::post('/cambios-pendientes/{draft}/rechazar', [ContentDraftController::class, 'reject'])->name('admin.drafts.reject');
+        // Aprobar TODOS los drafts pendientes de un hotel en lote (1 click)
+        Route::post('/cambios-pendientes/hotel/{hotel}/aprobar-todos', [ContentDraftController::class, 'approveAllForHotel'])->name('admin.drafts.approve-all-hotel');
 
         // Roomlyz Stats — dashboard global y por hotel
         Route::get('/estadisticas', [AnalyticsController::class, 'index'])->name('admin.analytics.index');
