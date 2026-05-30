@@ -178,8 +178,11 @@
                 @endif
             </h1>
             <p class="topbar__sub">
-                Propuesto por <strong>{{ $draft->proposedByUser?->nombre ?? 'Sistema' }}</strong>
-                @if($draft->proposedByUser?->email) ({{ $draft->proposedByUser->email }})@endif
+                @php
+                    $owner = $draft->proposedByUser;
+                    $ownerEmail = $owner?->email ? ' ('.$owner->email.')' : '';
+                @endphp
+                Propuesto por <strong>{{ $owner?->nombre ?? 'Sistema' }}</strong>{{ $ownerEmail }}
                 · {{ $draft->created_at->diffForHumans() }}
             </p>
         </div>
@@ -256,15 +259,22 @@
         }
     </style>
 
+    @php
+        // Calculamos el detalle del estado en PHP para evitar anidar @if inline
+        // dentro del <span>, que era el origen del error de compilacion.
+        $statusDate = $draft->reviewed_at ? ' el '.$draft->reviewed_at->format('d/m/Y H:i') : '';
+        $statusReason = $draft->rejection_reason ? ' — motivo: «'.$draft->rejection_reason.'»' : '';
+    @endphp
+
     @if($draft->status === 'approved')
         <div class="draft-status draft-status--approved">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
-            <span>Este cambio fue <strong>aprobado</strong>@if($draft->reviewed_at) el {{ $draft->reviewed_at->format('d/m/Y H:i') }}@endif.</span>
+            <span>Este cambio fue <strong>aprobado</strong>{{ $statusDate }}.</span>
         </div>
     @elseif($draft->status === 'rejected')
         <div class="draft-status draft-status--rejected">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-            <span>Este cambio fue <strong>rechazado</strong>@if($draft->reviewed_at) el {{ $draft->reviewed_at->format('d/m/Y H:i') }}@endif@if($draft->rejection_reason) — motivo: «{{ $draft->rejection_reason }}»@endif.</span>
+            <span>Este cambio fue <strong>rechazado</strong>{{ $statusDate }}{{ $statusReason }}.</span>
         </div>
     @endif
 
