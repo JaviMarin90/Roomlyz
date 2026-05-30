@@ -23,6 +23,14 @@
     $legalBase = 'https://www.'.$baseDomain;
     $supportEmail = 'support@'.$baseDomain;
     $unsub = $showFooterUnsubscribe ?? false;
+
+    // Logo del email: si existe public/img/logo-white.png lo usamos sobre
+    // header navy (estilo SaaS clásico). Si no, usamos el logo normal sobre
+    // header BLANCO con borde inferior sutil para que se vea bien.
+    $hasWhiteLogo = file_exists(public_path('img/logo-white.png'));
+    $emailLogoSrc = $hasWhiteLogo ? asset('img/logo-white.png') : asset('img/logo.png');
+    $emailHeaderBg = $hasWhiteLogo ? '#0e3a5f' : '#ffffff';
+    $emailHeaderExtra = $hasWhiteLogo ? '' : 'border-bottom:1px solid #e6e9ef;';
 @endphp
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html lang="{{ $loc }}" xmlns="http://www.w3.org/1999/xhtml">
@@ -77,11 +85,11 @@
         <td align="center">
             <table role="presentation" class="rmlz-card" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:100%;background:#ffffff;border-radius:12px;overflow:hidden">
 
-                {{-- Cabecera con logo --}}
+                {{-- Cabecera con logo: navy si hay logo blanco, blanco si no --}}
                 <tr>
-                    <td style="background:#0e3a5f;padding:22px 28px" align="center">
+                    <td style="background:{{ $emailHeaderBg }};padding:22px 28px;{{ $emailHeaderExtra }}" align="center">
                         <a href="https://www.{{ $baseDomain }}" style="text-decoration:none;border:0">
-                            <img src="{{ asset('img/logo.png') }}" alt="Roomlyz" height="34" style="display:block;border:0;height:34px;max-width:170px;outline:none;text-decoration:none">
+                            <img src="{{ $emailLogoSrc }}" alt="Roomlyz" height="38" style="display:block;border:0;height:38px;max-width:180px;outline:none;text-decoration:none">
                         </a>
                     </td>
                 </tr>
