@@ -137,7 +137,7 @@
         .we-footer{position:sticky;bottom:0;background:rgba(245,247,250,.95);backdrop-filter:blur(6px);padding:1rem 1.2rem;border-top:1px solid var(--line,#e6e9ef);display:flex;gap:.7rem;justify-content:flex-end;flex-wrap:wrap;margin:0 -1.4rem -1.4rem;z-index:5}
 
         /* === Responsive del panel === */
-        @media (max-width: 900px) {
+        @@media (max-width: 900px) {
             .we-footer{position:fixed;left:0;right:0;bottom:0;margin:0;padding:.7rem .85rem;border-radius:0;box-shadow:0 -6px 18px rgba(14,58,95,.10);justify-content:stretch}
             .we-footer .btn{flex:1;padding:.65rem .8rem;text-align:center;font-size:.88rem;min-width:0}
             /* Espacio debajo del form para que el ultimo contenido no quede oculto
@@ -146,14 +146,14 @@
             .we-tabs{margin-left:-1rem;margin-right:-1rem;padding:0 1rem .15rem}
             .we-section{padding:1.2rem 1.1rem}
         }
-        @media (max-width: 600px) {
+        @@media (max-width: 600px) {
             .we-section{padding:1rem .9rem;border-radius:10px}
             .we-section h3{font-size:1rem}
             .we-tab{padding:.7rem .9rem;font-size:.85rem}
             .form-grid{grid-template-columns:1fr !important}
             .field--col-2{grid-column:span 1 !important}
         }
-        @media (max-width: 480px) {
+        @@media (max-width: 480px) {
             .web-head{flex-direction:column;align-items:flex-start;gap:.7rem}
             .web-head h1{font-size:1.3rem}
             .web-head__cta{width:100%;flex-direction:column}
@@ -246,7 +246,7 @@
                     .lang-card.is-default::after{content:'Principal';position:absolute;top:-8px;right:8px;background:#c9a84c;color:#fff;font-size:.62rem;font-weight:700;padding:2px 8px;border-radius:99px;letter-spacing:.05em;text-transform:uppercase}
                     .lang-card.is-disabled{opacity:.4;cursor:not-allowed;background:#fafbfc}
                     .lang-card.is-disabled:hover{border-color:var(--line,#e6e9ef);background:#fafbfc}
-                    @media (max-width: 600px) {
+                    @@media (max-width: 600px) {
                         .lang-default-card{flex-direction:column;align-items:stretch}
                         .lang-default-card__flag{width:64px;height:42px;margin:0 auto}
                         .lang-dd{min-width:0;width:100%}
@@ -893,7 +893,7 @@
         @endphp
         <style>
             .item-row{padding:1rem 1.1rem;background:#fafbfc;border:1px solid var(--line,#e6e9ef);border-radius:10px;display:grid;grid-template-columns:140px 1fr;gap:1rem;align-items:start}
-            @media (max-width: 600px) {
+            @@media (max-width: 600px) {
                 .item-row{grid-template-columns:1fr}
             }
             .item-photo{position:relative;aspect-ratio:1;background:#0f172a;border-radius:8px;overflow:hidden;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:.78rem;font-weight:600;text-align:center;padding:.6rem}

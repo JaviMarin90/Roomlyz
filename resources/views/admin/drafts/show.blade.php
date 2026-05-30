@@ -248,7 +248,7 @@
         .draft-actions__reject-form{flex:1 1 100%;display:none;padding-top:.8rem;border-top:1px solid #f1f5f9}
         .draft-actions__reject-form.is-open{display:block}
 
-        @media (max-width: 760px) {
+        @@media (max-width: 760px) {
             .diff-cells{grid-template-columns:1fr}
             .diff-cell--before{border-right:0;border-bottom:1px solid #f1f5f9}
             .diff-item{flex-direction:column}
