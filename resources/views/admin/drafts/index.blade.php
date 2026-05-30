@@ -43,7 +43,11 @@
         {{-- Agrupado por hotel. Cada bloque puede aprobarse de golpe con un boton "Aprobar todo". --}}
         <div class="drafts-groups" style="display:flex;flex-direction:column;gap:1.5rem">
             @foreach($grouped as $g)
-                @php $hotel = $g['hotel']; @endphp
+                @php
+                    $hotel = $g['hotel'];
+                    // Defensa: si el hotel se borro, evitamos romper la vista.
+                    if (! $hotel) { continue; }
+                @endphp
                 <div class="panel" style="padding:0">
                     <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 1.25rem;border-bottom:1px solid var(--border,#e5e7eb);background:#fafbfc">
                         <div>
@@ -54,13 +58,13 @@
                                 </span>
                             </div>
                             <div style="font-size:.78rem;color:var(--ink-mute,#64748b);margin-top:2px">
-                                {{ $hotel->dominio_custom ?: $hotel->dominio_demo ?? '—' }} ·
-                                último: {{ $g['latest_at']->diffForHumans() }}
+                                {{ $hotel->dominio_custom ?: ($hotel->dominio_demo ?? '—') }} ·
+                                último: {{ optional($g['latest_at'])->diffForHumans() ?? '—' }}
                             </div>
                         </div>
                         @if($status === 'pending' && $g['count'] > 1)
                             <form method="POST" action="{{ route('admin.drafts.approve-all-hotel', $hotel) }}"
-                                  data-confirm="¿Aprobar los {{ $g['count'] }} cambios pendientes de {{ addslashes($hotel->nombre) }}?">
+                                  data-confirm="¿Aprobar los {{ $g['count'] }} cambios pendientes de {{ addslashes($hotel->nombre ?? '') }}?">
                                 @csrf
                                 <button type="submit" class="btn btn--primary" style="padding:.5rem 1rem;font-size:.85rem">
                                     ✓ Aprobar todo ({{ $g['count'] }})
@@ -101,7 +105,7 @@
                                             @endif
                                             @if($plan) <small style="color:var(--ink-mute);margin-left:.4rem">{{ $plan }}</small>@endif
                                         </td>
-                                        <td>{{ $d->proposedByUser->nombre ?? 'Sistema' }}</td>
+                                        <td>{{ $d->proposedByUser?->nombre ?? 'Sistema' }}</td>
                                         <td class="table__date">{{ $d->created_at->diffForHumans() }}</td>
                                         <td class="table__actions">
                                             <a href="{{ route('admin.drafts.show', $d) }}" class="btn btn--secondary" style="padding:.4rem .8rem;font-size:.8rem">Revisar →</a>

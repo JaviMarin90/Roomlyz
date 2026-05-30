@@ -21,8 +21,15 @@ class ContentDraftController extends Controller
             $status = 'pending';
         }
 
+        // OJO: Hotel usa getRouteKeyName()='uuid', así que necesitamos uuid
+        // en el select del eager-load para que route('...', $hotel) funcione.
+        // Sin uuid, la vista al renderizar el botón "Aprobar todo" peta con
+        // UrlGenerationException -> 500.
         $drafts = ContentDraft::query()
-            ->with(['hotel:id,nombre,slug,dominio_demo,dominio_custom', 'proposedByUser:id,nombre,email'])
+            ->with([
+                'hotel:id,uuid,nombre,slug,dominio_demo,dominio_custom',
+                'proposedByUser:id,nombre,email',
+            ])
             ->where('status', $status)
             ->orderByDesc('created_at')
             ->get();
