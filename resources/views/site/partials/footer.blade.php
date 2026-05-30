@@ -15,7 +15,7 @@
         <div class="ft__brand">
             <img src="{{ $logo }}" alt="Roomlyz" height="30" class="ft__logo">
             <p class="ft__tagline">{{ $t('footer.tagline') }}</p>
-            <span class="ft__made">{{ $t('footer.made_in') }}</span>
+            <span class="ft__made"><img src="/img/flags/es.svg" width="20" height="13" alt="" class="ft__made-flag">{{ $t('footer.made_in') }}</span>
             @if(count($social))
                 <div class="ft__social">
                     @foreach($social as $net => $url)

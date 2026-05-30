@@ -205,17 +205,11 @@
         <div class="examples">
             @foreach(['basic' => 'btn-line', 'premium' => 'btn-gold'] as $k => $btn)
                 <article class="example {{ $k === 'premium' ? 'example--pop' : '' }}">
-                    <div class="example__media">
-                        @if($c("examples.{$k}.image"))
-                            <img src="{{ $c("examples.{$k}.image") }}" alt="{{ $t("examples.{$k}.title") }}" loading="lazy">
-                        @else
-                            <div class="ph ph--wide"><span>Captura de la demo {{ $k }}</span></div>
-                        @endif
-                    </div>
+                    @if($k === 'premium')<span class="example__tag">{{ $t('pricing.popular') }}</span>@endif
                     <div class="example__body">
                         <h3>{{ $t("examples.{$k}.title") }}</h3>
                         <p>{{ $t("examples.{$k}.text") }}</p>
-                        <a href="{{ $c("examples.{$k}.url", '#') }}" target="_blank" rel="noopener" class="{{ $btn }}">{{ $t("examples.{$k}.btn") }}</a>
+                        <a href="{{ $c("examples.{$k}.url", '#') }}" target="_blank" rel="noopener" class="{{ $btn }} example__btn">{{ $t("examples.{$k}.btn") }}</a>
                     </div>
                 </article>
             @endforeach

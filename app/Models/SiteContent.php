@@ -39,45 +39,52 @@ class SiteContent extends Model
 
     /**
      * Texto efectivo de una clave en un idioma.
-     * Cascada: idioma -> master(es) -> default de config/site-defaults.php.
+     * Cascada: guardado(idioma) -> default(idioma) -> guardado(es) -> default(es).
+     * Los defaults estan organizados por idioma en config/site-defaults.php.
      */
     public static function text(string $key, ?string $locale = null): string
     {
         $locale = $locale ?: app()->getLocale();
+        $all = (array) config('site-defaults.texts', []);
 
-        $localeData = self::dataFor($locale);
-        if (isset($localeData[$key]) && $localeData[$key] !== '') {
-            return (string) $localeData[$key];
+        $own = self::dataFor($locale);
+        if (isset($own[$key]) && $own[$key] !== '') {
+            return (string) $own[$key];
         }
 
         if ($locale !== self::MASTER) {
-            $masterData = self::dataFor(self::MASTER);
-            if (isset($masterData[$key]) && $masterData[$key] !== '') {
-                return (string) $masterData[$key];
+            $localeDefaults = (array) ($all[$locale] ?? []);
+            if (isset($localeDefaults[$key]) && $localeDefaults[$key] !== '') {
+                return (string) $localeDefaults[$key];
+            }
+            $master = self::dataFor(self::MASTER);
+            if (isset($master[$key]) && $master[$key] !== '') {
+                return (string) $master[$key];
             }
         }
 
-        $defaults = (array) config('site-defaults.texts', []);
+        $esDefaults = (array) ($all[self::MASTER] ?? []);
 
-        return (string) ($defaults[$key] ?? '');
+        return (string) ($esDefaults[$key] ?? '');
     }
 
     /**
-     * Mapa COMPLETO de textos efectivos para un idioma (defaults + master + idioma).
+     * Mapa COMPLETO de textos efectivos para un idioma.
+     * Base: defaults(es) -> defaults(idioma) -> guardado(idioma).
      * Lo usa el editor (Textos) y la traduccion como fuente.
      */
     public static function effective(string $locale): array
     {
-        $defaults = (array) config('site-defaults.texts', []);
-        $master = self::dataFor(self::MASTER);
-        $own = self::dataFor($locale);
+        $all = (array) config('site-defaults.texts', []);
+        $es = (array) ($all[self::MASTER] ?? []);
 
-        // Para el master, defaults + master. Para otros, defaults + master + propio.
-        $base = $locale === self::MASTER
-            ? array_merge($defaults, $master)
-            : array_merge($defaults, $master, $own);
+        if ($locale === self::MASTER) {
+            return array_merge($es, self::dataFor(self::MASTER));
+        }
 
-        return $base;
+        $localeDefaults = (array) ($all[$locale] ?? []);
+
+        return array_merge($es, $localeDefaults, self::dataFor($locale));
     }
 
     /** Mezcla claves en el idioma indicado y guarda. */

@@ -81,7 +81,7 @@ class SiteController extends Controller
         $textInput = (array) $request->input('text', []);
         $configInput = (array) $request->input('config', []);
 
-        $validTextKeys = array_keys((array) config('site-defaults.texts', []));
+        $validTextKeys = array_keys((array) config('site-defaults.texts.'.SiteContent::MASTER, []));
         $validConfigKeys = array_keys((array) config('site-defaults.config', []));
 
         // Idioma destino de los textos: master ES por defecto; un idioma valido

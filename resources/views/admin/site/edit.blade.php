@@ -3,7 +3,7 @@
 @php
     $t = fn ($k) => $texts[$k] ?? '';
     $c = fn ($k, $d = null) => $config[$k] ?? $d;
-    $textKeys = array_keys((array) config('site-defaults.texts', []));
+    $textKeys = array_keys((array) config('site-defaults.texts.es', []));
     $f = 'admin.site.partials.field';
 @endphp
 
@@ -354,10 +354,9 @@
             <div class="site-block">
                 <span class="site-block__n">{{ $lbl }}</span>
                 @include($f, ['name' => "text[examples.{$k}.title]", 'label' => 'Título', 'value' => $t("examples.{$k}.title")])
-                @include($f, ['name' => "text[examples.{$k}.text]", 'label' => 'Texto', 'value' => $t("examples.{$k}.text"), 'rows' => 2])
+                @include($f, ['name' => "text[examples.{$k}.text]", 'label' => 'Descripción', 'value' => $t("examples.{$k}.text"), 'rows' => 3])
                 @include($f, ['name' => "text[examples.{$k}.btn]", 'label' => 'Texto del botón', 'value' => $t("examples.{$k}.btn")])
                 @include($f, ['name' => "config[examples.{$k}.url]", 'label' => 'URL de la demo', 'value' => $c("examples.{$k}.url", '#')])
-                @include('admin.site.partials.image', ['key' => "examples.{$k}.image", 'label' => 'Imagen / captura', 'current' => $c("examples.{$k}.image")])
             </div>
         @endforeach
         @include('admin.site.partials.foot')
