@@ -1,6 +1,44 @@
 {{-- ============================ FOOTER ============================ --}}
 @php
     use App\Support\Icons;
+    use App\Support\TenantUrl;
+
+    // Variables que pueden no estar definidas si esta partial se incluye desde
+    // una página premium que NO use el header (todos los $fLinks dependen de ellas).
+    // Tomamos defaults seguros calculados desde $hotel + $locale + $L.
+    $navBase = $navBase ?? '';
+    $contactUrl = $contactUrl ?? TenantUrl::contact($hotel, $locale);
+    $laCasaUrl = $laCasaUrl ?? TenantUrl::laCasa($hotel, $locale);
+    $restauracionUrl = $restauracionUrl ?? TenantUrl::restauracion($hotel, $locale);
+
+    // Etiqueta de "La casa" según el tipo de propiedad (mismo mapa que header).
+    if (! isset($houseLabel)) {
+        $_houseMap = [
+            'la_casa'        => ['es' => 'La casa', 'en' => 'The house', 'it' => 'La casa', 'fr' => 'La maison', 'de' => 'Das Haus', 'nl' => 'Het huis', 'pt' => 'A casa'],
+            'el_apartamento' => ['es' => 'El apartamento', 'en' => 'The apartment', 'it' => "L'appartamento", 'fr' => "L'appartement", 'de' => 'Die Wohnung', 'nl' => 'Het appartement', 'pt' => 'O apartamento'],
+            'el_hotel'       => ['es' => 'El hotel', 'en' => 'The hotel', 'it' => "L'hotel", 'fr' => "L'hôtel", 'de' => 'Das Hotel', 'nl' => 'Het hotel', 'pt' => 'O hotel'],
+            'la_casa_rural' => ['es' => 'La casa rural', 'en' => 'The country house', 'it' => "L'agriturismo", 'fr' => 'Le gîte rural', 'de' => 'Das Landhaus', 'nl' => 'Het landhuis', 'pt' => 'A casa rural'],
+            'el_alojamiento' => ['es' => 'El alojamiento', 'en' => 'The property', 'it' => 'La struttura', 'fr' => "L'hébergement", 'de' => 'Die Unterkunft', 'nl' => 'De accommodatie', 'pt' => 'O alojamento'],
+        ];
+        $_hkey = method_exists($hotel, 'navHouseLabelKey') ? $hotel->navHouseLabelKey() : 'la_casa';
+        $houseLabel = $_houseMap[$_hkey][$locale] ?? ($_houseMap['la_casa'][$locale] ?? 'La casa');
+    }
+
+    // Labels de nav (también se calculan en header; aquí defaults si no existen).
+    $entornoNav = $entornoNav ?? (['es' => 'El entorno', 'en' => 'The area', 'it' => 'I dintorni', 'fr' => 'Les alentours', 'de' => 'Die Umgebung', 'nl' => 'De omgeving', 'pt' => 'Os arredores'][$locale] ?? 'El entorno');
+    $restauracionNav = $restauracionNav ?? (['es' => 'Restauración', 'en' => 'Dining', 'it' => 'Ristorazione', 'fr' => 'Restauration', 'de' => 'Gastronomie', 'nl' => 'Eten & drinken', 'pt' => 'Restauração'][$locale] ?? 'Restauración');
+    $opinionesLabel = $opinionesLabel ?? (['es' => 'Opiniones', 'en' => 'Reviews', 'it' => 'Opinioni', 'fr' => 'Avis', 'de' => 'Bewertungen', 'nl' => 'Beoordelingen', 'pt' => 'Opiniões'][$locale] ?? 'Opiniones');
+
+    // Flags de existencia (se calculan si no se pasaron).
+    $hasEntorno = $hasEntorno ?? (
+        ($plan ?? 'premium') === 'premium'
+        && is_array($content->entorno_items ?? null)
+        && count(array_filter((array) $content->entorno_items, fn ($x) => is_array($x) && (trim($x['title'] ?? '') !== '' || trim($x['description'] ?? '') !== ''))) > 0
+    );
+    $hasRestauracion = $hasRestauracion ?? (
+        ($plan ?? 'premium') === 'premium' && ($hotel->restauracion_type ?? 'none') !== 'none'
+    );
+    $showReviews = $showReviews ?? (($plan ?? 'premium') === 'premium' && ! empty(($hotel->reviews_source ?? 'none')) && ($hotel->reviews_source ?? 'none') !== 'none');
 
     // Datos de contacto / dirección con fallbacks.
     $fAddress = trim(implode(' ', array_filter([
@@ -22,9 +60,9 @@
     // Enlaces de exploración (los visibles en la nav, sin duplicar Inicio).
     $fLinks = [];
     $fLinks[] = ['url' => $laCasaUrl, 'label' => $houseLabel];
-    if (! empty($hasEntorno))     $fLinks[] = ['url' => ($navBase ?: '').'#entorno', 'label' => $entornoNav];
-    if (! empty($hasRestauracion))$fLinks[] = ['url' => $restauracionUrl, 'label' => $restauracionNav];
-    if (! empty($showReviews))    $fLinks[] = ['url' => ($navBase ?: '').'#reviews', 'label' => $opinionesLabel];
+    if ($hasEntorno)      $fLinks[] = ['url' => ($navBase ?: '').'#entorno', 'label' => $entornoNav];
+    if ($hasRestauracion) $fLinks[] = ['url' => $restauracionUrl, 'label' => $restauracionNav];
+    if ($showReviews)     $fLinks[] = ['url' => ($navBase ?: '').'#reviews', 'label' => $opinionesLabel];
     $fLinks[] = ['url' => $contactUrl, 'label' => $L['contacto']];
 
     // Etiquetas i18n para títulos de columnas y "Web creada con".
