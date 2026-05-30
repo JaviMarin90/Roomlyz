@@ -798,6 +798,29 @@
             $restInfo = is_array($content->restaurant_info ?? null) ? $content->restaurant_info : [];
         @endphp
 
+        @php
+            // Estilos comunes para los repeaters de items con foto.
+            // Lo declaro una vez aqui para no duplicarlo en entorno, restauracion, habitaciones.
+        @endphp
+        <style>
+            .item-row{padding:1rem 1.1rem;background:#fafbfc;border:1px solid var(--line,#e6e9ef);border-radius:10px;display:grid;grid-template-columns:140px 1fr;gap:1rem;align-items:start}
+            @media (max-width: 600px) {
+                .item-row{grid-template-columns:1fr}
+            }
+            .item-photo{position:relative;aspect-ratio:1;background:#0f172a;border-radius:8px;overflow:hidden;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:.78rem;font-weight:600;text-align:center;padding:.6rem}
+            .item-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+            .item-photo input{display:none}
+            .item-photo .item-photo__empty{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:.4rem}
+            .item-photo.has-img .item-photo__empty{display:none}
+            .item-photo.has-img:hover::after{content:'Cambiar';position:absolute;inset:0;background:rgba(0,0,0,.55);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:.82rem}
+            .item-photo.is-uploading::before{content:'Subiendo...';position:absolute;inset:0;background:rgba(0,0,0,.7);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;z-index:3}
+            .item-fields{display:flex;flex-direction:column;gap:.6rem;min-width:0}
+            .item-fields .field{margin:0}
+            .room-meta{display:flex;gap:.8rem;align-items:center;font-size:.78rem;color:var(--ink-soft,#64748b);margin-bottom:.4rem}
+            .room-meta__badge{background:#dcfce7;color:#166534;padding:1px 8px;border-radius:99px;font-size:.7rem;font-weight:600}
+            .room-meta__badge--draft{background:#f1f5f9;color:#64748b}
+        </style>
+
         {{-- HABITACIONES --}}
         <div class="we-panel" data-panel="habitaciones">
             @if($isBasic)
@@ -816,31 +839,73 @@
             @else
                 <div class="we-section">
                     <h3>@lang('panel.web_tab_rooms')</h3>
-                    <p class="we-section__sub">Habitaciones publicadas en tu web. La edición detallada por habitación (fotos, capacidad, camas) requiere contactar con soporte por ahora.</p>
+                    <p class="we-section__sub">Edita nombre, capacidad, descripción y foto principal de tus habitaciones. Cualquier cambio se envía a revisión.</p>
 
-                    @php $rooms = $hotel->rooms()->orderBy('orden')->get(); @endphp
-                    @if($rooms->isEmpty())
-                        <p style="padding:1.4rem;background:#f8f9fb;border-radius:8px;color:var(--ink-soft);text-align:center">
-                            Aún no tienes habitaciones publicadas. Contacta con soporte para añadirlas.
-                        </p>
-                    @else
-                        <div style="display:flex;flex-direction:column;gap:.6rem">
-                            @foreach($rooms as $room)
-                                <div style="display:flex;align-items:center;gap:.8rem;padding:.7rem 1rem;background:#fafbfc;border:1px solid var(--line,#e6e9ef);border-radius:8px">
-                                    <strong style="flex:1">{{ $room->nombre }}</strong>
-                                    @if($room->capacidad)<span style="color:var(--ink-soft);font-size:.85rem">👤 {{ $room->capacidad }}</span>@endif
-                                    @if($room->publicado)
-                                        <span style="background:#dcfce7;color:#166534;padding:1px 8px;border-radius:99px;font-size:.7rem;font-weight:600">Publicada</span>
-                                    @else
-                                        <span style="background:#f1f5f9;color:#64748b;padding:1px 8px;border-radius:99px;font-size:.7rem;font-weight:600">Borrador</span>
+                    @php
+                        $rooms = $hotel->rooms()->with('translations')->orderBy('orden')->get();
+                    @endphp
+
+                    <div style="display:flex;flex-direction:column;gap:.8rem" id="rooms-repeater">
+                        @foreach($rooms as $idx => $room)
+                            @php
+                                $tr = $room->translation($locale) ?? $room->translation($hotel->idioma_default ?? 'es');
+                                $firstPhoto = is_array($room->photos) && ! empty($room->photos)
+                                    ? (is_array($room->photos[0]) ? ($room->photos[0]['path'] ?? null) : $room->photos[0])
+                                    : null;
+                            @endphp
+                            <div class="item-row">
+                                <label class="item-photo {{ $firstPhoto ? 'has-img' : '' }}" data-target="room-photo-{{ $idx }}">
+                                    @if($firstPhoto)
+                                        <img src="{{ $content->imageUrl($firstPhoto) }}" alt="">
                                     @endif
+                                    <div class="item-photo__empty">
+                                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                                        <span>Subir foto</span>
+                                    </div>
+                                    <input type="file" accept="image/jpeg,image/png,image/webp" data-photo-input="room-photo-{{ $idx }}">
+                                </label>
+                                <div class="item-fields">
+                                    <div class="room-meta">
+                                        @if($room->publicado)
+                                            <span class="room-meta__badge">Publicada</span>
+                                        @else
+                                            <span class="room-meta__badge room-meta__badge--draft">Borrador</span>
+                                        @endif
+                                        <span>ID #{{ $room->id }}</span>
+                                    </div>
+                                    <input type="hidden" name="rooms[{{ $idx }}][id]" value="{{ $room->id }}">
+                                    <input type="hidden" name="rooms[{{ $idx }}][photo]" id="room-photo-{{ $idx }}" value="{{ old('rooms.'.$idx.'.photo', $firstPhoto ?? '') }}">
+                                    <div class="field">
+                                        <label>Nombre</label>
+                                        <input type="text" name="rooms[{{ $idx }}][nombre]" maxlength="120" value="{{ old('rooms.'.$idx.'.nombre', $tr?->nombre ?? '') }}" placeholder="Suite con vistas al mar">
+                                    </div>
+                                    <div class="form-grid">
+                                        <div class="field">
+                                            <label>Capacidad (huéspedes)</label>
+                                            <input type="number" name="rooms[{{ $idx }}][capacidad]" min="1" max="30" value="{{ old('rooms.'.$idx.'.capacidad', $room->capacity ?? '') }}">
+                                        </div>
+                                        <div class="field">
+                                            <label>Camas</label>
+                                            <input type="number" name="rooms[{{ $idx }}][beds]" min="0" max="20" value="{{ old('rooms.'.$idx.'.beds', $room->beds ?? '') }}">
+                                        </div>
+                                    </div>
+                                    <div class="field">
+                                        <label>Descripción</label>
+                                        <textarea name="rooms[{{ $idx }}][descripcion]" rows="4" maxlength="2000" placeholder="Una habitación luminosa con cama king-size, terraza privada y vistas al mar.">{{ old('rooms.'.$idx.'.descripcion', $tr?->descripcion_html ?? '') }}</textarea>
+                                    </div>
                                 </div>
-                            @endforeach
-                        </div>
-                    @endif
+                            </div>
+                        @endforeach
+
+                        @if($rooms->isEmpty())
+                            <div style="padding:1.4rem;background:#f8f9fb;border-radius:8px;color:var(--ink-soft);text-align:center">
+                                Aún no tienes habitaciones publicadas.
+                            </div>
+                        @endif
+                    </div>
 
                     <div style="margin-top:1.2rem;padding:.9rem 1.1rem;background:#f0f9ff;border-left:3px solid #0ea5e9;border-radius:6px;font-size:.88rem;color:#075985">
-                        ℹ Para añadir o modificar habitaciones (fotos, capacidad, descripción), escríbenos a <a href="mailto:support@roomlyz.com" style="color:#0284c7">support@roomlyz.com</a> y te lo configuramos en menos de 24h.
+                        ℹ Para <strong>añadir</strong> una habitación nueva (con galería completa, tipos de cama, baños, etc.) escríbenos a <a href="mailto:support@roomlyz.com" style="color:#0284c7">support@roomlyz.com</a>.
                     </div>
                 </div>
             @endif
@@ -864,35 +929,39 @@
             @else
                 <div class="we-section">
                     <h3>@lang('panel.web_tab_area')</h3>
-                    <p class="we-section__sub">Lugares de interés cerca de tu hotel: playas, monumentos, restaurantes, miradores… (hasta 8).</p>
+                    <p class="we-section__sub">Lugares de interés cerca de tu hotel: playas, monumentos, restaurantes, miradores… (hasta 8). Cada uno con su foto, título y descripción.</p>
 
-                    <div id="entorno-repeater" style="display:flex;flex-direction:column;gap:.8rem">
+                    <div id="entorno-repeater" style="display:flex;flex-direction:column;gap:.7rem">
                         @php
-                            // Mostramos los items existentes + 2 vacios extra para que pueda anyadir
                             $entornoSlots = $entorno;
                             $entornoExtra = max(0, 3 - count($entornoSlots));
-                            for ($i = 0; $i < $entornoExtra; $i++) { $entornoSlots[] = ['title' => '', 'description' => '', 'link' => '']; }
+                            for ($i = 0; $i < $entornoExtra; $i++) { $entornoSlots[] = ['photo' => null, 'title' => '', 'description' => '']; }
                         @endphp
 
                         @foreach($entornoSlots as $i => $item)
-                            <div style="padding:1rem 1.1rem;background:#fafbfc;border:1px solid var(--line,#e6e9ef);border-radius:8px">
-                                <div class="form-grid">
-                                    <div class="field field--col-2">
+                            <div class="item-row">
+                                <label class="item-photo {{ ! empty($item['photo']) ? 'has-img' : '' }}" data-target="entorno-photo-{{ $i }}">
+                                    @if(! empty($item['photo']))
+                                        <img src="{{ $content->imageUrl($item['photo']) }}" alt="">
+                                    @endif
+                                    <div class="item-photo__empty">
+                                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                                        <span>Subir foto</span>
+                                    </div>
+                                    <input type="file" accept="image/jpeg,image/png,image/webp" data-photo-input="entorno-photo-{{ $i }}">
+                                </label>
+                                <div class="item-fields">
+                                    <input type="hidden" name="entorno_items[{{ $i }}][photo]" id="entorno-photo-{{ $i }}" value="{{ old('entorno_items.'.$i.'.photo', $item['photo'] ?? '') }}">
+                                    <div class="field">
                                         <label>Título</label>
                                         <input type="text" name="entorno_items[{{ $i }}][title]" maxlength="120"
                                                value="{{ old('entorno_items.'.$i.'.title', $item['title'] ?? '') }}"
                                                placeholder="Ej: Playa de las Catedrales">
                                     </div>
-                                    <div class="field field--col-2">
+                                    <div class="field">
                                         <label>Descripción corta</label>
-                                        <textarea name="entorno_items[{{ $i }}][description]" rows="2" maxlength="400"
+                                        <textarea name="entorno_items[{{ $i }}][description]" rows="3" maxlength="400"
                                                   placeholder="A 10 minutos en coche, ideal al atardecer">{{ old('entorno_items.'.$i.'.description', $item['description'] ?? '') }}</textarea>
-                                    </div>
-                                    <div class="field field--col-2">
-                                        <label>Enlace (opcional)</label>
-                                        <input type="url" name="entorno_items[{{ $i }}][link]" maxlength="300"
-                                               value="{{ old('entorno_items.'.$i.'.link', $item['link'] ?? '') }}"
-                                               placeholder="https://maps.google.com/...">
                                     </div>
                                 </div>
                             </div>
@@ -943,14 +1012,94 @@
                         </div>
 
                         <div class="field field--col-2">
-                            <label for="restaurant_description">Descripción</label>
-                            <textarea id="restaurant_description" name="restaurant_description" rows="6" maxlength="2000"
+                            <label for="restaurant_description">Descripción general</label>
+                            <textarea id="restaurant_description" name="restaurant_description" rows="4" maxlength="2000"
                                       placeholder="Nuestro desayuno incluye productos locales: pan recién horneado, embutidos, fruta de temporada...">{{ old('restaurant_description', $restInfo['description'] ?? '') }}</textarea>
                         </div>
+                    </div>
+
+                    <h4 style="margin:1.4rem 0 .6rem;font-size:.95rem;color:var(--ink,#0e3a5f)">Items (restaurantes / platos / opciones)</h4>
+                    <p style="margin:0 0 1rem;font-size:.85rem;color:var(--ink-soft)">
+                        Si elegiste «Restaurantes recomendados cerca», cada item es un restaurante con su foto.
+                        Si es «Desayuno» o «Restaurante propio», puedes mostrar tus platos estrella aquí. Hasta 8.
+                    </p>
+
+                    <div id="restaurant-repeater" style="display:flex;flex-direction:column;gap:.7rem">
+                        @php
+                            $restItems = is_array($restInfo['items'] ?? null) ? $restInfo['items'] : [];
+                            $restExtra = max(0, 3 - count($restItems));
+                            for ($i = 0; $i < $restExtra; $i++) { $restItems[] = ['photo' => null, 'title' => '', 'description' => '']; }
+                        @endphp
+
+                        @foreach($restItems as $i => $item)
+                            <div class="item-row">
+                                <label class="item-photo {{ ! empty($item['photo']) ? 'has-img' : '' }}" data-target="restaurant-photo-{{ $i }}">
+                                    @if(! empty($item['photo']))
+                                        <img src="{{ $content->imageUrl($item['photo']) }}" alt="">
+                                    @endif
+                                    <div class="item-photo__empty">
+                                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                                        <span>Subir foto</span>
+                                    </div>
+                                    <input type="file" accept="image/jpeg,image/png,image/webp" data-photo-input="restaurant-photo-{{ $i }}">
+                                </label>
+                                <div class="item-fields">
+                                    <input type="hidden" name="restaurant_items[{{ $i }}][photo]" id="restaurant-photo-{{ $i }}" value="{{ old('restaurant_items.'.$i.'.photo', $item['photo'] ?? '') }}">
+                                    <div class="field">
+                                        <label>Nombre</label>
+                                        <input type="text" name="restaurant_items[{{ $i }}][title]" maxlength="120"
+                                               value="{{ old('restaurant_items.'.$i.'.title', $item['title'] ?? '') }}"
+                                               placeholder="Restaurante La Marina · Paella tradicional">
+                                    </div>
+                                    <div class="field">
+                                        <label>Descripción</label>
+                                        <textarea name="restaurant_items[{{ $i }}][description]" rows="3" maxlength="400"
+                                                  placeholder="A 5 minutos andando, especialidad en pescado del día.">{{ old('restaurant_items.'.$i.'.description', $item['description'] ?? '') }}</textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        @endforeach
                     </div>
                 </div>
             @endif
         </div>
+
+        {{-- JS de upload de fotos por item (entorno, restauracion, habitaciones) --}}
+        @if($isPremium)
+        <script @nonce>
+        (function () {
+            var labels = document.querySelectorAll('.item-photo[data-target]');
+            var csrf = document.querySelector('meta[name="csrf-token"]')?.content
+                    || document.querySelector('input[name="_token"]')?.value;
+            labels.forEach(function (label) {
+                var input = label.querySelector('input[type=file]');
+                var hidden = document.getElementById(label.getAttribute('data-target'));
+                if (!input || !hidden) return;
+                input.addEventListener('change', function () {
+                    var file = input.files[0];
+                    if (!file) return;
+                    var fd = new FormData();
+                    fd.append('file', file);
+                    fd.append('_token', csrf);
+                    label.classList.add('is-uploading');
+                    fetch('{{ route('hotel.mi-web.photo.upload') }}', { method: 'POST', body: fd, headers: { 'Accept': 'application/json' } })
+                        .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
+                        .then(function (res) {
+                            if (!res.ok) { alert(res.body.error || 'Error al subir la foto.'); return; }
+                            hidden.value = res.body.path;
+                            // Renderiza la nueva imagen
+                            var img = label.querySelector('img');
+                            if (!img) { img = document.createElement('img'); img.alt = ''; label.insertBefore(img, label.firstChild); }
+                            img.src = res.body.url;
+                            label.classList.add('has-img');
+                        })
+                        .catch(function () { alert('Error de red.'); })
+                        .finally(function () { label.classList.remove('is-uploading'); input.value = ''; });
+                });
+            });
+        })();
+        </script>
+        @endif
 
         {{-- OPINIONES --}}
         <div class="we-panel" data-panel="opiniones">

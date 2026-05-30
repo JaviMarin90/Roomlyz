@@ -68,6 +68,9 @@ Route::domain('panel.'.config('roomlyz.base_domain'))->group(function () {
         Route::post('/mi-web/galeria/subir', [\App\Http\Controllers\Hotel\ClientWebEditorController::class, 'galleryUpload'])->name('hotel.mi-web.gallery.upload');
         Route::delete('/mi-web/galeria', [\App\Http\Controllers\Hotel\ClientWebEditorController::class, 'galleryDelete'])->name('hotel.mi-web.gallery.delete');
         Route::post('/mi-web/galeria/orden', [\App\Http\Controllers\Hotel\ClientWebEditorController::class, 'galleryReorder'])->name('hotel.mi-web.gallery.reorder');
+        // Subida de foto generica para items (entorno, restauracion, habitaciones).
+        // Devuelve {path, url}; el cliente la guarda en el item y se aplica al aprobar el draft.
+        Route::post('/mi-web/foto/subir', [\App\Http\Controllers\Hotel\ClientWebEditorController::class, 'uploadItemPhoto'])->name('hotel.mi-web.photo.upload');
 
         // Cuenta sigue siendo un hub con tarjetas
         Route::get('/cuenta', [\App\Http\Controllers\Hotel\HubController::class, 'cuenta'])->name('hotel.cuenta');
