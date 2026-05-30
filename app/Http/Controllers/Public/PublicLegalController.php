@@ -40,10 +40,11 @@ class PublicLegalController extends Controller
             return redirect(TenantUrl::legal($hotel, $locale, $doc), 301);
         }
 
-        $enabled = is_array($hotel->languages_enabled) && ! empty($hotel->languages_enabled)
-            ? $hotel->languages_enabled
-            : [$hotel->idioma_default ?? 'es'];
-        abort_unless(in_array($locale, $enabled, true), 404);
+        // Las paginas legales son contenido NUESTRO (no del hotel), asi que estan
+        // siempre disponibles en los 7 idiomas configurados, independientemente
+        // de los idiomas habilitados por el hotel para su contenido editorial.
+        $configured = array_keys(config('roomlyz.locales', []));
+        abort_unless(in_array($locale, $configured, true), 404);
 
         app()->setLocale($locale);
         return $this->render($request, $doc, $locale);
@@ -165,12 +166,15 @@ class PublicLegalController extends Controller
         return '30/05/2026';
     }
 
+    /**
+     * Para las legales devolvemos SIEMPRE los 7 idiomas configurados: las paginas
+     * son nuestras y estan traducidas a todos los idiomas. Asi el selector del
+     * header muestra todas las banderas (no solo las que el hotel tenga habilitadas
+     * para su contenido editorial) y el cliente puede leer las legales en su
+     * propio idioma aunque el hotel no publique en él.
+     */
     private function availableLocales(Hotel $hotel): array
     {
-        $enabled = is_array($hotel->languages_enabled) && ! empty($hotel->languages_enabled)
-            ? $hotel->languages_enabled
-            : [$hotel->idioma_default ?? 'es'];
-        $configured = array_keys(config('roomlyz.locales', []));
-        return array_values(array_intersect($configured, $enabled));
+        return array_keys(config('roomlyz.locales', []));
     }
 }
