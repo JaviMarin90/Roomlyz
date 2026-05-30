@@ -19,7 +19,16 @@
         .kpi--accent { border-left: 3px solid var(--accent, #c9a84c); background: linear-gradient(180deg, rgba(201,168,76,0.06), transparent); }
         .kpi--accent .kpi__value { color: var(--ink, #0e3a5f); }
         .kpis + .kpis { margin-top: 0.75rem; }
+        .kpi__change { display:block; margin-top:4px; font-size:.78rem; font-weight:600 }
     </style>
+
+    @php
+        $renderChange = function ($var) {
+            if (! $var || ! ($var['has_data'] ?? false)) return '<span class="kpi__change" style="color:#9aa3b0">Sin datos mes anterior</span>';
+            $sign = $var['sign']; $pct = $var['pct']; $color = $var['color'];
+            return '<span class="kpi__change" style="color:'.$color.'">'.$sign.$pct.'% que el mes anterior</span>';
+        };
+    @endphp
 
     {{-- KPIs de negocio (ganancias y conversión) --}}
     <div class="kpis">
@@ -27,11 +36,19 @@
             <span class="kpi__label">{{ __('admin.kpi_mrr') }}</span>
             <span class="kpi__value"><strong>{{ number_format($kpis['mrr'], 0, ',', '.') }}€</strong></span>
             <span class="kpi__hint">Ingresos recurrentes / mes</span>
+            {!! $renderChange($variations['mrr'] ?? null) !!}
         </div>
         <div class="kpi kpi--accent">
             <span class="kpi__label">Conversiones este mes</span>
             <span class="kpi__value"><strong>{{ number_format($kpis['conversions_month'], 0, ',', '.') }}</strong></span>
             <span class="kpi__hint">Hoteles que se han suscrito por primera vez este mes</span>
+            {!! $renderChange($variations['conversions'] ?? null) !!}
+        </div>
+        <div class="kpi kpi--accent">
+            <span class="kpi__label">Cancelaciones este mes</span>
+            <span class="kpi__value"><strong>{{ number_format($kpis['cancelations_month'] ?? 0, 0, ',', '.') }}</strong></span>
+            <span class="kpi__hint">Suscripciones que han pedido cancelar este mes</span>
+            {!! $renderChange($variations['cancelations'] ?? null) !!}
         </div>
         <div class="kpi">
             <span class="kpi__label">Webs en básico</span>

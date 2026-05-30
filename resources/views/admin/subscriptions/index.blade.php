@@ -15,6 +15,41 @@
     @if(session('flash_success'))<div class="flash flash--success">{{ session('flash_success') }}</div>@endif
     @if($errors->any())<div class="flash flash--error">{{ $errors->first() }}</div>@endif
 
+    @php
+        // Etiqueta de estado en español y color asociado para badges.
+        // Si tiene canceled_at y sigue active/trialing → "Cancela el dd/mm" (ocre).
+        // Si current_period_end ya pasó y está cancelada → "Cancelado" (gris).
+        $estadoLabel = function ($s) {
+            $today = now();
+            if ($s->canceled_at) {
+                // Cancelación pendiente: aun no llego al fin de periodo.
+                if (in_array($s->estado, ['active', 'trialing']) && $s->current_period_end && $s->current_period_end->isFuture()) {
+                    return ['Cancela el '.$s->current_period_end->format('d/m'), '#c98a00'];
+                }
+                return ['Cancelado', '#6b7785'];
+            }
+            return match ($s->estado) {
+                'active'     => ['Activo', '#2d6a3f'],
+                'trialing'   => ['En prueba', '#c9a84c'],
+                'past_due'   => ['Pago atrasado', '#d92d20'],
+                'canceled'   => ['Cancelado', '#6b7785'],
+                'unpaid'     => ['Sin pagar', '#d92d20'],
+                'incomplete' => ['Incompleta', '#6b7785'],
+                default      => [ucfirst($s->estado), '#6b7785'],
+            };
+        };
+
+        // Etiquetas en español para el filtro.
+        $estadoFilterLabels = [
+            'active' => 'Activo',
+            'trialing' => 'En prueba',
+            'past_due' => 'Pago atrasado',
+            'canceled' => 'Cancelado',
+            'unpaid' => 'Sin pagar',
+            'incomplete' => 'Incompleta',
+        ];
+    @endphp
+
     <div class="kpis">
         <div class="kpi kpi--accent">
             <span class="kpi__label">MRR</span>
@@ -45,7 +80,7 @@
             <select name="estado" id="f-estado">
                 <option value="">Todos</option>
                 @foreach($estados as $e)
-                    <option value="{{ $e }}" @selected($filters['estado'] === $e)>{{ ucfirst($e) }}</option>
+                    <option value="{{ $e }}" @selected($filters['estado'] === $e)>{{ $estadoFilterLabels[$e] ?? ucfirst($e) }}</option>
                 @endforeach
             </select>
         </div>
@@ -75,21 +110,32 @@
                 </tr></thead>
                 <tbody>
                     @foreach($subs as $s)
-                        @php
-                            $estadoColor = ['active' => '#2d6a3f', 'trialing' => '#c9a84c', 'past_due' => '#d92d20', 'canceled' => '#6b7785', 'unpaid' => '#d92d20', 'incomplete' => '#6b7785'][$s->estado] ?? '#6b7785';
-                        @endphp
+                        @php [$estadoTxt, $estadoColor] = $estadoLabel($s); @endphp
                         <tr>
                             <td>
                                 <a href="{{ route('admin.hotels.edit', $s->hotel) }}" class="table__name">{{ $s->hotel->nombre ?? '—' }}</a>
                                 @if($s->hotel?->dominio_custom || $s->hotel?->dominio_demo)
-                                    <br><small style="color:var(--ink-soft)">{{ $s->hotel->dominio_custom ?: $s->hotel->dominio_demo }}</small>
+                                    <small style="display:block;color:var(--ink-soft);margin-top:2px">{{ $s->hotel->dominio_custom ?: $s->hotel->dominio_demo }}</small>
                                 @endif
                             </td>
                             <td><span class="badge badge--plan">{{ ucfirst($s->plan) }}</span></td>
                             <td>{{ $s->plan_interval === 'yearly' ? 'Anual' : 'Mensual' }}</td>
-                            <td><span style="background:{{ $estadoColor }}1a;color:{{ $estadoColor }};border-radius:999px;padding:3px 10px;font-weight:600;font-size:.78rem">{{ ucfirst($s->estado) }}</span></td>
-                            <td>{{ $s->current_period_end?->format('d/m/Y') ?? '—' }}</td>
-                            <td>{{ $s->canceled_at?->format('d/m/Y') ?? '—' }}</td>
+                            <td><span style="background:{{ $estadoColor }}1a;color:{{ $estadoColor }};border-radius:999px;padding:3px 10px;font-weight:600;font-size:.78rem;white-space:nowrap">{{ $estadoTxt }}</span></td>
+                            <td>
+                                {{-- Si está cancelada (pendiente o ya consumada), Renueva queda en guion --}}
+                                @if($s->canceled_at)
+                                    —
+                                @else
+                                    {{ $s->current_period_end?->format('d/m/Y') ?? '—' }}
+                                @endif
+                            </td>
+                            <td>
+                                @if($s->canceled_at)
+                                    <span style="color:#d92d20;font-weight:600">{{ $s->canceled_at->format('d/m/Y') }}</span>
+                                @else
+                                    —
+                                @endif
+                            </td>
                             <td class="table__actions">
                                 @if(in_array($s->estado, ['active','trialing','past_due']) && ! $s->canceled_at)
                                     <form method="POST" action="{{ route('admin.subscriptions.cancel', $s) }}" style="display:inline" onsubmit="var v=prompt('Escribe CANCELAR para confirmar la cancelación al final del periodo:'); if(v!=='CANCELAR'){return false;} this.querySelector('[name=confirmation]').value=v; return true;">

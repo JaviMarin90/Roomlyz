@@ -19,42 +19,24 @@ class DashboardController extends Controller
 
     public function index()
     {
-        // Conversiones del mes = hoteles que se han suscrito por PRIMERA vez este mes
-        // (nuevos clientes pagadores). Lo calculamos buscando la fecha minima de
-        // subscription no cancelada por hotel y filtrando las que caen en el mes.
-        // Los clics a reservar de la web publica de los hoteles se quedan en
-        // /estadisticas (admin) y en el panel del cliente.
-        $convertedHotelIds = DB::table('subscriptions')
-            ->select('hotel_id', DB::raw('MIN(created_at) as first_at'))
-            ->whereNotIn('estado', ['canceled'])
-            ->groupBy('hotel_id')
-            ->having('first_at', '>=', now()->startOfMonth())
-            ->pluck('hotel_id');
-        $conversionsMonth = $convertedHotelIds->count();
+        $monthStart = now()->startOfMonth();
+        $prevMonthStart = now()->subMonthNoOverflow()->startOfMonth();
 
-        // MRR (Monthly Recurring Revenue): ingreso recurrente normalizado a
-        // /mes y SIEMPRE NETO (sin IVA — estandar SaaS, el IVA no es ingreso).
-        // Fuente de verdad: hotel->plan_activo (no la fila de Subscription, que
-        // puede llegar a estar incomplete o con plan=null si el webhook fallo).
-        // Si el hotel tiene subscription con plan_interval=yearly, sumamos el
-        // equivalente mensual (precio anual / 12).
-        $payingHotels = Hotel::query()
-            ->where('estado', 'activo')
-            ->whereIn('plan_activo', ['basic', 'premium'])
-            ->with('activeSubscription')
-            ->get(['id', 'plan_activo']);
+        // ── CONVERSIONES (hoteles que se suscribieron POR PRIMERA VEZ este mes) ──
+        $conversionsMonth = $this->countFirstSubscribersBetween($monthStart, now());
+        $conversionsPrev = $this->countFirstSubscribersBetween($prevMonthStart, $monthStart);
 
-        $mrr = $payingHotels->sum(function ($hotel) {
-            $plan = $hotel->plan_activo;
-            $interval = $hotel->activeSubscription?->plan_interval ?? 'monthly';
-            if ($interval === 'yearly') {
-                // Equivalente mensual del precio anual (con descuento incluido).
-                return (float) ($this->pricing->monthlyEquivalent($plan)
-                    ?? (config('roomlyz.plans.'.$plan.'.price', 0) * 10 / 12));
-            }
-            return (float) ($this->pricing->amount($plan, 'monthly')
-                ?? config('roomlyz.plans.'.$plan.'.price', 0));
-        });
+        // ── CANCELACIONES (subs con canceled_at en el mes) ──
+        $cancelationsMonth = \App\Models\Subscription::query()
+            ->whereBetween('canceled_at', [$monthStart, now()])
+            ->count();
+        $cancelationsPrev = \App\Models\Subscription::query()
+            ->whereBetween('canceled_at', [$prevMonthStart, $monthStart])
+            ->count();
+
+        // ── MRR actual y MRR aproximado a fin del mes anterior ──
+        $mrr = $this->computeMrrNow();
+        $mrrPrev = $this->computeMrrAt($monthStart);
 
         $kpis = [
             'hotels_total' => Hotel::count(),
@@ -68,7 +50,16 @@ class DashboardController extends Controller
             'hotels_premium' => Hotel::where('plan_activo', 'premium')->count(),
             'domains_recovered' => Hotel::whereNotNull('recovery_offer_paid_at')->count(),
             'conversions_month' => $conversionsMonth,
+            'cancelations_month' => $cancelationsMonth,
             'mrr' => (int) round($mrr),
+        ];
+
+        // Variaciones vs mes anterior. invertColor=true en cancelaciones
+        // (bajar cancelaciones es BUENO -> verde).
+        $variations = [
+            'mrr' => $this->variation($mrr, $mrrPrev),
+            'conversions' => $this->variation($conversionsMonth, $conversionsPrev),
+            'cancelations' => $this->variation($cancelationsMonth, $cancelationsPrev, invertColor: true),
         ];
 
         // Serie de los últimos 30 días (agregado de todos los hoteles) para el gráfico.
@@ -81,8 +72,114 @@ class DashboardController extends Controller
 
         return view('admin.dashboard', [
             'kpis' => $kpis,
+            'variations' => $variations,
             'series' => $series,
             'recent' => $recent,
         ]);
+    }
+
+    /**
+     * Hoteles que tienen su PRIMERA subscription (no cancelada) en el rango.
+     * Es la definicion de "conversion del periodo".
+     */
+    private function countFirstSubscribersBetween(\Carbon\Carbon $from, \Carbon\Carbon $to): int
+    {
+        return DB::table('subscriptions as s1')
+            ->whereBetween('s1.created_at', [$from, $to])
+            ->whereNotIn('s1.estado', ['canceled'])
+            ->whereNotExists(function ($q) use ($from) {
+                $q->select(DB::raw(1))
+                    ->from('subscriptions as s2')
+                    ->whereColumn('s2.hotel_id', 's1.hotel_id')
+                    ->where('s2.created_at', '<', $from)
+                    ->whereNotIn('s2.estado', ['canceled']);
+            })
+            ->distinct('s1.hotel_id')
+            ->count('s1.hotel_id');
+    }
+
+    /** MRR actual: suma del precio mensual de los hoteles pagadores ahora mismo. */
+    private function computeMrrNow(): float
+    {
+        $hotels = Hotel::query()
+            ->where('estado', 'activo')
+            ->whereIn('plan_activo', ['basic', 'premium'])
+            ->with('activeSubscription')
+            ->get(['id', 'plan_activo']);
+
+        return $hotels->sum(fn ($h) => $this->hotelMonthly($h, $h->activeSubscription?->plan_interval ?? 'monthly'));
+    }
+
+    /**
+     * MRR aproximado a una fecha del pasado: hoteles cuya subscription EXISTIA
+     * antes de esa fecha y NO estaba cancelada todavia. Aproximacion buena
+     * para dashboard (no fiscal).
+     */
+    private function computeMrrAt(\Carbon\Carbon $at): float
+    {
+        $hotels = Hotel::query()
+            ->whereIn('plan_activo', ['basic', 'premium'])
+            ->whereHas('subscriptions', function ($q) use ($at) {
+                $q->where('created_at', '<', $at)
+                    ->where(function ($cq) use ($at) {
+                        $cq->whereNull('canceled_at')
+                            ->orWhere('canceled_at', '>=', $at);
+                    });
+            })
+            ->with(['subscriptions' => function ($q) use ($at) {
+                $q->where('created_at', '<', $at)
+                    ->where(function ($cq) use ($at) {
+                        $cq->whereNull('canceled_at')->orWhere('canceled_at', '>=', $at);
+                    })
+                    ->orderByDesc('id');
+            }])
+            ->get(['id', 'plan_activo']);
+
+        return $hotels->sum(function ($h) {
+            $interval = $h->subscriptions->first()?->plan_interval ?? 'monthly';
+            return $this->hotelMonthly($h, $interval);
+        });
+    }
+
+    /** Precio mensual del hotel segun su plan + intervalo. */
+    private function hotelMonthly(Hotel $hotel, string $interval): float
+    {
+        $plan = $hotel->plan_activo;
+        if ($interval === 'yearly') {
+            return (float) ($this->pricing->monthlyEquivalent($plan)
+                ?? (config('roomlyz.plans.'.$plan.'.price', 0) * 10 / 12));
+        }
+        return (float) ($this->pricing->amount($plan, 'monthly')
+            ?? config('roomlyz.plans.'.$plan.'.price', 0));
+    }
+
+    /**
+     * Devuelve la variacion entre $current y $previous con color asignado.
+     * $invertColor=true (para cancelaciones): subir es ROJO, bajar es VERDE.
+     */
+    private function variation(float|int $current, float|int $previous, bool $invertColor = false): array
+    {
+        if ($previous == 0) {
+            $pct = $current > 0 ? 100.0 : 0.0;
+            $dir = $current > 0 ? 'up' : 'flat';
+        } else {
+            $diff = (($current - $previous) / $previous) * 100;
+            $pct = round(abs($diff), 1);
+            $dir = $diff > 0.1 ? 'up' : ($diff < -0.1 ? 'down' : 'flat');
+        }
+
+        $colorMap = $invertColor
+            ? ['up' => '#d92d20', 'down' => '#2d6a3f', 'flat' => '#6b7785']
+            : ['up' => '#2d6a3f', 'down' => '#d92d20', 'flat' => '#6b7785'];
+
+        $signMap = ['up' => '+', 'down' => '-', 'flat' => ''];
+
+        return [
+            'pct' => $pct,
+            'dir' => $dir,
+            'sign' => $signMap[$dir],
+            'color' => $colorMap[$dir],
+            'has_data' => $previous > 0 || $current > 0,
+        ];
     }
 }

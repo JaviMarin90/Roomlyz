@@ -118,13 +118,29 @@ class BillingController extends Controller
     {
         $hotel = $this->resolveHotel($request);
 
-        $session = $this->stripe->createBillingPortalSession(
-            hotel: $hotel,
-            returnUrl: route('hotel.billing.index'),
-        );
+        try {
+            $session = $this->stripe->createBillingPortalSession(
+                hotel: $hotel,
+                returnUrl: route('hotel.billing.index'),
+            );
+        } catch (\Throwable $e) {
+            // El error tipico en TEST: el Customer Portal no esta activado.
+            // Stripe devuelve: "No configuration provided and your test mode
+            // default configuration has not been created."
+            $msg = $e->getMessage();
+            $hint = '';
+            if (stripos($msg, 'configuration') !== false || stripos($msg, 'portal') !== false) {
+                $hint = ' (Soporte: activa el Customer Portal en Stripe Dashboard → Settings → Billing → Customer Portal → Activate test link)';
+            } elseif (stripos($msg, 'no such customer') !== false) {
+                $hint = ' (Soporte: el customer ID de este hotel es de otra cuenta Stripe; ponlo a null y vuelve a contratar)';
+            }
+            AuditService::log('billing.portal.error', $hotel->id, datosNuevos: ['error' => $msg]);
+            return back()->withErrors([
+                'cancel' => 'No se pudo abrir el portal de Stripe.'.$hint,
+            ]);
+        }
 
         AuditService::log('billing.portal.opened', $hotel->id);
-
         return redirect()->away($session->url);
     }
 
