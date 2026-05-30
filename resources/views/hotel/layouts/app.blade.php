@@ -77,11 +77,19 @@
                     </svg>
                     Estadísticas
                     @if($statsRestricted)
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="#f5b400" stroke="#c98a00" stroke-width="1.2" style="margin-left:auto" aria-label="Solo Premium">
-                            <path d="M3 18l2-10 5 5 4-8 4 8 5-5 2 10H3z"/>
-                            <circle cx="5" cy="6" r="1.5"/>
-                            <circle cx="12" cy="3" r="1.5"/>
-                            <circle cx="19" cy="6" r="1.5"/>
+                        <svg width="16" height="16" viewBox="0 0 24 24" style="margin-left:auto" aria-label="Solo Premium">
+                            <defs>
+                                <linearGradient id="crwn-g" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#ffd766"/>
+                                    <stop offset="100%" stop-color="#d99404"/>
+                                </linearGradient>
+                            </defs>
+                            <path d="M3 18l1.5-8.5 4.5 4.2L12 6l3 7.7 4.5-4.2L21 18z" fill="url(#crwn-g)" stroke="#a06c00" stroke-width=".7" stroke-linejoin="round"/>
+                            <rect x="3" y="18" width="18" height="2.5" rx=".4" fill="#a06c00"/>
+                            <circle cx="4.5" cy="9.5" r="1.1" fill="#fff8dc" stroke="#a06c00" stroke-width=".4"/>
+                            <circle cx="12" cy="6" r="1.3" fill="#fff8dc" stroke="#a06c00" stroke-width=".4"/>
+                            <circle cx="19.5" cy="9.5" r="1.1" fill="#fff8dc" stroke="#a06c00" stroke-width=".4"/>
+                            <circle cx="12" cy="19.3" r=".7" fill="#c83d3d"/>
                         </svg>
                     @endif
                 </a>

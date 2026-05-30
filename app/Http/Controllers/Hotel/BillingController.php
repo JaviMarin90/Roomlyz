@@ -41,11 +41,22 @@ class BillingController extends Controller
     {
         $hotel = $this->resolveHotel($request);
 
+        // Cogemos la subscription más reciente del hotel (descartamos solo canceladas).
+        // Esto evita perder visibilidad si el estado de Stripe llega como
+        // 'incomplete' o 'past_due'.
         $subscription = Subscription::query()
             ->where('hotel_id', $hotel->id)
-            ->whereIn('estado', ['active', 'trialing', 'past_due'])
-            ->latest('current_period_start')
+            ->whereNotIn('estado', ['canceled'])
+            ->latest('id')
             ->first();
+
+        // Ultimas 3 facturas del hotel para preview rapido en la pagina.
+        $invoices = \App\Models\Invoice::query()
+            ->where('hotel_id', $hotel->id)
+            ->orderByDesc('issued_at')
+            ->orderByDesc('id')
+            ->limit(3)
+            ->get();
 
         $planPricing = [
             'basic' => [
@@ -69,6 +80,7 @@ class BillingController extends Controller
             'hotel' => $hotel,
             'subscription' => $subscription,
             'planPricing' => $planPricing,
+            'invoices' => $invoices,
         ]);
     }
 
