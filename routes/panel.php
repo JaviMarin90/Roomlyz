@@ -64,6 +64,10 @@ Route::domain('panel.'.config('roomlyz.base_domain'))->group(function () {
         // "Mi web" -> editor completo con flujo de drafts (propuestas pendientes de aprobacion)
         Route::get('/mi-web', [\App\Http\Controllers\Hotel\ClientWebEditorController::class, 'show'])->name('hotel.mi-web');
         Route::post('/mi-web', [\App\Http\Controllers\Hotel\ClientWebEditorController::class, 'save'])->name('hotel.mi-web.save');
+        // Endpoints AJAX de galeria — modifican hotels.pending_gallery (no publican hasta aprobar).
+        Route::post('/mi-web/galeria/subir', [\App\Http\Controllers\Hotel\ClientWebEditorController::class, 'galleryUpload'])->name('hotel.mi-web.gallery.upload');
+        Route::delete('/mi-web/galeria', [\App\Http\Controllers\Hotel\ClientWebEditorController::class, 'galleryDelete'])->name('hotel.mi-web.gallery.delete');
+        Route::post('/mi-web/galeria/orden', [\App\Http\Controllers\Hotel\ClientWebEditorController::class, 'galleryReorder'])->name('hotel.mi-web.gallery.reorder');
 
         // Cuenta sigue siendo un hub con tarjetas
         Route::get('/cuenta', [\App\Http\Controllers\Hotel\HubController::class, 'cuenta'])->name('hotel.cuenta');

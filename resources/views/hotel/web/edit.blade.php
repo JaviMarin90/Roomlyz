@@ -538,45 +538,189 @@
                 </p>
 
                 @php
-                    $photos = is_array($content->galeria_fotos) ? $content->galeria_fotos : [];
-                    $visible = $isBasic ? array_slice($photos, 0, 5) : $photos;
-                    $shown = count($visible);
+                    // Galeria efectiva: pending_gallery si tiene, si no la publicada.
+                    $publishedPhotos = is_array($content->galeria_fotos) ? $content->galeria_fotos : [];
+                    $hasPending = is_array($hotel->pending_gallery) && ! empty($hotel->pending_gallery);
+                    $photos = $hasPending ? $hotel->pending_gallery : $publishedPhotos;
+                    $shown = count($photos);
                     $max = $isBasic ? 5 : 100;
                 @endphp
 
-                @if($shown === 0)
-                    <p style="padding:1.4rem;background:#f8f9fb;border-radius:8px;color:var(--ink-soft);text-align:center">
-                        @lang('panel.web_gallery_empty')
-                    </p>
-                @else
-                    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.6rem;margin-bottom:1rem">
-                        @foreach($visible as $photo)
-                            @php $url = is_array($photo) ? ($photo['path'] ?? null) : $photo; @endphp
-                            @if($url)
-                                <div style="aspect-ratio:1;background:#000;border-radius:8px;overflow:hidden">
-                                    <img src="{{ $content->imageUrl($url) }}" style="width:100%;height:100%;object-fit:cover;display:block" loading="lazy">
-                                </div>
-                            @endif
-                        @endforeach
+                <style>
+                    .gal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:.7rem;margin-bottom:1rem}
+                    .gal-item{position:relative;aspect-ratio:1;background:#0f172a;border-radius:8px;overflow:hidden;cursor:grab;touch-action:none}
+                    .gal-item:active{cursor:grabbing}
+                    .gal-item img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+                    .gal-item__del{position:absolute;top:.4rem;right:.4rem;width:28px;height:28px;background:rgba(0,0,0,.6);color:#fff;border:0;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .15s ease;font-size:.85rem;font-weight:700}
+                    .gal-item:hover .gal-item__del{opacity:1}
+                    .gal-item.is-cover::before{content:'PORTADA';position:absolute;top:.4rem;left:.4rem;background:#c9a84c;color:#0e3a5f;font-size:.6rem;font-weight:800;padding:2px 6px;border-radius:4px;letter-spacing:.05em;z-index:2}
+                    .gal-item.is-dragging{opacity:.5}
+                    .gal-item.is-drop{outline:2px dashed #c9a84c;outline-offset:-4px}
+
+                    .gal-upload{aspect-ratio:1;border:2px dashed var(--line,#e6e9ef);border-radius:8px;background:#fafbfc;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;color:var(--ink-soft,#6b7785);font-size:.82rem;font-weight:600;text-align:center;padding:.6rem;transition:all .15s ease}
+                    .gal-upload:hover{border-color:#0e3a5f;background:#fff;color:#0e3a5f}
+                    .gal-upload svg{margin-bottom:.4rem;opacity:.6}
+                    .gal-upload.is-disabled{opacity:.4;cursor:not-allowed}
+                    .gal-upload input{display:none}
+
+                    .gal-status{padding:.7rem 1rem;background:#f8f9fb;border-radius:8px;font-size:.9rem;color:var(--ink-soft);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem}
+                    .gal-status .gal-counter{font-weight:600;color:var(--ink,#0e3a5f)}
+                    .gal-pending{padding:.6rem .9rem;background:rgba(201,168,76,.1);border:1px solid rgba(201,168,76,.3);border-radius:6px;font-size:.82rem;color:#5b4815;margin-top:.6rem}
+                </style>
+
+                <div class="gal-grid" id="gal-grid" data-max="{{ $max }}">
+                    @foreach($photos as $i => $photo)
+                        @php $path = is_array($photo) ? ($photo['path'] ?? null) : $photo; @endphp
+                        @if($path)
+                            <div class="gal-item {{ $i === 0 ? 'is-cover' : '' }}" draggable="true" data-path="{{ $path }}">
+                                <img src="{{ $content->imageUrl($path) }}" loading="lazy" alt="">
+                                <button type="button" class="gal-item__del" title="Eliminar" aria-label="Eliminar foto">✕</button>
+                            </div>
+                        @endif
+                    @endforeach
+
+                    {{-- Slot para subir (se oculta si ya alcanzo el limite del plan) --}}
+                    <label class="gal-upload {{ $shown >= $max ? 'is-disabled' : '' }}" id="gal-upload-slot">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="17 8 12 3 7 8"/>
+                            <line x1="12" y1="3" x2="12" y2="15"/>
+                        </svg>
+                        <span>Añadir foto</span>
+                        <input type="file" accept="image/jpeg,image/png,image/webp">
+                    </label>
+                </div>
+
+                <div class="gal-status">
+                    <span><span class="gal-counter" id="gal-counter">{{ $shown }}</span>/{{ $max }} @lang('panel.web_gallery_count')</span>
+                    <span style="font-size:.78rem">Arrastra para reordenar · La 1ª foto es la portada</span>
+                </div>
+
+                @if($hasPending)
+                    <div class="gal-pending">
+                        ⏳ Has tocado la galería. Estos cambios se enviarán a revisión al pulsar <strong>Enviar a revisión</strong> abajo.
                     </div>
                 @endif
 
-                <div style="padding:.9rem 1.1rem;background:#f8f9fb;border-radius:8px;font-size:.92rem;color:var(--ink-soft)">
-                    <strong>{{ $shown }}/{{ $max }}</strong> @lang('panel.web_gallery_count')
-                    @if($isBasic && count($photos) > 5)
-                        <span style="display:block;margin-top:.3rem;color:#8b6a00">⚠ @lang('panel.web_gallery_basic_limit', ['n' => count($photos) - 5])</span>
-                    @endif
-                </div>
+                @if($isBasic && count($publishedPhotos) > 5)
+                    <div style="margin-top:.6rem;padding:.7rem 1rem;background:rgba(245,180,0,.08);border-left:3px solid #f5b400;border-radius:6px;font-size:.85rem;color:#5b4815">
+                        ⚠ @lang('panel.web_gallery_basic_limit', ['n' => count($publishedPhotos) - 5])
+                    </div>
+                @endif
 
                 @if($isBasic)
-                    <div style="margin-top:1.2rem;padding:.9rem 1.1rem;background:rgba(245,180,0,0.08);border-left:3px solid #f5b400;border-radius:6px;font-size:.88rem;color:#5b4815">
+                    <div style="margin-top:1rem;padding:.9rem 1.1rem;background:rgba(245,180,0,0.08);border-left:3px solid #f5b400;border-radius:6px;font-size:.88rem;color:#5b4815">
                         💡 @lang('panel.web_gallery_premium_upsell')
                     </div>
                 @endif
 
-                <p style="margin-top:1rem;font-size:.85rem;color:var(--ink-soft)">
-                    @lang('panel.web_gallery_upload_soon')
-                </p>
+                <script @nonce>
+                (function () {
+                    var grid = document.getElementById('gal-grid');
+                    if (!grid) return;
+                    var counter = document.getElementById('gal-counter');
+                    var slot = document.getElementById('gal-upload-slot');
+                    var input = slot.querySelector('input[type=file]');
+                    var max = parseInt(grid.getAttribute('data-max'), 10);
+                    var csrf = document.querySelector('meta[name="csrf-token"]')?.content
+                        || document.querySelector('input[name="_token"]')?.value;
+
+                    // Pinta el grid de cero a partir de un array [{path,url}, ...]
+                    function render(gallery) {
+                        // Quitamos todos los items previos pero mantenemos el slot de upload al final
+                        grid.querySelectorAll('.gal-item').forEach(function (n) { n.remove(); });
+                        gallery.forEach(function (g, i) {
+                            var div = document.createElement('div');
+                            div.className = 'gal-item' + (i === 0 ? ' is-cover' : '');
+                            div.setAttribute('draggable', 'true');
+                            div.setAttribute('data-path', g.path);
+                            div.innerHTML = '<img src="' + g.url + '" loading="lazy" alt="">' +
+                                            '<button type="button" class="gal-item__del" title="Eliminar" aria-label="Eliminar foto">✕</button>';
+                            grid.insertBefore(div, slot);
+                        });
+                        counter.textContent = gallery.length;
+                        slot.classList.toggle('is-disabled', gallery.length >= max);
+                        bind();
+                    }
+
+                    // Subida AJAX
+                    input.addEventListener('change', function () {
+                        var file = input.files[0];
+                        if (!file) return;
+                        var fd = new FormData();
+                        fd.append('file', file);
+                        fd.append('_token', csrf);
+                        slot.style.pointerEvents = 'none';
+                        fetch('{{ route('hotel.mi-web.gallery.upload') }}', { method: 'POST', body: fd, headers: { 'Accept': 'application/json' } })
+                            .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
+                            .then(function (res) {
+                                if (!res.ok) { alert(res.body.error || 'Error al subir la foto.'); return; }
+                                render(res.body.gallery);
+                            })
+                            .catch(function () { alert('Error de red.'); })
+                            .finally(function () { slot.style.pointerEvents = ''; input.value = ''; });
+                    });
+
+                    // Borrado AJAX
+                    function deleteItem(item) {
+                        if (!confirm('¿Eliminar esta foto?')) return;
+                        var path = item.getAttribute('data-path');
+                        var fd = new FormData();
+                        fd.append('path', path);
+                        fd.append('_token', csrf);
+                        fd.append('_method', 'DELETE');
+                        fetch('{{ route('hotel.mi-web.gallery.delete') }}', { method: 'POST', body: fd, headers: { 'Accept': 'application/json' } })
+                            .then(function (r) { return r.json(); })
+                            .then(function (j) { render(j.gallery); })
+                            .catch(function () { alert('Error de red.'); });
+                    }
+
+                    // Drag & drop reordering (HTML5 nativo)
+                    var dragSrc = null;
+                    function reorder() {
+                        var items = grid.querySelectorAll('.gal-item');
+                        var paths = Array.prototype.map.call(items, function (n) { return n.getAttribute('data-path'); });
+                        var fd = new FormData();
+                        paths.forEach(function (p) { fd.append('paths[]', p); });
+                        fd.append('_token', csrf);
+                        fetch('{{ route('hotel.mi-web.gallery.reorder') }}', { method: 'POST', body: fd, headers: { 'Accept': 'application/json' } })
+                            .then(function (r) { return r.json(); })
+                            .then(function (j) { render(j.gallery); });
+                    }
+
+                    function bind() {
+                        grid.querySelectorAll('.gal-item').forEach(function (item) {
+                            item.querySelector('.gal-item__del').addEventListener('click', function (e) {
+                                e.preventDefault(); e.stopPropagation();
+                                deleteItem(item);
+                            });
+                            item.addEventListener('dragstart', function (e) {
+                                dragSrc = item; item.classList.add('is-dragging');
+                                e.dataTransfer.effectAllowed = 'move';
+                                e.dataTransfer.setData('text/plain', item.getAttribute('data-path') || '');
+                            });
+                            item.addEventListener('dragend', function () { item.classList.remove('is-dragging'); grid.querySelectorAll('.is-drop').forEach(function (n) { n.classList.remove('is-drop'); }); });
+                            item.addEventListener('dragover', function (e) { if (dragSrc && dragSrc !== item) { e.preventDefault(); item.classList.add('is-drop'); } });
+                            item.addEventListener('dragleave', function () { item.classList.remove('is-drop'); });
+                            item.addEventListener('drop', function (e) {
+                                e.preventDefault(); item.classList.remove('is-drop');
+                                if (dragSrc && dragSrc !== item) {
+                                    var rect = item.getBoundingClientRect();
+                                    var midpoint = rect.left + rect.width / 2;
+                                    if (e.clientX < midpoint) {
+                                        grid.insertBefore(dragSrc, item);
+                                    } else {
+                                        grid.insertBefore(dragSrc, item.nextSibling);
+                                    }
+                                    reorder();
+                                }
+                            });
+                        });
+                    }
+
+                    bind();
+                })();
+                </script>
             </div>
         </div>
 

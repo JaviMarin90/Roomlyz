@@ -94,9 +94,15 @@ class DraftService
 
     public function proposeGallery(\App\Models\Hotel $hotel, array $newGallery, ?User $user = null): ?ContentDraft
     {
-        $content = HotelContent::where(['hotel_id' => $hotel->id, 'plan' => 'premium', 'idioma' => $hotel->idioma_default ?? 'es'])->first();
+        // Comparamos contra la galeria publicada del plan ACTIVO del hotel (no premium fijo),
+        // si el plan es basic comparamos con basic; si premium con premium; si demo (none),
+        // con premium (que es lo que ve en /).
+        $plan = $hotel->plan_activo === 'basic' ? 'basic' : 'premium';
+        $content = HotelContent::where(['hotel_id' => $hotel->id, 'plan' => $plan, 'idioma' => $hotel->idioma_default ?? 'es'])->first();
         $current = $content && is_array($content->galeria_fotos) ? $content->galeria_fotos : [];
-        if (array_values($current) === array_values($newGallery)) return null;
+        // Normalizamos para comparar: solo los paths, sin claves extra
+        $norm = fn ($arr) => array_map(fn ($i) => is_array($i) ? ($i['path'] ?? null) : $i, $arr);
+        if ($norm(array_values($current)) === $norm(array_values($newGallery))) return null;
         return ContentDraft::create([
             'hotel_id' => $hotel->id,
             'proposed_by_user_id' => $user?->id,
@@ -219,6 +225,8 @@ class DraftService
                         HotelContent::where(['hotel_id' => $hotel->id, 'plan' => 'basic', 'idioma' => $loc])
                             ->update(['galeria_fotos' => array_slice($gallery, 0, 5)]);
                     }
+                    // Limpiamos el buffer de galeria pendiente del hotel (ya aplicado).
+                    $hotel->update(['pending_gallery' => null]);
                     break;
 
                 case 'hotel_restaurant':

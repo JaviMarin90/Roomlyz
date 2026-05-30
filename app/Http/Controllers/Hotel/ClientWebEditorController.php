@@ -7,6 +7,7 @@ use App\Models\Hotel;
 use App\Models\HotelContent;
 use App\Services\AuditService;
 use App\Services\DraftService;
+use App\Services\HotelImageService;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -25,8 +26,148 @@ use Illuminate\Validation\Rule;
  */
 class ClientWebEditorController extends Controller
 {
-    public function __construct(private DraftService $drafts)
+    public function __construct(
+        private DraftService $drafts,
+        private HotelImageService $images,
+    ) {
+    }
+
+    /**
+     * Devuelve la galeria efectiva que ve el cliente: pending_gallery si tiene
+     * cambios sin aprobar, si no, la galeria publicada del HotelContent.
+     */
+    private function effectiveGallery(Hotel $hotel, ?HotelContent $content): array
     {
+        if (is_array($hotel->pending_gallery) && ! empty($hotel->pending_gallery)) {
+            return array_values($hotel->pending_gallery);
+        }
+        if ($content && is_array($content->galeria_fotos)) {
+            return array_values($content->galeria_fotos);
+        }
+        return [];
+    }
+
+    /**
+     * Sube una imagen a la galeria del hotel.
+     * Las imagenes se almacenan inmediatamente en disco pero NO se publican:
+     * van a hotels.pending_gallery hasta que el admin apruebe el draft.
+     */
+    public function galleryUpload(Request $request)
+    {
+        $user = $request->user('hotel');
+        $hotel = $user->hotel;
+
+        $request->validate([
+            'file' => ['required', 'file', 'image', 'mimes:jpeg,png,webp', 'max:8192'],
+        ]);
+
+        $plan = $this->planForHotel($hotel);
+        $locale = $hotel->idioma_default ?? 'es';
+        $content = HotelContent::firstOrNew([
+            'hotel_id' => $hotel->id, 'plan' => $plan, 'idioma' => $locale,
+        ]);
+
+        $current = $this->effectiveGallery($hotel, $content);
+        $max = $plan === 'basic' ? 5 : 100;
+
+        if (count($current) >= $max) {
+            return response()->json(['error' => "Has alcanzado el limite de {$max} fotos para tu plan."], 422);
+        }
+
+        $stored = $this->images->store($hotel, $request->file('file'));
+        $current[] = ['path' => basename($stored)];
+
+        $hotel->update(['pending_gallery' => $current]);
+
+        return response()->json([
+            'gallery' => $this->galleryPayload($content, $current),
+            'count' => count($current),
+            'max' => $max,
+        ]);
+    }
+
+    public function galleryDelete(Request $request)
+    {
+        $user = $request->user('hotel');
+        $hotel = $user->hotel;
+
+        $request->validate([
+            'path' => ['required', 'string', 'max:300'],
+        ]);
+
+        $plan = $this->planForHotel($hotel);
+        $locale = $hotel->idioma_default ?? 'es';
+        $content = HotelContent::firstOrNew([
+            'hotel_id' => $hotel->id, 'plan' => $plan, 'idioma' => $locale,
+        ]);
+
+        $current = $this->effectiveGallery($hotel, $content);
+        $target = $request->input('path');
+        $filtered = array_values(array_filter($current, function ($item) use ($target) {
+            $p = is_array($item) ? ($item['path'] ?? null) : $item;
+            return $p !== $target;
+        }));
+
+        $hotel->update(['pending_gallery' => $filtered]);
+
+        return response()->json([
+            'gallery' => $this->galleryPayload($content, $filtered),
+            'count' => count($filtered),
+        ]);
+    }
+
+    public function galleryReorder(Request $request)
+    {
+        $user = $request->user('hotel');
+        $hotel = $user->hotel;
+
+        $data = $request->validate([
+            'paths' => ['required', 'array'],
+            'paths.*' => ['string', 'max:300'],
+        ]);
+
+        $plan = $this->planForHotel($hotel);
+        $locale = $hotel->idioma_default ?? 'es';
+        $content = HotelContent::firstOrNew([
+            'hotel_id' => $hotel->id, 'plan' => $plan, 'idioma' => $locale,
+        ]);
+
+        $current = $this->effectiveGallery($hotel, $content);
+        $byPath = [];
+        foreach ($current as $item) {
+            $p = is_array($item) ? ($item['path'] ?? null) : $item;
+            if ($p !== null) $byPath[$p] = $item;
+        }
+        $ordered = [];
+        foreach ($data['paths'] as $p) {
+            if (isset($byPath[$p])) {
+                $ordered[] = $byPath[$p];
+                unset($byPath[$p]);
+            }
+        }
+        foreach ($byPath as $item) $ordered[] = $item;
+
+        $hotel->update(['pending_gallery' => $ordered]);
+
+        return response()->json([
+            'gallery' => $this->galleryPayload($content, $ordered),
+            'count' => count($ordered),
+        ]);
+    }
+
+    /**
+     * Formato comun del JSON que devuelven los 3 endpoints AJAX de la galeria.
+     * El path es relativo dentro del disco del hotel (sin {id}/ delante).
+     */
+    private function galleryPayload(HotelContent $content, array $gallery): array
+    {
+        return array_values(array_map(function ($item) use ($content) {
+            $path = is_array($item) ? ($item['path'] ?? null) : $item;
+            return [
+                'path' => $path,
+                'url' => $path ? $content->imageUrl($path) : null,
+            ];
+        }, $gallery));
     }
 
     public function show(Request $request)
@@ -166,6 +307,14 @@ class ClientWebEditorController extends Controller
         if (! empty($contentPayload)) {
             $draft = $this->drafts->proposeHotelContent($hotel, $plan, $locale, $contentPayload, $user);
             if ($draft) $changesCreated++;
+        }
+
+        // 1a) Galeria pendiente: si el cliente ha tocado la galeria via AJAX
+        //     (upload/delete/reorder), hotels.pending_gallery tiene el nuevo
+        //     array. Creamos un draft hotel_gallery con esos datos.
+        if (is_array($hotel->pending_gallery)) {
+            $draftG = $this->drafts->proposeGallery($hotel, $hotel->pending_gallery, $user);
+            if ($draftG) $changesCreated++;
         }
 
         // 1b) Restauracion: vive en hotel.restauracion_type (modelo Hotel) + el texto
