@@ -53,8 +53,11 @@ Route::domain('panel.'.config('roomlyz.base_domain'))->group(function () {
     Route::middleware(['hotel.auth', 'hotel.locale'])->group(function () {
         Route::get('/', [DashboardController::class, 'index'])->name('hotel.dashboard');
 
-        // Hubs que agrupan los editores (simplifica el sidebar)
-        Route::get('/mi-web', [\App\Http\Controllers\Hotel\HubController::class, 'miWeb'])->name('hotel.mi-web');
+        // "Mi web" -> editor completo con flujo de drafts (propuestas pendientes de aprobacion)
+        Route::get('/mi-web', [\App\Http\Controllers\Hotel\ClientWebEditorController::class, 'show'])->name('hotel.mi-web');
+        Route::post('/mi-web', [\App\Http\Controllers\Hotel\ClientWebEditorController::class, 'save'])->name('hotel.mi-web.save');
+
+        // Cuenta sigue siendo un hub con tarjetas
         Route::get('/cuenta', [\App\Http\Controllers\Hotel\HubController::class, 'cuenta'])->name('hotel.cuenta');
 
         // Editor de contenidos del propio hotel
