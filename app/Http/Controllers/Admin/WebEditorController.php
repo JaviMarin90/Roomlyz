@@ -119,55 +119,113 @@ class WebEditorController extends Controller
             'latitud' => ['nullable', 'numeric', 'between:-90,90'],
             'longitud' => ['nullable', 'numeric', 'between:-180,180'],
         ];
+        // ── Truncado defensivo antes de validar ──
+        // Las traducciones automaticas (OpenAI) y los textos largos del cliente
+        // ocasionalmente exceden el limite del campo. En lugar de tirar 422 a la
+        // cara del usuario, truncamos al maximo y dejamos la validacion solo
+        // como salvaguarda final. Limites generosos para no perder contenido util.
+        $limits = [
+            'hero_titulo' => 300,
+            'hero_subtitulo' => 500,
+            'about_title' => 300,
+            'meta_title' => 200,
+            'meta_description' => 320,
+            'reservation_button_text' => 120,
+            'services_title' => 300,
+            'faq_title' => 300,
+            'contact_title' => 300,
+            'contact_subtitle' => 500,
+            'reviews_title' => 300,
+            'entorno_title' => 300,
+            'entorno_subtitle' => 500,
+            'restauracion_title' => 300,
+            'restauracion_subtitle' => 500,
+        ];
+        $itemLimits = [
+            // [path bajo t.{loc}, max]
+            ['faq', 'q', 500],
+            ['faq', 'a', 3000],
+            ['reviews', 'name', 200],
+            ['reviews', 'date', 100],
+            ['reviews', 'text', 5000],
+            ['entorno', 'title', 250],
+            ['entorno', 'description', 8000],
+            ['restauracion', 'title', 250],
+            ['restauracion', 'description', 8000],
+            ['restauracion', 'hours', 120],
+            ['restauracion', 'price', 80],
+            ['restauracion', 'distance', 120],
+            ['rooms', 'title', 250],
+            ['rooms', 'subtitle', 8000],
+        ];
+        $tInput = (array) $request->input('t', []);
         foreach ($enabled as $loc) {
-            $rules["t.$loc.hero_titulo"] = ['nullable', 'string', 'max:200'];
+            if (! isset($tInput[$loc]) || ! is_array($tInput[$loc])) continue;
+            foreach ($limits as $field => $max) {
+                if (isset($tInput[$loc][$field]) && is_string($tInput[$loc][$field])) {
+                    $tInput[$loc][$field] = mb_substr($tInput[$loc][$field], 0, $max);
+                }
+            }
+            foreach ($itemLimits as [$arrayKey, $field, $max]) {
+                if (! isset($tInput[$loc][$arrayKey]) || ! is_array($tInput[$loc][$arrayKey])) continue;
+                foreach ($tInput[$loc][$arrayKey] as $i => $item) {
+                    if (is_array($item) && isset($item[$field]) && is_string($item[$field])) {
+                        $tInput[$loc][$arrayKey][$i][$field] = mb_substr($item[$field], 0, $max);
+                    }
+                }
+            }
+        }
+        $request->merge(['t' => $tInput]);
+
+        foreach ($enabled as $loc) {
+            $rules["t.$loc.hero_titulo"] = ['nullable', 'string', 'max:300'];
             $rules["t.$loc.hero_title_size"] = ['nullable', 'integer', 'min:20', 'max:160'];
-            $rules["t.$loc.hero_subtitulo"] = ['nullable', 'string', 'max:300'];
+            $rules["t.$loc.hero_subtitulo"] = ['nullable', 'string', 'max:500'];
             $rules["t.$loc.hero_subtitle_size"] = ['nullable', 'integer', 'min:10', 'max:48'];
-            $rules["t.$loc.descripcion"] = ['nullable', 'string', 'max:20000'];
-            $rules["t.$loc.about_title"] = ['nullable', 'string', 'max:150'];
-            $rules["t.$loc.meta_title"] = ['nullable', 'string', 'max:120'];
-            $rules["t.$loc.meta_description"] = ['nullable', 'string', 'max:255'];
-            $rules["t.$loc.reservation_button_text"] = ['nullable', 'string', 'max:80'];
+            $rules["t.$loc.descripcion"] = ['nullable', 'string', 'max:30000'];
+            $rules["t.$loc.about_title"] = ['nullable', 'string', 'max:300'];
+            $rules["t.$loc.meta_title"] = ['nullable', 'string', 'max:200'];
+            $rules["t.$loc.meta_description"] = ['nullable', 'string', 'max:320'];
+            $rules["t.$loc.reservation_button_text"] = ['nullable', 'string', 'max:120'];
             $rules["t.$loc.hero_features"] = ['nullable', 'array', 'max:5'];
             $rules["t.$loc.features"] = ['nullable', 'array', 'max:100'];
-            $rules["t.$loc.services_title"] = ['nullable', 'string', 'max:150'];
-            $rules["t.$loc.faq_title"] = ['nullable', 'string', 'max:150'];
-            $rules["t.$loc.contact_title"] = ['nullable', 'string', 'max:150'];
-            $rules["t.$loc.contact_subtitle"] = ['nullable', 'string', 'max:300'];
+            $rules["t.$loc.services_title"] = ['nullable', 'string', 'max:300'];
+            $rules["t.$loc.faq_title"] = ['nullable', 'string', 'max:300'];
+            $rules["t.$loc.contact_title"] = ['nullable', 'string', 'max:300'];
+            $rules["t.$loc.contact_subtitle"] = ['nullable', 'string', 'max:500'];
             $rules["t.$loc.faq"] = ['nullable', 'array', 'max:10'];
-            $rules["t.$loc.faq.*.q"] = ['nullable', 'string', 'max:300'];
-            $rules["t.$loc.faq.*.a"] = ['nullable', 'string', 'max:2000'];
-            $rules["t.$loc.reviews_title"] = ['nullable', 'string', 'max:150'];
+            $rules["t.$loc.faq.*.q"] = ['nullable', 'string', 'max:500'];
+            $rules["t.$loc.faq.*.a"] = ['nullable', 'string', 'max:3000'];
+            $rules["t.$loc.reviews_title"] = ['nullable', 'string', 'max:300'];
             $rules["t.$loc.reviews"] = ['nullable', 'array', 'max:9'];
             $rules["t.$loc.reviews.*.photo"] = ['nullable', 'string', 'max:500'];
-            $rules["t.$loc.reviews.*.name"] = ['nullable', 'string', 'max:120'];
-            $rules["t.$loc.reviews.*.date"] = ['nullable', 'string', 'max:60'];
+            $rules["t.$loc.reviews.*.name"] = ['nullable', 'string', 'max:200'];
+            $rules["t.$loc.reviews.*.date"] = ['nullable', 'string', 'max:100'];
             $rules["t.$loc.reviews.*.rating"] = ['nullable', 'integer', 'min:1', 'max:5'];
             $rules["t.$loc.reviews.*.source"] = ['nullable', 'string', 'max:20'];
-            $rules["t.$loc.reviews.*.text"] = ['nullable', 'string', 'max:3000'];
-            $rules["t.$loc.entorno_title"] = ['nullable', 'string', 'max:150'];
-            $rules["t.$loc.entorno_subtitle"] = ['nullable', 'string', 'max:300'];
+            $rules["t.$loc.reviews.*.text"] = ['nullable', 'string', 'max:5000'];
+            $rules["t.$loc.entorno_title"] = ['nullable', 'string', 'max:300'];
+            $rules["t.$loc.entorno_subtitle"] = ['nullable', 'string', 'max:500'];
             $rules["t.$loc.entorno"] = ['nullable', 'array', 'max:6'];
             $rules["t.$loc.entorno.*.image"] = ['nullable', 'string', 'max:500'];
-            $rules["t.$loc.entorno.*.title"] = ['nullable', 'string', 'max:150'];
-            $rules["t.$loc.entorno.*.description"] = ['nullable', 'string', 'max:5000'];
-            $rules["t.$loc.restauracion_title"] = ['nullable', 'string', 'max:150'];
-            $rules["t.$loc.restauracion_subtitle"] = ['nullable', 'string', 'max:300'];
+            $rules["t.$loc.entorno.*.title"] = ['nullable', 'string', 'max:250'];
+            $rules["t.$loc.entorno.*.description"] = ['nullable', 'string', 'max:8000'];
+            $rules["t.$loc.restauracion_title"] = ['nullable', 'string', 'max:300'];
+            $rules["t.$loc.restauracion_subtitle"] = ['nullable', 'string', 'max:500'];
             $rules["t.$loc.restauracion"] = ['nullable', 'array', 'max:8'];
             $rules["t.$loc.restauracion.*.image"] = ['nullable', 'string', 'max:500'];
-            $rules["t.$loc.restauracion.*.title"] = ['nullable', 'string', 'max:150'];
-            $rules["t.$loc.restauracion.*.description"] = ['nullable', 'string', 'max:5000'];
-            $rules["t.$loc.restauracion.*.tag"] = ['nullable', 'string', 'max:20'];
-            $rules["t.$loc.restauracion.*.hours"] = ['nullable', 'string', 'max:80'];
-            $rules["t.$loc.restauracion.*.price"] = ['nullable', 'string', 'max:40'];
-            $rules["t.$loc.restauracion.*.distance"] = ['nullable', 'string', 'max:80'];
+            $rules["t.$loc.restauracion.*.title"] = ['nullable', 'string', 'max:250'];
+            $rules["t.$loc.restauracion.*.description"] = ['nullable', 'string', 'max:8000'];
+            $rules["t.$loc.restauracion.*.tag"] = ['nullable', 'string', 'max:30'];
+            $rules["t.$loc.restauracion.*.hours"] = ['nullable', 'string', 'max:120'];
+            $rules["t.$loc.restauracion.*.price"] = ['nullable', 'string', 'max:80'];
+            $rules["t.$loc.restauracion.*.distance"] = ['nullable', 'string', 'max:120'];
             $rules["t.$loc.restauracion.*.link"] = ['nullable', 'string', 'max:500'];
             $rules["t.$loc.rooms"] = ['nullable', 'array', 'max:12'];
             $rules["t.$loc.rooms.*.photos"] = ['nullable', 'array', 'max:3'];
             $rules["t.$loc.rooms.*.photos.*"] = ['nullable', 'string', 'max:500'];
-            $rules["t.$loc.rooms.*.title"] = ['nullable', 'string', 'max:150'];
-            $rules["t.$loc.rooms.*.subtitle"] = ['nullable', 'string', 'max:5000'];
+            $rules["t.$loc.rooms.*.title"] = ['nullable', 'string', 'max:250'];
+            $rules["t.$loc.rooms.*.subtitle"] = ['nullable', 'string', 'max:8000'];
         }
 
         $data = $request->validate($rules);
