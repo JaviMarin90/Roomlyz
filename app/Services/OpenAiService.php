@@ -143,6 +143,68 @@ SYS;
     }
 
     /**
+     * Traduce un LOTE de textos en una sola tanda (json mode), preservando las
+     * claves. Pensado para la landing roomlyz.com: muchas cadenas cortas que
+     * se traducen juntas para ahorrar llamadas.
+     *
+     * Se trocea en bloques para evitar respuestas truncadas. Si un bloque falla
+     * o devuelve una clave vacia, se mantiene el texto original (sin romper).
+     *
+     * @param array<string,string> $map  clave => texto en idioma origen
+     * @return array<string,string>       clave => texto traducido
+     */
+    public function translateBundle(array $map, string $sourceLocale, string $targetLocale, int $chunkSize = 25): array
+    {
+        $names = [
+            'es' => 'spanish', 'en' => 'english', 'it' => 'italian', 'fr' => 'french',
+            'de' => 'german', 'nl' => 'dutch', 'pt' => 'portuguese',
+        ];
+        $from = $names[$sourceLocale] ?? 'spanish';
+        $to = $names[$targetLocale] ?? 'english';
+
+        // Solo traducimos cadenas con contenido; el resto se queda igual.
+        $translatable = array_filter($map, fn ($v) => is_string($v) && trim($v) !== '');
+        $out = $map;
+
+        $system = <<<SYS
+You translate marketing/website copy for a SaaS that builds websites for accommodations, from {$from} to {$to}.
+You receive a JSON object mapping keys to source strings. Translate ONLY the string VALUES.
+Rules:
+- Return a JSON object with the EXACT same keys. Never add, remove or rename keys.
+- Preserve any HTML tags exactly.
+- Preserve placeholders verbatim: tokens like :year, :pct, :hotel, :domain, :email, {name}, %s.
+- Keep proper nouns, brand names (Roomlyz), people names and numbers as they are.
+- Use natural, fluent {$to}. Adapt tone (tu/usted, formal/informal) to the culture.
+- Do not translate to any language other than {$to}.
+SYS;
+
+        foreach (array_chunk($translatable, $chunkSize, true) as $chunk) {
+            try {
+                $response = $this->chat([
+                    ['role' => 'system', 'content' => $system],
+                    ['role' => 'user', 'content' => json_encode($chunk, JSON_UNESCAPED_UNICODE)],
+                ], temperature: 0.3, jsonMode: true);
+
+                $decoded = json_decode($response, true);
+                if (! is_array($decoded)) {
+                    Log::warning('translateBundle: JSON invalido', ['target' => $targetLocale]);
+                    continue;
+                }
+
+                foreach ($chunk as $key => $original) {
+                    $value = $decoded[$key] ?? null;
+                    $out[$key] = (is_string($value) && trim($value) !== '') ? trim($value) : $original;
+                }
+            } catch (\Throwable $e) {
+                Log::warning('translateBundle: chunk fallido', ['target' => $targetLocale, 'err' => $e->getMessage()]);
+                // Mantiene los originales de este bloque y sigue.
+            }
+        }
+
+        return $out;
+    }
+
+    /**
      * Extrae datos estructurados de un texto libre.
      * Devuelve un array con los campos solicitados (nullables si no se encuentran).
      *

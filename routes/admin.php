@@ -20,6 +20,7 @@ use App\Http\Controllers\Admin\RoomController;
 use App\Http\Controllers\Admin\HotelAmenityController;
 use App\Http\Controllers\Admin\ProfileController as AdminProfileController;
 use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\Admin\SiteController;
 use App\Http\Controllers\Admin\TicketController as AdminTicketController;
 use App\Http\Controllers\Admin\WebEditorController;
 use App\Http\Controllers\StripeWebhookController;
@@ -54,6 +55,13 @@ Route::domain('app.'.config('roomlyz.base_domain'))->group(function () {
     // Zona protegida (requiere login + 2FA pasada en esta sesión)
     Route::middleware(['superadmin', 'admin.locale'])->group(function () {
         Route::get('/', [DashboardController::class, 'index'])->name('admin.dashboard');
+
+        // Web Roomlyz.com (editor de la landing publica)
+        Route::get('/web-roomlyz', [SiteController::class, 'edit'])->name('admin.site.edit');
+        Route::post('/web-roomlyz/guardar', [SiteController::class, 'save'])->name('admin.site.save');
+        Route::post('/web-roomlyz/imagen', [SiteController::class, 'uploadImage'])->name('admin.site.image.upload');
+        Route::delete('/web-roomlyz/imagen', [SiteController::class, 'deleteImage'])->name('admin.site.image.delete');
+        Route::post('/web-roomlyz/traducir', [SiteController::class, 'translate'])->name('admin.site.translate');
 
         // Hoteles (CRUD)
         Route::get('/hoteles', [HotelController::class, 'index'])->name('admin.hotels.index');

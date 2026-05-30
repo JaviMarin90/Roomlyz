@@ -1,13 +1,12 @@
 <?php
 
 /**
- * Mapa de slugs traducidos por idioma para las rutas públicas de roomlyz.com.
+ * Slugs traducidos por idioma para roomlyz.com.
  *
- * Cómo se lee: por cada route name, qué segmento de URL corresponde en cada idioma.
- * El locale siempre aparece como primer segmento (/es/, /it/, /fr/, /de/, /en/, /nl/, /pt/).
+ * La landing es una sola pagina (home). Las unicas paginas aparte son las
+ * legales, que cuelgan de la raiz del idioma: /es/aviso-legal/, /en/privacy/, etc.
  *
- * Para añadir nuevas páginas, añade una nueva entrada en cada idioma.
- * Para mantener SEO, los slugs deben ser naturales y contener las keywords.
+ * El locale siempre es el primer segmento (/es/, /it/, /fr/, /de/, /en/, /nl/, /pt/).
  */
 
 return [
@@ -16,64 +15,14 @@ return [
         'es' => '', 'it' => '', 'fr' => '', 'de' => '', 'en' => '', 'nl' => '', 'pt' => '',
     ],
 
-    'for_hotels' => [
-        'es' => 'para-hoteles',
-        'it' => 'per-hotel',
-        'fr' => 'pour-hotels',
-        'de' => 'fuer-hotels',
-        'en' => 'for-hotels',
-        'nl' => 'voor-hotels',
-        'pt' => 'para-hoteis',
-    ],
-
-    'for_bnb' => [
-        'es' => 'para-bed-and-breakfast',
-        'it' => 'per-b-and-b',
-        'fr' => 'pour-chambres-d-hotes',
-        'de' => 'fuer-bed-and-breakfast',
-        'en' => 'for-bed-and-breakfast',
-        'nl' => 'voor-b-and-b',
-        'pt' => 'para-bed-and-breakfast',
-    ],
-
-    'for_agritourism' => [
-        'es' => 'para-casas-rurales',
-        'it' => 'per-agriturismi',
-        'fr' => 'pour-gites-ruraux',
-        'de' => 'fuer-landhotels',
-        'en' => 'for-rural-houses',
-        'nl' => 'voor-platteland',
-        'pt' => 'para-turismo-rural',
-    ],
-
-    'pricing' => [
-        'es' => 'precios',
-        'it' => 'prezzi',
-        'fr' => 'tarifs',
-        'de' => 'preise',
-        'en' => 'pricing',
-        'nl' => 'prijzen',
-        'pt' => 'precos',
-    ],
-
-    'advantages' => [
-        'es' => 'ventajas',
-        'it' => 'vantaggi',
-        'fr' => 'avantages',
-        'de' => 'vorteile',
-        'en' => 'why-roomlyz',
-        'nl' => 'voordelen',
-        'pt' => 'vantagens',
-    ],
-
-    'contact' => [
-        'es' => 'contacto',
-        'it' => 'contatti',
-        'fr' => 'contact',
-        'de' => 'kontakt',
-        'en' => 'contact',
-        'nl' => 'contact',
-        'pt' => 'contato',
+    'legal' => [
+        'es' => 'aviso-legal',
+        'it' => 'note-legali',
+        'fr' => 'mentions-legales',
+        'de' => 'impressum',
+        'en' => 'legal-notice',
+        'nl' => 'juridische-informatie',
+        'pt' => 'aviso-legal',
     ],
 
     'privacy' => [
@@ -84,16 +33,6 @@ return [
         'en' => 'privacy',
         'nl' => 'privacy',
         'pt' => 'privacidade',
-    ],
-
-    'terms' => [
-        'es' => 'terminos',
-        'it' => 'termini',
-        'fr' => 'conditions',
-        'de' => 'agb',
-        'en' => 'terms',
-        'nl' => 'voorwaarden',
-        'pt' => 'termos',
     ],
 
     'cookies' => [

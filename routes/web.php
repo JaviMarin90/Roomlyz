@@ -10,11 +10,11 @@ use Illuminate\Support\Facades\Route;
 | Web Routes — roomlyz.com / www.roomlyz.com
 |--------------------------------------------------------------------------
 |
-| Home: una sola ruta {locale} que matchea cualquier idioma con regex where.
-| Slugs traducidos: cada uno es un path único (es/precios, it/prezzi, de/preise…),
-| así no hay colisión y cada uno tiene su name por locale (pricing.es, pricing.it…).
+| Landing comercial de Roomlyz. Una sola pagina (home) por idioma, con prefijo
+| de locale (/es/, /en/, /it/...). Aparte, solo las paginas legales cuelgan de
+| la raiz del idioma con slug traducido (/es/aviso-legal/, /en/privacy/, ...).
 |
-| El apex (roomlyz.com) ya redirige a www en Nginx — no necesita rutas Laravel.
+| El apex (roomlyz.com) redirige a www en Nginx — no necesita rutas Laravel.
 */
 
 $locales = array_keys(config('roomlyz.locales'));
@@ -28,47 +28,40 @@ Route::domain($wwwDomain)->group(function () use ($locales, $i18n, $defaultLocal
     Route::get('/', fn () => redirect('/'.$defaultLocale.'/', 301));
     Route::get('/health', fn () => response()->json(['status' => 'ok']));
 
-    // Endpoint de tracking para la propia roomlyz.com (clics enviados con sendBeacon)
+    // Tracking propio de roomlyz.com (sendBeacon, sin CSRF — excluido en bootstrap)
     Route::post('/track', TrackController::class)->name('marketing.track');
 
-    // Envío del formulario de contacto (no localizado, redirige al contacto del locale)
+    // Envio del formulario de contacto (redirige al home del locale con ?ok=1)
     Route::post('contact/send', [PageController::class, 'sendContact'])->name('contact.send');
 
-    // Home (5 idiomas en una sola ruta) — con tracking de pageviews
-    Route::middleware('track.pageview')->group(function () use ($localesRegex, $locales, $i18n, $defaultLocale) {
+    // Home + legales (con tracking de pageviews)
+    Route::middleware('track.pageview')->group(function () use ($localesRegex, $locales, $i18n) {
 
-    Route::get('{locale}', [LandingController::class, 'home'])
-        ->where('locale', $localesRegex)
-        ->name('home');
+        Route::get('{locale}', [LandingController::class, 'home'])
+            ->where('locale', $localesRegex)
+            ->name('home');
 
-    // Slugs traducidos: cada locale × cada page = ruta única
-    foreach ($locales as $locale) {
-        foreach ($i18n as $routeName => $translations) {
-            if ($routeName === 'home') {
-                continue;
-            }
-            $slug = $translations[$locale] ?? null;
-            if (! $slug) {
-                continue;
-            }
+        foreach ($locales as $locale) {
+            foreach ($i18n as $routeName => $translations) {
+                if ($routeName === 'home') {
+                    continue;
+                }
+                $slug = $translations[$locale] ?? null;
+                if (! $slug) {
+                    continue;
+                }
 
-            $action = match ($routeName) {
-                'for_hotels'      => [PageController::class, 'forHotels'],
-                'for_bnb'         => [PageController::class, 'forBnb'],
-                'for_agritourism' => [PageController::class, 'forAgritourism'],
-                'pricing'         => [PageController::class, 'pricing'],
-                'advantages'      => [PageController::class, 'advantages'],
-                'contact'         => [PageController::class, 'contact'],
-                'privacy'         => [PageController::class, 'privacy'],
-                'terms'           => [PageController::class, 'terms'],
-                'cookies'         => [PageController::class, 'cookies'],
-                default           => null,
-            };
+                $action = match ($routeName) {
+                    'legal'   => [PageController::class, 'legalNotice'],
+                    'privacy' => [PageController::class, 'privacy'],
+                    'cookies' => [PageController::class, 'cookies'],
+                    default   => null,
+                };
 
-            if ($action) {
-                Route::get($locale.'/'.$slug, $action)->name($routeName.'.'.$locale);
+                if ($action) {
+                    Route::get($locale.'/'.$slug, $action)->name($routeName.'.'.$locale);
+                }
             }
         }
-    }
-    }); // fin track.pageview group
+    });
 });

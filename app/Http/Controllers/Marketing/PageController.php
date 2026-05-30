@@ -3,147 +3,154 @@
 namespace App\Http\Controllers\Marketing;
 
 use App\Http\Controllers\Controller;
-use App\Services\StripePricingService;
-use App\Support\LocalizedUrl;
+use App\Mail\SiteContactMail;
+use App\Models\Setting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 
 class PageController extends Controller
 {
-    public function __construct(private StripePricingService $pricing)
-    {
-    }
+    use SiteViewData;
 
-    public function forHotels(Request $request)
+    public function legalNotice(Request $request)
     {
-        return $this->render($request, 'marketing.for-hotels', 'for_hotels');
-    }
-
-    public function forBnb(Request $request)
-    {
-        return $this->render($request, 'marketing.for-bnb', 'for_bnb');
-    }
-
-    public function forAgritourism(Request $request)
-    {
-        return $this->render($request, 'marketing.for-agritourism', 'for_agritourism');
-    }
-
-    public function pricing(Request $request)
-    {
-        $planPricing = [
-            'basic' => [
-                'monthly' => $this->pricing->amount('basic', 'monthly') ?? 29,
-                'yearly' => $this->pricing->amount('basic', 'yearly') ?? 290,
-                'monthly_equivalent' => $this->pricing->monthlyEquivalent('basic') ?? 24.17,
-                'savings' => $this->pricing->annualSavings('basic') ?? 58,
-            ],
-            'premium' => [
-                'monthly' => $this->pricing->amount('premium', 'monthly') ?? 59,
-                'yearly' => $this->pricing->amount('premium', 'yearly') ?? 590,
-                'monthly_equivalent' => $this->pricing->monthlyEquivalent('premium') ?? 49.17,
-                'savings' => $this->pricing->annualSavings('premium') ?? 118,
-            ],
-        ];
-
-        return $this->render($request, 'marketing.pricing', 'pricing', [
-            'plans' => config('roomlyz.plans'),
-            'planPricing' => $planPricing,
-        ]);
-    }
-
-    public function advantages(Request $request)
-    {
-        return $this->render($request, 'marketing.advantages', 'advantages');
-    }
-
-    public function contact(Request $request)
-    {
-        return $this->render($request, 'marketing.contact', 'contact');
+        return $this->legal($request, 'notice');
     }
 
     public function privacy(Request $request)
     {
-        return $this->render($request, 'marketing.privacy', 'privacy');
-    }
-
-    public function terms(Request $request)
-    {
-        return $this->render($request, 'marketing.terms', 'terms');
+        return $this->legal($request, 'privacy');
     }
 
     public function cookies(Request $request)
     {
-        return $this->render($request, 'marketing.cookies', 'cookies');
+        return $this->legal($request, 'cookies');
+    }
+
+    /**
+     * Renderiza una pagina legal. El contenido vive en lang/{locale}/site-legal.php
+     * (fallback a ES). Los datos del emisor salen de /ajustes (Settings) con
+     * placeholders [pendiente] donde falten.
+     */
+    private function legal(Request $request, string $page)
+    {
+        $locale = $request->attributes->get('locale', app()->getLocale());
+
+        $content = trans('site-legal', [], $locale);
+        if (! is_array($content) || ! isset($content[$page])) {
+            $content = trans('site-legal', [], 'es');
+        }
+
+        $issuer = $this->issuer();
+        $pageData = $this->applyTokens($content[$page] ?? [], $issuer);
+
+        $routeName = $page === 'notice' ? 'legal' : $page;
+
+        return view('site.legal', $this->siteData($locale) + [
+            'currentRoute' => $routeName,
+            'page' => $page,
+            'pageData' => $pageData,
+            'issuer' => $issuer,
+        ]);
+    }
+
+    /** Datos fiscales del emisor (Roomlyz) desde Settings, con fallback a config. */
+    private function issuer(): array
+    {
+        $domain = config('roomlyz.base_domain', 'roomlyz.com');
+        $email = Setting::get('tax.email', '') ?: ('support@'.$domain);
+
+        $parts = array_filter([
+            Setting::get('tax.street', config('roomlyz.tax.company_address', '')),
+            trim(Setting::get('tax.postal_code', '').' '.Setting::get('tax.city', '')),
+            Setting::get('tax.province', ''),
+            Setting::get('tax.country', config('roomlyz.tax.company_country', 'ES')),
+        ]);
+        $address = $parts ? implode(', ', $parts) : '';
+
+        return [
+            'company'    => Setting::get('tax.company_name', config('roomlyz.tax.company_name', 'Roomlyz')) ?: 'Roomlyz',
+            'legal_name' => Setting::get('tax.legal_name', ''),
+            'legal_id'   => Setting::get('tax.legal_id', config('roomlyz.tax.company_vat', '')),
+            'address'    => $address,
+            'city'       => Setting::get('tax.city', ''),
+            'country'    => Setting::get('tax.country', config('roomlyz.tax.company_country', 'ES')),
+            'email'      => $email,
+            'domain'     => $domain,
+        ];
+    }
+
+    /** Sustituye :company, :legal_id, :address, :email, :domain, :year... en el contenido. */
+    private function applyTokens(array $data, array $issuer): array
+    {
+        $ph = '[pendiente]';
+        $map = [
+            ':company'    => $issuer['company'] ?: $ph,
+            ':legal_name' => $issuer['legal_name'] ?: ($issuer['company'] ?: $ph),
+            ':legal_id'   => $issuer['legal_id'] ?: $ph,
+            ':address'    => $issuer['address'] ?: $ph,
+            ':city'       => $issuer['city'] ?: $ph,
+            ':country'    => $issuer['country'] ?: $ph,
+            ':email'      => $issuer['email'],
+            ':domain'     => $issuer['domain'],
+            ':year'       => (string) now()->year,
+        ];
+
+        array_walk_recursive($data, function (&$value) use ($map) {
+            if (is_string($value)) {
+                $value = strtr($value, $map);
+            }
+        });
+
+        return $data;
     }
 
     /**
      * Procesa el formulario de contacto:
-     *  - Valida campos + checkbox GDPR
-     *  - Loguea siempre la solicitud (storage/logs/security-YYYY-MM-DD.log)
-     *  - Si SMTP está configurado, envía email al superadmin
-     *  - Redirige al /contacto/ del locale del usuario con ?ok=1
+     *  - Valida + checkbox RGPD
+     *  - Loguea SIEMPRE (no se pierde el contacto aunque el email falle)
+     *  - Envia email con plantilla (SiteContactMail) al superadmin
+     *  - Redirige al home del locale con ?ok=1#probar
      */
     public function sendContact(Request $request)
     {
         $data = $request->validate([
             'nombre' => 'required|string|max:120',
-            'hotel' => 'required|string|max:120',
+            'alojamiento' => 'required|string|max:120',
             'email' => 'required|email:rfc|max:191',
             'mensaje' => 'nullable|string|max:2000',
             'gdpr' => 'accepted',
             'locale' => 'nullable|string|in:'.implode(',', array_keys(config('roomlyz.locales'))),
+            // Honeypot anti-spam (debe venir vacio)
+            'website' => 'nullable|max:0',
         ]);
 
         $locale = $data['locale'] ?? $request->attributes->get('locale', config('roomlyz.default_locale', 'es'));
 
-        // Log SIEMPRE (no se pierde el contacto aunque el email falle)
-        Log::channel('security')->info('contact.form.received', [
+        Log::channel('security')->info('site.contact.received', [
             'nombre' => $data['nombre'],
-            'hotel' => $data['hotel'],
+            'alojamiento' => $data['alojamiento'],
             'email' => $data['email'],
             'mensaje' => $data['mensaje'] ?? null,
             'ip' => $request->ip(),
-            'ua' => substr((string) $request->userAgent(), 0, 256),
             'locale' => $locale,
         ]);
 
-        // Envío SMTP si está configurado
         if (config('mail.mailers.smtp.host') && config('mail.mailers.smtp.username')) {
             try {
-                $body = "Nuevo contacto desde www.roomlyz.com ({$locale})\n\n"
-                    ."Nombre: {$data['nombre']}\n"
-                    ."Hotel:  {$data['hotel']}\n"
-                    ."Email:  {$data['email']}\n\n"
-                    ."Mensaje:\n".($data['mensaje'] ?? '—');
-
-                $email = $data['email'];
-                $hotel = $data['hotel'];
-
-                Mail::raw($body, function ($m) use ($email, $hotel) {
-                    $m->to(config('roomlyz.superadmin_email'))
-                      ->subject('[Roomlyz] Nuevo contacto · '.$hotel)
-                      ->replyTo($email);
-                });
+                Mail::to(config('roomlyz.superadmin_email'))->send(new SiteContactMail(
+                    nombre: $data['nombre'],
+                    alojamiento: $data['alojamiento'],
+                    email: $data['email'],
+                    mensaje: $data['mensaje'] ?? null,
+                    locale: $locale,
+                ));
             } catch (\Throwable $e) {
-                Log::channel('security')->warning('contact.form.mail_failed', [
-                    'error' => $e->getMessage(),
-                ]);
+                Log::channel('security')->warning('site.contact.mail_failed', ['error' => $e->getMessage()]);
             }
         }
 
-        // Redirect al /contacto/ del locale con flag de éxito
-        $url = LocalizedUrl::to('contact', $locale).'?ok=1#contact-thanks';
-
-        return redirect($url);
-    }
-
-    private function render(Request $request, string $view, string $routeName, array $extra = [])
-    {
-        return view($view, array_merge([
-            'currentRoute' => $routeName,
-            'currentLocale' => $request->attributes->get('locale', app()->getLocale()),
-        ], $extra));
+        return redirect('/'.$locale.'/?ok=1#probar');
     }
 }
