@@ -115,13 +115,20 @@ class MailTestController extends Controller
             $issues[] = 'MAIL_FROM_ADDRESS sigue apuntando a un email de ejemplo (@example.com). Cambialo a noreply@roomlyz.com o similar.';
         }
 
-        // Si el host es Brevo, validar el puerto/scheme habitual.
+        // Validacion general del scheme (Laravel 11 / Symfony Mailer).
+        // Schemes validos: "smtp" (STARTTLS automatico en 587) o "smtps" (SSL directo en 465).
+        // El valor antiguo "tls" YA NO funciona en Laravel 11.
+        $scheme = strtolower((string) ($cfg['scheme'] ?? ''));
+        if ($scheme === 'tls' || $scheme === 'ssl') {
+            $issues[] = 'MAIL_SCHEME="'.$cfg['scheme'].'" ya no es válido en Laravel 11. Cambia a "smtp" (recomendado, con port 587 hace STARTTLS automáticamente) o "smtps" (SSL directo en port 465). O quita la variable entera del .env si MAIL_PORT=587.';
+        } elseif ($scheme !== '' && ! in_array($scheme, ['smtp', 'smtps'], true)) {
+            $issues[] = 'MAIL_SCHEME="'.$cfg['scheme'].'" no es un valor reconocido. Usa "smtp", "smtps" o quita la variable del .env.';
+        }
+
+        // Si el host es Brevo, sugerencia especifica de puerto.
         if (! empty($cfg['host']) && str_contains((string) $cfg['host'], 'brevo')) {
-            if ((int) $cfg['port'] !== 587) {
-                $issues[] = 'Para Brevo el puerto recomendado es 587 (TLS). Tienes '.$cfg['port'].'.';
-            }
-            if (! in_array(strtolower((string) ($cfg['scheme'] ?? '')), ['tls', '', null], true)) {
-                $issues[] = 'Para Brevo el scheme recomendado es "tls". Tienes "'.$cfg['scheme'].'".';
+            if ((int) $cfg['port'] !== 587 && (int) $cfg['port'] !== 465) {
+                $issues[] = 'Para Brevo el puerto debe ser 587 (con MAIL_SCHEME=smtp para STARTTLS) o 465 (con MAIL_SCHEME=smtps para SSL). Tienes '.$cfg['port'].'.';
             }
         }
 
@@ -162,8 +169,11 @@ class MailTestController extends Controller
         if (str_contains($low, 'connection refused') || str_contains($low, 'could not connect') || str_contains($low, 'connection timed out')) {
             return 'No se pudo conectar al servidor SMTP. Comprueba MAIL_HOST y MAIL_PORT (Brevo = smtp-relay.brevo.com:587). Mensaje completo: '.$msg;
         }
+        if (str_contains($low, 'scheme is not supported') || (str_contains($low, 'scheme') && str_contains($low, 'smtp'))) {
+            return 'MAIL_SCHEME tiene un valor inválido para Laravel 11. Cambia el .env a MAIL_SCHEME=smtp (puerto 587 con STARTTLS, recomendado para Brevo) o MAIL_SCHEME=smtps (puerto 465 SSL). El valor antiguo "tls" YA NO funciona. Mensaje completo: '.$msg;
+        }
         if (str_contains($low, 'tls') || str_contains($low, 'ssl') || str_contains($low, 'certificate')) {
-            return 'Fallo de TLS/SSL al negociar con el servidor SMTP. Suele bastar con poner MAIL_SCHEME=tls. Mensaje completo: '.$msg;
+            return 'Fallo de TLS/SSL al negociar con el servidor SMTP. Pon MAIL_SCHEME=smtp (port 587) o MAIL_SCHEME=smtps (port 465). Mensaje completo: '.$msg;
         }
         if (str_contains($low, 'must be from address') || str_contains($low, 'sender not allowed') || str_contains($low, '550')) {
             return 'El servidor SMTP rechaza el remitente. Verifica que noreply@roomlyz.com esta dado de alta y autenticado en Brevo (DKIM/SPF). Mensaje completo: '.$msg;
