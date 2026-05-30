@@ -4,12 +4,16 @@
 ])
 
 @section('topbar')
-    <div class="topbar__row">
+    <div class="topbar__row" style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap">
         <div>
             <span class="eyebrow">{{ __('admin.nav_settings') }}</span>
             <h1>{{ __('admin.settings_h1') }}</h1>
             <p class="topbar__sub">{{ __('admin.settings_sub') }}</p>
         </div>
+        <a href="{{ route('admin.settings.email') }}" class="btn btn--secondary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="vertical-align:-3px;margin-right:.35rem"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 7L2 7"/></svg>
+            Diagnóstico de email
+        </a>
     </div>
 @endsection
 

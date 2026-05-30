@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\HotelController;
 use App\Http\Controllers\Admin\HotelEditorController;
 use App\Http\Controllers\Admin\HotelOwnerController;
 use App\Http\Controllers\Admin\InvoiceAdminController;
+use App\Http\Controllers\Admin\MailTestController;
 use App\Http\Controllers\Admin\SubscriptionController as AdminSubscriptionController;
 use App\Http\Controllers\Admin\HotelPublishController;
 use App\Http\Controllers\Admin\RoomController;
@@ -127,6 +128,10 @@ Route::domain('app.'.config('roomlyz.base_domain'))->group(function () {
         // Ajustes globales del SaaS (Analytics + Booking AID + futuros)
         Route::get('/ajustes', [SettingsController::class, 'edit'])->name('admin.settings.edit');
         Route::put('/ajustes', [SettingsController::class, 'update'])->name('admin.settings.update');
+
+        // Diagnostico de email (config SMTP visible + envio de prueba)
+        Route::get('/ajustes/email', [MailTestController::class, 'show'])->name('admin.settings.email');
+        Route::post('/ajustes/email/probar', [MailTestController::class, 'test'])->name('admin.settings.email.test');
 
         // Perfil del admin
         Route::get('/perfil', [AdminProfileController::class, 'edit'])->name('admin.profile.edit');
