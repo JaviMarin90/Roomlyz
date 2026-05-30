@@ -1,206 +1,257 @@
 <?php
 
+/*
+|--------------------------------------------------------------------------
+| Textos legales públicos del tenant (web del hotel)
+|--------------------------------------------------------------------------
+|
+| Usadas por las páginas /aviso-legal/, /privacidad/, /cookies/.
+| Placeholders sustituidos en runtime:
+|   :hotel       — nombre del hotel
+|   :domain      — dominio (sin https://)
+|   :email       — email de contacto
+|   :vat         — NIF/CIF/VAT
+|   :address     — dirección completa
+|   :country     — país
+|   :year        — año actual
+|   :date        — fecha de última actualización
+|
+| Si un dato no está disponible se sustituye por «[información no disponible]».
+*/
+
 return [
+    'back_to_home' => 'Volver al inicio',
+    'last_updated' => 'Última actualización: :date',
+    'index_aviso' => 'Aviso legal',
+    'index_privacy' => 'Privacidad',
+    'index_cookies' => 'Cookies',
 
-    'last_updated' => 'Última actualización',
+    // ========================================================================
+    // AVISO LEGAL
+    // ========================================================================
+    'aviso_legal' => [
+        'h1' => 'Aviso legal y condiciones de uso',
+        'intro' => 'En cumplimiento del deber de información estipulado en el artículo 10 de la Ley 34/2002, de 11 de julio, de Servicios de la Sociedad de la Información y del Comercio Electrónico (LSSI-CE), se ponen a disposición de los usuarios los siguientes datos identificativos del titular del sitio web :domain.',
+        'sections' => [
+            [
+                'h' => '1. Identificación del titular',
+                'body' => '<p>El sitio web :domain (en adelante, «el Sitio») es titularidad de:</p>
+<ul>
+<li><strong>Titular:</strong> :hotel</li>
+<li><strong>NIF/CIF:</strong> :vat</li>
+<li><strong>Domicilio:</strong> :address</li>
+<li><strong>Correo electrónico de contacto:</strong> :email</li>
+<li><strong>Sitio web:</strong> :domain</li>
+</ul>
+<p>Para cualquier comunicación con el titular del Sitio, el usuario puede dirigirse al correo electrónico indicado.</p>',
+            ],
+            [
+                'h' => '2. Objeto y aceptación',
+                'body' => '<p>El presente Aviso Legal regula el acceso, la navegación y el uso del Sitio. La utilización del Sitio atribuye la condición de usuario e implica la aceptación plena de todas las disposiciones incluidas en este Aviso Legal en la versión publicada en el momento del acceso.</p>
+<p>El titular se reserva el derecho a modificar en cualquier momento y sin previo aviso la presentación, configuración y contenidos del Sitio, así como las condiciones requeridas para su utilización.</p>',
+            ],
+            [
+                'h' => '3. Acceso y uso',
+                'body' => '<p>El acceso al Sitio es libre y gratuito. El usuario se compromete a hacer un uso adecuado de los contenidos y servicios ofrecidos a través del Sitio y, con carácter enunciativo pero no limitativo, a no emplearlos para:</p>
+<ul>
+<li>Incurrir en actividades ilícitas, ilegales o contrarias a la buena fe y al orden público.</li>
+<li>Difundir contenidos de carácter racista, xenófobo, pornográfico, ilegal o atentatorios contra los derechos humanos.</li>
+<li>Provocar daños en los sistemas físicos y lógicos del Sitio, de sus proveedores o de terceros, introducir o difundir virus informáticos o cualquier otro sistema susceptible de provocar tales daños.</li>
+<li>Intentar acceder y, en su caso, utilizar las cuentas de otros usuarios y modificar o manipular sus mensajes.</li>
+</ul>',
+            ],
+            [
+                'h' => '4. Propiedad intelectual e industrial',
+                'body' => '<p>Todos los contenidos del Sitio (textos, fotografías, gráficos, imágenes, iconos, tecnología, software, así como su diseño gráfico y códigos fuente) son propiedad exclusiva del titular o de terceros que han autorizado su utilización.</p>
+<p>Todos los derechos están reservados. En virtud de lo dispuesto en los artículos 8 y 32.1, párrafo segundo, del Texto Refundido de la Ley de Propiedad Intelectual, quedan expresamente prohibidas la reproducción, la distribución y la comunicación pública, incluida su modalidad de puesta a disposición, de la totalidad o parte de los contenidos del Sitio, con fines comerciales, en cualquier soporte y por cualquier medio técnico, sin la autorización del titular.</p>',
+            ],
+            [
+                'h' => '5. Responsabilidad',
+                'body' => '<p>El titular no se hace responsable, en ningún caso, de los daños y perjuicios de cualquier naturaleza que pudieran ocasionar, a título enunciativo: errores u omisiones en los contenidos, falta de disponibilidad del Sitio o la transmisión de virus o programas maliciosos en los contenidos, a pesar de haber adoptado todas las medidas tecnológicas necesarias para evitarlo.</p>
+<p>La información contenida en el Sitio es la vigente en la fecha de su última actualización. El titular se reserva la facultad de modificar, ampliar o eliminar dicha información en cualquier momento sin previo aviso.</p>',
+            ],
+            [
+                'h' => '6. Enlaces externos y afiliación',
+                'body' => '<p>El Sitio puede incluir enlaces a páginas de terceros, especialmente a plataformas de reserva de alojamiento como Booking.com, Airbnb u otras. El titular no asume ninguna responsabilidad sobre el contenido de dichos sitios, ni sobre su funcionamiento técnico, su disponibilidad ni la veracidad de la información que en ellos figure.</p>
+<p>Algunos de estos enlaces pueden ser <strong>enlaces de afiliación</strong>: cuando el usuario realiza una reserva tras hacer clic en uno de ellos, el titular puede recibir una comisión por parte de la plataforma, sin que ello suponga ningún coste adicional para el usuario. La gestión de la reserva y el tratamiento de los datos personales del usuario en dichas plataformas se rigen por las condiciones y políticas de privacidad propias de cada una.</p>',
+            ],
+            [
+                'h' => '7. Protección de datos y cookies',
+                'body' => '<p>El tratamiento de los datos personales que el titular pueda recoger a través del Sitio se rige por lo establecido en nuestra <a href=":privacy_url">Política de Privacidad</a>.</p>
+<p>El uso de cookies y tecnologías similares se rige por nuestra <a href=":cookies_url">Política de Cookies</a>.</p>',
+            ],
+            [
+                'h' => '8. Modificaciones del aviso legal',
+                'body' => '<p>El titular se reserva el derecho a efectuar, sin previo aviso, las modificaciones que considere oportunas en el Sitio, pudiendo cambiar, suprimir o añadir tanto los contenidos y servicios prestados como la forma en la que estos aparezcan presentados o localizados.</p>
+<p>Toda modificación se publicará en esta misma página, de manera que el usuario pueda consultar su última versión en cualquier momento.</p>',
+            ],
+            [
+                'h' => '9. Legislación aplicable y jurisdicción',
+                'body' => '<p>Las presentes condiciones se rigen por la legislación española. Para la resolución de cualquier controversia que pudiera derivarse del acceso al Sitio, el usuario y el titular se someten expresamente a los Juzgados y Tribunales del domicilio del titular, salvo que la ley imponga lo contrario.</p>',
+            ],
+            [
+                'h' => '10. Contacto',
+                'body' => '<p>Para cualquier duda o consulta relacionada con el presente Aviso Legal, puede ponerse en contacto con el titular a través del correo electrónico <a href="mailto::email">:email</a>.</p>',
+            ],
+        ],
+    ],
 
-    // ─────────── TERMS ───────────
-    'terms_title' => 'Términos y condiciones',
-    'terms_meta' => 'Términos y condiciones de uso del servicio Roomlyz.',
-    'terms_lead' => 'Bienvenido a Roomlyz. Estos términos regulan el uso de nuestro servicio de webs para hoteles, B&B, casas rurales y otros alojamientos. Al contratar Roomlyz, aceptas en su totalidad lo que viene a continuación. Léelo con calma — está escrito para que se entienda, no para esconder cosas.',
+    // ========================================================================
+    // POLÍTICA DE PRIVACIDAD
+    // ========================================================================
+    'privacy' => [
+        'h1' => 'Política de privacidad',
+        'intro' => 'La presente Política de Privacidad describe cómo :hotel (en adelante, «nosotros» o «el responsable») trata los datos personales de los usuarios del sitio web :domain, en cumplimiento del Reglamento (UE) 2016/679 del Parlamento Europeo y del Consejo, de 27 de abril de 2016 (RGPD) y de la Ley Orgánica 3/2018, de 5 de diciembre, de Protección de Datos Personales y garantía de los derechos digitales (LOPDGDD).',
+        'sections' => [
+            [
+                'h' => '1. Responsable del tratamiento',
+                'body' => '<ul>
+<li><strong>Responsable:</strong> :hotel</li>
+<li><strong>NIF/CIF:</strong> :vat</li>
+<li><strong>Domicilio:</strong> :address</li>
+<li><strong>Correo electrónico:</strong> :email</li>
+<li><strong>Sitio web:</strong> :domain</li>
+</ul>',
+            ],
+            [
+                'h' => '2. Datos personales que tratamos',
+                'body' => '<p>El sitio web :domain es de carácter informativo y no incluye formularios de registro ni venta directa de servicios. Tratamos las siguientes categorías de datos:</p>
+<ul>
+<li><strong>Datos de navegación:</strong> dirección IP truncada, navegador, sistema operativo, páginas visitadas y duración de la visita. Se recogen de forma agregada y anónima mediante una herramienta de analítica sin cookies que no identifica a los usuarios.</li>
+<li><strong>Datos facilitados voluntariamente por el usuario:</strong> nombre, correo electrónico y mensaje cuando el usuario nos contacta a través del formulario o por correo electrónico.</li>
+<li><strong>Datos de reservas:</strong> el alojamiento se reserva habitualmente a través de plataformas externas (Booking.com, Airbnb, etc.). Los datos que el usuario facilite en dichas plataformas son tratados por estas según sus propias políticas de privacidad.</li>
+</ul>',
+            ],
+            [
+                'h' => '3. Finalidades del tratamiento',
+                'body' => '<p>Los datos personales que recogemos se tratan con las siguientes finalidades:</p>
+<ul>
+<li>Atender las consultas, peticiones de información y comunicaciones recibidas a través del formulario de contacto o por correo electrónico.</li>
+<li>Gestionar la reserva y la estancia del huésped, cuando ésta se realiza directamente con nosotros.</li>
+<li>Elaborar estadísticas anónimas de uso del Sitio para mejorar nuestros servicios.</li>
+<li>Cumplir con las obligaciones legales aplicables (facturación, fiscalidad, libro registro de viajeros, etc.).</li>
+</ul>
+<p>No se elaboran perfiles ni se realizan decisiones automatizadas que produzcan efectos jurídicos sobre el usuario.</p>',
+            ],
+            [
+                'h' => '4. Base jurídica del tratamiento',
+                'body' => '<ul>
+<li><strong>Consentimiento del interesado</strong> (art. 6.1.a RGPD) cuando el usuario nos escribe voluntariamente.</li>
+<li><strong>Ejecución de un contrato</strong> (art. 6.1.b RGPD) cuando el usuario reserva una estancia directamente con nosotros.</li>
+<li><strong>Interés legítimo</strong> (art. 6.1.f RGPD) para la elaboración de estadísticas anónimas y para garantizar la seguridad del Sitio.</li>
+<li><strong>Cumplimiento de una obligación legal</strong> (art. 6.1.c RGPD) para las obligaciones fiscales y administrativas.</li>
+</ul>',
+            ],
+            [
+                'h' => '5. Plazo de conservación',
+                'body' => '<p>Los datos personales se conservarán durante el tiempo estrictamente necesario para cumplir la finalidad para la que fueron recabados, así como durante el tiempo necesario para atender posibles responsabilidades derivadas del tratamiento.</p>
+<ul>
+<li>Datos de consulta o contacto: hasta resolver la consulta, y posteriormente durante el plazo legal de prescripción de acciones derivadas (normalmente 3 años).</li>
+<li>Datos relacionados con la reserva: durante 6 años por obligaciones fiscales (Ley General Tributaria).</li>
+<li>Datos del Libro Registro de Viajeros: durante 3 años (Real Decreto 933/2021).</li>
+</ul>',
+            ],
+            [
+                'h' => '6. Destinatarios y cesiones',
+                'body' => '<p>No cedemos datos personales a terceros con fines comerciales. Sólo pueden tener acceso a datos personales los siguientes prestadores de servicios que actúan como encargados del tratamiento, debidamente comprometidos con la confidencialidad y la seguridad:</p>
+<ul>
+<li>Proveedor de alojamiento web y servidor de correo.</li>
+<li>Proveedor de la herramienta de analítica web (sin cookies y sin tratamiento de IPs completas).</li>
+<li>Gestoría o asesoría fiscal para el cumplimiento de obligaciones contables.</li>
+<li>Cuerpos y Fuerzas de Seguridad del Estado para el envío del Libro Registro de Viajeros (sólo en caso de reservas directas).</li>
+</ul>
+<p>Cuando la reserva se efectúa a través de plataformas externas (Booking.com, Airbnb…), la cesión de datos se rige por las condiciones y políticas de privacidad de dichas plataformas.</p>',
+            ],
+            [
+                'h' => '7. Transferencias internacionales',
+                'body' => '<p>Los datos personales se almacenan en servidores ubicados dentro del Espacio Económico Europeo (EEE). En el caso de que algún encargado del tratamiento estuviera ubicado fuera del EEE, se garantizará la existencia de garantías adecuadas conforme al RGPD (cláusulas contractuales tipo aprobadas por la Comisión Europea, decisiones de adecuación, etc.).</p>',
+            ],
+            [
+                'h' => '8. Derechos del interesado',
+                'body' => '<p>Cualquier persona tiene derecho a:</p>
+<ul>
+<li><strong>Acceso:</strong> obtener confirmación de si estamos tratando datos personales que le conciernan.</li>
+<li><strong>Rectificación:</strong> solicitar la corrección de los datos inexactos o incompletos.</li>
+<li><strong>Supresión («derecho al olvido»):</strong> solicitar la eliminación de sus datos cuando ya no sean necesarios o haya retirado el consentimiento.</li>
+<li><strong>Oposición:</strong> oponerse al tratamiento de sus datos por motivos relacionados con su situación particular.</li>
+<li><strong>Limitación:</strong> solicitar la limitación del tratamiento en determinados supuestos.</li>
+<li><strong>Portabilidad:</strong> recibir sus datos en un formato estructurado, de uso común y lectura mecánica, o solicitar su transmisión a otro responsable.</li>
+<li><strong>Retirar el consentimiento</strong> en cualquier momento sin que ello afecte a la licitud del tratamiento previo.</li>
+</ul>',
+            ],
+            [
+                'h' => '9. Cómo ejercer tus derechos',
+                'body' => '<p>Para ejercer cualquiera de estos derechos puede dirigirse a nosotros por correo electrónico a <a href="mailto::email">:email</a> o por correo postal a la dirección :address, indicando claramente el derecho que desea ejercer y adjuntando una copia de su documento identificativo.</p>
+<p>La respuesta a su solicitud se realizará en el plazo máximo de un mes desde su recepción, plazo que podrá prorrogarse otros dos meses en función de la complejidad o el número de solicitudes recibidas.</p>',
+            ],
+            [
+                'h' => '10. Reclamación ante la autoridad de control',
+                'body' => '<p>Si considera que el tratamiento de sus datos personales no se ajusta a la normativa o no ha sido atendido en el ejercicio de sus derechos, tiene derecho a presentar una reclamación ante la Agencia Española de Protección de Datos (AEPD):</p>
+<ul>
+<li>Web: <a href="https://www.aepd.es" target="_blank" rel="noopener">www.aepd.es</a></li>
+<li>Dirección: C/ Jorge Juan, 6, 28001 Madrid</li>
+<li>Teléfono: 901 100 099 / 912 663 517</li>
+</ul>',
+            ],
+            [
+                'h' => '11. Cambios en esta política',
+                'body' => '<p>Esta Política de Privacidad puede actualizarse para reflejar cambios legales o operativos. Cuando se produzcan cambios significativos, se informará a los usuarios mediante un aviso destacado en el Sitio.</p>',
+            ],
+        ],
+    ],
 
-    'terms_h_identification' => 'Quiénes somos',
-    'terms_p_identification_1' => 'Roomlyz es un servicio operado en España por:',
-    'terms_owner_label' => 'Titular',
-    'terms_nif_label' => 'NIF',
-    'terms_address_label' => 'Domicilio',
-    'terms_email_label' => 'Email de contacto',
-    'terms_website_label' => 'Web',
-
-    'terms_h_service' => 'Qué te ofrecemos',
-    'terms_p_service_1' => 'Roomlyz construye y mantiene una web profesional para tu alojamiento, alojada en nuestros servidores en la Unión Europea, con tu propio dominio, multilingüe (hasta 7 idiomas) y con un panel de administración para que edites tu contenido cuando quieras.',
-    'terms_p_service_2' => 'No somos motor de reservas. Tu canal de reservas (Booking, Airbnb, Vrbo, motor propio, etc.) sigue funcionando exactamente como hasta ahora — nosotros solo nos ocupamos de tu vidriera digital: la web profesional con tu marca.',
-
-    'terms_h_contract' => 'Cómo se contrata',
-    'terms_p_contract_1' => 'El contrato se perfecciona cuando:',
-    'terms_li_contract_1' => 'Completas el checkout de Stripe en el panel del cliente, introduciendo tu NIF/CIF y datos de facturación.',
-    'terms_li_contract_2' => 'Aceptas estos términos y la política de privacidad mediante la casilla correspondiente del checkout.',
-    'terms_li_contract_3' => 'Recibes el primer email de confirmación con los datos de acceso a tu panel.',
-
-    'terms_h_pricing' => 'Precios y planes',
-    'terms_p_pricing_1' => 'Los planes vigentes (Basic, Premium) y sus precios aparecen siempre en nuestra página de precios y en tu panel de suscripción. Los precios mostrados son sin IVA — Stripe lo calcula y lo añade según tu país y tu condición fiscal (empresa con VAT intracomunitario, particular, autónomo, etc.).',
-    'terms_p_pricing_2' => 'Para clientes con VAT comunitario válido y verificado en VIES, se aplica la regla de inversión del sujeto pasivo (0% IVA en factura).',
-    'terms_p_pricing_3' => 'Podemos modificar los precios de planes nuevos en cualquier momento. Si tienes una suscripción activa, cualquier cambio en su precio se te notificará con al menos 30 días de antelación, y podrás cancelar sin penalización antes de que entre en vigor.',
-
-    'terms_h_billing' => 'Facturación y pagos',
-    'terms_p_billing_1' => 'El cobro es mensual, automático, mediante tarjeta o domiciliación SEPA a través de Stripe. La factura legal con tu NIF/CIF y desglose de IVA te llega a tu email tras cada cobro y está siempre disponible en tu panel.',
-    'terms_p_billing_2' => 'Si un cobro falla (tarjeta caducada, saldo insuficiente, etc.), reintentamos automáticamente durante los siguientes 7 días y te avisamos. Tras 7 días sin cobro, tu web pasa a modo suspendido — sigue almacenada pero no se sirve hasta que regularices.',
-
-    'terms_h_cancellation' => 'Cancelación y baja',
-    'terms_p_cancellation_1' => 'Puedes cancelar cuando quieras desde el panel: Mi cuenta → Suscripción → Cancelar. La cancelación es efectiva al final del periodo facturado actual. No reembolsamos meses ya cobrados, salvo error técnico imputable a Roomlyz.',
-    'terms_p_cancellation_2' => 'Tras la cancelación, tu contenido (textos, fotos, configuración) queda almacenado durante 90 días por si decides volver. Pasados esos 3 meses se elimina definitivamente y de forma irreversible.',
-    'terms_p_cancellation_3' => 'El dominio web sigue gestionado por Roomlyz salvo que solicites expresamente su traspaso a tu nombre — en cuyo caso podrás pagar la oferta de "Recuperar dominio" y nos pondremos en contacto contigo para coordinar la transferencia.',
-
-    'terms_h_obligations' => 'Tus obligaciones como cliente',
-    'terms_p_obligations_1' => 'Te comprometes a:',
-    'terms_li_obligations_1' => 'Aportar datos veraces para la facturación (NIF/CIF, razón social, dirección).',
-    'terms_li_obligations_2' => 'No subir contenido ilegal, fraudulento, que incite al odio, que infrinja derechos de terceros (especialmente imágenes con derechos de autor) o que vulnere derechos de imagen de personas.',
-    'terms_li_obligations_3' => 'Disponer de los derechos sobre las imágenes, textos y materiales que subas a tu web.',
-    'terms_li_obligations_4' => 'Cumplir con la normativa vigente aplicable a tu negocio (registro turístico, licencias municipales, política de cancelación de tus reservas, etc.) — Roomlyz no se hace responsable de tus obligaciones sectoriales.',
-    'terms_li_obligations_5' => 'Custodiar las credenciales de acceso al panel y notificar de inmediato cualquier acceso no autorizado.',
-
-    'terms_h_ip' => 'Propiedad intelectual',
-    'terms_p_ip_1' => 'El software de Roomlyz, su diseño, código, plantillas y elementos gráficos genéricos son propiedad de Javier Marín Lara. Tienes una licencia de uso mientras dure tu suscripción.',
-    'terms_p_ip_2' => 'Todo el contenido que tú subes (textos, fotos, datos de tu hotel) sigue siendo de tu propiedad. Solo lo usamos para servirlo en tu web, hacer copias de seguridad y, si tú lo activas, para traducirlo automáticamente con IA.',
-
-    'terms_h_liability' => 'Responsabilidad',
-    'terms_p_liability_1' => 'Hacemos lo razonable para que el servicio esté disponible 24/7, pero no garantizamos un 100% de uptime. Las paradas planificadas se anuncian con antelación. Las paradas no planificadas se resuelven lo antes posible.',
-    'terms_p_liability_2' => 'No nos responsabilizamos de pérdidas indirectas, lucro cesante ni daños derivados de un fallo puntual del servicio o de la indisponibilidad del dominio. Nuestra responsabilidad máxima en caso de incidente queda limitada a 3 mensualidades de tu plan vigente.',
-
-    'terms_h_suspension' => 'Suspensión por incumplimiento',
-    'terms_p_suspension_1' => 'Si detectamos contenido ilegal, uso fraudulento o impagos reiterados, podemos suspender la web inmediatamente y, si procede, rescindir el contrato. Te avisaremos por email antes de cualquier suspensión, salvo casos de urgencia legal.',
-
-    'terms_h_changes' => 'Cambios en estos términos',
-    'terms_p_changes_1' => 'Podemos actualizar estos términos. Cualquier cambio sustancial te lo notificaremos por email con 30 días de antelación. Si no estás de acuerdo, puedes cancelar antes de que entren en vigor.',
-
-    'terms_h_law' => 'Ley aplicable y jurisdicción',
-    'terms_p_law_1' => 'Este contrato se rige por la legislación española. Para cualquier controversia, las partes se someten a los Juzgados y Tribunales de Murcia (España), salvo que la normativa de consumidores establezca otro fuero.',
-
-    'terms_h_contact' => 'Contacto',
-    'terms_p_contact_1' => 'Para cualquier duda sobre estos términos, escríbenos a',
-
-    // ─────────── PRIVACY ───────────
-    'privacy_title' => 'Política de privacidad',
-    'privacy_meta' => 'Política de privacidad y tratamiento de datos personales en Roomlyz, conforme al RGPD y la LOPDGDD.',
-    'privacy_lead' => 'En Roomlyz tu privacidad nos importa de verdad. Esta política te cuenta exactamente qué datos guardamos, por qué, durante cuánto tiempo y qué derechos tienes — sin tecnicismos vacíos. Cumplimos con el Reglamento General de Protección de Datos (UE 2016/679) y la LOPDGDD española.',
-
-    'privacy_h_controller' => 'Responsable del tratamiento',
-    'privacy_p_controller_1' => 'El responsable del tratamiento de tus datos personales es:',
-    'privacy_nif_label' => 'NIF',
-    'privacy_email_label' => 'Email',
-    'privacy_dpo_label' => 'Delegado de Protección de Datos',
-
-    'privacy_h_data' => 'Qué datos tratamos',
-    'privacy_p_data_intro' => 'Distinguimos entre los datos de nuestros clientes (los propietarios de hoteles que contratan Roomlyz) y los datos de visitantes de las webs públicas que alojamos:',
-
-    'privacy_h_data_clients' => 'Datos de clientes (titulares de hoteles)',
-    'privacy_li_data_clients_1' => 'Datos identificativos: nombre, apellidos, razón social, NIF/CIF.',
-    'privacy_li_data_clients_2' => 'Datos de contacto: email, teléfono, dirección postal.',
-    'privacy_li_data_clients_3' => 'Datos de facturación: dirección fiscal, número VAT, datos bancarios (procesados por Stripe — nosotros NO almacenamos tarjetas).',
-    'privacy_li_data_clients_4' => 'Datos de uso del panel: registro de accesos, IP, navegador, fechas de modificación de contenido.',
-    'privacy_li_data_clients_5' => 'Datos de tu alojamiento: nombre del hotel, fotos, textos, ubicación — que tú nos facilitas para construir y mantener tu web.',
-
-    'privacy_h_data_visitors' => 'Datos de visitantes (personas que visitan las webs alojadas)',
-    'privacy_li_data_visitors_1' => 'Datos técnicos anónimos: navegador, sistema operativo, país (deducido de IP, no la IP completa), idioma, dispositivo.',
-    'privacy_li_data_visitors_2' => 'Datos de navegación: páginas visitadas, tiempo en página, eventos de clic en "Reservar" — todo asociado a una huella anónima que rota cada 30 días, no a una identidad real.',
-    'privacy_li_data_visitors_3' => 'Si rellenan el formulario de contacto de tu hotel: nombre, email, mensaje (con tu consentimiento como receptor).',
-
-    'privacy_h_purpose' => 'Para qué usamos los datos',
-    'privacy_p_purpose_intro' => 'Tus datos los usamos exclusivamente para:',
-    'privacy_purpose_1_title' => 'Prestar el servicio',
-    'privacy_purpose_1_text' => 'Crear y mantener tu web, atender soporte, gestionar tu suscripción, hacer copias de seguridad y entregar las facturas legales.',
-    'privacy_purpose_2_title' => 'Cumplir obligaciones legales',
-    'privacy_purpose_2_text' => 'Facturación, contabilidad, conservación de documentos fiscales según la normativa española (mínimo 6 años).',
-    'privacy_purpose_3_title' => 'Analizar el rendimiento (anónimo)',
-    'privacy_purpose_3_text' => 'Saber qué páginas funcionan mejor, qué países visitan tus webs, en qué dispositivos. Siempre con datos agregados y anónimos.',
-    'privacy_purpose_4_title' => 'Comunicaciones operativas',
-    'privacy_purpose_4_text' => 'Avisos sobre tu suscripción, mantenimiento programado, cambios en términos. No enviamos newsletters comerciales sin tu consentimiento explícito.',
-
-    'privacy_h_legal_basis' => 'Base legal del tratamiento',
-    'privacy_li_basis_1' => 'Ejecución de un contrato (art. 6.1.b RGPD) para todo lo relativo a prestarte el servicio.',
-    'privacy_li_basis_2' => 'Cumplimiento de obligaciones legales (art. 6.1.c RGPD) para facturación, contabilidad y registros fiscales.',
-    'privacy_li_basis_3' => 'Interés legítimo (art. 6.1.f RGPD) para mejorar el servicio mediante analítica anónima.',
-    'privacy_li_basis_4' => 'Consentimiento (art. 6.1.a RGPD) para envíos comerciales y cookies no esenciales — siempre opt-in claro.',
-
-    'privacy_h_retention' => 'Cuánto tiempo guardamos los datos',
-    'privacy_p_retention_1' => 'Aplicamos los siguientes plazos:',
-    'privacy_li_retention_1' => 'Datos del contrato y facturación: 6 años tras la finalización del contrato (obligación fiscal española).',
-    'privacy_li_retention_2' => 'Contenido de tu hotel tras cancelar: 90 días en grace period, luego eliminación irreversible.',
-    'privacy_li_retention_3' => 'Datos de analítica anónima: 24 meses agregados.',
-
-    'privacy_h_processors' => 'Encargados de tratamiento',
-    'privacy_p_processors_intro' => 'Trabajamos con proveedores que pueden acceder a tus datos para prestarnos servicio. Todos ellos cumplen RGPD y están en la UE o tienen cláusulas estándar aprobadas:',
-    'privacy_processor_stripe' => 'Procesamiento de pagos y emisión de facturas. UE/Irlanda.',
-    'privacy_processor_brevo' => 'Envío de email transaccional (notificaciones, facturas). UE/Francia.',
-    'privacy_processor_openai' => 'Generación y traducción automática de textos (solo si activas "Traducir con IA"). UE/Irlanda con DPA firmado.',
-    'privacy_processor_hetzner' => 'Alojamiento de servidores. Alemania, UE.',
-    'privacy_processor_maxmind' => 'Base de datos GeoIP para deducir país desde IP (sin almacenar IPs completas).',
-
-    'privacy_h_no_sale' => 'No vendemos tus datos',
-    'privacy_p_no_sale' => 'Nunca cedemos, vendemos ni alquilamos tus datos personales a terceros con fines comerciales. No hay publicidad de terceros en Roomlyz, ni píxeles de Facebook, ni Google Analytics. Punto.',
-
-    'privacy_h_transfers' => 'Transferencias internacionales',
-    'privacy_p_transfers' => 'Todos nuestros datos se procesan dentro de la Unión Europea. Si en algún momento usamos un proveedor fuera de la UE, aplicaremos las garantías exigidas por el RGPD (cláusulas contractuales tipo aprobadas por la Comisión Europea).',
-
-    'privacy_h_rights' => 'Tus derechos',
-    'privacy_p_rights_intro' => 'Como titular de los datos, tienes los siguientes derechos:',
-    'privacy_right_access' => 'Acceso — saber qué datos tuyos tenemos.',
-    'privacy_right_rectification' => 'Rectificación — corregir datos incorrectos.',
-    'privacy_right_erasure' => 'Supresión — pedir que borremos tus datos cuando ya no sean necesarios.',
-    'privacy_right_portability' => 'Portabilidad — recibir tus datos en formato estructurado (JSON) para llevártelos a otro servicio.',
-    'privacy_right_objection' => 'Oposición — oponerte a determinados tratamientos.',
-    'privacy_right_restriction' => 'Limitación — restringir el tratamiento mientras se resuelva una reclamación.',
-    'privacy_right_withdraw' => 'Retirada de consentimiento — para los tratamientos basados en él.',
-    'privacy_p_rights_how' => 'Para ejercer cualquiera de estos derechos, escríbenos a',
-    'privacy_p_rights_aepd' => 'Si consideras que no hemos atendido bien tu solicitud, puedes presentar una reclamación ante la Agencia Española de Protección de Datos (www.aepd.es).',
-
-    'privacy_h_security' => 'Seguridad',
-    'privacy_p_security_1' => 'Aplicamos medidas técnicas y organizativas adecuadas: cifrado HTTPS obligatorio en todas las webs, contraseñas con bcrypt cost 12+, autenticación en dos factores opcional, registros de acceso, backups cifrados, separación de entornos.',
-    'privacy_p_security_2' => 'A pesar de ello, ningún sistema es 100% inmune. En caso de brecha que afecte a tus datos, te avisaremos sin dilación indebida y notificaremos a la AEPD según establece el RGPD.',
-
-    'privacy_h_minors' => 'Menores',
-    'privacy_p_minors' => 'Roomlyz no está dirigido a menores de 16 años. No recogemos conscientemente datos de menores. Si crees que un menor nos ha facilitado datos, contáctanos y los borraremos de inmediato.',
-
-    'privacy_h_changes' => 'Cambios en esta política',
-    'privacy_p_changes' => 'Si modificamos esta política, te lo notificaremos por email con 30 días de antelación. La versión vigente siempre estará en esta página.',
-
-    // ─────────── COOKIES ───────────
-    'cookies_title' => 'Política de cookies',
-    'cookies_meta' => 'Política de cookies de Roomlyz: qué cookies usamos, para qué sirven y cómo gestionarlas.',
-    'cookies_lead' => 'En Roomlyz usamos solo las cookies imprescindibles para que la web funcione y, si tú lo aceptas, cookies de analítica propia y anónima. Cero anuncios de terceros, cero Google Analytics, cero tracking entre sitios. Esta política te lo cuenta con detalle.',
-
-    'cookies_h_what' => 'Qué son las cookies',
-    'cookies_p_what' => 'Una cookie es un pequeño archivo de texto que tu navegador guarda cuando visitas una web. Sirve para recordar cosas (idioma elegido, si has iniciado sesión, decisiones sobre cookies) o para medir cuánta gente visita qué páginas. Algunas cookies expiran al cerrar el navegador; otras duran días o meses.',
-
-    'cookies_h_use' => 'Cómo las usamos en Roomlyz',
-    'cookies_p_use_1' => 'Tenemos un enfoque minimalista: solo las que necesitamos. Distinguimos dos grupos: cookies esenciales (siempre activas porque sin ellas la web no funciona) y cookies de analítica anónima (que solo se activan si tú lo aceptas).',
-    'cookies_p_use_2' => 'NO usamos cookies publicitarias, NO usamos Google Analytics, NO usamos píxeles de Facebook ni de ninguna red social, NO compartimos datos con terceros. Toda la analítica se procesa en nuestros servidores en la UE.',
-
-    'cookies_h_types' => 'Tipos de cookies que usamos',
-
-    'cookies_h_essential' => 'Cookies esenciales (siempre activas)',
-    'cookies_p_essential_intro' => 'Estas son imprescindibles. Sin ellas, no podrías iniciar sesión, ni cambiar de idioma, ni guardar tu decisión sobre cookies. No requieren tu consentimiento porque son técnicas según el art. 22.2 LSSI:',
-    'cookies_th_purpose' => 'Finalidad',
-    'cookies_th_duration' => 'Duración',
-    'cookies_hours' => 'horas',
-    'cookies_months' => 'meses',
-    'cookies_cookie_session' => 'Mantener tu sesión iniciada en el panel.',
-    'cookies_cookie_csrf' => 'Protección contra ataques CSRF (seguridad en formularios).',
-    'cookies_cookie_consent' => 'Recordar tu decisión sobre cookies para no volver a preguntarte.',
-    'cookies_cookie_locale' => 'Recordar el idioma que has elegido.',
-
-    'cookies_h_analytics' => 'Cookies de analítica (opcionales)',
-    'cookies_p_analytics_intro' => 'Si las aceptas, registramos cómo se usa la web para mejorarla: qué páginas se ven más, qué países visitan, qué dispositivos se usan, cuánta gente pincha en "Reservar". Si las rechazas, la web sigue funcionando con normalidad — simplemente no recogemos esos datos.',
-    'cookies_p_analytics_detail' => 'Nuestro sistema de analítica es propio (Roomlyz Analytics), corre en nuestros servidores en Alemania y NO se basa en Google Analytics. Características:',
-    'cookies_li_analytics_1' => 'No usamos la IP completa. Solo deducimos el país y la descartamos.',
-    'cookies_li_analytics_2' => 'Te identificamos por una huella anónima (hash de navegador + país) que rota cada 30 días. No se puede rastrear a una persona concreta.',
-    'cookies_li_analytics_3' => 'No combinamos los datos con redes sociales, motores de búsqueda ni ningún tercero.',
-    'cookies_li_analytics_4' => 'Los datos se agregan al cabo de 24 meses y se eliminan los registros individuales.',
-
-    'cookies_h_thirdparty' => 'Cookies de terceros',
-    'cookies_p_thirdparty' => 'En la propia web de Roomlyz (www.roomlyz.com) NO hay cookies de terceros. En las webs de hoteles que alojamos (en el dominio del propio hotel), si el hotel integra mapas de OpenStreetMap, reseñas de Google o YouTube embebido, esos servicios pueden poner sus propias cookies. En esos casos, cada hotel es responsable de informar de ello en su propia política de cookies.',
-
-    'cookies_h_consent' => 'Tu consentimiento',
-    'cookies_p_consent_1' => 'La primera vez que visitas Roomlyz, te mostramos un banner para que decidas: aceptar todo, rechazar las opcionales, o configurar a tu gusto. Tu decisión queda guardada durante 12 meses.',
-    'cookies_p_consent_2' => 'Puedes cambiar tu decisión en cualquier momento desde el enlace del pie de página "Configurar cookies" o borrando la cookie roomlyz_cookie_consent_v2 desde tu navegador.',
-
-    'cookies_h_manage' => 'Cómo gestionar las cookies desde tu navegador',
-    'cookies_p_manage_1' => 'Todos los navegadores permiten bloquear o eliminar cookies. Aquí tienes los enlaces oficiales:',
-
-    'cookies_h_changes' => 'Cambios en esta política',
-    'cookies_p_changes' => 'Si modificamos esta política significativamente, te lo notificaremos en el banner de cookies la próxima vez que visites el sitio.',
-
-    'cookies_h_contact' => 'Contacto',
-    'cookies_p_contact' => 'Si tienes preguntas sobre cookies, escríbenos a',
-
+    // ========================================================================
+    // POLÍTICA DE COOKIES
+    // ========================================================================
+    'cookies' => [
+        'h1' => 'Política de cookies',
+        'intro' => 'Esta Política de Cookies explica qué son las cookies, qué tipos utiliza el sitio web :domain y cómo puede gestionarlas, en cumplimiento del artículo 22.2 de la Ley 34/2002 (LSSI-CE) y de las directrices de la Agencia Española de Protección de Datos (AEPD).',
+        'sections' => [
+            [
+                'h' => '1. ¿Qué son las cookies?',
+                'body' => '<p>Las cookies son pequeños archivos de texto que los sitios web almacenan en el navegador del usuario cuando éste accede a una página. Permiten reconocer al usuario, recordar sus preferencias y mejorar la experiencia de navegación. También pueden utilizarse para fines analíticos o publicitarios.</p>
+<p>Existen otras tecnologías similares (web beacons, píxeles de seguimiento, identificadores de almacenamiento local) que cumplen funciones equivalentes; cuando esta política habla de «cookies» se refiere a todas ellas.</p>',
+            ],
+            [
+                'h' => '2. Tipos de cookies',
+                'body' => '<p>Las cookies se clasifican según distintos criterios:</p>
+<ul>
+<li><strong>Según quién las gestiona:</strong> cookies <em>propias</em> (gestionadas por el titular del sitio) o <em>de terceros</em> (gestionadas por otras entidades).</li>
+<li><strong>Según su duración:</strong> cookies <em>de sesión</em> (se eliminan al cerrar el navegador) o <em>persistentes</em> (permanecen un tiempo determinado).</li>
+<li><strong>Según su finalidad:</strong> <em>técnicas</em> (necesarias para el funcionamiento del sitio), <em>de personalización</em>, <em>de análisis</em>, <em>publicitarias</em> o <em>de publicidad comportamental</em>.</li>
+</ul>',
+            ],
+            [
+                'h' => '3. Cookies que utiliza este sitio',
+                'body' => '<p>El sitio :domain <strong>no instala cookies propias</strong>. La medición de visitas se realiza mediante una herramienta de analítica sin cookies que no identifica a los usuarios ni utiliza identificadores persistentes en su dispositivo.</p>
+<p>En consecuencia, este Sitio no requiere mostrar un banner de consentimiento de cookies en su carga inicial.</p>',
+            ],
+            [
+                'h' => '4. Cookies de terceros',
+                'body' => '<p>Aunque este Sitio no instala cookies propias, pueden cargarse contenidos o servicios de terceros que sí utilizan cookies en sus respectivos dominios. Concretamente:</p>
+<ul>
+<li><strong>Plataformas de reserva</strong> (Booking.com, Airbnb, etc.): al hacer clic en los botones de reserva, el usuario es dirigido al sitio de la plataforma correspondiente, que puede instalar sus propias cookies. El uso de dichas cookies se rige por las políticas de cookies de cada plataforma.</li>
+<li><strong>Mapas y vídeos embebidos</strong> (Google Maps, YouTube, Vimeo): si en alguna página se incrustan mapas o vídeos, dichos servicios pueden instalar cookies al cargar el contenido. Recomendamos revisar las políticas de cookies de los proveedores correspondientes.</li>
+</ul>
+<p>El titular del Sitio no controla las cookies instaladas por terceros ni el uso que éstos hagan de la información recogida.</p>',
+            ],
+            [
+                'h' => '5. Cómo gestionar las cookies',
+                'body' => '<p>El usuario puede permitir, bloquear o eliminar las cookies instaladas en su equipo mediante la configuración de las opciones del navegador. A continuación se enlazan las instrucciones para los principales navegadores:</p>
+<ul>
+<li><a href="https://support.google.com/chrome/answer/95647" target="_blank" rel="noopener">Google Chrome</a></li>
+<li><a href="https://support.mozilla.org/es/kb/Borrar%20cookies" target="_blank" rel="noopener">Mozilla Firefox</a></li>
+<li><a href="https://support.apple.com/es-es/guide/safari/sfri11471/mac" target="_blank" rel="noopener">Safari</a></li>
+<li><a href="https://support.microsoft.com/es-es/microsoft-edge" target="_blank" rel="noopener">Microsoft Edge</a></li>
+<li><a href="https://help.opera.com/en/latest/web-preferences/" target="_blank" rel="noopener">Opera</a></li>
+</ul>
+<p>Tenga en cuenta que la desactivación de cookies puede impedir el funcionamiento óptimo de algunos servicios de terceros.</p>',
+            ],
+            [
+                'h' => '6. Más información',
+                'body' => '<p>Si desea obtener más información sobre el uso de cookies y la normativa aplicable, puede consultar la <a href="https://www.aepd.es/sites/default/files/2020-07/guia-cookies.pdf" target="_blank" rel="noopener">Guía sobre el uso de las cookies de la AEPD</a>.</p>
+<p>Esta Política de Cookies puede actualizarse para reflejar cambios técnicos o legales. La fecha de la última actualización aparece al final de esta página.</p>',
+            ],
+        ],
+    ],
 ];
