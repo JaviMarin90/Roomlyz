@@ -137,14 +137,20 @@ class BillingController extends Controller
             'confirmation.in' => 'Para confirmar, escribe CANCELAR en mayúsculas.',
         ]);
 
+        // Mismo criterio que en index(): ultima subscription no cancelada.
+        // Asi cogemos tambien las que esten en 'incomplete' o con estado raro
+        // mientras Stripe acaba de procesar.
         $subscription = Subscription::query()
             ->where('hotel_id', $hotel->id)
-            ->whereIn('estado', ['active', 'trialing', 'past_due'])
-            ->latest('current_period_start')
+            ->whereNotIn('estado', ['canceled'])
+            ->latest('id')
             ->first();
 
-        if (! $subscription || ! $subscription->stripe_subscription_id) {
-            return back()->withErrors(['cancel' => 'No tienes una suscripción activa que cancelar.']);
+        if (! $subscription) {
+            return back()->withErrors(['cancel' => 'No encontramos ninguna suscripción asociada a tu hotel.']);
+        }
+        if (! $subscription->stripe_subscription_id) {
+            return back()->withErrors(['cancel' => 'Tu suscripción no tiene ID de Stripe registrado. Contacta con soporte.']);
         }
 
         try {
