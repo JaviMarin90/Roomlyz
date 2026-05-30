@@ -25,14 +25,33 @@
 
         <div class="form-section">
             <h2 class="form-section__title">{{ __('panel.profile_basic') }}</h2>
+            <p class="field__hint" style="margin:0 0 1rem">
+                Estos son los datos que usamos para contactarte y para enviarte las facturas y emails del sistema.
+            </p>
             <div class="form-grid">
-                <div class="field">
+                <div class="field field--col-2">
                     <label for="nombre">{{ __('panel.name') }}</label>
                     <input id="nombre" name="nombre" type="text" required maxlength="120"
                            value="{{ old('nombre', $user->nombre) }}">
                     @error('nombre')<span class="field__error">{{ $message }}</span>@enderror
                 </div>
                 <div class="field">
+                    <label for="email">Email de contacto</label>
+                    <input id="email" name="email" type="email" required maxlength="191"
+                           value="{{ old('email', $user->email) }}"
+                           placeholder="tu@email.com">
+                    <span class="field__hint">A este email enviamos las facturas y los avisos importantes.</span>
+                    @error('email')<span class="field__error">{{ $message }}</span>@enderror
+                </div>
+                <div class="field">
+                    <label for="telefono">Teléfono de contacto</label>
+                    <input id="telefono" name="telefono" type="text" maxlength="40"
+                           value="{{ old('telefono', $user->telefono) }}"
+                           placeholder="+34 600 000 000">
+                    <span class="field__hint">Solo para que podamos contactarte si hace falta.</span>
+                    @error('telefono')<span class="field__error">{{ $message }}</span>@enderror
+                </div>
+                <div class="field field--col-2">
                     <label for="idioma_panel">{{ __('panel.language') }}</label>
                     <select id="idioma_panel" name="idioma_panel">
                         @foreach(config('roomlyz.locales') as $code => $loc)
@@ -47,40 +66,6 @@
             <button type="submit" class="btn btn--primary">{{ __('panel.save') }}</button>
         </div>
     </form>
-
-    {{-- Cambio de email (form aparte) --}}
-    <div class="form-section" style="margin-top:1.5rem">
-        <h2 class="form-section__title">{{ __('panel.email_change') }}</h2>
-        <p style="margin:0 0 1rem;color:var(--ink-soft);font-size:0.92rem">
-            {{ __('panel.email_change_sub', ['current' => $user->email]) }}
-        </p>
-
-        @if($user->pending_email)
-            <div class="flash" style="background:#fef6e1;border:1px solid #f5d390;color:#7c5e16;padding:0.8rem 1rem;border-radius:6px;margin-bottom:1rem">
-                {{ __('panel.email_change_pending', ['email' => $user->pending_email]) }}
-            </div>
-        @endif
-
-        <form method="POST" action="{{ route('hotel.profile.email-change') }}">
-            @csrf
-            <div class="form-grid">
-                <div class="field">
-                    <label for="new_email">{{ __('panel.new_email') }}</label>
-                    <input id="new_email" name="new_email" type="email" required maxlength="191">
-                    <input type="hidden" name="current_email" value="{{ $user->email }}">
-                    @error('new_email')<span class="field__error">{{ $message }}</span>@enderror
-                </div>
-                <div class="field">
-                    <label for="current_password_email">{{ __('panel.current_password') }}</label>
-                    <input id="current_password_email" name="current_password" type="password" required>
-                    @error('current_password')<span class="field__error">{{ $message }}</span>@enderror
-                </div>
-            </div>
-            <div class="form-footer">
-                <button type="submit" class="btn btn--secondary">{{ __('panel.email_change_send') }}</button>
-            </div>
-        </form>
-    </div>
 
     <div class="form-section" style="margin-top:1.5rem">
         <h2 class="form-section__title">{{ __('panel.gdpr_section') }}</h2>

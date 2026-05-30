@@ -124,7 +124,6 @@ Route::domain('panel.'.config('roomlyz.base_domain'))->group(function () {
         // Perfil + cambio email
         Route::get('/perfil', [ProfileController::class, 'edit'])->name('hotel.profile.edit');
         Route::put('/perfil', [ProfileController::class, 'update'])->name('hotel.profile.update');
-        Route::post('/perfil/email', [ProfileController::class, 'requestEmailChange'])->name('hotel.profile.email-change');
 
         // Idiomas de la web (con drafts)
         Route::get('/idiomas', [LanguagesController::class, 'edit'])->name('hotel.languages.edit');
@@ -158,9 +157,6 @@ Route::domain('panel.'.config('roomlyz.base_domain'))->group(function () {
     // 2FA challenge (no requiere auth completa, sí sesión con pending_user)
     Route::get('/2fa/challenge', [LoginController::class, 'showChallenge'])->name('hotel.2fa.challenge');
     Route::post('/2fa/challenge', [LoginController::class, 'verifyChallenge'])->name('hotel.2fa.verify');
-
-    // Confirmación de cambio de email (no requiere auth, usa token)
-    Route::get('/perfil/email/confirmar/{token}', [ProfileController::class, 'confirmEmailChange'])->name('hotel.profile.email-confirm');
 
     // Reset password (fuera del middleware auth)
     Route::get('/recuperar-contrasena', [ForgotPasswordController::class, 'showRequest'])->name('hotel.password.forgot');
