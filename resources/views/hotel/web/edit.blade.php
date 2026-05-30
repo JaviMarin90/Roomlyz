@@ -114,7 +114,7 @@
     @endif
 
     <style>
-        .we-tabs{display:flex;gap:.3rem;border-bottom:1px solid var(--line,#e6e9ef);margin-bottom:1.6rem;overflow-x:auto;-webkit-overflow-scrolling:touch}
+        .we-tabs{display:flex;gap:.3rem;border-bottom:1px solid var(--line,#e6e9ef);margin-bottom:1.6rem;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
         .we-tab{padding:.85rem 1.1rem;border:0;background:none;font-size:.9rem;font-weight:600;color:var(--ink-soft,#6b7785);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;display:inline-flex;align-items:center;gap:.4rem}
         .we-tab:hover{color:var(--ink,#0e3a5f)}
         .we-tab.is-active{color:var(--ink,#0e3a5f);border-bottom-color:var(--accent,#c9a25a)}
@@ -130,22 +130,34 @@
         .we-section__sub{margin:0 0 1.2rem;color:var(--ink-soft,#6b7785);font-size:.9rem}
         .we-field-lock{position:relative;opacity:.55;pointer-events:none}
         .we-field-lock::after{content:'🔒 @lang('panel.web_only_premium')';position:absolute;top:.5rem;right:.7rem;background:#fff;padding:.15rem .55rem;border-radius:999px;font-size:.7rem;color:#a06c00;font-weight:700;border:1px solid rgba(160,108,0,.2)}
-        /* Footer sticky: en desktop se pega al final del form; en mobile pasa a fixed para
-           garantizar que los botones SIEMPRE son visibles sin necesidad de scrollear. */
+
+        /* === Footer sticky (botones Cancelar / Enviar) ===
+           Desktop: sticky al final del scroll del form.
+           Mobile (<900px): fixed al viewport para que SIEMPRE sea visible. */
         .we-footer{position:sticky;bottom:0;background:rgba(245,247,250,.95);backdrop-filter:blur(6px);padding:1rem 1.2rem;border-top:1px solid var(--line,#e6e9ef);display:flex;gap:.7rem;justify-content:flex-end;flex-wrap:wrap;margin:0 -1.4rem -1.4rem;z-index:5}
-        @media (max-width: 760px) {
-            .we-footer{position:fixed;left:0;right:0;bottom:0;margin:0;padding:.75rem .9rem;border-radius:0;box-shadow:0 -6px 18px rgba(14,58,95,.10)}
-            .we-footer .btn{flex:1;padding:.65rem .85rem;text-align:center;font-size:.88rem}
-            /* Espacio extra debajo del form para que el ultimo contenido no quede
-               oculto por el footer fixed (60px aprox + safe-area para iOS). */
-            form.form{padding-bottom:calc(72px + env(safe-area-inset-bottom, 0px))}
-            .we-tabs{padding-bottom:.2rem}
+
+        /* === Responsive del panel === */
+        @media (max-width: 900px) {
+            .we-footer{position:fixed;left:0;right:0;bottom:0;margin:0;padding:.7rem .85rem;border-radius:0;box-shadow:0 -6px 18px rgba(14,58,95,.10);justify-content:stretch}
+            .we-footer .btn{flex:1;padding:.65rem .8rem;text-align:center;font-size:.88rem;min-width:0}
+            /* Espacio debajo del form para que el ultimo contenido no quede oculto
+               por el footer fixed (75px + safe-area iOS). */
+            form.form{padding-bottom:calc(80px + env(safe-area-inset-bottom, 0px))}
+            .we-tabs{margin-left:-1rem;margin-right:-1rem;padding:0 1rem .15rem}
             .we-section{padding:1.2rem 1.1rem}
         }
+        @media (max-width: 600px) {
+            .we-section{padding:1rem .9rem;border-radius:10px}
+            .we-section h3{font-size:1rem}
+            .we-tab{padding:.7rem .9rem;font-size:.85rem}
+            .form-grid{grid-template-columns:1fr !important}
+            .field--col-2{grid-column:span 1 !important}
+        }
         @media (max-width: 480px) {
-            .web-head h1{font-size:1.35rem}
-            .web-head__cta{width:100%}
-            .web-head__cta .btn{flex:1;padding:.55rem .9rem;font-size:.85rem}
+            .web-head{flex-direction:column;align-items:flex-start;gap:.7rem}
+            .web-head h1{font-size:1.3rem}
+            .web-head__cta{width:100%;flex-direction:column}
+            .web-head__cta .btn{width:100%;padding:.6rem .9rem;font-size:.85rem;text-align:center}
         }
     </style>
 
@@ -184,48 +196,164 @@
                 <h3>@lang('panel.web_lang_title')</h3>
                 <p class="we-section__sub">@lang('panel.web_lang_sub')</p>
 
-                <div class="form-grid">
-                    <div class="field">
+                @php
+                    $defaultLang = old('idioma_default', $hotel->idioma_default ?? 'es');
+                    $enabledLangs = is_array($hotel->languages_enabled) && ! empty($hotel->languages_enabled)
+                        ? $hotel->languages_enabled
+                        : [$defaultLang];
+                    // Para basic: el segundo idioma actualmente activo (si lo hay)
+                    $currentSecond = collect($enabledLangs)->first(fn($l) => $l !== $defaultLang);
+                @endphp
+
+                <style>
+                    .lang-default-card{display:flex;align-items:center;gap:.9rem;padding:1rem 1.2rem;background:linear-gradient(135deg,rgba(14,58,95,.04) 0%,rgba(201,168,76,.06) 100%);border:1px solid rgba(14,58,95,.12);border-radius:10px;margin-bottom:1.2rem}
+                    .lang-default-card__flag{width:42px;height:28px;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.12);flex:none}
+                    .lang-default-card__info{flex:1;min-width:0}
+                    .lang-default-card__info label{display:block;font-size:.78rem;color:var(--ink-soft,#6b7785);font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin:0 0 .2rem}
+                    .lang-default-card__info select{width:100%;border:0;background:transparent;font-size:1.05rem;font-weight:600;color:var(--ink,#0e3a5f);padding:0;outline:none;cursor:pointer}
+
+                    .lang-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:.7rem;margin-top:.6rem}
+                    .lang-card{position:relative;display:flex;align-items:center;gap:.7rem;padding:.85rem 1rem;background:#fff;border:2px solid var(--line,#e6e9ef);border-radius:10px;cursor:pointer;transition:all .15s ease;user-select:none}
+                    .lang-card:hover{border-color:rgba(14,58,95,.3);background:#fafbfc}
+                    .lang-card input{position:absolute;opacity:0;width:0;height:0}
+                    .lang-card__flag{width:30px;height:20px;border-radius:3px;flex:none;box-shadow:0 1px 2px rgba(0,0,0,.1)}
+                    .lang-card__name{flex:1;font-size:.9rem;font-weight:600;color:var(--ink,#0e3a5f)}
+                    .lang-card__check{width:20px;height:20px;border:2px solid var(--line,#e6e9ef);border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;transition:all .15s ease}
+                    .lang-card.is-checked{border-color:#0e3a5f;background:linear-gradient(135deg,rgba(14,58,95,.04) 0%,rgba(14,58,95,.08) 100%)}
+                    .lang-card.is-checked .lang-card__check{border-color:#0e3a5f;background:#0e3a5f}
+                    .lang-card.is-checked .lang-card__check svg{display:block}
+                    .lang-card.is-checked .lang-card__check svg path{stroke:#fff}
+                    .lang-card__check svg{display:none;width:14px;height:14px}
+                    .lang-card.is-default{border-color:#c9a84c;background:linear-gradient(135deg,rgba(201,168,76,.06) 0%,rgba(201,168,76,.12) 100%);cursor:default}
+                    .lang-card.is-default .lang-card__check{border-color:#c9a84c;background:#c9a84c}
+                    .lang-card.is-default::after{content:'Principal';position:absolute;top:-8px;right:8px;background:#c9a84c;color:#fff;font-size:.62rem;font-weight:700;padding:2px 8px;border-radius:99px;letter-spacing:.05em;text-transform:uppercase}
+                    .lang-card.is-disabled{opacity:.4;cursor:not-allowed;background:#fafbfc}
+                    .lang-card.is-disabled:hover{border-color:var(--line,#e6e9ef);background:#fafbfc}
+                </style>
+
+                {{-- Idioma principal: card con bandera + select --}}
+                <div class="lang-default-card">
+                    <img src="/img/flags/{{ $defaultLang }}.svg" alt="" class="lang-default-card__flag" id="lang-default-flag">
+                    <div class="lang-default-card__info">
                         <label for="idioma_default">@lang('panel.web_lang_default')</label>
-                        <select id="idioma_default" name="idioma_default">
+                        <select id="idioma_default" name="idioma_default" onchange="document.getElementById('lang-default-flag').src='/img/flags/'+this.value+'.svg'; window.__rmlzSyncLangCards && window.__rmlzSyncLangCards();">
                             @foreach(config('roomlyz.locales') as $code => $loc)
-                                <option value="{{ $code }}" @selected(old('idioma_default', $hotel->idioma_default ?? 'es') === $code)>{{ $loc['native'] }}</option>
+                                <option value="{{ $code }}" @selected($defaultLang === $code)>{{ $loc['native'] }} · {{ strtoupper($code) }}</option>
                             @endforeach
                         </select>
-                        <span class="field__hint">@lang('panel.web_lang_default_hint')</span>
                     </div>
+                </div>
 
-                    @if($isBasic)
-                        <div class="field">
-                            <label for="second_language">@lang('panel.web_lang_second')</label>
-                            <select id="second_language" name="second_language">
-                                <option value="">— @lang('panel.web_lang_second_none') —</option>
-                                @foreach(config('roomlyz.locales') as $code => $loc)
-                                    @php
-                                        $currentSecond = is_array($hotel->languages_enabled) && count($hotel->languages_enabled) > 1
-                                            ? collect($hotel->languages_enabled)->first(fn($l) => $l !== ($hotel->idioma_default ?? 'es'))
-                                            : null;
-                                    @endphp
-                                    <option value="{{ $code }}" @selected(old('second_language', $currentSecond) === $code)>{{ $loc['native'] }}</option>
-                                @endforeach
-                            </select>
-                            <span class="field__hint">@lang('panel.web_lang_second_hint')</span>
-                        </div>
-                    @else
-                        <div class="field">
-                            <label>@lang('panel.web_lang_premium_all')</label>
-                            <div style="padding:.6rem .8rem;background:rgba(45,106,63,.06);border:1px solid rgba(45,106,63,.18);border-radius:8px;color:#2d6a3f;font-size:.9rem">
-                                ✓ @lang('panel.web_lang_premium_all_msg')
-                            </div>
-                        </div>
-                    @endif
+                {{-- Idiomas adicionales con checkbox + bandera --}}
+                @if($isBasic)
+                    <p style="margin:0 0 .8rem;font-size:.88rem;color:var(--ink-soft,#6b7785)">
+                        Elige <strong>UN</strong> idioma adicional. En el plan Básico solo se permite un segundo idioma además del principal.
+                    </p>
+                @else
+                    <p style="margin:0 0 .8rem;font-size:.88rem;color:var(--ink-soft,#6b7785)">
+                        Todos los idiomas vienen activos. Desmarca los que no quieras tener en tu web.
+                    </p>
+                @endif
+
+                <div class="lang-grid" id="lang-grid" data-mode="{{ $isBasic ? 'basic' : 'premium' }}">
+                    @foreach(config('roomlyz.locales') as $code => $loc)
+                        @php
+                            $isDefault = $code === $defaultLang;
+                            $isEnabled = in_array($code, $enabledLangs, true);
+                            // En basic: el segundo idioma marcado es el único extra
+                            $isCheckedBasic = $isBasic && $code === $currentSecond;
+                            // En premium: todos los enabled checkeados
+                            $isCheckedPremium = ! $isBasic && $isEnabled;
+                            $isChecked = $isDefault || $isCheckedBasic || $isCheckedPremium;
+                        @endphp
+                        <label class="lang-card {{ $isDefault ? 'is-default' : '' }} {{ $isChecked ? 'is-checked' : '' }}" data-lang="{{ $code }}" data-default="{{ $isDefault ? '1' : '0' }}">
+                            <input type="checkbox" name="languages_enabled[]" value="{{ $code }}"
+                                   @checked($isChecked)
+                                   @if($isDefault) data-default="1" @endif
+                                   onchange="window.__rmlzSyncLangCards && window.__rmlzSyncLangCards(this)">
+                            <img src="/img/flags/{{ $code }}.svg" alt="" class="lang-card__flag">
+                            <span class="lang-card__name">{{ $loc['native'] }}</span>
+                            <span class="lang-card__check">
+                                <svg viewBox="0 0 24 24" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>
+                            </span>
+                        </label>
+                    @endforeach
                 </div>
 
                 @if($isBasic)
-                    <div style="margin-top:1.2rem;padding:.9rem 1.1rem;background:rgba(245,180,0,0.08);border-left:3px solid #f5b400;border-radius:6px;font-size:.88rem;color:#5b4815">
+                    <div style="margin-top:1.4rem;padding:.9rem 1.1rem;background:rgba(245,180,0,0.08);border-left:3px solid #f5b400;border-radius:6px;font-size:.88rem;color:#5b4815">
                         💡 @lang('panel.web_lang_basic_hint_premium')
                     </div>
                 @endif
+
+                <script @nonce>
+                (function() {
+                    // Mantiene la coherencia de checkboxes de idioma:
+                    //   - El idioma principal SIEMPRE marcado (no se puede desmarcar)
+                    //   - basic: solo 1 idioma adicional permitido (los demas se bloquean al elegir uno)
+                    //   - premium: libre, todos pueden marcarse/desmarcarse menos el principal
+                    window.__rmlzSyncLangCards = function (changed) {
+                        var grid = document.getElementById('lang-grid');
+                        if (!grid) return;
+                        var mode = grid.getAttribute('data-mode');
+                        var defaultLang = document.getElementById('idioma_default').value;
+                        var cards = grid.querySelectorAll('.lang-card');
+
+                        // 1) Forzar el principal siempre marcado
+                        cards.forEach(function (card) {
+                            var lang = card.getAttribute('data-lang');
+                            var input = card.querySelector('input[type=checkbox]');
+                            var isDefault = lang === defaultLang;
+                            card.setAttribute('data-default', isDefault ? '1' : '0');
+                            card.classList.toggle('is-default', isDefault);
+                            if (isDefault) {
+                                input.checked = true;
+                                input.disabled = false; // se envia
+                                card.classList.add('is-checked');
+                            }
+                        });
+
+                        // 2) Si basic, asegurar que solo hay 1 extra marcado
+                        if (mode === 'basic') {
+                            var checkedExtras = [];
+                            cards.forEach(function (card) {
+                                var input = card.querySelector('input[type=checkbox]');
+                                if (input.checked && card.getAttribute('data-default') !== '1') {
+                                    checkedExtras.push(card);
+                                }
+                            });
+                            // Si el cambio acaba de marcar un nuevo extra, desmarcar el anterior
+                            if (changed && changed.checked && changed.getAttribute('data-default') !== '1') {
+                                checkedExtras.forEach(function (card) {
+                                    var input = card.querySelector('input[type=checkbox]');
+                                    if (input !== changed) {
+                                        input.checked = false;
+                                    }
+                                });
+                                checkedExtras = [changed.closest('.lang-card')];
+                            }
+                            // Si ya hay 1 extra marcado, deshabilitar el resto
+                            var hasExtra = checkedExtras.length > 0;
+                            cards.forEach(function (card) {
+                                var input = card.querySelector('input[type=checkbox]');
+                                var isDefault = card.getAttribute('data-default') === '1';
+                                if (isDefault) return;
+                                var disable = hasExtra && !input.checked;
+                                card.classList.toggle('is-disabled', disable);
+                                input.disabled = disable;
+                            });
+                        }
+
+                        // 3) Refrescar la clase is-checked de todas
+                        cards.forEach(function (card) {
+                            var input = card.querySelector('input[type=checkbox]');
+                            card.classList.toggle('is-checked', input.checked);
+                        });
+                    };
+                    // Llamada inicial para que el estado quede coherente al cargar
+                    window.__rmlzSyncLangCards();
+                })();
+                </script>
             </div>
         </div>
 
@@ -294,10 +422,106 @@
                 <h3>@lang('panel.web_desc_title')</h3>
                 <p class="we-section__sub">@lang('panel.web_desc_sub')</p>
 
+                <style>
+                    .rmlz-editor{border:1px solid var(--line,#e6e9ef);border-radius:8px;background:#fff;overflow:hidden}
+                    .rmlz-editor__bar{display:flex;flex-wrap:wrap;gap:.15rem;padding:.4rem;background:#fafbfc;border-bottom:1px solid var(--line,#e6e9ef)}
+                    .rmlz-editor__btn{display:inline-flex;align-items:center;justify-content:center;width:34px;height:32px;border:0;background:transparent;color:var(--ink,#0e3a5f);border-radius:4px;cursor:pointer;font-weight:600;font-size:.9rem;transition:background .12s ease}
+                    .rmlz-editor__btn:hover{background:rgba(14,58,95,.08)}
+                    .rmlz-editor__btn.is-active{background:rgba(14,58,95,.14);color:var(--ink,#0e3a5f)}
+                    .rmlz-editor__btn svg{width:16px;height:16px}
+                    .rmlz-editor__sep{width:1px;height:22px;background:var(--line,#e6e9ef);margin:0 .25rem;align-self:center}
+                    .rmlz-editor__content{min-height:280px;padding:1rem 1.2rem;outline:none;font-size:.95rem;line-height:1.6;color:var(--ink,#0e3a5f)}
+                    .rmlz-editor__content:focus{background:#fffef9}
+                    .rmlz-editor__content[contenteditable=true]:empty::before{content:attr(data-placeholder);color:var(--ink-soft,#94a3b8);pointer-events:none}
+                    .rmlz-editor__content h2{margin:1rem 0 .5rem;font-size:1.2rem;font-weight:700}
+                    .rmlz-editor__content h3{margin:.8rem 0 .4rem;font-size:1.05rem;font-weight:700}
+                    .rmlz-editor__content p{margin:0 0 .8rem}
+                    .rmlz-editor__content ul,.rmlz-editor__content ol{margin:0 0 .8rem;padding-left:1.5rem}
+                    .rmlz-editor__content a{color:#0e3a5f;text-decoration:underline}
+                </style>
+
                 <div class="field">
-                    <label for="descripcion">@lang('panel.web_desc_label')</label>
-                    <textarea id="descripcion" name="descripcion" rows="14" maxlength="30000" placeholder="@lang('panel.web_desc_placeholder')">{{ old('descripcion', $content->descripcion) }}</textarea>
+                    <label>@lang('panel.web_desc_label')</label>
+                    <div class="rmlz-editor" data-editor>
+                        <div class="rmlz-editor__bar" role="toolbar" aria-label="Formato">
+                            <button type="button" class="rmlz-editor__btn" data-cmd="bold" title="Negrita (Ctrl+B)"><strong>B</strong></button>
+                            <button type="button" class="rmlz-editor__btn" data-cmd="italic" title="Cursiva (Ctrl+I)"><em>I</em></button>
+                            <button type="button" class="rmlz-editor__btn" data-cmd="underline" title="Subrayado"><u>U</u></button>
+                            <div class="rmlz-editor__sep"></div>
+                            <button type="button" class="rmlz-editor__btn" data-cmd="formatBlock" data-arg="H2" title="Título grande">H2</button>
+                            <button type="button" class="rmlz-editor__btn" data-cmd="formatBlock" data-arg="H3" title="Título pequeño">H3</button>
+                            <button type="button" class="rmlz-editor__btn" data-cmd="formatBlock" data-arg="P" title="Párrafo">¶</button>
+                            <div class="rmlz-editor__sep"></div>
+                            <button type="button" class="rmlz-editor__btn" data-cmd="insertUnorderedList" title="Lista con viñetas">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></svg>
+                            </button>
+                            <button type="button" class="rmlz-editor__btn" data-cmd="insertOrderedList" title="Lista numerada">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4M4 10h2M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
+                            </button>
+                            <div class="rmlz-editor__sep"></div>
+                            <button type="button" class="rmlz-editor__btn" data-cmd="createLink" title="Enlace">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                            </button>
+                            <button type="button" class="rmlz-editor__btn" data-cmd="unlink" title="Quitar enlace">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.84 12.25l1.72-1.71a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M5.17 11.75l-1.71 1.71a5 5 0 0 0 7.07 7.07l1.71-1.71"/><line x1="3" y1="3" x2="21" y2="21"/></svg>
+                            </button>
+                            <div class="rmlz-editor__sep"></div>
+                            <button type="button" class="rmlz-editor__btn" data-cmd="removeFormat" title="Quitar formato">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7V4h16v3M5 20h6M13 4L8 20"/></svg>
+                            </button>
+                        </div>
+                        <div class="rmlz-editor__content"
+                             contenteditable="true"
+                             data-placeholder="@lang('panel.web_desc_placeholder')"
+                             data-target="descripcion">{!! old('descripcion', $content->descripcion ?? '') !!}</div>
+                    </div>
+                    <input type="hidden" name="descripcion" id="descripcion" value="{{ old('descripcion', $content->descripcion ?? '') }}">
                 </div>
+
+                <script @nonce>
+                (function () {
+                    var editors = document.querySelectorAll('[data-editor]');
+                    editors.forEach(function (editor) {
+                        var content = editor.querySelector('.rmlz-editor__content');
+                        var targetId = content.getAttribute('data-target');
+                        var target = document.getElementById(targetId);
+                        if (!target) return;
+
+                        // Sincronizar el hidden con el HTML del editable.
+                        function sync() { target.value = content.innerHTML; }
+                        content.addEventListener('input', sync);
+                        content.addEventListener('blur', sync);
+
+                        // Botones del toolbar (Bold, Italic, etc. via execCommand).
+                        editor.querySelectorAll('.rmlz-editor__btn').forEach(function (btn) {
+                            btn.addEventListener('click', function (e) {
+                                e.preventDefault();
+                                var cmd = btn.getAttribute('data-cmd');
+                                var arg = btn.getAttribute('data-arg') || null;
+
+                                if (cmd === 'createLink') {
+                                    var url = prompt('URL del enlace:', 'https://');
+                                    if (url) {
+                                        content.focus();
+                                        document.execCommand('createLink', false, url);
+                                    }
+                                } else {
+                                    content.focus();
+                                    document.execCommand(cmd, false, arg);
+                                }
+                                sync();
+                            });
+                        });
+
+                        // Forzar que al pegar no se traiga estilos raros (texto plano + autopárrafos).
+                        content.addEventListener('paste', function (e) {
+                            e.preventDefault();
+                            var text = (e.clipboardData || window.clipboardData).getData('text');
+                            document.execCommand('insertText', false, text);
+                        });
+                    });
+                })();
+                </script>
             </div>
         </div>
 
@@ -368,6 +592,27 @@
                     @endif
                 </p>
 
+                @if($isPremium)
+                    {{-- Diagrama visual del flujo premium --}}
+                    <div style="margin-bottom:1.4rem;padding:1.1rem 1.2rem;background:linear-gradient(135deg,rgba(14,58,95,.04) 0%,rgba(201,168,76,.06) 100%);border:1px solid rgba(14,58,95,.12);border-radius:10px">
+                        <div style="display:flex;align-items:center;gap:.6rem;font-size:.92rem;color:var(--ink,#0e3a5f);font-weight:600;margin-bottom:.5rem">
+                            <span style="background:#c9a84c;color:#0e3a5f;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.78rem">✨</span>
+                            Flujo de reserva Premium
+                        </div>
+                        <div style="display:flex;align-items:center;gap:.4rem;font-size:.85rem;color:var(--ink-soft,#475569);flex-wrap:wrap">
+                            <span style="background:#fff;padding:.3rem .6rem;border:1px solid var(--line,#e6e9ef);border-radius:6px">El huésped pulsa <strong>«Reservar»</strong></span>
+                            <span>→</span>
+                            <span style="background:#fff;padding:.3rem .6rem;border:1px solid var(--line,#e6e9ef);border-radius:6px">Se abre modal con <strong>fechas + huéspedes</strong></span>
+                            <span>→</span>
+                            <span style="background:#fff;padding:.3rem .6rem;border:1px solid var(--line,#e6e9ef);border-radius:6px">Saltamos a la plataforma con esos datos</span>
+                        </div>
+                        <p style="margin:.6rem 0 0;font-size:.82rem;color:var(--ink-soft,#475569)">
+                            El modal pre-rellena las fechas en la plataforma (Booking, Airbnb…) y mejora la conversión.
+                            Se activa automáticamente cuando rellenas la URL de reserva más abajo.
+                        </p>
+                    </div>
+                @endif
+
                 <div class="form-grid">
                     <div class="field">
                         <label for="reservation_platform">@lang('panel.web_booking_platform')</label>
@@ -377,14 +622,17 @@
                                 <option value="{{ $val }}" @selected(old('reservation_platform', $hotel->reservation_platform) === $val)>{{ $lbl }}</option>
                             @endforeach
                         </select>
+                        <span class="field__hint">Si la dejas vacía, no aparecerá el botón en tu web.</span>
                     </div>
                     <div class="field">
                         <label for="reservation_url">@lang('panel.web_booking_url')</label>
                         <input id="reservation_url" name="reservation_url" type="url" maxlength="500" value="{{ old('reservation_url', $hotel->reservation_url) }}" placeholder="https://www.booking.com/hotel/...">
+                        <span class="field__hint">URL completa de la página de tu hotel en la plataforma.</span>
                     </div>
                     <div class="field field--col-2">
                         <label for="reservation_button_text">@lang('panel.web_booking_text')</label>
                         <input id="reservation_button_text" name="reservation_button_text" type="text" maxlength="80" value="{{ old('reservation_button_text', $hotel->reservation_button_text) }}" placeholder="@lang('panel.web_booking_text_placeholder')">
+                        <span class="field__hint">Vacío = texto por defecto según la plataforma elegida ("Reservar en Booking", "Reservar en Airbnb"…)</span>
                     </div>
                 </div>
 

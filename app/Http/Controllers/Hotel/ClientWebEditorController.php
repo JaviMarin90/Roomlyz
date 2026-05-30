@@ -90,6 +90,9 @@ class ClientWebEditorController extends Controller
 
             // Idiomas
             'idioma_default' => ['nullable', 'string', 'size:2'],
+            'languages_enabled' => ['nullable', 'array', 'max:7'],
+            'languages_enabled.*' => ['string', 'size:2', 'in:es,en,it,fr,de,nl,pt'],
+            // Compat: campo viejo del basic (un solo idioma extra)
             'second_language' => ['nullable', 'string', 'size:2'],
 
             // Botón de reserva
@@ -177,6 +180,27 @@ class ClientWebEditorController extends Controller
         }
 
         // 2) Cambios sobre datos del Hotel (contacto + redes + idioma + botón reserva)
+        // Resolvemos languages_enabled a partir del checkbox array nuevo, o el campo
+        // legacy second_language (basic) para compat hacia atras.
+        $resolvedLangs = null;
+        if (isset($data['languages_enabled']) && is_array($data['languages_enabled'])) {
+            $langs = array_values(array_unique($data['languages_enabled']));
+            // El principal siempre debe estar incluido (el JS lo fuerza pero por seguridad)
+            $defaultLang = $data['idioma_default'] ?? ($hotel->idioma_default ?? 'es');
+            if (! in_array($defaultLang, $langs, true)) {
+                $langs[] = $defaultLang;
+            }
+            // En basic, limitamos a 2 idiomas max (principal + 1 extra)
+            if ($plan === 'basic' && count($langs) > 2) {
+                $extras = array_values(array_filter($langs, fn ($l) => $l !== $defaultLang));
+                $langs = array_merge([$defaultLang], array_slice($extras, 0, 1));
+            }
+            $resolvedLangs = $langs;
+        } elseif (! empty($data['second_language'])) {
+            $defaultLang = $data['idioma_default'] ?? ($hotel->idioma_default ?? 'es');
+            $resolvedLangs = array_values(array_unique([$defaultLang, $data['second_language']]));
+        }
+
         $hotelPayload = array_filter([
             'telefono' => $data['telefono'] ?? null,
             'email_contacto' => $data['email_contacto'] ?? null,
@@ -186,6 +210,7 @@ class ClientWebEditorController extends Controller
             'social_x' => $data['social_x'] ?? null,
             'social_tiktok' => $data['social_tiktok'] ?? null,
             'idioma_default' => $data['idioma_default'] ?? null,
+            'languages_enabled' => $resolvedLangs,
             'reservation_platform' => $data['reservation_platform'] ?? null,
             'reservation_url' => $data['reservation_url'] ?? null,
             'reservation_button_text' => $data['reservation_button_text'] ?? null,
