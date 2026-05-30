@@ -4,6 +4,7 @@ use App\Http\Middleware\AdminLocaleMiddleware;
 use App\Http\Middleware\HotelAuthMiddleware;
 use App\Http\Middleware\HotelLocaleMiddleware;
 use App\Http\Middleware\LocaleMiddleware;
+use App\Http\Middleware\PremiumPreviewMiddleware;
 use App\Http\Middleware\SecurityHeadersMiddleware;
 use App\Http\Middleware\SuperAdminMiddleware;
 use App\Http\Middleware\TenantMiddleware;
@@ -50,6 +51,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'track.pageview' => TrackPageView::class,
             'admin.locale' => AdminLocaleMiddleware::class,
             'hotel.locale' => HotelLocaleMiddleware::class,
+            // Preview de la web Premium para hoteles con plan_activo='basic'.
+            // Solo aplica en rutas /premium/* del tenant. Aborta 404 si no es basic.
+            'premium.preview' => PremiumPreviewMiddleware::class,
         ]);
 
         // Redirección por defecto cuando un guest entra en una ruta protegida.

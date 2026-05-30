@@ -87,7 +87,14 @@
         </div>
 
         <div class="field">
-            <label for="estado">{{ __('admin.hotel_f_estado') }} <span class="req">*</span></label>
+            <label for="estado">
+                {{ __('admin.hotel_f_estado') }} <span class="req">*</span>
+                @if($hotel->exists && $hotel->estado_set_by_admin)
+                    <span style="font-size:.7rem;font-weight:600;background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:99px;margin-left:.4rem">
+                        Manual · no expira
+                    </span>
+                @endif
+            </label>
             <select id="estado" name="estado" required>
                 @foreach(['demo','activo','suspendido','inactivo'] as $estado)
                     <option value="{{ $estado }}" @selected(old('estado', $hotel->estado) === $estado)>
@@ -95,6 +102,10 @@
                     </option>
                 @endforeach
             </select>
+            <span class="field__hint">
+                Si pones <strong>«Activo»</strong> sin plan contratado, se queda fijo y no se aplica la expiración automática.
+                Cambiar a «Demo» o «Suspendido» libera el bloqueo.
+            </span>
             @error('estado')<span class="field__error">{{ $message }}</span>@enderror
         </div>
 

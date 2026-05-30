@@ -184,6 +184,8 @@
 
 <body class="plan-premium">
 
+@include('public.premium.partials.preview-banner')
+
 {{-- Sub-cabecera + cabecera (parcial compartido con la página de contacto) --}}
 @include('public.premium.partials.header', [
     'navBase' => '',

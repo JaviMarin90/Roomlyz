@@ -121,6 +121,8 @@
 
 <body class="plan-premium">
 
+@include('public.premium.partials.preview-banner')
+
 @include('public.premium.partials.header', [
     'navBase' => $navBase,
     'activeNav' => 'contact',

@@ -31,6 +31,8 @@ class PublicSeoController extends Controller
             'Allow: /',
             'Disallow: /basic',
             'Disallow: /basic/',
+            'Disallow: /premium',
+            'Disallow: /premium/',
             '',
             'Sitemap: '.$base.'/sitemap.xml',
         ];

@@ -164,6 +164,18 @@ class HotelController extends Controller
         $data = $request->validated();
         $before = $this->loggable($hotel);
 
+        // Override manual del admin: si pone el hotel en 'activo' (sin Stripe de por medio)
+        // marcamos el flag para que el ciclo automatico (TrialExpireCommand + TenantMiddleware)
+        // no lo toque. Volverlo a 'demo' o 'suspendido' libera el flag para que retome el
+        // ciclo normal.
+        $newEstado = $data['estado'] ?? null;
+        if ($newEstado === 'activo' && $hotel->estado !== 'activo' && $hotel->plan_activo === 'none') {
+            $data['estado_set_by_admin'] = true;
+        }
+        if (in_array($newEstado, ['demo', 'suspendido'], true)) {
+            $data['estado_set_by_admin'] = false;
+        }
+
         DB::transaction(function () use ($hotel, $data, $before) {
             $hotel->update($data);
 

@@ -48,8 +48,15 @@ class TenantMiddleware
         // para TODA peticion al dominio (con o sin www, cualquier ruta).
         // Util para devolver al cliente a su listing original (Booking, Airbnb)
         // si no contrato plan al expirar la demo.
-        $isExpired = ($hotel->isDemo() && $hotel->demoIsExpired())
-            || in_array($hotel->estado, ['suspendido', 'inactivo'], true);
+        //
+        // EXCEPCION: si el admin ha forzado el estado del hotel manualmente
+        // (estado_set_by_admin = true), respetamos su decision y NO aplicamos
+        // ningun corte automatico. Util para sorteos de webs gratuitas de por
+        // vida o casos especiales — el admin manda.
+        $isExpired = ! $hotel->estado_set_by_admin && (
+            ($hotel->isDemo() && $hotel->demoIsExpired())
+            || in_array($hotel->estado, ['suspendido', 'inactivo'], true)
+        );
 
         if ($isExpired) {
             if (! empty($hotel->expired_redirect_url)) {

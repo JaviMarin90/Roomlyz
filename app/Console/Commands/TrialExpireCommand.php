@@ -16,6 +16,9 @@ class TrialExpireCommand extends Command
     {
         $hotels = Hotel::query()
             ->where('estado', 'demo')
+            // Si el admin ha forzado el estado manualmente, respetamos su decision
+            // y NO expiramos automaticamente. Ver TenantMiddleware para el resto.
+            ->where('estado_set_by_admin', false)
             ->whereNotNull('demo_expires_at')
             ->where('demo_expires_at', '<', now())
             ->get();

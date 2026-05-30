@@ -124,4 +124,24 @@ Route::middleware('tenant')->group(function () use ($localesRegex) {
 
     // Endpoint de tracking (POST, no se cuenta como pageview)
     Route::post('/track', TrackController::class)->name('tenant.track');
+
+    // ── PREVIEW PREMIUM /premium/* (solo hoteles con plan Basic) ──
+    // Permite a un cliente Basic visualizar como se veria su web si pasara a Premium,
+    // sin contratar todavia. El middleware 'premium.preview' aborta 404 si el hotel
+    // NO es basic. Las paginas montan exactamente la misma vista premium pero
+    // con un banner sticky arriba (preview-banner.blade) que se activa porque el
+    // request lleva el attribute 'preview_premium' = true.
+    //
+    // robots.txt bloquea /premium para que Google no indexe el preview.
+    Route::prefix('premium')->middleware('premium.preview')->group(function () use ($localesRegex, $contactRegex, $laCasaRegex, $restRegex) {
+        Route::middleware('track.pageview')->group(function () use ($localesRegex, $contactRegex, $laCasaRegex, $restRegex) {
+            Route::get('/', [PublicSiteController::class, 'index'])->name('tenant.preview.home');
+            Route::get('/{contact}', [PublicSiteController::class, 'contact'])
+                ->where('contact', $contactRegex)->name('tenant.preview.contact');
+            Route::get('/{lacasa}', [PublicSiteController::class, 'laCasaPage'])
+                ->where('lacasa', $laCasaRegex)->name('tenant.preview.lacasa');
+            Route::get('/{rest}', [PublicSiteController::class, 'restauracionPage'])
+                ->where('rest', $restRegex)->name('tenant.preview.restauracion');
+        });
+    });
 });
