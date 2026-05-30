@@ -26,6 +26,73 @@
         @csrf
         @method('PUT')
 
+        {{-- ─────── Datos fiscales del emisor (Roomlyz) ─────── --}}
+        <div class="form-section">
+            <h2 class="form-section__title">🧾 Datos fiscales del emisor</h2>
+            <p class="field__hint" style="margin-bottom:1rem">
+                Estos datos se imprimen en TODAS las facturas que emite Roomlyz a tus clientes. Se guardan como snapshot inmutable en cada factura, así que si los cambias luego, las facturas ya emitidas conservan los datos antiguos.
+            </p>
+
+            <div class="form-grid">
+                <div class="field">
+                    <label for="tax_company_name">Nombre comercial</label>
+                    <input id="tax_company_name" name="tax_company_name" type="text" maxlength="120"
+                           value="{{ old('tax_company_name', $values['tax_company_name']) }}"
+                           placeholder="Roomlyz">
+                    <span class="field__hint">Ej: <code>Roomlyz</code>. Es el nombre con el que tu marca aparece en la factura.</span>
+                </div>
+                <div class="field">
+                    <label for="tax_legal_name">Razón social (titular fiscal)</label>
+                    <input id="tax_legal_name" name="tax_legal_name" type="text" maxlength="191"
+                           value="{{ old('tax_legal_name', $values['tax_legal_name']) }}"
+                           placeholder="Javier Marín Bernal">
+                    <span class="field__hint">Tu nombre fiscal (autónomo) o el de la S.L. Aparece debajo del nombre comercial.</span>
+                </div>
+                <div class="field">
+                    <label for="tax_legal_id">NIF / CIF / DNI</label>
+                    <input id="tax_legal_id" name="tax_legal_id" type="text" maxlength="32"
+                           value="{{ old('tax_legal_id', $values['tax_legal_id']) }}"
+                           placeholder="77759458T">
+                </div>
+                <div class="field">
+                    <label for="tax_email">Email del emisor</label>
+                    <input id="tax_email" name="tax_email" type="email" maxlength="191"
+                           value="{{ old('tax_email', $values['tax_email']) }}"
+                           placeholder="javier@roomlyz.com">
+                </div>
+                <div class="field field--col-2">
+                    <label for="tax_street">Dirección fiscal (calle + nº + piso)</label>
+                    <input id="tax_street" name="tax_street" type="text" maxlength="191"
+                           value="{{ old('tax_street', $values['tax_street']) }}"
+                           placeholder="Camino de Murcia, 91, 2E">
+                </div>
+                <div class="field">
+                    <label for="tax_postal_code">Código postal</label>
+                    <input id="tax_postal_code" name="tax_postal_code" type="text" maxlength="20"
+                           value="{{ old('tax_postal_code', $values['tax_postal_code']) }}"
+                           placeholder="30530">
+                </div>
+                <div class="field">
+                    <label for="tax_city">Localidad</label>
+                    <input id="tax_city" name="tax_city" type="text" maxlength="80"
+                           value="{{ old('tax_city', $values['tax_city']) }}"
+                           placeholder="Cieza">
+                </div>
+                <div class="field">
+                    <label for="tax_province">Provincia / región</label>
+                    <input id="tax_province" name="tax_province" type="text" maxlength="80"
+                           value="{{ old('tax_province', $values['tax_province']) }}"
+                           placeholder="Murcia">
+                </div>
+                <div class="field">
+                    <label for="tax_country">País (2 letras ISO)</label>
+                    <input id="tax_country" name="tax_country" type="text" maxlength="2" minlength="2"
+                           value="{{ old('tax_country', $values['tax_country']) }}"
+                           placeholder="ES" style="text-transform:uppercase">
+                </div>
+            </div>
+        </div>
+
         {{-- ─────── Tracking / Booking afiliados ─────── --}}
         <div class="form-section">
             <h2 class="form-section__title">{{ __('admin.settings_section_tracking') }}</h2>

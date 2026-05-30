@@ -105,7 +105,7 @@
             @else
                 <div class="brand-name">{{ $invoice->issuer_name }}</div>
             @endif
-            <div class="brand-tagline">Webs profesionales para hoteles europeos</div>
+            <div class="brand-tagline">Webs profesionales para hoteles</div>
         </div>
         <div class="header__meta">
             <div class="invoice-title">Factura</div>
@@ -118,9 +118,27 @@
         <div class="party">
             <h3>Emisor</h3>
             <strong>{{ $invoice->issuer_name }}</strong>
-            <p>{{ $invoice->issuer_address }}</p>
-            <p>{{ $invoice->issuer_country }}</p>
-            <p class="vat">NIF / VAT: {{ $invoice->issuer_vat }}</p>
+            @if($invoice->issuer_legal_name)
+                <p>{{ $invoice->issuer_legal_name }}</p>
+            @endif
+            @if($invoice->issuer_street)
+                <p>{{ $invoice->issuer_street }}</p>
+            @elseif($invoice->issuer_address)
+                <p>{{ $invoice->issuer_address }}</p>
+            @endif
+            @php
+                $cityLine = trim(implode(' ', array_filter([
+                    $invoice->issuer_postal_code,
+                    $invoice->issuer_city,
+                ])));
+                if ($invoice->issuer_province) {
+                    $cityLine .= ($cityLine ? ' (' : '(').$invoice->issuer_province.')';
+                }
+            @endphp
+            @if($cityLine)<p>{{ $cityLine }}</p>@endif
+            @if($invoice->issuer_country)<p>{{ $invoice->issuer_country }}</p>@endif
+            @if($invoice->issuer_vat)<p class="vat">NIF / VAT: {{ $invoice->issuer_vat }}</p>@endif
+            @if($invoice->issuer_email)<p class="vat">{{ $invoice->issuer_email }}</p>@endif
         </div>
         <div class="party">
             <h3>Cliente</h3>
@@ -148,9 +166,28 @@
                 <td class="desc">
                     @if($invoice->concept === 'subscription')
                         <strong>Suscripción Roomlyz · Plan {{ ucfirst($invoice->plan) }}</strong>
-                        <span>{{ $invoice->period_label }}</span>
+                        @php
+                            $intervalLabel = match ($invoice->plan_interval) {
+                                'yearly' => 'PLAN ANUAL',
+                                'monthly' => 'PLAN MENSUAL',
+                                default => 'PLAN MENSUAL',
+                            };
+                        @endphp
+                        <span>{{ $intervalLabel }}</span>
                         @if($invoice->period_start && $invoice->period_end)
-                            <span>{{ $invoice->period_start->format('d/m/Y') }} — {{ $invoice->period_end->format('d/m/Y') }}</span>
+                            @php
+                                // Si Stripe nos devolvió el mismo dia inicio==fin (caso raro al
+                                // emitir la primera factura de inmediato), calculamos el fin como
+                                // inicio + 1 mes o + 1 año según el intervalo del plan.
+                                $start = $invoice->period_start;
+                                $end = $invoice->period_end;
+                                if ($start->equalTo($end)) {
+                                    $end = $invoice->plan_interval === 'yearly'
+                                        ? $start->copy()->addYear()
+                                        : $start->copy()->addMonth();
+                                }
+                            @endphp
+                            <span>{{ $start->format('d/m/Y') }} — {{ $end->format('d/m/Y') }}</span>
                         @endif
                     @elseif($invoice->concept === 'recovery')
                         <strong>Recuperación de dominio</strong>
@@ -200,6 +237,10 @@
                 Operación de exportación fuera de la UE — exenta de IVA conforme al art. 21 Ley 37/1992.
                 @break
         @endswitch
+    </div>
+
+    <div class="rgpd-note" style="margin-top:24pt;padding:10pt 12pt;background:#f5f5f0;border-left:3pt solid #6f6a5e;font-size:8pt;color:#3a3a3a;line-height:1.55">
+        De acuerdo con el derecho de información establecido en el artículo 12 del mismo RGPD y en base al artículo 11 de la LOPDGDD, se le facilita toda información sobre el tratamiento de sus datos personales en las siguientes URL: <strong>https://www.roomlyz.com/es/privacidad/</strong>
     </div>
 
     <div class="footer">

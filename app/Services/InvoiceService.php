@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Hotel;
 use App\Models\Invoice;
+use App\Models\Setting;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -58,6 +59,10 @@ class InvoiceService
             [$regime, $rate] = $this->resolveRegime($hotel);
             [$subtotalCents, $taxCents] = $this->splitTotal($totalCents, $rate);
 
+            // Snapshot del EMISOR: leemos primero del Setting (DB, editable desde admin)
+            // y caemos al config() como fallback.
+            $iss = $this->issuerSnapshot();
+
             $invoice = Invoice::create([
                 'number' => $number,
                 'year' => $year,
@@ -66,6 +71,7 @@ class InvoiceService
 
                 'concept' => $payload['concept'] ?? 'subscription',
                 'plan' => $payload['plan'] ?? null,
+                'plan_interval' => $payload['plan_interval'] ?? null,
                 'period_label' => $payload['period_label'] ?? null,
                 'period_start' => $payload['period_start'] ?? null,
                 'period_end' => $payload['period_end'] ?? null,
@@ -85,11 +91,17 @@ class InvoiceService
                 'billing_country' => $hotel->billing_country ?? $hotel->pais ?? 'ES',
                 'billing_vat' => $hotel->billing_vat,
 
-                // Snapshot Roomlyz (inmutable)
-                'issuer_name' => (string) config('roomlyz.tax.company_name'),
-                'issuer_address' => (string) config('roomlyz.tax.company_address'),
-                'issuer_country' => (string) config('roomlyz.tax.company_country'),
-                'issuer_vat' => (string) config('roomlyz.tax.company_vat'),
+                // Snapshot Roomlyz (inmutable) — leido del Setting o config.
+                'issuer_name'       => $iss['company_name'],
+                'issuer_legal_name' => $iss['legal_name'],
+                'issuer_address'    => $iss['street'],          // compat con plantilla antigua
+                'issuer_street'     => $iss['street'],
+                'issuer_postal_code'=> $iss['postal_code'],
+                'issuer_city'       => $iss['city'],
+                'issuer_province'   => $iss['province'],
+                'issuer_country'    => $iss['country'],
+                'issuer_vat'        => $iss['legal_id'],
+                'issuer_email'      => $iss['email'],
 
                 'stripe_payment_intent_id' => $payload['stripe_payment_intent_id'] ?? null,
                 'stripe_invoice_id' => $payload['stripe_invoice_id'] ?? null,
@@ -145,6 +157,25 @@ class InvoiceService
 
         // Fuera UE → exportación
         return ['export', 0];
+    }
+
+    /**
+     * Devuelve el snapshot completo del emisor leyendo del Setting (DB, editable
+     * desde /ajustes del admin) y cayendo a config('roomlyz.tax') como fallback.
+     */
+    public function issuerSnapshot(): array
+    {
+        return [
+            'company_name' => (string) Setting::get('tax.company_name', config('roomlyz.tax.company_name', 'Roomlyz')),
+            'legal_name'   => (string) Setting::get('tax.legal_name', ''),
+            'legal_id'     => (string) Setting::get('tax.legal_id', config('roomlyz.tax.company_vat', '')),
+            'street'       => (string) Setting::get('tax.street', config('roomlyz.tax.company_address', '')),
+            'postal_code'  => (string) Setting::get('tax.postal_code', ''),
+            'city'         => (string) Setting::get('tax.city', ''),
+            'province'     => (string) Setting::get('tax.province', ''),
+            'country'      => (string) Setting::get('tax.country', config('roomlyz.tax.company_country', 'ES')),
+            'email'        => (string) Setting::get('tax.email', ''),
+        ];
     }
 
     /**

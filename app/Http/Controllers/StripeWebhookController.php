@@ -193,9 +193,10 @@ class StripeWebhookController extends Controller
         // Sincronizar datos de facturación desde Stripe antes de generar la factura propia
         $this->syncBillingFromStripe($hotel);
 
-        // Identifica el plan a partir del price_id de la primera línea
+        // Identifica el plan + intervalo a partir del price_id de la primera línea.
         $priceId = $stripeInvoice->lines->data[0]->price->id ?? null;
         $plan = $this->planFromPriceId($priceId);
+        $interval = $this->intervalFromPriceId($priceId);
 
         $periodStart = $stripeInvoice->period_start ? now()->createFromTimestamp($stripeInvoice->period_start) : null;
         $periodEnd = $stripeInvoice->period_end ? now()->createFromTimestamp($stripeInvoice->period_end) : null;
@@ -204,6 +205,7 @@ class StripeWebhookController extends Controller
             'amount_cents_total' => (int) ($stripeInvoice->amount_paid ?? $stripeInvoice->total ?? 0),
             'concept' => 'subscription',
             'plan' => $plan,
+            'plan_interval' => $interval,
             'period_label' => $periodStart ? $periodStart->locale('es')->isoFormat('MMMM YYYY') : null,
             'period_start' => $periodStart,
             'period_end' => $periodEnd,
