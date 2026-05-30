@@ -25,12 +25,17 @@ use Illuminate\Support\Facades\Mail;
  */
 class PublicSiteController extends Controller
 {
-    // Default → premium
+    // Default: el plan REAL del hotel decide qué se renderiza en la raíz.
+    //   - basic  → web básica
+    //   - premium → web premium
+    //   - none/demo → premium (efecto ancla para que decida pagar)
+    // Si entra por el prefix /premium/ (preview_premium activo) forzamos premium.
     public function index(Request $request)
     {
         $hotel = $request->attributes->get('hotel');
-        $locale = $this->resolveLocale($hotel, null, 'premium');
-        return $this->renderPlan($request, 'premium', $locale);
+        $plan = $this->planForRoot($request, $hotel);
+        $locale = $this->resolveLocale($hotel, null, $plan);
+        return $this->renderPlan($request, $plan, $locale);
     }
 
     public function previewBasic(Request $request)
@@ -49,12 +54,16 @@ class PublicSiteController extends Controller
     public function indexLocale(Request $request, string $locale)
     {
         $hotel = $request->attributes->get('hotel');
+        $plan = $this->planForRoot($request, $hotel);
         // Si el prefijo es el idioma por defecto, la URL canónica es sin prefijo (301 a /).
         if ($locale === ($hotel->idioma_default ?? 'es')) {
-            return redirect(TenantUrl::premium($hotel, $locale), 301);
+            $canonical = $plan === 'basic'
+                ? TenantUrl::base($hotel)
+                : TenantUrl::premium($hotel, $locale);
+            return redirect($canonical, 301);
         }
-        $resolved = $this->resolveLocale($hotel, $locale, 'premium');
-        return $this->renderPlan($request, 'premium', $resolved);
+        $resolved = $this->resolveLocale($hotel, $locale, $plan);
+        return $this->renderPlan($request, $plan, $resolved);
     }
 
     public function basicLocale(Request $request, string $locale)
@@ -69,6 +78,21 @@ class PublicSiteController extends Controller
         }
         $resolved = $this->resolveLocale($hotel, $locale, 'basic');
         return $this->renderPlan($request, 'basic', $resolved);
+    }
+
+    /**
+     * Plan que se renderiza en /:
+     *   - preview activo (rutas /premium/*) → premium siempre
+     *   - hotel basic   → basic (su web real)
+     *   - hotel premium → premium
+     *   - hotel none/demo → premium (ancla)
+     */
+    private function planForRoot(Request $request, Hotel $hotel): string
+    {
+        if ($request->attributes->get('preview_premium')) {
+            return 'premium';
+        }
+        return $hotel->plan_activo === 'basic' ? 'basic' : 'premium';
     }
 
     // ---- Página de contacto (premium) ----

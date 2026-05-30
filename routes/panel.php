@@ -53,6 +53,14 @@ Route::domain('panel.'.config('roomlyz.base_domain'))->group(function () {
     Route::middleware(['hotel.auth', 'hotel.locale'])->group(function () {
         Route::get('/', [DashboardController::class, 'index'])->name('hotel.dashboard');
 
+        // Cambiar idioma del panel del cliente
+        Route::post('/idioma', function (\Illuminate\Http\Request $request) {
+            $request->validate(['locale' => ['required', 'in:es,en,de,fr,it']]);
+            $user = $request->user('hotel');
+            $user->update(['idioma_panel' => $request->input('locale')]);
+            return back();
+        })->name('hotel.locale.update');
+
         // "Mi web" -> editor completo con flujo de drafts (propuestas pendientes de aprobacion)
         Route::get('/mi-web', [\App\Http\Controllers\Hotel\ClientWebEditorController::class, 'show'])->name('hotel.mi-web');
         Route::post('/mi-web', [\App\Http\Controllers\Hotel\ClientWebEditorController::class, 'save'])->name('hotel.mi-web.save');

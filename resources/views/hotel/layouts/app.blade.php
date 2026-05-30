@@ -145,6 +145,42 @@
             </nav>
 
             <div class="sidebar__foot">
+                {{-- Selector de idioma del panel cliente (mismo estilo que el admin) --}}
+                @php
+                    $panelLocale = $user?->idioma_panel ?? 'es';
+                    $panelLangs = [
+                        'es' => 'Español',
+                        'en' => 'English',
+                        'de' => 'Deutsch',
+                        'fr' => 'Français',
+                        'it' => 'Italiano',
+                    ];
+                @endphp
+                <div class="lang-dropdown" data-lang-dropdown>
+                    <button type="button" class="lang-dropdown__current" data-lang-toggle>
+                        <img src="/img/flags/{{ $panelLocale }}.svg" width="22" height="14" alt="">
+                        <span>{{ $panelLangs[$panelLocale] ?? 'Español' }}</span>
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-left:auto">
+                            <polyline points="6 9 12 15 18 9"/>
+                        </svg>
+                    </button>
+                    <ul class="lang-dropdown__menu" data-lang-menu hidden>
+                        @foreach($panelLangs as $code => $name)
+                            <li>
+                                <form method="POST" action="{{ route('hotel.locale.update') }}">
+                                    @csrf
+                                    <input type="hidden" name="locale" value="{{ $code }}">
+                                    <button type="submit" class="lang-dropdown__item {{ $code === $panelLocale ? 'is-active' : '' }}">
+                                        <img src="/img/flags/{{ $code }}.svg" width="22" height="14" alt="">
+                                        <span>{{ $name }}</span>
+                                        @if($code === $panelLocale)<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-left:auto"><polyline points="20 6 9 17 4 12"/></svg>@endif
+                                    </button>
+                                </form>
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+
                 <div class="sidebar__user">
                     <div class="sidebar__user-avatar">{{ $initial }}</div>
                     <div class="sidebar__user-info">
@@ -200,5 +236,22 @@
         </main>
 
     </div>
+
+    <script @nonce>
+    // Dropdown idioma del panel cliente (mismo handler que el admin)
+    document.addEventListener('click', function (e) {
+        var toggle = e.target.closest('[data-lang-toggle]');
+        var dropdown = document.querySelector('[data-lang-dropdown]');
+        var menu = document.querySelector('[data-lang-menu]');
+        if (!dropdown || !menu) return;
+        if (toggle && dropdown.contains(toggle)) {
+            menu.hidden = !menu.hidden;
+            return;
+        }
+        if (!menu.hidden && !dropdown.contains(e.target)) {
+            menu.hidden = true;
+        }
+    });
+    </script>
 </body>
 </html>
