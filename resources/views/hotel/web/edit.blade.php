@@ -206,12 +206,29 @@
                 @endphp
 
                 <style>
-                    .lang-default-card{display:flex;align-items:center;gap:.9rem;padding:1rem 1.2rem;background:linear-gradient(135deg,rgba(14,58,95,.04) 0%,rgba(201,168,76,.06) 100%);border:1px solid rgba(14,58,95,.12);border-radius:10px;margin-bottom:1.2rem}
-                    .lang-default-card__flag{width:42px;height:28px;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.12);flex:none}
+                    /* Card destacado del idioma principal */
+                    .lang-default-card{display:flex;align-items:center;gap:1rem;padding:1.1rem 1.3rem;background:linear-gradient(135deg,rgba(14,58,95,.05) 0%,rgba(201,168,76,.08) 100%);border:1px solid rgba(14,58,95,.15);border-radius:12px;margin-bottom:1.4rem}
+                    .lang-default-card__flag{width:48px;height:32px;border-radius:5px;box-shadow:0 2px 6px rgba(0,0,0,.18);flex:none;transition:transform .25s ease}
                     .lang-default-card__info{flex:1;min-width:0}
-                    .lang-default-card__info label{display:block;font-size:.78rem;color:var(--ink-soft,#6b7785);font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin:0 0 .2rem}
-                    .lang-default-card__info select{width:100%;border:0;background:transparent;font-size:1.05rem;font-weight:600;color:var(--ink,#0e3a5f);padding:0;outline:none;cursor:pointer}
+                    .lang-default-card__info label{display:block;font-size:.72rem;color:var(--ink-soft,#6b7785);font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin:0 0 .15rem}
+                    .lang-default-card__info strong{display:block;font-size:1.1rem;font-weight:700;color:var(--ink,#0e3a5f)}
 
+                    /* Dropdown custom del idioma principal — con banderas inline */
+                    .lang-dd{position:relative;flex:none;min-width:180px}
+                    .lang-dd__trigger{display:flex;align-items:center;gap:.55rem;width:100%;padding:.55rem .75rem;background:#fff;border:1px solid rgba(14,58,95,.18);border-radius:8px;cursor:pointer;font-family:inherit;font-size:.9rem;font-weight:600;color:var(--ink,#0e3a5f);text-align:left;transition:border-color .15s ease}
+                    .lang-dd__trigger:hover{border-color:#0e3a5f}
+                    .lang-dd__trigger img{width:22px;height:15px;border-radius:2px;flex:none;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+                    .lang-dd__trigger span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+                    .lang-dd__trigger svg{opacity:.55;flex:none}
+                    .lang-dd__menu{position:absolute;top:calc(100% + 4px);left:0;right:0;background:#fff;border:1px solid var(--line,#e6e9ef);border-radius:8px;box-shadow:0 10px 30px rgba(14,58,95,.15);overflow:hidden;z-index:20}
+                    .lang-dd__menu[hidden]{display:none}
+                    .lang-dd__item{display:flex;align-items:center;gap:.55rem;padding:.55rem .75rem;cursor:pointer;font-size:.9rem;font-weight:500;color:var(--ink,#0e3a5f);transition:background .12s ease}
+                    .lang-dd__item:hover{background:#f8fafc}
+                    .lang-dd__item img{width:22px;height:15px;border-radius:2px;flex:none;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+                    .lang-dd__item.is-selected{background:rgba(14,58,95,.06);font-weight:700}
+                    .lang-dd__item.is-selected::after{content:'✓';margin-left:auto;color:#0e3a5f;font-weight:700}
+
+                    /* Grid de checkboxes de idiomas adicionales */
                     .lang-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:.7rem;margin-top:.6rem}
                     .lang-card{position:relative;display:flex;align-items:center;gap:.7rem;padding:.85rem 1rem;background:#fff;border:2px solid var(--line,#e6e9ef);border-radius:10px;cursor:pointer;transition:all .15s ease;user-select:none}
                     .lang-card:hover{border-color:rgba(14,58,95,.3);background:#fafbfc}
@@ -229,25 +246,52 @@
                     .lang-card.is-default::after{content:'Principal';position:absolute;top:-8px;right:8px;background:#c9a84c;color:#fff;font-size:.62rem;font-weight:700;padding:2px 8px;border-radius:99px;letter-spacing:.05em;text-transform:uppercase}
                     .lang-card.is-disabled{opacity:.4;cursor:not-allowed;background:#fafbfc}
                     .lang-card.is-disabled:hover{border-color:var(--line,#e6e9ef);background:#fafbfc}
+                    @media (max-width: 600px) {
+                        .lang-default-card{flex-direction:column;align-items:stretch}
+                        .lang-default-card__flag{width:64px;height:42px;margin:0 auto}
+                        .lang-dd{min-width:0;width:100%}
+                    }
                 </style>
 
-                {{-- Idioma principal: card con bandera + select --}}
+                @php
+                    $locales = config('roomlyz.locales');
+                    $defaultName = $locales[$defaultLang]['native'] ?? $defaultLang;
+                @endphp
+
+                {{-- Idioma principal: card con bandera grande + dropdown custom con banderas --}}
                 <div class="lang-default-card">
                     <img src="/img/flags/{{ $defaultLang }}.svg" alt="" class="lang-default-card__flag" id="lang-default-flag">
                     <div class="lang-default-card__info">
-                        <label for="idioma_default">@lang('panel.web_lang_default')</label>
-                        <select id="idioma_default" name="idioma_default" onchange="document.getElementById('lang-default-flag').src='/img/flags/'+this.value+'.svg'; window.__rmlzSyncLangCards && window.__rmlzSyncLangCards();">
-                            @foreach(config('roomlyz.locales') as $code => $loc)
-                                <option value="{{ $code }}" @selected($defaultLang === $code)>{{ $loc['native'] }} · {{ strtoupper($code) }}</option>
-                            @endforeach
-                        </select>
+                        <label>@lang('panel.web_lang_default')</label>
+                        <strong id="lang-default-name">{{ $defaultName }}</strong>
                     </div>
+
+                    {{-- Dropdown custom con banderas dentro de las opciones --}}
+                    <div class="lang-dd" id="lang-default-dd">
+                        <button type="button" class="lang-dd__trigger" id="lang-default-trigger">
+                            <img src="/img/flags/{{ $defaultLang }}.svg" alt="" id="lang-default-trigger-flag">
+                            <span id="lang-default-trigger-name">{{ $defaultName }}</span>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                        </button>
+                        <ul class="lang-dd__menu" id="lang-default-menu" hidden>
+                            @foreach($locales as $code => $loc)
+                                <li class="lang-dd__item {{ $code === $defaultLang ? 'is-selected' : '' }}" data-value="{{ $code }}" data-name="{{ $loc['native'] }}">
+                                    <img src="/img/flags/{{ $code }}.svg" alt="">
+                                    <span>{{ $loc['native'] }}</span>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
+
+                    {{-- Valor real que viaja en el form --}}
+                    <input type="hidden" name="idioma_default" id="idioma_default" value="{{ $defaultLang }}">
                 </div>
 
                 {{-- Idiomas adicionales con checkbox + bandera --}}
                 @if($isBasic)
                     <p style="margin:0 0 .8rem;font-size:.88rem;color:var(--ink-soft,#6b7785)">
                         Elige <strong>UN</strong> idioma adicional. En el plan Básico solo se permite un segundo idioma además del principal.
+                        Para cambiarlo, desmarca el actual primero.
                     </p>
                 @else
                     <p style="margin:0 0 .8rem;font-size:.88rem;color:var(--ink-soft,#6b7785)">
@@ -256,21 +300,16 @@
                 @endif
 
                 <div class="lang-grid" id="lang-grid" data-mode="{{ $isBasic ? 'basic' : 'premium' }}">
-                    @foreach(config('roomlyz.locales') as $code => $loc)
+                    @foreach($locales as $code => $loc)
                         @php
                             $isDefault = $code === $defaultLang;
                             $isEnabled = in_array($code, $enabledLangs, true);
-                            // En basic: el segundo idioma marcado es el único extra
                             $isCheckedBasic = $isBasic && $code === $currentSecond;
-                            // En premium: todos los enabled checkeados
                             $isCheckedPremium = ! $isBasic && $isEnabled;
                             $isChecked = $isDefault || $isCheckedBasic || $isCheckedPremium;
                         @endphp
                         <label class="lang-card {{ $isDefault ? 'is-default' : '' }} {{ $isChecked ? 'is-checked' : '' }}" data-lang="{{ $code }}" data-default="{{ $isDefault ? '1' : '0' }}">
-                            <input type="checkbox" name="languages_enabled[]" value="{{ $code }}"
-                                   @checked($isChecked)
-                                   @if($isDefault) data-default="1" @endif
-                                   onchange="window.__rmlzSyncLangCards && window.__rmlzSyncLangCards(this)">
+                            <input type="checkbox" name="languages_enabled[]" value="{{ $code }}" @checked($isChecked) data-lang-checkbox>
                             <img src="/img/flags/{{ $code }}.svg" alt="" class="lang-card__flag">
                             <span class="lang-card__name">{{ $loc['native'] }}</span>
                             <span class="lang-card__check">
@@ -287,33 +326,70 @@
                 @endif
 
                 <script @nonce>
-                (function() {
-                    // Mantiene la coherencia de checkboxes de idioma:
-                    //   - El idioma principal SIEMPRE marcado (no se puede desmarcar)
-                    //   - basic: solo 1 idioma adicional permitido (los demas se bloquean al elegir uno)
-                    //   - premium: libre, todos pueden marcarse/desmarcarse menos el principal
-                    window.__rmlzSyncLangCards = function (changed) {
-                        var grid = document.getElementById('lang-grid');
-                        if (!grid) return;
-                        var mode = grid.getAttribute('data-mode');
-                        var defaultLang = document.getElementById('idioma_default').value;
+                (function () {
+                    var grid = document.getElementById('lang-grid');
+                    var hiddenInput = document.getElementById('idioma_default');
+                    if (! grid || ! hiddenInput) return;
+
+                    var mode = grid.getAttribute('data-mode'); // 'basic' o 'premium'
+                    var defaultFlag = document.getElementById('lang-default-flag');
+                    var defaultName = document.getElementById('lang-default-name');
+                    var triggerFlag = document.getElementById('lang-default-trigger-flag');
+                    var triggerName = document.getElementById('lang-default-trigger-name');
+
+                    // ── Dropdown custom del idioma principal ──
+                    var trigger = document.getElementById('lang-default-trigger');
+                    var menu = document.getElementById('lang-default-menu');
+                    trigger.addEventListener('click', function (e) {
+                        e.stopPropagation();
+                        menu.hidden = ! menu.hidden;
+                    });
+                    document.addEventListener('click', function (e) {
+                        if (! menu.hidden && ! menu.contains(e.target) && e.target !== trigger) {
+                            menu.hidden = true;
+                        }
+                    });
+
+                    function setDefaultLang(code, name) {
+                        hiddenInput.value = code;
+                        defaultFlag.src = '/img/flags/' + code + '.svg';
+                        defaultName.textContent = name;
+                        triggerFlag.src = '/img/flags/' + code + '.svg';
+                        triggerName.textContent = name;
+                        // Marcar el item seleccionado en el menu
+                        menu.querySelectorAll('.lang-dd__item').forEach(function (it) {
+                            it.classList.toggle('is-selected', it.getAttribute('data-value') === code);
+                        });
+                        syncCards();
+                    }
+
+                    menu.querySelectorAll('.lang-dd__item').forEach(function (item) {
+                        item.addEventListener('click', function () {
+                            menu.hidden = true;
+                            setDefaultLang(item.getAttribute('data-value'), item.getAttribute('data-name'));
+                        });
+                    });
+
+                    // ── Sincronizacion de los checkbox cards ──
+                    function syncCards(changed) {
+                        var defaultLang = hiddenInput.value;
                         var cards = grid.querySelectorAll('.lang-card');
 
-                        // 1) Forzar el principal siempre marcado
+                        // 1) Forzar el principal siempre marcado y no clickable
                         cards.forEach(function (card) {
                             var lang = card.getAttribute('data-lang');
                             var input = card.querySelector('input[type=checkbox]');
                             var isDefault = lang === defaultLang;
                             card.setAttribute('data-default', isDefault ? '1' : '0');
                             card.classList.toggle('is-default', isDefault);
+                            card.classList.remove('is-disabled');
                             if (isDefault) {
                                 input.checked = true;
-                                input.disabled = false; // se envia
-                                card.classList.add('is-checked');
+                                input.disabled = false; // envia con el form
                             }
                         });
 
-                        // 2) Si basic, asegurar que solo hay 1 extra marcado
+                        // 2) Basic: maximo 1 extra marcado, los demas se bloquean SI YA HAY 1
                         if (mode === 'basic') {
                             var checkedExtras = [];
                             cards.forEach(function (card) {
@@ -322,36 +398,48 @@
                                     checkedExtras.push(card);
                                 }
                             });
-                            // Si el cambio acaba de marcar un nuevo extra, desmarcar el anterior
-                            if (changed && changed.checked && changed.getAttribute('data-default') !== '1') {
+                            // Si el usuario acaba de marcar un nuevo extra y ya habia otro, desmarcar el anterior
+                            if (changed && changed.checked && changed.getAttribute('data-default') !== '1' && checkedExtras.length > 1) {
                                 checkedExtras.forEach(function (card) {
                                     var input = card.querySelector('input[type=checkbox]');
-                                    if (input !== changed) {
-                                        input.checked = false;
-                                    }
+                                    if (input !== changed) input.checked = false;
                                 });
                                 checkedExtras = [changed.closest('.lang-card')];
                             }
-                            // Si ya hay 1 extra marcado, deshabilitar el resto
+                            // Si hay 1 extra marcado, deshabilitar los DEMAS no marcados
                             var hasExtra = checkedExtras.length > 0;
                             cards.forEach(function (card) {
                                 var input = card.querySelector('input[type=checkbox]');
                                 var isDefault = card.getAttribute('data-default') === '1';
                                 if (isDefault) return;
-                                var disable = hasExtra && !input.checked;
+                                var disable = hasExtra && ! input.checked;
                                 card.classList.toggle('is-disabled', disable);
                                 input.disabled = disable;
                             });
                         }
 
-                        // 3) Refrescar la clase is-checked de todas
+                        // 3) Refrescar la clase is-checked
                         cards.forEach(function (card) {
                             var input = card.querySelector('input[type=checkbox]');
                             card.classList.toggle('is-checked', input.checked);
                         });
-                    };
-                    // Llamada inicial para que el estado quede coherente al cargar
-                    window.__rmlzSyncLangCards();
+                    }
+
+                    // Bind change a cada checkbox (NO inline — CSP lo bloquea)
+                    grid.querySelectorAll('[data-lang-checkbox]').forEach(function (input) {
+                        input.addEventListener('change', function () { syncCards(input); });
+                        // Click en la card del idioma principal: no debe togglear (siempre marcado)
+                        input.addEventListener('click', function (e) {
+                            var card = input.closest('.lang-card');
+                            if (card && card.getAttribute('data-default') === '1') {
+                                e.preventDefault();
+                                input.checked = true;
+                            }
+                        });
+                    });
+
+                    // Sincronizar al cargar
+                    syncCards();
                 })();
                 </script>
             </div>

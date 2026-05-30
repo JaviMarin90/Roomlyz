@@ -47,8 +47,8 @@
                     <img src="{{ asset('img/logo.png') }}" alt="Roomlyz">
                 </a>
                 {{-- Boton hamburguesa SOLO visible en mobile (CSS oculta en >900px) --}}
-                <button type="button" class="sidebar__toggle" aria-controls="rmlz-sidebar" aria-label="Abrir menú"
-                        onclick="document.getElementById('rmlz-sidebar').classList.toggle('is-open')">
+                <button type="button" class="sidebar__toggle" id="rmlz-sidebar-toggle"
+                        aria-controls="rmlz-sidebar" aria-label="Abrir menú">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <line x1="3" y1="6" x2="21" y2="6"/>
                         <line x1="3" y1="12" x2="21" y2="12"/>
@@ -239,6 +239,15 @@
     </div>
 
     <script @nonce>
+    // Sidebar hamburguesa (mobile)
+    (function () {
+        var btn = document.getElementById('rmlz-sidebar-toggle');
+        var bar = document.getElementById('rmlz-sidebar');
+        if (btn && bar) {
+            btn.addEventListener('click', function () { bar.classList.toggle('is-open'); });
+        }
+    })();
+
     // Dropdown idioma del panel cliente (mismo handler que el admin)
     document.addEventListener('click', function (e) {
         var toggle = e.target.closest('[data-lang-toggle]');

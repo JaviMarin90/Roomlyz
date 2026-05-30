@@ -207,7 +207,7 @@
                 <button type="submit" class="btn btn--primary">✓ Aprobar y publicar</button>
             </form>
 
-            <button type="button" class="btn btn--danger" onclick="document.getElementById('reject-form').style.display='block';this.style.display='none'">
+            <button type="button" class="btn btn--danger" id="reject-toggle">
                 ✗ Rechazar
             </button>
 
@@ -220,5 +220,20 @@
                 <button type="submit" class="btn btn--danger" style="margin-top:.5rem">Confirmar rechazo</button>
             </form>
         </div>
+
+        {{-- CSP bloquea handlers inline (onclick=…). Movemos al script con nonce. --}}
+        <script @nonce>
+        (function () {
+            var btn = document.getElementById('reject-toggle');
+            var form = document.getElementById('reject-form');
+            if (! btn || ! form) return;
+            btn.addEventListener('click', function () {
+                form.style.display = 'block';
+                btn.style.display = 'none';
+                var reason = document.getElementById('reason');
+                if (reason) reason.focus();
+            });
+        })();
+        </script>
     @endif
 @endsection

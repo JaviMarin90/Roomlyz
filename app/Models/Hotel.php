@@ -126,6 +126,27 @@ class Hotel extends Model
                 $hotel->uuid = (string) Str::uuid();
             }
         });
+
+        // Cuando se actualiza un hotel (plan, estado, dominio…) invalidamos
+        // los cache keys que TenantMiddleware usa para resolverlo. Sin esto
+        // un cambio de plan_activo en el admin tardaria hasta 60s en verse
+        // en el dominio publico (era el caso reportado por Javi).
+        $invalidate = function (Hotel $hotel) {
+            foreach (['dominio_custom', 'dominio_demo', 'dominio_original'] as $field) {
+                $d = $hotel->{$field};
+                if ($d) {
+                    \Illuminate\Support\Facades\Cache::forget('tenant:hotel:domain:'.strtolower($d));
+                }
+                // Tambien limpiar el original si cambio (lo trae del modelo no recargado)
+                $orig = $hotel->getOriginal($field);
+                if ($orig && $orig !== $d) {
+                    \Illuminate\Support\Facades\Cache::forget('tenant:hotel:domain:'.strtolower($orig));
+                }
+            }
+        };
+        static::updated($invalidate);
+        static::saved($invalidate);
+        static::deleted($invalidate);
     }
 
     public function getRouteKeyName(): string

@@ -60,7 +60,7 @@
                         </div>
                         @if($status === 'pending' && $g['count'] > 1)
                             <form method="POST" action="{{ route('admin.drafts.approve-all-hotel', $hotel) }}"
-                                  onsubmit="return confirm('¿Aprobar los {{ $g['count'] }} cambios pendientes de {{ addslashes($hotel->nombre) }}?');">
+                                  data-confirm="¿Aprobar los {{ $g['count'] }} cambios pendientes de {{ addslashes($hotel->nombre) }}?">
                                 @csrf
                                 <button type="submit" class="btn btn--primary" style="padding:.5rem 1rem;font-size:.85rem">
                                     ✓ Aprobar todo ({{ $g['count'] }})
@@ -115,4 +115,14 @@
             @endforeach
         </div>
     @endif
+
+    {{-- CSP bloquea onsubmit inline; emulamos confirm() con data-confirm + listener nonce. --}}
+    <script @nonce>
+    document.querySelectorAll('form[data-confirm]').forEach(function (f) {
+        f.addEventListener('submit', function (e) {
+            var msg = f.getAttribute('data-confirm');
+            if (msg && ! confirm(msg)) e.preventDefault();
+        });
+    });
+    </script>
 @endsection
