@@ -25,7 +25,9 @@ class SiteContactMail extends Mailable
         public string $alojamiento,
         public string $email,
         public ?string $mensaje = null,
-        public string $locale = 'es',
+        // Ojo: NO usar $locale como nombre: Mailable ya tiene esa propiedad (sin tipo)
+        // y redeclararla con tipo provoca un error fatal de PHP.
+        public string $lang = 'es',
     ) {
     }
 
@@ -46,7 +48,7 @@ class SiteContactMail extends Mailable
                 'alojamiento' => $this->alojamiento,
                 'visitorEmail' => $this->email,
                 'mensaje' => $this->mensaje,
-                'locale' => $this->locale,
+                'locale' => $this->lang,
             ],
         );
     }

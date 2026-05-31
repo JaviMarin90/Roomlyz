@@ -128,26 +128,40 @@ class PageController extends Controller
 
         $locale = $data['locale'] ?? $request->attributes->get('locale', config('roomlyz.default_locale', 'es'));
 
-        Log::channel('security')->info('site.contact.received', [
-            'nombre' => $data['nombre'],
-            'alojamiento' => $data['alojamiento'],
-            'email' => $data['email'],
-            'mensaje' => $data['mensaje'] ?? null,
-            'ip' => $request->ip(),
-            'locale' => $locale,
-        ]);
-
-        if (config('mail.mailers.smtp.host') && config('mail.mailers.smtp.username')) {
+        // Log defensivo: nunca debe tumbar el formulario (p. ej. si el fichero de
+        // log no es escribible). Se intenta el canal 'security' y, si falla, el por defecto.
+        try {
+            Log::channel('security')->info('site.contact.received', [
+                'nombre' => $data['nombre'],
+                'alojamiento' => $data['alojamiento'],
+                'email' => $data['email'],
+                'mensaje' => $data['mensaje'] ?? null,
+                'ip' => $request->ip(),
+                'locale' => $locale,
+            ]);
+        } catch (\Throwable $e) {
             try {
+                Log::info('site.contact.received', ['email' => $data['email'], 'alojamiento' => $data['alojamiento']]);
+            } catch (\Throwable $e2) {
+                // Ni siquiera el log por defecto: lo ignoramos para no perder el contacto.
+            }
+        }
+
+        // Envio de email: cualquier fallo se traga (no se pierde la solicitud).
+        try {
+            if (config('mail.mailers.smtp.host') && config('mail.mailers.smtp.username')) {
                 Mail::to(config('roomlyz.superadmin_email'))->send(new SiteContactMail(
                     nombre: $data['nombre'],
                     alojamiento: $data['alojamiento'],
                     email: $data['email'],
                     mensaje: $data['mensaje'] ?? null,
-                    locale: $locale,
+                    lang: $locale,
                 ));
-            } catch (\Throwable $e) {
-                Log::channel('security')->warning('site.contact.mail_failed', ['error' => $e->getMessage()]);
+            }
+        } catch (\Throwable $e) {
+            try {
+                Log::warning('site.contact.mail_failed', ['error' => $e->getMessage()]);
+            } catch (\Throwable $e2) {
             }
         }
 
