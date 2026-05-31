@@ -156,7 +156,7 @@
                             @endif
                         </div>
                         @if($roomDesc !== '')
-                            <div class="b-room__desc">{!! $roomDesc !!}</div>
+                            <div class="b-room__desc">{!! \App\Support\Html::clean($roomDesc) !!}</div>
                         @endif
                     </article>
                 @endif

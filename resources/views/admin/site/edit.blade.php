@@ -311,7 +311,7 @@
             @include($f, ['name' => 'text[pricing.basic.name]', 'label' => 'Nombre', 'value' => $t('pricing.basic.name')])
             @include($f, ['name' => 'text[pricing.basic.tagline]', 'label' => 'Lema', 'value' => $t('pricing.basic.tagline')])
             <div class="site-grid site-grid--2">
-                @foreach([1,2,3,4,5,6] as $i)
+                @foreach(range(1,8) as $i)
                     @include($f, ['name' => "text[pricing.basic.feat{$i}]", 'label' => "Característica {$i}", 'value' => $t("pricing.basic.feat{$i}")])
                 @endforeach
             </div>
@@ -321,7 +321,7 @@
             @include($f, ['name' => 'text[pricing.premium.name]', 'label' => 'Nombre', 'value' => $t('pricing.premium.name')])
             @include($f, ['name' => 'text[pricing.premium.tagline]', 'label' => 'Lema', 'value' => $t('pricing.premium.tagline')])
             <div class="site-grid site-grid--2">
-                @foreach([1,2,3,4,5,6,7] as $i)
+                @foreach(range(1,12) as $i)
                     @include($f, ['name' => "text[pricing.premium.feat{$i}]", 'label' => "Característica {$i}", 'value' => $t("pricing.premium.feat{$i}")])
                 @endforeach
             </div>

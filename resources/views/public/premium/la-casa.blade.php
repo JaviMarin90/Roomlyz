@@ -126,6 +126,29 @@
 
 <body class="plan-premium">
 
+{{-- Datos estructurados de las habitaciones (Room) --}}
+@php
+    $ldRoomList = [];
+    $ldRoomPos = 1;
+    foreach ($roomCards as $rc) {
+        if (trim((string) $rc['name']) === '') { continue; }
+        $rImgs = [];
+        foreach (($rc['photos'] ?? []) as $p) { $u = $content->imageUrl($p); if ($u) { $rImgs[] = $u; } }
+        $room = array_filter([
+            '@type' => 'Room',
+            'name' => $rc['name'],
+            'description' => $rc['sub'] ?: null,
+            'image' => $rImgs ?: null,
+        ], fn ($v) => $v !== null && $v !== []);
+        $ldRoomList[] = ['@type' => 'ListItem', 'position' => $ldRoomPos++, 'item' => $room];
+    }
+@endphp
+@if($ldRoomList)
+<script type="application/ld+json" @nonce>
+{!! json_encode(['@context' => 'https://schema.org', '@type' => 'ItemList', 'name' => $roomsLabel, 'itemListElement' => $ldRoomList], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}
+</script>
+@endif
+
 @include('public.premium.partials.preview-banner')
 
 @include('public.premium.partials.header', [
@@ -160,7 +183,7 @@
         <section class="b-lcsection" id="alojamiento">
             <div class="b-container b-container--narrow">
                 <h2 class="b-section-title b-section-title--center">{{ $tocAlojamiento }}</h2>
-                <div class="b-prose">{!! $descHtml !!}</div>
+                <div class="b-prose">{!! \App\Support\Html::clean($descHtml) !!}</div>
             </div>
         </section>
     @endif

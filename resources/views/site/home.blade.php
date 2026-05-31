@@ -4,8 +4,8 @@
     $money = fn ($n) => rtrim(rtrim(number_format((float) $n, 2, ',', '.'), '0'), ',');
     $check = '<svg class="ic-check" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
     $saveBadge = str_replace(':pct', $savingsPct, $t('pricing.yearly_save'));
-    $basicFeats = array_values(array_filter(array_map(fn ($i) => $t("pricing.basic.feat$i"), range(1, 6))));
-    $premiumFeats = array_values(array_filter(array_map(fn ($i) => $t("pricing.premium.feat$i"), range(1, 7))));
+    $basicFeats = array_values(array_filter(array_map(fn ($i) => $t("pricing.basic.feat$i"), range(1, 8))));
+    $premiumFeats = array_values(array_filter(array_map(fn ($i) => $t("pricing.premium.feat$i"), range(1, 12))));
     $trustLogos = (array) $c('hero.trust_logos', []);
 @endphp
 
@@ -47,7 +47,7 @@
         </div>
         <div class="hero__media">
             @if($c('hero.image'))
-                <img src="{{ $c('hero.image') }}" alt="Ejemplo de web Roomlyz" width="1000" height="640" loading="eager" fetchpriority="high" decoding="async">
+                <img src="{{ $c('hero.image') }}" alt="Ejemplo de web Roomlyz" loading="eager" fetchpriority="high" decoding="async">
             @else
                 <div class="ph ph--wide"><span>Sube aquí una captura de una web tuya</span></div>
             @endif

@@ -187,7 +187,7 @@
                 <div class="b-about__grid {{ $aboutImg ? '' : 'b-about__grid--solo' }}">
                     <div class="b-about__text">
                         <h2 class="b-section-title">{{ $aboutTitle }}</h2>
-                        <div class="b-prose">{!! $descHtml !!}</div>
+                        <div class="b-prose">{!! \App\Support\Html::clean($descHtml) !!}</div>
                     </div>
                     @if($aboutImg)
                         <figure class="b-about__media">

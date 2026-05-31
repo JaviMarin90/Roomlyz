@@ -96,6 +96,38 @@
 
 <body class="plan-premium">
 
+{{-- Datos estructurados del servicio de comidas (Restaurant / FoodEstablishment) --}}
+@php
+    $ldRest = null;
+    if (in_array($restType, ['restaurant', 'breakfast', 'kitchen'], true)) {
+        $rImg = null;
+        foreach ($restItems as $ri) {
+            if (trim((string) ($ri['image'] ?? '')) !== '') { $u = $content->imageUrl($ri['image']); if ($u) { $rImg = $u; break; } }
+        }
+        $ldRest = array_filter([
+            '@context' => 'https://schema.org',
+            '@type' => $restType === 'restaurant' ? 'Restaurant' : 'FoodEstablishment',
+            'name' => $restTitle.' · '.$hotel->nombre,
+            'description' => $restSubtitle ?: null,
+            'image' => $rImg,
+            'url' => $pageUrl,
+            'telephone' => $hotel->telefono,
+            'address' => array_filter([
+                '@type' => 'PostalAddress',
+                'streetAddress' => $content->direccion,
+                'addressLocality' => $content->ciudad,
+                'postalCode' => $content->codigo_postal,
+                'addressCountry' => $hotel->pais,
+            ]),
+        ], fn ($v) => $v !== null && $v !== []);
+    }
+@endphp
+@if($ldRest)
+<script type="application/ld+json" @nonce>
+{!! json_encode($ldRest, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}
+</script>
+@endif
+
 @include('public.premium.partials.preview-banner')
 
 @include('public.premium.partials.header', [
