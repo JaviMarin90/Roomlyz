@@ -29,7 +29,7 @@ class HotelController extends Controller
         $request->validate([
             'q' => ['nullable', 'string', 'max:80'],
             'estado' => ['nullable', Rule::in(['demo', 'activo', 'suspendido', 'inactivo'])],
-            'plan' => ['nullable', Rule::in(['none', 'basic', 'premium'])],
+            'plan' => ['nullable', Rule::in(['none', 'basic', 'premium', 'booking'])],
             'outreach' => ['nullable', Rule::in($outreachStatuses)],
         ]);
 
@@ -105,8 +105,11 @@ class HotelController extends Controller
                 datosNuevos: $this->loggable($hotel),
             );
 
-            // Crear automáticamente el usuario propietario + enviar credenciales por email
-            $ob = $onboarding->createOwner($hotel);
+            // Plan 'booking' (Solo Booking, gratis): lo gestiona el admin, sin acceso
+            // al panel. No creamos usuario propietario ni enviamos credenciales.
+            $ob = $hotel->plan_activo === 'booking'
+                ? null
+                : $onboarding->createOwner($hotel);
 
             return ['hotel' => $hotel, 'onboarding' => $ob];
         });
@@ -116,7 +119,7 @@ class HotelController extends Controller
             ->with('flash_success', $msg);
 
         // Mostrar credenciales (tarjeta destacada)
-        if (! empty($result['onboarding']['plain_password'])) {
+        if (! empty($result['onboarding']) && ! empty($result['onboarding']['plain_password'])) {
             $redirect->with('flash_credentials', [
                 'username' => $result['onboarding']['user']->username,
                 'email' => $result['onboarding']['user']->email,

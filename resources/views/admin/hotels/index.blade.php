@@ -51,6 +51,7 @@
                         {{ config('roomlyz.plans.'.$plan.'.name') }}
                     </option>
                 @endforeach
+                <option value="booking" @selected($filters['plan'] === 'booking')>Solo Booking</option>
             </select>
         </div>
         <div class="filters__group">
@@ -106,6 +107,8 @@
                             <td>
                                 @if($hotel->plan_activo === 'none')
                                     <span class="badge badge--mute">{{ __('admin.plan_none') }}</span>
+                                @elseif($hotel->plan_activo === 'booking')
+                                    <span class="badge badge--mute">Solo Booking</span>
                                 @else
                                     <span class="badge badge--plan">{{ config('roomlyz.plans.'.$hotel->plan_activo.'.name') }}</span>
                                 @endif

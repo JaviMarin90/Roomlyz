@@ -42,13 +42,45 @@
             @error('telefono')<span class="field__error">{{ $message }}</span>@enderror
         </div>
 
+        @php
+            // El dominio de producción NUNCA debe precargarse con un subdominio roomlyz
+            // (eso es la demo, va en su propio campo). Si dominio_demo es un subdominio
+            // roomlyz lo ignoramos como fallback del campo de dominio propio.
+            $baseDomain = (string) config('roomlyz.base_domain');
+            $demoIsRoomlyzSub = $hotel->dominio_demo && \Illuminate\Support\Str::endsWith(strtolower($hotel->dominio_demo), '.'.$baseDomain);
+            $customFallback = $hotel->dominio_custom
+                ?: ((! $demoIsRoomlyzSub ? $hotel->dominio_demo : null) ?: $hotel->dominio_original);
+            // Etiqueta del subdominio (lo que va antes de .roomlyz.com).
+            $subdomainValue = $demoIsRoomlyzSub
+                ? substr($hotel->dominio_demo, 0, -strlen('.'.$baseDomain))
+                : '';
+        @endphp
+
         <div class="field field--col-2">
-            <label for="dominio_custom">Dominio</label>
+            <label for="dominio_custom">Dominio propio</label>
             <input id="dominio_custom" name="dominio_custom" type="text" maxlength="255"
                    placeholder="hotelvistamar.com"
-                   value="{{ old('dominio_custom', $hotel->dominio_custom ?: ($hotel->dominio_demo ?: $hotel->dominio_original)) }}">
+                   value="{{ old('dominio_custom', $customFallback) }}">
             <span class="field__hint">Dominio en producción del cliente. Sin <code>https://</code> ni <code>www.</code>.</span>
             @error('dominio_custom')<span class="field__error">{{ $message }}</span>@enderror
+        </div>
+
+        <div class="field field--col-2">
+            <label for="subdomain">Subdominio Roomlyz (demo sin dominio propio)</label>
+            <div style="display:flex;align-items:center;gap:.4rem">
+                <input id="subdomain" name="subdomain" type="text" maxlength="63"
+                       style="flex:1"
+                       placeholder="villadalias"
+                       value="{{ old('subdomain', $subdomainValue) }}">
+                <span style="color:var(--ink-soft);white-space:nowrap">.{{ $baseDomain }}</span>
+            </div>
+            <span class="field__hint">
+                Para hoteles sin dominio propio: la demo se publica en
+                <code>{{ old('subdomain', $subdomainValue) ?: 'nombrehotel' }}.{{ $baseDomain }}</code>.
+                Escribe solo el nombre, sin puntos. Cuando le compres dominio propio, ponlo arriba y vacía este campo.
+            </span>
+            @error('subdomain')<span class="field__error">{{ $message }}</span>@enderror
+            @error('dominio_demo')<span class="field__error">{{ $message }}</span>@enderror
         </div>
 
         <div class="field field--col-2">
@@ -82,6 +114,9 @@
                         {{ config('roomlyz.plans.'.$plan.'.name') }} · {{ config('roomlyz.plans.'.$plan.'.price') }}€/mes
                     </option>
                 @endforeach
+                <option value="booking" @selected(old('plan_activo', $hotel->plan_activo) === 'booking')>
+                    Solo Booking · Gratis
+                </option>
             </select>
             @error('plan_activo')<span class="field__error">{{ $message }}</span>@enderror
         </div>

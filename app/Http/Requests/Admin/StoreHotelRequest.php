@@ -33,9 +33,17 @@ class StoreHotelRequest extends FormRequest
             // Solo gestionamos un dominio. Los campos legacy dominio_original / dominio_demo
             // se mantienen en BD por compatibilidad, pero no se editan desde el formulario.
             'dominio_custom' => ['nullable', 'string', 'max:255', 'regex:/^[a-z0-9.-]+\.[a-z]{2,}$/i', 'unique:hotels,dominio_custom'],
+            // Subdominio Roomlyz (nombrehotel.roomlyz.com): solo la etiqueta, sin puntos.
+            'subdomain' => [
+                'nullable', 'string', 'max:63',
+                'regex:/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/',
+                Rule::notIn(['app', 'panel', 'www', 'mail', 'api', 'admin']),
+            ],
+            // dominio_demo se compone desde 'subdomain' en prepareForValidation.
+            'dominio_demo' => ['nullable', 'string', 'max:255', 'unique:hotels,dominio_demo'],
             // Redirección 301 al expirar la demo (opcional).
             'expired_redirect_url' => ['nullable', 'url', 'max:500'],
-            'plan_activo' => ['required', Rule::in(['none', 'basic', 'premium'])],
+            'plan_activo' => ['required', Rule::in(['none', 'basic', 'premium', 'booking'])],
             'estado' => ['required', Rule::in(['demo', 'activo', 'suspendido', 'inactivo'])],
             'idioma_default' => ['required', Rule::in($locales)],
             'pais' => ['required', 'string', 'size:2'],
@@ -69,6 +77,9 @@ class StoreHotelRequest extends FormRequest
         return [
             'slug.regex' => 'El slug solo puede contener letras minúsculas, números y guiones (sin guion al inicio o final).',
             'dominio_custom.regex' => 'El dominio no tiene un formato válido.',
+            'subdomain.regex' => 'El subdominio solo puede tener letras minúsculas, números y guiones (sin guion al inicio o final).',
+            'subdomain.not_in' => 'Ese subdominio está reservado por el sistema.',
+            'dominio_demo.unique' => 'Ese subdominio ya está en uso por otro hotel.',
         ];
     }
 
@@ -91,9 +102,33 @@ class StoreHotelRequest extends FormRequest
         $this->merge([
             'slug' => strtolower($slugInput),
             'dominio_custom' => $this->normalizeDomain($this->input('dominio_custom')),
+            'dominio_demo' => $this->composeDemoDomain(),
             'pais' => strtoupper(trim((string) $this->input('pais', 'IT'))),
             'recovery_offer_enabled' => $this->boolean('recovery_offer_enabled'),
         ]);
+    }
+
+    /** Compone dominio_demo desde 'subdomain' → "{sub}.roomlyz.com" (o null). */
+    private function composeDemoDomain(): ?string
+    {
+        $sub = $this->normalizeSubdomain($this->input('subdomain'));
+        if ($sub === null) {
+            return null;
+        }
+        return $sub.'.'.(string) config('roomlyz.base_domain');
+    }
+
+    private function normalizeSubdomain(?string $value): ?string
+    {
+        if (! $value) {
+            return null;
+        }
+        $value = strtolower(trim($value));
+        $value = preg_replace('#^https?://#', '', $value);
+        $value = explode('.', $value)[0];
+        $value = trim($value, '-');
+
+        return $value !== '' ? $value : null;
     }
 
     private function normalizeDomain(?string $domain): ?string

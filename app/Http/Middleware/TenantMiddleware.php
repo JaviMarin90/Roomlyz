@@ -31,9 +31,13 @@ class TenantMiddleware
         // Normaliza www.X → X para que ambos resuelvan al mismo hotel
         $domain = preg_replace('/^www\./', '', $host);
 
-        // Por seguridad, nunca resolvemos hoteles para dominios de la propia roomlyz.com
+        // Bloqueamos solo el dominio raiz y los subdominios reservados del SaaS
+        // (app./panel. son los paneles). El resto de subdominios *.roomlyz.com SI
+        // resuelven a un hotel: asi un hotel sin dominio propio puede tener su demo
+        // publicada en nombrehotel.roomlyz.com (guardado en dominio_demo).
         $baseDomain = (string) config('roomlyz.base_domain');
-        if ($domain === $baseDomain || str_ends_with($domain, '.'.$baseDomain)) {
+        $reserved = ['app.'.$baseDomain, 'panel.'.$baseDomain, 'mail.'.$baseDomain];
+        if ($domain === $baseDomain || in_array($domain, $reserved, true)) {
             abort(404);
         }
 
@@ -53,8 +57,13 @@ class TenantMiddleware
         // (estado_set_by_admin = true), respetamos su decision y NO aplicamos
         // ningun corte automatico. Util para sorteos de webs gratuitas de por
         // vida o casos especiales — el admin manda.
+        // El plan 'booking' (Solo Booking, gratis) es permanente: nunca caduca por
+        // demo. Solo se corta si el admin lo pone en suspendido/inactivo.
+        $demoExpired = $hotel->plan_activo !== 'booking'
+            && $hotel->isDemo() && $hotel->demoIsExpired();
+
         $isExpired = ! $hotel->estado_set_by_admin && (
-            ($hotel->isDemo() && $hotel->demoIsExpired())
+            $demoExpired
             || in_array($hotel->estado, ['suspendido', 'inactivo'], true)
         );
 
@@ -65,10 +74,13 @@ class TenantMiddleware
             abort(410);
         }
 
-        // Plan por defecto en la raíz: el contratado, o 'premium' como ancla en trial
-        $plan = in_array($hotel->plan_activo, ['basic', 'premium'], true)
-            ? $hotel->plan_activo
-            : 'premium';
+        // Plan por defecto en la raíz: el contratado, o 'premium' como ancla en trial.
+        // 'booking' (Solo Booking) se sirve con la plantilla básica.
+        $plan = match (true) {
+            $hotel->plan_activo === 'booking' => 'basic',
+            in_array($hotel->plan_activo, ['basic', 'premium'], true) => $hotel->plan_activo,
+            default => 'premium',
+        };
 
         $request->attributes->set('hotel', $hotel);
         $request->attributes->set('plan', $plan);

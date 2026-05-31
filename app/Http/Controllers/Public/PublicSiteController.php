@@ -42,8 +42,9 @@ class PublicSiteController extends Controller
     {
         $hotel = $request->attributes->get('hotel');
         // /basic solo es accesible en modo demo (preview de la basica).
-        // Si el hotel ya esta suscrito (basic o premium), /basic NO EXISTE -> 404.
-        if (in_array($hotel->plan_activo ?? 'none', ['basic', 'premium'], true)) {
+        // Si el hotel ya tiene la basica como web real (basic o booking) o es premium,
+        // /basic NO EXISTE -> 404 (la canonica es la raiz).
+        if (in_array($hotel->plan_activo ?? 'none', ['basic', 'premium', 'booking'], true)) {
             abort(404);
         }
         $locale = $this->resolveLocale($hotel, null, 'basic');
@@ -70,7 +71,7 @@ class PublicSiteController extends Controller
     {
         $hotel = $request->attributes->get('hotel');
         // /basic solo es accesible en modo demo (preview de la basica).
-        if (in_array($hotel->plan_activo ?? 'none', ['basic', 'premium'], true)) {
+        if (in_array($hotel->plan_activo ?? 'none', ['basic', 'premium', 'booking'], true)) {
             abort(404);
         }
         if ($locale === ($hotel->idioma_default ?? 'es')) {
@@ -92,7 +93,8 @@ class PublicSiteController extends Controller
         if ($request->attributes->get('preview_premium')) {
             return 'premium';
         }
-        return $hotel->plan_activo === 'basic' ? 'basic' : 'premium';
+        // 'basic' y 'booking' (Solo Booking) usan la plantilla básica.
+        return in_array($hotel->plan_activo, ['basic', 'booking'], true) ? 'basic' : 'premium';
     }
 
     // ---- Página de contacto (premium) ----

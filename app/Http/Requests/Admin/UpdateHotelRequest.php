@@ -36,9 +36,22 @@ class UpdateHotelRequest extends FormRequest
                 'nullable', 'string', 'max:255', 'regex:/^[a-z0-9.-]+\.[a-z]{2,}$/i',
                 Rule::unique('hotels', 'dominio_custom')->ignore($hotelId),
             ],
+            // Subdominio Roomlyz (nombrehotel.roomlyz.com): solo la etiqueta, sin puntos.
+            // No puede ser un subdominio reservado del SaaS.
+            'subdomain' => [
+                'nullable', 'string', 'max:63',
+                'regex:/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/',
+                Rule::notIn(['app', 'panel', 'www', 'mail', 'api', 'admin']),
+            ],
+            // dominio_demo se compone desde 'subdomain' en prepareForValidation.
+            // Lo validamos aqui para que update() lo persista y sea unico.
+            'dominio_demo' => [
+                'nullable', 'string', 'max:255',
+                Rule::unique('hotels', 'dominio_demo')->ignore($hotelId),
+            ],
             // Redirección 301 al expirar la demo (opcional).
             'expired_redirect_url' => ['nullable', 'url', 'max:500'],
-            'plan_activo' => ['required', Rule::in(['none', 'basic', 'premium'])],
+            'plan_activo' => ['required', Rule::in(['none', 'basic', 'premium', 'booking'])],
             'estado' => ['required', Rule::in(['demo', 'activo', 'suspendido', 'inactivo'])],
             'idioma_default' => ['required', Rule::in($locales)],
             'pais' => ['required', 'string', 'size:2'],
@@ -85,6 +98,9 @@ class UpdateHotelRequest extends FormRequest
         return [
             'slug.regex' => 'El slug solo puede contener letras minúsculas, números y guiones.',
             'dominio_custom.regex' => 'El dominio no tiene un formato válido.',
+            'subdomain.regex' => 'El subdominio solo puede tener letras minúsculas, números y guiones (sin guion al inicio o final).',
+            'subdomain.not_in' => 'Ese subdominio está reservado por el sistema.',
+            'dominio_demo.unique' => 'Ese subdominio ya está en uso por otro hotel.',
             'booking_affiliate_id.regex' => 'El AID de Booking solo puede contener números (ej: 1234567).',
         ];
     }
@@ -99,10 +115,47 @@ class UpdateHotelRequest extends FormRequest
         $this->merge([
             'slug' => $slugInput !== '' ? strtolower($slugInput) : $existingSlug,
             'dominio_custom' => $this->normalizeDomain($this->input('dominio_custom')),
+            'dominio_demo' => $this->composeDemoDomain(),
             'pais' => strtoupper(trim((string) $this->input('pais', 'IT'))),
             'recovery_offer_enabled' => $this->boolean('recovery_offer_enabled'),
             'booking_affiliate_id' => $this->normalizeBookingAid($this->input('booking_affiliate_id')),
         ]);
+    }
+
+    /**
+     * Compone dominio_demo a partir del campo 'subdomain':
+     *  - si hay subdominio  → "{sub}.roomlyz.com"
+     *  - si se vacía y el demo actual era un subdominio roomlyz → null (se borra)
+     *  - si el demo actual es un dominio externo legado → se respeta (no se toca)
+     */
+    private function composeDemoDomain(): ?string
+    {
+        $base = (string) config('roomlyz.base_domain');
+        $sub = $this->normalizeSubdomain($this->input('subdomain'));
+        $current = $this->route('hotel')?->dominio_demo;
+
+        if ($sub !== null) {
+            return $sub.'.'.$base;
+        }
+        // Subdominio vacío: solo borramos si lo que había era un subdominio roomlyz.
+        if ($current && str_ends_with(strtolower($current), '.'.$base)) {
+            return null;
+        }
+        return $current;
+    }
+
+    private function normalizeSubdomain(?string $value): ?string
+    {
+        if (! $value) {
+            return null;
+        }
+        $value = strtolower(trim($value));
+        $value = preg_replace('#^https?://#', '', $value);
+        // Si pegó el host completo, nos quedamos con la primera etiqueta.
+        $value = explode('.', $value)[0];
+        $value = trim($value, '-');
+
+        return $value !== '' ? $value : null;
     }
 
     private function normalizeBookingAid(?string $value): ?string
