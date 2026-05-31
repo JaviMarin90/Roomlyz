@@ -4,8 +4,14 @@
     $money = fn ($n) => rtrim(rtrim(number_format((float) $n, 2, ',', '.'), '0'), ',');
     $check = '<svg class="ic-check" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
     $saveBadge = str_replace(':pct', $savingsPct, $t('pricing.yearly_save'));
-    $basicFeats = array_values(array_filter(array_map(fn ($i) => $t("pricing.basic.feat$i"), range(1, 8))));
-    $premiumFeats = array_values(array_filter(array_map(fn ($i) => $t("pricing.premium.feat$i"), range(1, 12))));
+    // Las características de los planes son FIJAS: salen de los textos por defecto
+    // (config/site-defaults.php), bien traducidos, y NO se editan desde el panel
+    // (así no las pisa nada que se hubiera guardado antes en la base de datos).
+    $featLocale = (array) config("site-defaults.texts.$locale", []);
+    $featEs = (array) config('site-defaults.texts.es', []);
+    $featDefault = fn ($key) => $featLocale[$key] ?? ($featEs[$key] ?? '');
+    $basicFeats = array_values(array_filter(array_map(fn ($i) => $featDefault("pricing.basic.feat$i"), range(1, 8))));
+    $premiumFeats = array_values(array_filter(array_map(fn ($i) => $featDefault("pricing.premium.feat$i"), range(1, 12))));
     $trustLogos = (array) $c('hero.trust_logos', []);
 @endphp
 

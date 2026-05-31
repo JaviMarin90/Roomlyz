@@ -3,7 +3,12 @@
 @php
     $t = fn ($k) => $texts[$k] ?? '';
     $c = fn ($k, $d = null) => $config[$k] ?? $d;
-    $textKeys = array_keys((array) config('site-defaults.texts.es', []));
+    // Las características de los planes (pricing.*.feat*) son fijas: no se editan
+    // ni se traducen desde el panel, así que se excluyen de la pestaña Textos.
+    $textKeys = array_values(array_filter(
+        array_keys((array) config('site-defaults.texts.es', [])),
+        fn ($k) => ! preg_match('/^pricing\.(basic|premium)\.feat\d+$/', $k)
+    ));
     $f = 'admin.site.partials.field';
 @endphp
 
@@ -310,21 +315,13 @@
             <span class="site-block__n">Plan Basic</span>
             @include($f, ['name' => 'text[pricing.basic.name]', 'label' => 'Nombre', 'value' => $t('pricing.basic.name')])
             @include($f, ['name' => 'text[pricing.basic.tagline]', 'label' => 'Lema', 'value' => $t('pricing.basic.tagline')])
-            <div class="site-grid site-grid--2">
-                @foreach(range(1,8) as $i)
-                    @include($f, ['name' => "text[pricing.basic.feat{$i}]", 'label' => "Característica {$i}", 'value' => $t("pricing.basic.feat{$i}")])
-                @endforeach
-            </div>
+            <p class="field__hint">Las características del plan son fijas y ya están traducidas a los 7 idiomas; no se editan desde aquí.</p>
         </div>
         <div class="site-block">
             <span class="site-block__n">Plan Premium</span>
             @include($f, ['name' => 'text[pricing.premium.name]', 'label' => 'Nombre', 'value' => $t('pricing.premium.name')])
             @include($f, ['name' => 'text[pricing.premium.tagline]', 'label' => 'Lema', 'value' => $t('pricing.premium.tagline')])
-            <div class="site-grid site-grid--2">
-                @foreach(range(1,12) as $i)
-                    @include($f, ['name' => "text[pricing.premium.feat{$i}]", 'label' => "Característica {$i}", 'value' => $t("pricing.premium.feat{$i}")])
-                @endforeach
-            </div>
+            <p class="field__hint">Las características del plan son fijas y ya están traducidas a los 7 idiomas; no se editan desde aquí.</p>
         </div>
         @include('admin.site.partials.foot')
     </form>

@@ -235,7 +235,9 @@ class SiteController extends Controller
         @set_time_limit(120);
 
         // Fuente: textos efectivos del master (defaults + lo guardado en ES).
+        // Las características de los planes (pricing.*.feat*) son fijas: no se traducen.
         $source = SiteContent::effective(SiteContent::MASTER);
+        $source = array_filter($source, fn ($k) => ! preg_match('/^pricing\.(basic|premium)\.feat\d+$/', $k), ARRAY_FILTER_USE_KEY);
         $keys = array_keys($source);
         $total = count($keys);
         $offset = (int) $request->input('offset', 0);
