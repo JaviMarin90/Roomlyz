@@ -19,7 +19,8 @@ return [
             ."base-uri 'self'; "
             ."form-action 'self' https://checkout.stripe.com https://billing.stripe.com; "
             ."object-src 'none'; "
-            ."frame-ancestors 'self'",
+            ."frame-ancestors 'self'; "
+            ."upgrade-insecure-requests",
     ],
 
     // Rate limits (Redis throttle)

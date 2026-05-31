@@ -11,6 +11,24 @@
 
 @section('content')
 
+{{-- Datos estructurados FAQPage (preguntas frecuentes de la home) --}}
+@push('schema')
+    @php
+        $faqLd = [];
+        foreach (range(1, 10) as $i) {
+            $fq = trim((string) $t("faq.q{$i}"));
+            $fa = trim(strip_tags((string) $t("faq.a{$i}")));
+            if ($fq === '' || $fa === '') { continue; }
+            $faqLd[] = ['@type' => 'Question', 'name' => $fq, 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $fa]];
+        }
+    @endphp
+    @if($faqLd)
+        <script type="application/ld+json" @nonce>
+        {!! json_encode(['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => $faqLd], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}
+        </script>
+    @endif
+@endpush
+
 {{-- ═══════════ HERO ═══════════ --}}
 <section class="hero">
     <div class="wrap hero__grid">
@@ -29,7 +47,7 @@
         </div>
         <div class="hero__media">
             @if($c('hero.image'))
-                <img src="{{ $c('hero.image') }}" alt="Ejemplo de web Roomlyz" loading="eager">
+                <img src="{{ $c('hero.image') }}" alt="Ejemplo de web Roomlyz" width="1000" height="640" loading="eager" fetchpriority="high" decoding="async">
             @else
                 <div class="ph ph--wide"><span>Sube aquí una captura de una web tuya</span></div>
             @endif

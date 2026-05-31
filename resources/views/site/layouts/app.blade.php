@@ -8,6 +8,30 @@
     // Cache-busting: la version cambia cuando cambia el archivo (evita CSS/JS cacheado viejo).
     $cssVer = @filemtime(public_path('css/site.css')) ?: 1;
     $jsVer = @filemtime(public_path('js/site.js')) ?: 1;
+
+    // Imagen LCP del hero (solo en home) para precargarla.
+    $heroImg = (($currentRoute ?? '') === 'home') ? $c('hero.image') : null;
+
+    // Datos estructurados de la marca (todas las paginas).
+    $siteUrl = rtrim('https://www.'.config('roomlyz.base_domain', 'roomlyz.com'), '/');
+    $siteLogo = $c('logo') ? url($c('logo')) : ($siteUrl.'/img/logo.png');
+    $ldFlags = JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
+    $ldOrg = array_filter([
+        '@context' => 'https://schema.org',
+        '@type' => 'Organization',
+        'name' => 'Roomlyz',
+        'url' => $siteUrl,
+        'logo' => $siteLogo,
+        'description' => $t('meta.description'),
+        'sameAs' => array_values($social ?? []) ?: null,
+    ], fn ($v) => $v !== null && $v !== []);
+    $ldWebsite = [
+        '@context' => 'https://schema.org',
+        '@type' => 'WebSite',
+        'name' => 'Roomlyz',
+        'url' => $siteUrl,
+        'inLanguage' => $locale,
+    ];
 @endphp
 <!DOCTYPE html>
 <html lang="{{ $locale }}">
@@ -37,11 +61,23 @@
     @if($ogImage)<meta property="og:image" content="{{ url($ogImage) }}">@endif
     <meta name="twitter:card" content="{{ $ogImage ? 'summary_large_image' : 'summary' }}">
 
+    {{-- Precarga de la imagen LCP del hero (acelera el render inicial en la home) --}}
+    @if($heroImg)<link rel="preload" as="image" href="{{ $heroImg }}" fetchpriority="high">@endif
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="{{ asset('css/site.css') }}?v={{ $cssVer }}">
+
+    {{-- Datos estructurados de la marca --}}
+    <script type="application/ld+json" @nonce>
+    {!! json_encode($ldOrg, $ldFlags) !!}
+    </script>
+    <script type="application/ld+json" @nonce>
+    {!! json_encode($ldWebsite, $ldFlags) !!}
+    </script>
+    @stack('schema')
 
     {{-- Codigo personalizado antes de </head> --}}
     @if($c('head_code')){!! $c('head_code') !!}@endif

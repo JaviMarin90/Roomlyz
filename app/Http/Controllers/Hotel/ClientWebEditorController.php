@@ -255,10 +255,10 @@ class ClientWebEditorController extends Controller
             'telefono' => ['nullable', 'string', 'max:40'],
             'email_contacto' => ['nullable', 'email:rfc', 'max:191'],
             'whatsapp' => ['nullable', 'string', 'max:40'],
-            'social_facebook' => ['nullable', 'url', 'max:255'],
-            'social_instagram' => ['nullable', 'url', 'max:255'],
-            'social_x' => ['nullable', 'url', 'max:255'],
-            'social_tiktok' => ['nullable', 'url', 'max:255'],
+            'social_facebook' => ['nullable', 'url:http,https', 'max:255'],
+            'social_instagram' => ['nullable', 'url:http,https', 'max:255'],
+            'social_x' => ['nullable', 'url:http,https', 'max:255'],
+            'social_tiktok' => ['nullable', 'url:http,https', 'max:255'],
 
             // Idiomas
             'idioma_default' => ['nullable', 'string', 'size:2'],

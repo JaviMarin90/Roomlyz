@@ -100,10 +100,10 @@ class WebEditorController extends Controller
             // Sub-cabecera Premium (teléfono/email del hotel + redes sociales)
             'phone' => ['nullable', 'string', 'max:40'],
             'email' => ['nullable', 'email:rfc', 'max:255'],
-            'social_facebook' => ['nullable', 'url', 'max:500'],
-            'social_instagram' => ['nullable', 'url', 'max:500'],
-            'social_x' => ['nullable', 'url', 'max:500'],
-            'social_tiktok' => ['nullable', 'url', 'max:500'],
+            'social_facebook' => ['nullable', 'url:http,https', 'max:500'],
+            'social_instagram' => ['nullable', 'url:http,https', 'max:500'],
+            'social_x' => ['nullable', 'url:http,https', 'max:500'],
+            'social_tiktok' => ['nullable', 'url:http,https', 'max:500'],
             'whatsapp' => ['nullable', 'string', 'max:40'],
             'whatsapp_size' => ['nullable', 'integer', 'min:44', 'max:96'],
             // Reseñas (config global, Premium)

@@ -242,7 +242,19 @@ class PublicSiteController extends Controller
 
         $googleReviews = null;
         if ($plan === 'premium' && $hotel->google_place_id) {
-            $googleReviews = app(GooglePlacesService::class)->reviewsForPlace($hotel->google_place_id, 5);
+            // Cacheado 1h: evita una llamada sincrona a Google Places en cada visita
+            // (mejora el TTFB y aisla la web de caidas/lentitud de Google).
+            $googleReviews = \Illuminate\Support\Facades\Cache::remember(
+                'hotel:'.$hotel->id.':google_reviews:'.md5((string) $hotel->google_place_id),
+                3600,
+                function () use ($hotel) {
+                    try {
+                        return app(GooglePlacesService::class)->reviewsForPlace($hotel->google_place_id, 5);
+                    } catch (\Throwable $e) {
+                        return null;
+                    }
+                }
+            );
         }
 
         $availableLocales = $this->availableLocalesForHotel($hotel, $plan);

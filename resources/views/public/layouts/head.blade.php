@@ -147,13 +147,33 @@
                 ['@type' => 'ListItem', 'position' => 2, 'name' => $pageTitle ?: $hotel->nombre, 'item' => $currentUrl],
             ]];
         }
+
+        // FAQPage solo en la home (donde se muestra la sección de preguntas frecuentes).
+        $ldFaq = null;
+        if (! ($pageUrl ?? null)) {
+            $faqEntities = [];
+            foreach ((array) ($content->faq ?? []) as $fq) {
+                if (! is_array($fq)) { continue; }
+                $fqQ = trim($fq['q'] ?? ''); $fqA = trim(strip_tags((string) ($fq['a'] ?? '')));
+                if ($fqQ === '' || $fqA === '') { continue; }
+                $faqEntities[] = ['@type' => 'Question', 'name' => $fqQ, 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $fqA]];
+            }
+            if ($faqEntities) {
+                $ldFaq = ['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => $faqEntities];
+            }
+        }
     @endphp
     <script type="application/ld+json" @nonce>
-    {!! json_encode($ldSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+    {!! json_encode($ldSchema, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}
     </script>
     @if($ldBreadcrumb)
     <script type="application/ld+json" @nonce>
-    {!! json_encode($ldBreadcrumb, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+    {!! json_encode($ldBreadcrumb, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}
+    </script>
+    @endif
+    @if($ldFaq)
+    <script type="application/ld+json" @nonce>
+    {!! json_encode($ldFaq, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}
     </script>
     @endif
 </head>

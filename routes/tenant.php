@@ -71,10 +71,13 @@ Route::middleware('tenant')->group(function () use ($localesRegex) {
             ->where(['locale' => $localesRegex, 'contact' => $contactRegex])->name('tenant.contact.locale');
     });
 
-    // Envío del formulario de contacto (POST, no cuenta como pageview)
+    // Envío del formulario de contacto (POST, no cuenta como pageview).
+    // throttle: máx 6 envíos por minuto y por IP (anti-spam además del honeypot).
     Route::post('/{contact}', [PublicSiteController::class, 'contactSubmit'])
+        ->middleware('throttle:6,1')
         ->where('contact', $contactRegex)->name('tenant.contact.submit');
     Route::post('/{locale}/{contact}', [PublicSiteController::class, 'contactSubmitLocale'])
+        ->middleware('throttle:6,1')
         ->where(['locale' => $localesRegex, 'contact' => $contactRegex])->name('tenant.contact.submit.locale');
 
     // Página "La casa" (premium) — slug traducido por idioma. Incluye la descripción,
