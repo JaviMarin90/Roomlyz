@@ -107,7 +107,7 @@
             </div>
 
             <div class="b-footer__col">
-                <h4 class="b-footer__title">{{ $fT['explore'] }}</h4>
+                <p class="b-footer__title">{{ $fT['explore'] }}</p>
                 <ul class="b-footer__list">
                     <li><a href="{{ $navBase ?: '#inicio' }}">{{ $L['inicio'] }}</a></li>
                     @foreach($fLinks as $link)
@@ -117,7 +117,7 @@
             </div>
 
             <div class="b-footer__col">
-                <h4 class="b-footer__title">{{ $fT['contact'] }}</h4>
+                <p class="b-footer__title">{{ $fT['contact'] }}</p>
                 <ul class="b-footer__list b-footer__list--contact">
                     @if($fPhone)
                         <li><a href="tel:{{ $fPhone }}" data-track="phone_click">{!! Icons::svg('phone') !!}<span>{{ $fPhone }}</span></a></li>

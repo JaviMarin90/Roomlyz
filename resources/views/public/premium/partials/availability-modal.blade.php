@@ -21,7 +21,7 @@
         <div class="b-avail__overlay" data-availability-close></div>
         <div class="b-avail__box" role="dialog" aria-modal="true" aria-label="{{ $t['title'] }}">
             <button type="button" class="b-avail__x" data-availability-close aria-label="{{ $t['close'] }}">&times;</button>
-            <h3 class="b-avail__title">{{ $t['title'] }}</h3>
+            <p class="b-avail__title">{{ $t['title'] }}</p>
             <div class="b-avail__row">
                 <label class="b-avail__field"><span>{{ $t['checkin'] }}</span><input type="date" data-av-checkin></label>
                 <label class="b-avail__field"><span>{{ $t['checkout'] }}</span><input type="date" data-av-checkout></label>
@@ -42,7 +42,7 @@
         .b-avail__overlay{position:absolute;inset:0;background:rgba(20,22,28,.55)}
         .b-avail__box{position:relative;background:#fff;border-radius:16px;max-width:460px;width:100%;padding:1.8rem;box-shadow:0 30px 80px -20px rgba(0,0,0,.5);max-height:92vh;overflow:auto}
         .b-avail__x{position:absolute;top:.5rem;right:.8rem;border:0;background:transparent;font-size:1.8rem;line-height:1;cursor:pointer;color:#8a8f98}
-        .b-avail__title{margin:0 0 1.1rem;font-size:1.25rem}
+        .b-avail__title{margin:0 0 1.1rem;font-size:1.25rem;font-weight:700;color:#1a1d24}
         .b-avail__row{display:flex;gap:.8rem;margin-bottom:.9rem}
         .b-avail__field{flex:1;display:flex;flex-direction:column;gap:.3rem;font-size:.82rem;font-weight:600;color:#4a4a4a}
         .b-avail__field input{font:inherit;padding:.6rem .7rem;border:1px solid #dcd8cf;border-radius:8px;width:100%}
