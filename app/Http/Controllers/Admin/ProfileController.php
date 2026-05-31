@@ -4,12 +4,17 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Services\AuditService;
+use App\Services\TrustedDeviceService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 
 class ProfileController extends Controller
 {
+    public function __construct(private TrustedDeviceService $trusted)
+    {
+    }
+
     public function edit(Request $request)
     {
         return view('admin.profile.edit', [
@@ -48,6 +53,11 @@ class ProfileController extends Controller
         }
 
         $admin->update($payload);
+
+        // Si cambio la contrasena, revocamos los dispositivos de confianza del 2FA.
+        if (! empty($data['password'])) {
+            $this->trusted->revokeAll($admin);
+        }
 
         AuditService::log('admin.profile.updated');
 

@@ -7,6 +7,7 @@ use App\Http\Requests\Admin\StoreAdminRequest;
 use App\Http\Requests\Admin\UpdateAdminRequest;
 use App\Models\Admin;
 use App\Services\AuditService;
+use App\Services\TrustedDeviceService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -17,6 +18,10 @@ class AdminUserController extends Controller
      * Bcrypt cost para admins (CLAUDE.md: 14 rounds).
      */
     private const ADMIN_HASH_ROUNDS = 14;
+
+    public function __construct(private TrustedDeviceService $trusted)
+    {
+    }
 
     public function index()
     {
@@ -85,6 +90,8 @@ class AdminUserController extends Controller
             $admin->fill($data);
             if ($newPassword) {
                 $admin->password = Hash::make($newPassword, ['rounds' => self::ADMIN_HASH_ROUNDS]);
+                // Cambio de contrasena: por seguridad, dejan de confiar todos los dispositivos.
+                $this->trusted->revokeAll($admin);
             }
             $admin->save();
 
@@ -106,6 +113,9 @@ class AdminUserController extends Controller
             'two_factor_secret' => null,
             'two_factor_enabled' => false,
         ]);
+
+        // Al resetear el 2FA dejan de valer todos los dispositivos de confianza.
+        $this->trusted->revokeAll($admin);
 
         AuditService::log(
             accion: 'admin.reset_2fa',

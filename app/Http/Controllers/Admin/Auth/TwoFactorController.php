@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Services\AuditService;
+use App\Services\TrustedDeviceService;
 use App\Services\TwoFactorService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -12,8 +13,10 @@ use Illuminate\Validation\ValidationException;
 
 class TwoFactorController extends Controller
 {
-    public function __construct(private TwoFactorService $tfa)
-    {
+    public function __construct(
+        private TwoFactorService $tfa,
+        private TrustedDeviceService $trusted,
+    ) {
     }
 
     public function showSetup(Request $request)
@@ -142,10 +145,10 @@ class TwoFactorController extends Controller
         $value = $admin->getAuthIdentifier().'|'.$admin->getRememberToken().'|'.$admin->getAuthPassword();
 
         // 15 días en minutos
-        Cookie::queue($cookieName, $value, 60 * 24 * 15);
+        Cookie::queue($cookieName, $value, 60 * 24 * TrustedDeviceService::DAYS);
 
-        // Dispositivo de confianza: recordamos también el 2FA mientras dure la cookie
-        // (15 días), ligado al remember_token; se invalida al cerrar sesión.
-        Cookie::queue('admin_tfa_trust', (string) $admin->getRememberToken(), 60 * 24 * 15);
+        // Dispositivo de confianza: no se vuelve a pedir el 2FA en este navegador
+        // durante los mismos días que el "Recuérdame".
+        $this->trusted->trust($admin, $request, TrustedDeviceService::DAYS);
     }
 }

@@ -5,15 +5,19 @@ namespace App\Http\Controllers\Admin\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\Admin;
 use App\Services\AuditService;
+use App\Services\TrustedDeviceService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 
 class LoginController extends Controller
 {
+    public function __construct(private TrustedDeviceService $trusted)
+    {
+    }
+
     public function show()
     {
         if (Auth::guard('admin')->check()) {
@@ -89,12 +93,12 @@ class LoginController extends Controller
             AuditService::log('admin.logout', null, null, ['email' => $admin->email]);
         }
 
+        // Olvidamos (revocamos) el dispositivo de confianza del 2FA de este navegador.
+        $this->trusted->forgetCurrent($request);
+
         Auth::guard('admin')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
-
-        // Olvidamos el dispositivo de confianza del 2FA.
-        Cookie::queue(Cookie::forget('admin_tfa_trust'));
 
         return redirect()->route('admin.login');
     }
