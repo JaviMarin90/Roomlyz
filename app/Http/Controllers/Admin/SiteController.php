@@ -24,6 +24,9 @@ class SiteController extends Controller
     /** Carpeta publica donde se guardan las imagenes de la landing. */
     private const UPLOAD_DIR = 'uploads/site';
 
+    /** Claves traducidas por peticion (bloque pequeno para no agotar el timeout). */
+    private const TRANSLATE_CHUNK = 25;
+
     public function __construct(
         private OpenAiService $openai,
         private StripePricingService $pricing,
@@ -209,13 +212,15 @@ class SiteController extends Controller
     }
 
     /**
-     * Traduce TODOS los textos efectivos del master (ES) a un idioma destino
-     * y guarda el resultado. Se llama una vez por idioma desde el JS.
+     * Traduce un BLOQUE de los textos del master (ES) a un idioma destino y lo
+     * guarda (regenera/sobrescribe). El JS llama por bloques (offset) hasta done.
+     * Asi cada peticion es corta (una sola llamada a OpenAI) y no agota el timeout.
      */
     public function translate(Request $request)
     {
         $request->validate([
             'locale' => ['required', 'string', 'in:'.implode(',', array_keys(config('roomlyz.locales')))],
+            'offset' => ['nullable', 'integer', 'min:0'],
         ]);
 
         $target = $request->input('locale');
@@ -227,19 +232,45 @@ class SiteController extends Controller
             return response()->json(['error' => 'OpenAI no esta configurado (OPENAI_API_KEY).'], 503);
         }
 
+        @set_time_limit(120);
+
         // Fuente: textos efectivos del master (defaults + lo guardado en ES).
         $source = SiteContent::effective(SiteContent::MASTER);
+        $keys = array_keys($source);
+        $total = count($keys);
+        $offset = (int) $request->input('offset', 0);
+
+        $sliceKeys = array_slice($keys, $offset, self::TRANSLATE_CHUNK);
+        if (empty($sliceKeys)) {
+            return response()->json(['ok' => true, 'done' => true, 'next' => $offset, 'total' => $total, 'texts' => []]);
+        }
+
+        $subSource = array_intersect_key($source, array_flip($sliceKeys));
 
         try {
-            $translated = $this->openai->translateBundle($source, SiteContent::MASTER, $target);
+            // Una sola llamada para este bloque; si falla, lanza para que el JS reintente.
+            $translated = $this->openai->translateBundle($subSource, SiteContent::MASTER, $target, 1000, throwOnError: true);
         } catch (\Throwable $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
 
+        // Guarda (mezcla) este bloque en el idioma destino.
         SiteContent::saveLocale($target, $translated);
-        AuditService::log('site.translate', null, datosNuevos: ['locale' => $target, 'count' => count($translated)]);
 
-        return response()->json(['ok' => true, 'locale' => $target, 'count' => count($translated), 'texts' => $translated]);
+        $next = $offset + self::TRANSLATE_CHUNK;
+        $done = $next >= $total;
+        if ($done) {
+            AuditService::log('site.translate', null, datosNuevos: ['locale' => $target, 'total' => $total]);
+        }
+
+        return response()->json([
+            'ok' => true,
+            'done' => $done,
+            'next' => $next,
+            'total' => $total,
+            'progress' => min($next, $total),
+            'texts' => $translated,
+        ]);
     }
 
     private function deletePhysical(?string $url): void

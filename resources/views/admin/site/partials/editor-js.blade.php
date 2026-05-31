@@ -147,49 +147,58 @@
         });
     });
 
-    // ── Traducir todos los idiomas ──────────────────────────────────────
+    // ── Traducir todos los idiomas (por bloques, con reintentos) ─────────
     var translateBtn = document.getElementById('translate-all');
     if (translateBtn) {
-        translateBtn.addEventListener('click', function () {
-            if (!confirm('Se traducirán todos los textos desde el español al resto de idiomas. Se sobrescribirán las traducciones actuales. ¿Continuar?')) return;
+        function fillTexts(panel, texts) {
+            if (!panel || !texts) return;
+            Object.keys(texts).forEach(function (k) {
+                var ta = panel.querySelector('[data-tkey="' + CSS.escape(k) + '"]');
+                if (ta) ta.value = texts[k];
+            });
+        }
+
+        translateBtn.addEventListener('click', async function () {
+            if (!confirm('Se traducirán TODOS los textos desde el español al resto de idiomas, regenerando las traducciones actuales. Puede tardar unos minutos. ¿Continuar?')) return;
+
             var chips = document.querySelectorAll('#translate-progress [data-chip]');
             var locales = Array.prototype.map.call(chips, function (c) { return c.dataset.chip; });
             translateBtn.disabled = true;
             var orig = translateBtn.textContent;
 
-            var i = 0;
-            function next() {
-                if (i >= locales.length) {
-                    translateBtn.disabled = false;
-                    translateBtn.textContent = orig;
-                    return;
-                }
-                var loc = locales[i];
+            for (var li = 0; li < locales.length; li++) {
+                var loc = locales[li];
                 var chip = document.querySelector('[data-chip="' + loc + '"]');
+                var panel = document.querySelector('.site-lpanel[data-lpanel="' + loc + '"]');
                 chip.className = 'site-chip is-running';
-                translateBtn.textContent = 'Traduciendo ' + loc.toUpperCase() + '…';
 
-                fetch(TRANSLATE_URL, { method: 'POST', headers: headers(true), body: JSON.stringify({ locale: loc }) })
-                    .then(function (r) { return r.json(); })
-                    .then(function (j) {
-                        if (j.ok) {
-                            chip.className = 'site-chip is-done';
-                            // Rellenar el formulario de ese idioma con las traducciones
-                            var panel = document.querySelector('.site-lpanel[data-lpanel="' + loc + '"]');
-                            if (panel && j.texts) {
-                                Object.keys(j.texts).forEach(function (k) {
-                                    var ta = panel.querySelector('[data-tkey="' + CSS.escape(k) + '"]');
-                                    if (ta) ta.value = j.texts[k];
-                                });
-                            }
-                        } else {
-                            chip.className = 'site-chip is-err';
-                        }
-                    })
-                    .catch(function () { chip.className = 'site-chip is-err'; })
-                    .finally(function () { i++; next(); });
+                var offset = 0, done = false, failed = false;
+                while (!done && !failed) {
+                    var j = null;
+                    for (var attempt = 0; attempt < 3; attempt++) {
+                        try {
+                            var r = await fetch(TRANSLATE_URL, { method: 'POST', headers: headers(true), body: JSON.stringify({ locale: loc, offset: offset }) });
+                            j = await r.json();
+                            if (r.ok && j && j.ok) break;
+                            j = null;
+                        } catch (e) { j = null; }
+                        await new Promise(function (res) { setTimeout(res, 1500); });
+                    }
+                    if (!j) { failed = true; break; }
+
+                    fillTexts(panel, j.texts);
+                    if (j.total) {
+                        translateBtn.textContent = 'Traduciendo ' + loc.toUpperCase() + ' ' + (j.progress || 0) + '/' + j.total + '…';
+                    }
+                    done = !!j.done;
+                    offset = j.next;
+                }
+
+                chip.className = failed ? 'site-chip is-err' : 'site-chip is-done';
             }
-            next();
+
+            translateBtn.disabled = false;
+            translateBtn.textContent = orig;
         });
     }
 })();

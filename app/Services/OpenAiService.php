@@ -153,7 +153,7 @@ SYS;
      * @param array<string,string> $map  clave => texto en idioma origen
      * @return array<string,string>       clave => texto traducido
      */
-    public function translateBundle(array $map, string $sourceLocale, string $targetLocale, int $chunkSize = 25): array
+    public function translateBundle(array $map, string $sourceLocale, string $targetLocale, int $chunkSize = 25, bool $throwOnError = false): array
     {
         $names = [
             'es' => 'spanish', 'en' => 'english', 'it' => 'italian', 'fr' => 'french',
@@ -197,6 +197,9 @@ SYS;
                 }
             } catch (\Throwable $e) {
                 Log::warning('translateBundle: chunk fallido', ['target' => $targetLocale, 'err' => $e->getMessage()]);
+                if ($throwOnError) {
+                    throw $e;
+                }
                 // Mantiene los originales de este bloque y sigue.
             }
         }
