@@ -5,6 +5,9 @@
     $favicon = $c('favicon') ?: asset('favicon.ico');
     $appleIcon = $c('icon_180') ?: asset('img/icono.png');
     $ogImage = $c('meta.og_image');
+    // Cache-busting: la version cambia cuando cambia el archivo (evita CSS/JS cacheado viejo).
+    $cssVer = @filemtime(public_path('css/site.css')) ?: 1;
+    $jsVer = @filemtime(public_path('js/site.js')) ?: 1;
 @endphp
 <!DOCTYPE html>
 <html lang="{{ $locale }}">
@@ -38,7 +41,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="{{ asset('css/site.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/site.css') }}?v={{ $cssVer }}">
 
     {{-- Codigo personalizado antes de </head> --}}
     @if($c('head_code')){!! $c('head_code') !!}@endif
@@ -57,6 +60,6 @@
     {{-- Codigo personalizado antes de </body> --}}
     @if($c('body_code')){!! $c('body_code') !!}@endif
 
-    <script src="{{ asset('js/site.js') }}" defer></script>
+    <script src="{{ asset('js/site.js') }}?v={{ $jsVer }}" defer></script>
 </body>
 </html>
