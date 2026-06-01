@@ -14,10 +14,17 @@ use Illuminate\Validation\ValidationException;
 
 class LoginController extends Controller
 {
-    public function show()
+    public function show(Request $request)
     {
         if (Auth::guard('hotel')->check()) {
             return redirect()->route('hotel.dashboard');
+        }
+
+        // Si entran por /{locale}/login, recordamos el idioma en cookie para que
+        // el POST del formulario y los mensajes de error salgan en ese idioma.
+        $seg = $request->segment(1);
+        if (in_array($seg, ['es', 'en', 'de', 'fr', 'it'], true)) {
+            Cookie::queue(cookie('roomlyz_locale', $seg, 60 * 24 * 365));
         }
 
         return view('hotel.auth.login');
@@ -30,7 +37,7 @@ class LoginController extends Controller
             'password' => 'required|string|max:191',
             'remember' => 'sometimes|boolean',
         ], [
-            'username.required' => 'Introduce el dominio de tu hotel.',
+            'username.required' => __('panel.login_username_required'),
         ]);
 
         $rememberRequested = $request->boolean('remember');

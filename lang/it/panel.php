@@ -1,6 +1,18 @@
 <?php
 
 return [
+    // Login
+    'login_title' => 'Accesso · Pannello hotel',
+    'login_eyebrow' => 'Il tuo pannello',
+    'login_h1' => 'Accedi al pannello',
+    'login_sub' => 'Inserisci il tuo nome utente e la password che ti abbiamo inviato.',
+    'login_username' => 'Nome utente',
+    'login_username_required' => 'Inserisci il tuo nome utente.',
+    'login_password' => 'Password',
+    'login_remember' => 'Ricordami per 15 giorni su questo dispositivo',
+    'login_submit' => 'Accedi',
+    'login_forgot' => 'Password dimenticata?',
+
     'your_web' => 'Il tuo sito',
     'your_account' => 'Il tuo account',
     'save' => 'Salva',

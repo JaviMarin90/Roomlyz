@@ -1,6 +1,18 @@
 <?php
 
 return [
+    // Login
+    'login_title' => 'Sign in · Hotel panel',
+    'login_eyebrow' => 'Your panel',
+    'login_h1' => 'Sign in to your panel',
+    'login_sub' => 'Enter your username and the password we sent you.',
+    'login_username' => 'Username',
+    'login_username_required' => 'Enter your username.',
+    'login_password' => 'Password',
+    'login_remember' => 'Remember me for 15 days on this device',
+    'login_submit' => 'Sign in',
+    'login_forgot' => 'Forgot your password?',
+
     'your_web' => 'Your website',
     'your_account' => 'Your account',
     'save' => 'Save',

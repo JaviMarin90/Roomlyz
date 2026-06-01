@@ -1,6 +1,18 @@
 <?php
 
 return [
+    // Login
+    'login_title' => 'Connexion · Espace hôtel',
+    'login_eyebrow' => 'Votre espace',
+    'login_h1' => 'Connectez-vous à votre espace',
+    'login_sub' => 'Saisissez votre identifiant et le mot de passe que nous vous avons envoyé.',
+    'login_username' => 'Identifiant',
+    'login_username_required' => 'Saisissez votre identifiant.',
+    'login_password' => 'Mot de passe',
+    'login_remember' => 'Se souvenir de moi 15 jours sur cet appareil',
+    'login_submit' => 'Se connecter',
+    'login_forgot' => 'Mot de passe oublié ?',
+
     'your_web' => 'Ton site',
     'your_account' => 'Ton compte',
     'save' => 'Enregistrer',

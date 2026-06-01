@@ -41,6 +41,10 @@ Route::domain('panel.'.config('roomlyz.base_domain'))->group(function () {
 
     // Auth (sin middleware)
     Route::get('/login', [LoginController::class, 'show'])->name('hotel.login');
+    // Login con idioma en la URL (/it/login, /en/login...). El LocaleMiddleware
+    // aplica el idioma por el primer segmento; show() lo recuerda en cookie.
+    Route::get('/{locale}/login', [LoginController::class, 'show'])
+        ->where('locale', 'es|en|de|fr|it')->name('hotel.login.locale');
     Route::post('/login', [LoginController::class, 'login'])->name('hotel.login.attempt');
     Route::post('/logout', [LoginController::class, 'logout'])->name('hotel.logout');
 

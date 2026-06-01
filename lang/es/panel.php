@@ -1,6 +1,18 @@
 <?php
 
 return [
+    // Login
+    'login_title' => 'Acceso · Panel del hotel',
+    'login_eyebrow' => 'Tu panel',
+    'login_h1' => 'Accede al panel',
+    'login_sub' => 'Introduce tu usuario y la contraseña que te enviamos.',
+    'login_username' => 'Usuario',
+    'login_username_required' => 'Introduce tu usuario.',
+    'login_password' => 'Contraseña',
+    'login_remember' => 'Recuérdame 15 días en este dispositivo',
+    'login_submit' => 'Entrar',
+    'login_forgot' => '¿Olvidaste tu contraseña?',
+
     // General
     'your_web' => 'Tu web',
     'your_account' => 'Tu cuenta',
