@@ -771,6 +771,27 @@
         </div>
     </form>
 
+    {{-- Borrar todas las traducciones (todos los idiomas menos el principal) --}}
+    <div style="margin-top:2.2rem;padding-top:1.2rem;border-top:1px dashed var(--line,#e6e3da);display:flex;align-items:center;gap:1rem;flex-wrap:wrap">
+        <button type="button" class="btn btn--danger" data-clear-translations>Borrar traducciones</button>
+        <span class="field__hint" style="margin:0">Vacía el contenido de todos los idiomas excepto el principal ({{ strtoupper($hotel->idioma_default ?? 'es') }}).</span>
+    </div>
+
+    {{-- Modal: confirmar borrado de traducciones --}}
+    <div class="faq-modal" data-clear-modal hidden>
+        <div class="faq-modal__box">
+            <div class="faq-modal__head">
+                <h3>Borrar traducciones</h3>
+                <button type="button" class="faq-modal__close" data-clear-modal-close aria-label="Cerrar">×</button>
+            </div>
+            <p class="field__hint">Se borrará el contenido traducido de <strong>todos los idiomas excepto {{ strtoupper($hotel->idioma_default ?? 'es') }}</strong> (los inputs y textareas quedarán vacíos). El idioma principal no se toca. Esta acción no se puede deshacer.</p>
+            <div class="faq-modal__foot">
+                <button type="button" class="btn btn--ghost" data-clear-modal-close>Cancelar</button>
+                <button type="button" class="btn btn--danger" data-clear-run>Sí, borrar traducciones</button>
+            </div>
+        </div>
+    </div>
+
     {{-- Las habitaciones se editan en la pestaña «Habitaciones» como repetidor (fotos + título + subtítulo). --}}
 
     {{-- Modal: importar preguntas frecuentes desde JSON --}}
@@ -1469,6 +1490,31 @@
                 if (typeof saveWeb === 'function') saveWeb();
             });
         }
+
+        // ---- Borrar traducciones (todos los idiomas menos el principal) ----
+        (function () {
+            const modal = document.querySelector('[data-clear-modal]');
+            const openBtn = document.querySelector('[data-clear-translations]');
+            if (!modal || !openBtn) return;
+            const CLEAR_URL = @json(route('admin.hotels.web.clearTranslations', [$hotel, $plan]));
+            const close = () => { modal.hidden = true; };
+            openBtn.addEventListener('click', () => { modal.hidden = false; });
+            modal.querySelectorAll('[data-clear-modal-close]').forEach((b) => b.addEventListener('click', close));
+            modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
+            document.addEventListener('keydown', (e) => { if (!modal.hidden && e.key === 'Escape') close(); });
+            const runBtn = modal.querySelector('[data-clear-run]');
+            runBtn.addEventListener('click', () => {
+                runBtn.disabled = true; const orig = runBtn.textContent; runBtn.textContent = 'Borrando…';
+                fetch(CLEAR_URL, { method: 'POST', headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': token() } })
+                    .then((r) => r.json().then((j) => ({ ok: r.ok, j })))
+                    .then(({ ok, j }) => {
+                        if (ok && j.ok) { window.location.reload(); return; }
+                        alert((j && j.error) || 'No se pudieron borrar las traducciones.');
+                        runBtn.disabled = false; runBtn.textContent = orig;
+                    })
+                    .catch((e) => { alert('Error: ' + e.message); runBtn.disabled = false; runBtn.textContent = orig; });
+            });
+        })();
 
         // ---- Regenerar descripción con IA (desde texto pegado) ----
         const GEN_URL = @json(route('admin.hotels.web.generate', [$hotel, $plan]));

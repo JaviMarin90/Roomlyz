@@ -454,6 +454,27 @@ class WebEditorController extends Controller
     }
 
     /**
+     * AJAX: borra TODAS las traducciones (todos los idiomas menos el principal)
+     * de este plan, eliminando sus filas de hotel_content. El idioma por defecto
+     * no se toca. Tras esto, los campos de los demás idiomas quedan vacíos.
+     */
+    public function clearTranslations(Request $request, Hotel $hotel, string $plan)
+    {
+        abort_unless(in_array($plan, self::PLANS, true), 404);
+
+        $default = $hotel->idioma_default ?: 'es';
+
+        $deleted = HotelContent::where('hotel_id', $hotel->id)
+            ->where('plan', $plan)
+            ->where('idioma', '!=', $default)
+            ->delete();
+
+        AuditService::log('hotel.web.clear_translations', $hotel->id, datosNuevos: ['plan' => $plan, 'deleted' => $deleted]);
+
+        return response()->json(['ok' => true, 'deleted' => $deleted]);
+    }
+
+    /**
      * AJAX: traduce un pequeño lote de textos (1-3) de un idioma a otro.
      * El editor lo llama campo a campo / item a item para no agotar el tiempo
      * de la petición (antes traducía todo de golpe y daba timeout).
