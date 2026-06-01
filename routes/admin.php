@@ -176,6 +176,7 @@ Route::domain('app.'.config('roomlyz.base_domain'))->group(function () {
         // Roomlyz Stats — dashboard global y por hotel
         Route::get('/estadisticas', [AnalyticsController::class, 'index'])->name('admin.analytics.index');
         Route::get('/estadisticas/hoteles/{hotel}', [AnalyticsController::class, 'showHotel'])->name('admin.analytics.hotel');
+        Route::post('/estadisticas/hoteles/{hotel}/reiniciar', [AnalyticsController::class, 'resetHotel'])->name('admin.analytics.hotel.reset');
         Route::get('/estadisticas/export', AnalyticsExportController::class)->name('admin.analytics.export');
         // Suscripciones (Stripe es la fuente de verdad)
         Route::get('/suscripciones', [AdminSubscriptionController::class, 'index'])->name('admin.subscriptions.index');

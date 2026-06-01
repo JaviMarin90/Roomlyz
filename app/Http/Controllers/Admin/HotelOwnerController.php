@@ -54,13 +54,25 @@ class HotelOwnerController extends Controller
             $pwd .= $alphabet[random_int(0, strlen($alphabet) - 1)];
         }
 
-        $owner->update(['password' => $pwd]);
-        AuditService::log('hotel.owner.password.regenerated', $hotel->id);
+        // Recalcular el USUARIO desde el estado actual del hotel (dominio propio →
+        // subdominio demo → slug). Útil cuando se quitó el dominio y el usuario
+        // seguía siendo el dominio antiguo. Se normaliza igual que en el login.
+        $newUsername = strtolower(trim((string) ($hotel->dominio_custom ?: ($hotel->dominio_demo ?: $hotel->slug))));
+        $newUsername = preg_replace('#^https?://#', '', $newUsername);
+        $newUsername = preg_replace('#^www\.#', '', $newUsername);
+        $newUsername = rtrim($newUsername, '/');
+        // Si queda vacío o lo tiene otro usuario, conservamos el actual.
+        if ($newUsername === '' || User::where('username', $newUsername)->where('id', '!=', $owner->id)->exists()) {
+            $newUsername = $owner->username;
+        }
+
+        $owner->update(['username' => $newUsername, 'password' => $pwd]);
+        AuditService::log('hotel.owner.credentials.regenerated', $hotel->id);
 
         return redirect()->route('admin.hotels.edit', $hotel)
-            ->with('flash_success', 'Nueva contraseña generada — cópiala antes de salir.')
+            ->with('flash_success', 'Usuario y contraseña regenerados — cópialos antes de salir.')
             ->with('flash_credentials', [
-                'username' => $owner->username,
+                'username' => $newUsername,
                 'email' => $owner->email,
                 'password' => $pwd,
                 'email_sent' => false,

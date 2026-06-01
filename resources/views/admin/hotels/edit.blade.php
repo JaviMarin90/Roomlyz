@@ -107,12 +107,12 @@
                 <div class="owner-cred__row">
                     <span class="owner-cred__label">Usuario (dominio):</span>
                     <code id="credUser">{{ $flashCred['username'] ?? $flashCred['email'] }}</code>
-                    <button type="button" class="owner-cred__copy" onclick="navigator.clipboard.writeText(document.getElementById('credUser').textContent)">Copiar</button>
+                    <button type="button" class="owner-cred__copy" data-copy-target="credUser">Copiar</button>
                 </div>
                 <div class="owner-cred__row">
                     <span class="owner-cred__label">Contraseña:</span>
                     <code id="credPwd">{{ $flashCred['password'] }}</code>
-                    <button type="button" class="owner-cred__copy" onclick="navigator.clipboard.writeText(document.getElementById('credPwd').textContent)">Copiar</button>
+                    <button type="button" class="owner-cred__copy" data-copy-target="credPwd">Copiar</button>
                 </div>
                 <p style="margin-top:0.6rem;color:var(--ink-mute);font-size:0.85rem">
                     Email de contacto del propietario: <code>{{ $flashCred['email'] }}</code>
@@ -134,10 +134,10 @@
                 </div>
                 <div class="owner-card__actions">
                     <form method="POST" action="{{ route('admin.hotels.owner.regenerate', $hotel) }}" style="display:inline"
-                          onsubmit="return confirm('¿Regenerar contraseña del propietario? La actual quedará inválida.');">
+                          data-confirm="¿Regenerar usuario y contraseña del propietario? Los actuales quedarán inválidos.">
                         @csrf
                         <button type="submit" class="btn btn--secondary" style="padding:0.5rem 0.9rem;font-size:0.85rem">
-                            🔄 Regenerar contraseña
+                            🔄 Regenerar usuario y contraseña
                         </button>
                     </form>
                     <form method="POST" action="{{ route('admin.hotels.owner.impersonate', $hotel) }}" style="display:inline">
@@ -166,10 +166,17 @@
     {{-- ── Estadísticas de este hotel ── --}}
     <div class="topbar__row" style="margin:2.5rem 0 1rem;align-items:center;gap:1rem;flex-wrap:wrap">
         <h2 style="margin:0">Estadísticas de este hotel</h2>
-        @include('admin.analytics.partials.range-selector', [
-            'range' => $range,
-            'route' => route('admin.analytics.hotel', $hotel),
-        ])
+        <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;margin-left:auto">
+            @include('admin.analytics.partials.range-selector', [
+                'range' => $range,
+                'route' => route('admin.analytics.hotel', $hotel),
+            ])
+            <form method="POST" action="{{ route('admin.analytics.hotel.reset', $hotel) }}" style="display:inline"
+                  data-confirm="¿Reiniciar las estadísticas de este hotel a cero? Se borrarán todas las visitas y eventos registrados. No se puede deshacer.">
+                @csrf
+                <button type="submit" class="btn btn--danger" style="padding:0.5rem 0.9rem;font-size:0.85rem">↺ Reiniciar estadísticas</button>
+            </form>
+        </div>
     </div>
     <div id="analytics-body" data-base-url="{{ route('admin.analytics.hotel', $hotel) }}">
         @include('admin.analytics.partials.detail-body')
@@ -273,4 +280,29 @@
             </button>
         </form>
     </div>
+
+    <script @nonce>
+    (function () {
+        // Copiar al portapapeles (la CSP bloquea onclick inline).
+        document.querySelectorAll('[data-copy-target]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var el = document.getElementById(btn.getAttribute('data-copy-target'));
+                if (!el) return;
+                var text = el.textContent.trim();
+                var done = function () { var o = btn.textContent; btn.textContent = '✓ Copiado'; setTimeout(function () { btn.textContent = o; }, 1200); };
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(text).then(done).catch(function () { window.prompt('Copia manualmente:', text); });
+                } else {
+                    window.prompt('Copia manualmente:', text);
+                }
+            });
+        });
+        // Confirmación de formularios marcados con data-confirm.
+        document.querySelectorAll('form[data-confirm]').forEach(function (form) {
+            form.addEventListener('submit', function (e) {
+                if (!window.confirm(form.getAttribute('data-confirm'))) e.preventDefault();
+            });
+        });
+    })();
+    </script>
 @endsection

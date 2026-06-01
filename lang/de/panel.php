@@ -12,6 +12,9 @@ return [
     'login_remember' => '15 Tage auf diesem Gerät merken',
     'login_submit' => 'Anmelden',
     'login_forgot' => 'Passwort vergessen?',
+    'login_brand_title' => 'Willkommen im Panel Ihrer Unterkunft.',
+    'login_brand_sub' => 'Hier bearbeiten Sie die Texte, Fotos und Daten Ihrer Website ohne Code. Wenn Sie Hilfe brauchen, schreiben Sie uns auf WhatsApp.',
+    'login_brand_foot' => 'Ihre Unterkunft, Ihre Website, Ihre Marke',
 
     'your_web' => 'Deine Website',
     'your_account' => 'Dein Konto',

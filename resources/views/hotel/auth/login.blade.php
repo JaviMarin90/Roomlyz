@@ -32,11 +32,14 @@
         </p>
     </form>
 
-    {{-- Selector de idioma: cada enlace lleva a /{idioma}/login --}}
-    <div class="auth__langs" style="margin-top:1.4rem;text-align:center;font-size:.82rem">
+    {{-- Selector de idioma: bandera + código, cada uno lleva a /{idioma}/login --}}
+    <div class="auth__langs" style="margin-top:1.5rem;display:flex;justify-content:center;gap:.9rem;flex-wrap:wrap">
         @foreach(['es' => 'ES', 'en' => 'EN', 'de' => 'DE', 'fr' => 'FR', 'it' => 'IT'] as $code => $lbl)
             <a href="{{ route('hotel.login.locale', ['locale' => $code]) }}"
-               style="margin:0 .35rem;text-decoration:none;{{ app()->getLocale() === $code ? 'font-weight:700;color:#0e3a5f' : 'color:#8a96a6' }}">{{ $lbl }}</a>
+               style="display:flex;flex-direction:column;align-items:center;gap:.25rem;text-decoration:none;{{ app()->getLocale() === $code ? 'font-weight:700;color:#0e3a5f' : 'color:#9aa6b4' }}">
+                <img src="/img/flags/{{ $code }}.svg" width="28" height="18" alt="{{ $lbl }}" style="border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.1)">
+                <span style="font-size:.74rem;letter-spacing:.04em">{{ $lbl }}</span>
+            </a>
         @endforeach
     </div>
 @endsection

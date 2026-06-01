@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -25,14 +25,14 @@
                     <img src="{{ asset('img/logo.png') }}" alt="Roomlyz">
                 </div>
                 <h2 class="auth__brand-title">
-                    {{ $brandTitle ?? 'Bienvenido al panel de tu hotel.' }}
+                    {{ $brandTitle ?? __('panel.login_brand_title') }}
                 </h2>
                 <p class="auth__brand-sub">
-                    {{ $brandSub ?? 'Desde aquí editas los textos, las fotos y los datos de tu web sin tocar código. Si necesitas ayuda, escríbenos por WhatsApp.' }}
+                    {{ $brandSub ?? __('panel.login_brand_sub') }}
                 </p>
             </div>
             <div class="auth__brand-foot">
-                <strong>Roomlyz</strong> · Tu hotel, tu web, tu marca
+                <strong>Roomlyz</strong> · {{ __('panel.login_brand_foot') }}
             </div>
         </aside>
 

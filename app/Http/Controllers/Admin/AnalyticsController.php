@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Hotel;
 use App\Services\Analytics\AnalyticsReportService;
+use App\Services\AuditService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class AnalyticsController extends Controller
@@ -90,6 +92,19 @@ class AnalyticsController extends Controller
         }
 
         return view('admin.analytics.hotel', $data);
+    }
+
+    /**
+     * Reinicia a cero las estadísticas de un hotel: borra todos sus eventos de
+     * analytics (las gráficas y totales se calculan desde analytics_events).
+     */
+    public function resetHotel(Request $request, Hotel $hotel)
+    {
+        $deleted = DB::table('analytics_events')->where('hotel_id', $hotel->id)->delete();
+
+        AuditService::log('admin.analytics.hotel.reset', $hotel->id, datosNuevos: ['deleted' => $deleted]);
+
+        return back()->with('flash_success', 'Estadísticas reiniciadas a cero ('.$deleted.' eventos borrados).');
     }
 
     private function isInlineRequest(Request $request): bool

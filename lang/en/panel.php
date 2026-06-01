@@ -12,6 +12,9 @@ return [
     'login_remember' => 'Remember me for 15 days on this device',
     'login_submit' => 'Sign in',
     'login_forgot' => 'Forgot your password?',
+    'login_brand_title' => 'Welcome to your property\'s panel.',
+    'login_brand_sub' => 'From here you edit the texts, photos and details of your website without touching any code. If you need help, message us on WhatsApp.',
+    'login_brand_foot' => 'Your property, your website, your brand',
 
     'your_web' => 'Your website',
     'your_account' => 'Your account',

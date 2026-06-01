@@ -12,6 +12,9 @@ return [
     'login_remember' => 'Ricordami per 15 giorni su questo dispositivo',
     'login_submit' => 'Accedi',
     'login_forgot' => 'Password dimenticata?',
+    'login_brand_title' => 'Benvenuto nel pannello della tua struttura.',
+    'login_brand_sub' => 'Da qui modifichi i testi, le foto e i dati del tuo sito senza toccare il codice. Se hai bisogno di aiuto, scrivici su WhatsApp.',
+    'login_brand_foot' => 'La tua struttura, il tuo sito, il tuo marchio',
 
     'your_web' => 'Il tuo sito',
     'your_account' => 'Il tuo account',

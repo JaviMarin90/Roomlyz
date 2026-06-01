@@ -12,6 +12,9 @@ return [
     'login_remember' => 'Se souvenir de moi 15 jours sur cet appareil',
     'login_submit' => 'Se connecter',
     'login_forgot' => 'Mot de passe oublié ?',
+    'login_brand_title' => 'Bienvenue dans l\'espace de votre hébergement.',
+    'login_brand_sub' => 'Ici, vous modifiez les textes, les photos et les informations de votre site sans toucher au code. Si vous avez besoin d\'aide, écrivez-nous sur WhatsApp.',
+    'login_brand_foot' => 'Votre hébergement, votre site, votre marque',
 
     'your_web' => 'Ton site',
     'your_account' => 'Ton compte',

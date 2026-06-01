@@ -12,6 +12,9 @@ return [
     'login_remember' => 'Recuérdame 15 días en este dispositivo',
     'login_submit' => 'Entrar',
     'login_forgot' => '¿Olvidaste tu contraseña?',
+    'login_brand_title' => 'Bienvenido al panel de tu alojamiento.',
+    'login_brand_sub' => 'Desde aquí editas los textos, las fotos y los datos de tu web sin tocar código. Si necesitas ayuda, escríbenos por WhatsApp.',
+    'login_brand_foot' => 'Tu alojamiento, tu web, tu marca',
 
     // General
     'your_web' => 'Tu web',
