@@ -19,7 +19,7 @@ use Illuminate\Validation\Rule;
 class HotelMarketingController extends Controller
 {
     /** Pasos del embudo, en orden. Cada paso se desbloquea cuando el anterior está "contestado". */
-    public const STEPS = ['saludo', 'gancho'];
+    public const STEPS = ['saludo', 'gancho', 'presentacion'];
 
     /** Emojis que rotan en las plantillas base. */
     private const GREET_EMOJIS = ['😊', '🥰', '😀', '😋', '☺️', '🤗', '😇', '👋'];
@@ -46,10 +46,12 @@ class HotelMarketingController extends Controller
             'baseTemplates' => [
                 'saludo' => $this->baseSaludo($fields),
                 'gancho' => $this->baseGancho($fields),
+                'presentacion' => $this->basePresentacion($fields, $this->webUrl($hotel)),
             ],
             'stepsMeta' => [
                 'saludo' => ['title' => 'Saludo inicial', 'btn' => 'Regenerar saludo', 'adapt' => 'Adaptar saludo'],
                 'gancho' => ['title' => 'Revelar gancho', 'btn' => 'Regenerar gancho', 'adapt' => 'Adaptar gancho'],
+                'presentacion' => ['title' => 'Presentación y envío', 'btn' => 'Regenerar presentación', 'adapt' => 'Adaptar presentación'],
             ],
             'locales' => config('roomlyz.locales'),
         ]);
@@ -68,10 +70,11 @@ class HotelMarketingController extends Controller
             'reviews_count' => ['nullable', 'integer', 'min:0', 'max:100000000'],
             'reviews_rating' => ['nullable', 'numeric', 'between:0,5'],
             'comment' => ['nullable', 'string', 'max:2000'],
+            'recovery' => ['nullable', 'boolean'],
         ]);
 
         $m = HotelMarketing::firstOrNew(['hotel_id' => $hotel->id]);
-        $m->fields = array_merge($this->defaultFields($hotel), $data);
+        $m->fields = array_merge($this->defaultFields($hotel), $data, ['recovery' => $request->boolean('recovery')]);
         if (! $m->input_lang) {
             $m->input_lang = 'es';
         }
@@ -161,6 +164,7 @@ class HotelMarketingController extends Controller
             'domain' => ['nullable', 'string', 'max:191'],
             'reviews_count' => ['nullable', 'string', 'max:20'],
             'reviews_rating' => ['nullable', 'string', 'max:10'],
+            'recovery' => ['nullable', 'boolean'],
         ]);
 
         if (! $this->openai->isConfigured()) {
@@ -175,10 +179,15 @@ class HotelMarketingController extends Controller
                 $f[$k] = $request->input($k);
             }
         }
+        if ($request->has('recovery')) {
+            $f['recovery'] = $request->boolean('recovery');
+        }
 
-        $prompt = $data['step'] === 'saludo'
-            ? $this->saludoPrompt($f, $data['input_lang'], $data['current'] ?? '')
-            : $this->ganchoPrompt($f, $data['input_lang'], $data['current'] ?? '');
+        $prompt = match ($data['step']) {
+            'saludo' => $this->saludoPrompt($f, $data['input_lang'], $data['current'] ?? ''),
+            'gancho' => $this->ganchoPrompt($f, $data['input_lang'], $data['current'] ?? ''),
+            'presentacion' => $this->presentacionPrompt($f, $data['input_lang'], $this->webUrl($hotel), $data['current'] ?? ''),
+        };
 
         try {
             $left = $this->openai->respond($prompt, 'medium');
@@ -217,6 +226,47 @@ class HotelMarketingController extends Controller
         }
 
         return response()->json(['ok' => true, 'right' => $right]);
+    }
+
+    /**
+     * Reconstruye la plantilla base de un paso con los valores actuales (sin IA).
+     * Lo usa el checkbox "Recuperación" para refrescar el mensaje del gancho.
+     * Persiste el flag de recuperación para que se recuerde al recargar.
+     */
+    public function template(Request $request, Hotel $hotel)
+    {
+        $data = $request->validate([
+            'step' => ['required', Rule::in(self::STEPS)],
+            'recovery' => ['nullable', 'boolean'],
+            'domain' => ['nullable', 'string', 'max:191'],
+            'reviews_count' => ['nullable', 'string', 'max:20'],
+            'reviews_rating' => ['nullable', 'string', 'max:10'],
+        ]);
+
+        $m = HotelMarketing::firstOrNew(['hotel_id' => $hotel->id]);
+        $saved = array_merge($this->defaultFields($hotel), (array) ($m->fields ?? []));
+        $saved['recovery'] = $request->boolean('recovery');
+        $m->fields = $saved;
+        if (! $m->input_lang) {
+            $m->input_lang = 'es';
+        }
+        $m->save();
+
+        // Para construir usamos los valores actuales del formulario (no se persisten).
+        $build = $saved;
+        foreach (['domain', 'reviews_count', 'reviews_rating'] as $k) {
+            if ($request->filled($k)) {
+                $build[$k] = $request->input($k);
+            }
+        }
+
+        $text = match ($data['step']) {
+            'saludo' => $this->baseSaludo($build),
+            'gancho' => $this->baseGancho($build),
+            'presentacion' => $this->basePresentacion($build, $this->webUrl($hotel)),
+        };
+
+        return response()->json(['ok' => true, 'text' => $text]);
     }
 
     // ─────────────────────────── helpers ───────────────────────────
@@ -260,7 +310,15 @@ class HotelMarketingController extends Controller
             'reviews_count' => $hotel->reviews_count !== null ? (string) $hotel->reviews_count : '',
             'reviews_rating' => $hotel->reviews_rating !== null ? (string) $hotel->reviews_rating : '',
             'comment' => '',
+            // El hotel tenia un dominio que se le caduco y se lo recuperamos.
+            'recovery' => false,
         ];
+    }
+
+    /** URL pública donde está publicada la web del hotel (subdominio demo o dominio propio). */
+    private function webUrl(Hotel $hotel): string
+    {
+        return $hotel->dominio_demo ?: ($hotel->dominio_custom ?: '');
     }
 
     private function greetWord(): string
@@ -293,11 +351,23 @@ class HotelMarketingController extends Controller
             ? number_format((float) $f['reviews_rating'], 1, ',', '')
             : 'X,X';
 
+        // Recuperación: el hotel tenía un dominio que se le caducó y se lo recuperamos.
+        if (! empty($f['recovery'])) {
+            return "Genial {$e} os escribo porque vuestro hotel me ha gustado mucho, {$count} reseñas en Google y un {$rating} de valoración media no lo tiene cualquiera. He visto que en su día teníais un dominio del hotel y se os ha caducado {$m} una pena porque era vuestro, pero tranquilos que os lo recuperamos y dejamos ahí la web que os he preparado, entera y ya acabada, con todos los datos del hotel, las habitaciones, vuestras fotos, el entorno y lo más importante *traducida a 7 idiomas* entre muchas otras cosas más. Os la puedo enseñar? sin compromiso ninguno, estoy seguro de que os encantará";
+        }
+
         if (trim($f['domain'] ?? '') === '') {
             return "Genial {$e} os escribo porque vuestro hotel me ha gustado mucho, {$count} reseñas en Google y un {$rating} de valoración media no lo tiene cualquiera. Lo único que le falta es *tener una web propia* {$m} así que os he preparado una web entera de varias páginas, con las habitaciones, vuestras fotos, el entorno y traducida a 7 idiomas entre muchas otras cosas. Os la puedo enseñar? sin compromiso ninguno, estoy seguro de que os encantará.";
         }
 
         return "Genial {$e} os escribo porque vuestro hotel me ha gustado mucho, {$count} reseñas en Google y un {$rating} de valoración media no lo tiene cualquiera. He visto que tenéis vuestro dominio pero la web está en construcción todavía {$m} sé que estas cosas se suelen quedar a medias con el lío del día a día, así que os he montado una web entera ya acabada, con todos los datos de vuestro hotel, con las habitaciones, vuestras fotos, el entorno y lo más importante *traducida a 7 idiomas* entre muchas otras cosas más. Os la puedo enseñar? sin compromiso ninguno, estoy seguro de que os encantará.";
+    }
+
+    private function basePresentacion(array $f, string $webUrl): string
+    {
+        $url = trim($webUrl) !== '' ? $webUrl : '(tu-web).roomlyz.com';
+
+        return "Por cierto, que no me he presentado, soy Javier de Roomlyz 🙂\n\nAquí tenéis la web 👉 {$url}\n\nUna web bien bonita para presentar mejor vuestro hotel y enviar las consultas o reservas a Booking, WhatsApp o los canales que ya usáis habitualmente. Si os gusta me decís y os cuento más, y si no, sin compromiso ninguno, ni os insisto ni nada, simplemente la quito. La he hecho con todo el gusto del mundo igualmente. 🥰";
     }
 
     private function langName(string $code): string
@@ -342,9 +412,13 @@ P;
             ? number_format((float) $f['reviews_rating'], 1, ',', '')
             : 'muy alta';
         $hasDomain = trim($f['domain'] ?? '') !== '';
-        $domainPart = $hasDomain
-            ? 'El hotel YA tiene dominio propio, pero su web está en construcción / a medias. Menciónalo con tacto y empatía (estas cosas se suelen quedar a medias con el lío del día a día).'
-            : 'El hotel NO tiene web propia todavía; lo único que le falta es tener una web propia.';
+        if (! empty($f['recovery'])) {
+            $domainPart = 'El hotel TENÍA un dominio propio que se le ha caducado. Menciónalo con tacto y empatía (una pena, porque era suyo) y ofrécele que se lo RECUPERAS y dejas ahí la web que ya le has preparado, acabada.';
+        } elseif ($hasDomain) {
+            $domainPart = 'El hotel YA tiene dominio propio, pero su web está en construcción / a medias. Menciónalo con tacto y empatía (estas cosas se suelen quedar a medias con el lío del día a día).';
+        } else {
+            $domainPart = 'El hotel NO tiene web propia todavía; lo único que le falta es tener una web propia.';
+        }
         $avoid = trim($current) !== ''
             ? "\n\nNo repitas este mensaje anterior, genera uno claramente distinto:\n\"{$current}\""
             : '';
@@ -357,6 +431,25 @@ Objetivo: halagar de forma sincera sus reseñas ({$count} reseñas en Google y {
 {$domainPart}
 
 Idioma del mensaje: {$L}. Trato cercano y natural, humano, nada agresivo. Incluye 1 o 2 emojis con naturalidad. Longitud de un mensaje de WhatsApp (3-5 frases).
+
+Escribe solo el mensaje, sin comillas ni explicaciones.{$avoid}
+P;
+    }
+
+    private function presentacionPrompt(array $f, string $lang, string $webUrl, string $current): string
+    {
+        $L = $this->langName($lang);
+        $url = trim($webUrl) !== '' ? $webUrl : 'el enlace de la web';
+        $avoid = trim($current) !== ''
+            ? "\n\nNo repitas este mensaje anterior, genera uno claramente distinto:\n\"{$current}\""
+            : '';
+
+        return <<<P
+Eres Javier, fundador de Roomlyz, y escribes el TERCER mensaje de WhatsApp: te presentas brevemente, compartes el enlace de la web que ya le has preparado al hotel y le quitas toda la presión.
+
+Objetivo: presentarte como Javier de Roomlyz, compartir el enlace ({$url}), explicar en una frase que es una web bonita para presentar mejor su hotel y enviar las consultas o reservas a Booking, WhatsApp o los canales que ya usan habitualmente, y dejar muy claro que es SIN compromiso: si no les interesa la quitas y ya está, sin insistir.
+
+Idioma del mensaje: {$L}. Trato cercano, humano y muy amable. Incluye algún emoji con naturalidad. Puede tener saltos de línea. El enlace {$url} debe aparecer tal cual.
 
 Escribe solo el mensaje, sin comillas ni explicaciones.{$avoid}
 P;

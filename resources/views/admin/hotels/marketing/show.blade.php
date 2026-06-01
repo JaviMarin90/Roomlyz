@@ -32,6 +32,9 @@
     .mkt-field{display:flex;flex-direction:column;gap:.35rem}
     .mkt-field--full{grid-column:1 / -1}
     .mkt-field label{font-size:.8rem;font-weight:600;color:var(--ink-soft,#6b7785)}
+    .mkt-field__row{display:flex;align-items:center;justify-content:space-between;gap:.6rem}
+    .mkt-recovery{display:inline-flex;align-items:center;gap:.35rem;font-size:.75rem;font-weight:700;color:var(--accent,#c9a25a);cursor:pointer;text-transform:uppercase;letter-spacing:.03em}
+    .mkt-recovery input{width:15px;height:15px;cursor:pointer}
     .mkt-field input,.mkt-field textarea,.mkt-field select{font:inherit;padding:.6rem .7rem;border:1px solid #dcd8cf;border-radius:9px;width:100%;background:#fff}
     .mkt-field textarea{resize:vertical;min-height:64px}
     .mkt-save{margin-top:1.1rem;display:flex;justify-content:flex-end}
@@ -108,7 +111,13 @@
             <input id="f-email" name="email" type="text" maxlength="191" value="{{ old('email', $fields['email']) }}">
         </div>
         <div class="mkt-field">
-            <label for="f-domain">Dominio propio</label>
+            <div class="mkt-field__row">
+                <label for="f-domain">Dominio propio</label>
+                <label class="mkt-recovery" title="El hotel tenía un dominio caducado y se lo recuperamos">
+                    <input type="checkbox" name="recovery" value="1" data-recovery @checked(old('recovery', ! empty($fields['recovery'])))>
+                    Recuperación
+                </label>
+            </div>
             <input id="f-domain" name="domain" type="text" maxlength="191" placeholder="hotelvistamar.com" value="{{ old('domain', $fields['domain']) }}">
         </div>
         <div class="mkt-field">
@@ -226,6 +235,7 @@
         step: '{{ route('admin.hotels.marketing.step', $hotel) }}',
         regen: '{{ route('admin.hotels.marketing.regenerate', $hotel) }}',
         adapt: '{{ route('admin.hotels.marketing.adapt', $hotel) }}',
+        template: '{{ route('admin.hotels.marketing.template', $hotel) }}',
     };
     const NATIVE = {!! json_encode($nativeMap, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT) !!};
     const STEP_ORDER = {!! json_encode($stepKeys) !!};
@@ -287,6 +297,9 @@
         return el ? el.value : '';
     }
 
+    const recoveryChk = document.querySelector('[data-recovery]');
+    function recoveryVal() { return recoveryChk && recoveryChk.checked ? 1 : 0; }
+
     function sectionByStep(step) { return document.querySelector('.mkt-step[data-step="' + step + '"]'); }
 
     // Bloqueo en cascada: cada paso se habilita solo si el anterior está "contestado".
@@ -322,6 +335,7 @@
                 domain: fieldVal('domain'),
                 reviews_count: fieldVal('reviews_count'),
                 reviews_rating: fieldVal('reviews_rating'),
+                recovery: recoveryVal(),
             }).then(function (res) {
                 btn.disabled = false; btn.textContent = original;
                 if (!res.ok) { alert((res.j && res.j.error) || 'No se pudo generar el mensaje.'); return; }
@@ -394,6 +408,27 @@
             persist(compute());
         });
     });
+
+    // Checkbox "Recuperación": persiste el flag y, si el gancho aún no se ha
+    // enviado, refresca su mensaje a la variante de recuperación (o la normal).
+    if (recoveryChk) {
+        recoveryChk.addEventListener('change', function () {
+            const gancho = sectionByStep('gancho');
+            post(ROUTES.template, {
+                step: 'gancho',
+                recovery: recoveryVal(),
+                domain: fieldVal('domain'),
+                reviews_count: fieldVal('reviews_count'),
+                reviews_rating: fieldVal('reviews_rating'),
+            }).then(function (res) {
+                if (!res.ok || !gancho) return;
+                if (gancho.dataset.status === 'none') {
+                    const lt = gancho.querySelector('[data-left]');
+                    if (lt && res.j.text) lt.value = res.j.text;
+                }
+            });
+        });
+    }
 
     refreshLangs();
     applyLock();
