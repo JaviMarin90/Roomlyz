@@ -48,8 +48,8 @@ class HotelMarketingController extends Controller
                 'gancho' => $this->baseGancho($fields),
             ],
             'stepsMeta' => [
-                'saludo' => ['title' => 'Saludo inicial', 'btn' => 'Regenerar saludo'],
-                'gancho' => ['title' => 'Revelar gancho', 'btn' => 'Regenerar gancho'],
+                'saludo' => ['title' => 'Saludo inicial', 'btn' => 'Regenerar saludo', 'adapt' => 'Adaptar saludo'],
+                'gancho' => ['title' => 'Revelar gancho', 'btn' => 'Regenerar gancho', 'adapt' => 'Adaptar gancho'],
             ],
             'locales' => config('roomlyz.locales'),
         ]);
@@ -196,6 +196,29 @@ class HotelMarketingController extends Controller
         return response()->json(['ok' => true, 'left' => $left, 'right' => $right]);
     }
 
+    /** Adapta (no traduce literal) el texto de la izquierda al idioma de salida. AJAX. */
+    public function adapt(Request $request, Hotel $hotel)
+    {
+        $localesCsv = implode(',', array_keys(config('roomlyz.locales')));
+
+        $data = $request->validate([
+            'text' => ['required', 'string', 'max:5000'],
+            'output_lang' => ['required', 'in:'.$localesCsv],
+        ]);
+
+        if (! $this->openai->isConfigured()) {
+            return response()->json(['error' => 'OpenAI no está configurado (OPENAI_API_KEY).'], 503);
+        }
+
+        try {
+            $right = $this->openai->respond($this->adaptPrompt($data['text'], $data['output_lang']), 'medium');
+        } catch (\Throwable $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+
+        return response()->json(['ok' => true, 'right' => $right]);
+    }
+
     // ─────────────────────────── helpers ───────────────────────────
 
     /** Outreach: WhatsApp enviado / Negociando + fecha. Solo avanza, no degrada. */
@@ -258,7 +281,7 @@ class HotelMarketingController extends Controller
         $name = trim($f['hotel_name'] ?? '') !== '' ? $f['hotel_name'] : '(nombre del hotel)';
         $city = trim($f['city'] ?? '') !== '' ? $f['city'] : '(ciudad)';
 
-        return $this->greetWord()." {$emoji} gestionan ustedes el {$name} en {$city}";
+        return $this->greetWord()." {$emoji} gestionan ustedes el {$name} en {$city}?";
     }
 
     private function baseGancho(array $f): string

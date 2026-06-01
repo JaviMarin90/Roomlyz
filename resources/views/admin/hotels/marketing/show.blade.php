@@ -60,10 +60,11 @@
     .mkt-copy:hover{color:var(--ink,#0e3a5f);border-color:#cdd2da}
     .mkt-copy.is-copied{color:#2d6a3f;border-color:#2d6a3f}
 
-    .mkt-actions{margin-top:1rem}
+    .mkt-actions{margin-top:1rem;display:flex;gap:.6rem;flex-wrap:wrap}
     .mkt-regen{display:inline-flex;align-items:center;gap:.5rem;background:var(--accent,#c9a25a);color:#fff;border:0;border-radius:9px;padding:.65rem 1.2rem;font-weight:700;cursor:pointer;letter-spacing:.03em;text-transform:uppercase;font-size:.82rem}
     .mkt-regen:hover{filter:brightness(.96)}
     .mkt-regen:disabled{opacity:.6;cursor:default}
+    .mkt-regen--alt{background:#0e3a5f}
 
     .mkt-checks{display:flex;flex-wrap:wrap;gap:1.2rem;margin-top:1.1rem;padding-top:1rem;border-top:1px solid #f0eee8}
     .mkt-check{display:inline-flex;align-items:center;gap:.5rem;font-size:.9rem;font-weight:600;cursor:pointer}
@@ -200,6 +201,7 @@
 
         <div class="mkt-actions">
             <button type="button" class="mkt-regen" data-regen>{{ $meta['btn'] }}</button>
+            <button type="button" class="mkt-regen mkt-regen--alt" data-adapt @if(! $outputLang) hidden @endif>{{ $meta['adapt'] }}</button>
         </div>
 
         <div class="mkt-checks">
@@ -223,6 +225,7 @@
         prefs: '{{ route('admin.hotels.marketing.prefs', $hotel) }}',
         step: '{{ route('admin.hotels.marketing.step', $hotel) }}',
         regen: '{{ route('admin.hotels.marketing.regenerate', $hotel) }}',
+        adapt: '{{ route('admin.hotels.marketing.adapt', $hotel) }}',
     };
     const NATIVE = {!! json_encode($nativeMap, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT) !!};
     const STEP_ORDER = {!! json_encode($stepKeys) !!};
@@ -257,6 +260,8 @@
         document.querySelectorAll('[data-role="left-label"]').forEach(function (el) { el.innerHTML = labelHtml(inputSel.value); });
         document.querySelectorAll('.mkt-ta[data-side="right"]').forEach(function (el) { el.hidden = !out; });
         if (out) document.querySelectorAll('[data-role="right-label"]').forEach(function (el) { el.innerHTML = labelHtml(out); });
+        // Los botones de "Adaptar" solo tienen sentido si hay idioma de salida.
+        document.querySelectorAll('[data-adapt]').forEach(function (el) { el.hidden = !out; });
     }
 
     function savePrefs() {
@@ -325,6 +330,31 @@
             }).catch(function () {
                 btn.disabled = false; btn.textContent = original;
                 alert('Error de red al generar el mensaje.');
+            });
+        });
+    });
+
+    // Adaptar: coge el texto de la izquierda (manual o generado) y lo adapta al
+    // idioma de salida en el textarea derecho. No traduce literal.
+    document.querySelectorAll('[data-adapt]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            const sec = btn.closest('.mkt-step');
+            if (sec.classList.contains('is-locked')) return;
+            const out = outputSel.value;
+            if (!out) return;
+            const leftTa = sec.querySelector('[data-left]');
+            const rightTa = sec.querySelector('[data-right]');
+            const text = leftTa.value.trim();
+            if (!text) { alert('Escribe primero el mensaje en el idioma de entrada.'); return; }
+            const original = btn.textContent;
+            btn.disabled = true; btn.textContent = 'Adaptando…';
+            post(ROUTES.adapt, { text: text, output_lang: out }).then(function (res) {
+                btn.disabled = false; btn.textContent = original;
+                if (!res.ok) { alert((res.j && res.j.error) || 'No se pudo adaptar el mensaje.'); return; }
+                if (rightTa) rightTa.value = res.j.right || '';
+            }).catch(function () {
+                btn.disabled = false; btn.textContent = original;
+                alert('Error de red al adaptar el mensaje.');
             });
         });
     });
