@@ -594,6 +594,7 @@
                                         <div class="ent__preview" data-ent-preview>@if(!empty($en['image']))<img src="{{ $en['image'] }}" alt="">@endif</div>
                                         <input type="hidden" data-ent-field="image" name="t[{{ $loc }}][entorno][{{ $i }}][image]" value="{{ $en['image'] ?? '' }}">
                                         <label class="ent__upload"><input type="file" data-ent-image-input accept="image/jpeg,image/png,image/webp"><span>📷 Subir imagen</span></label>
+                                        <input type="url" data-ent-url class="ed-imgurl" placeholder="o pega URL de imagen…">
                                     </div>
                                     <input type="text" data-ent-title name="t[{{ $loc }}][entorno][{{ $i }}][title]"
                                            value="{{ $en['title'] ?? '' }}" placeholder="Título (p. ej. El Acebo)" maxlength="150">
@@ -642,6 +643,7 @@
                                             <div class="ent__preview" data-rest-preview>@if(!empty($re['image']))<img src="{{ $re['image'] }}" alt="">@endif</div>
                                             <input type="hidden" data-rest-field="image" name="t[{{ $loc }}][restauracion][{{ $i }}][image]" value="{{ $re['image'] ?? '' }}">
                                             <label class="ent__upload"><input type="file" data-rest-image-input accept="image/jpeg,image/png,image/webp"><span>📷 Subir imagen</span></label>
+                                            <input type="url" data-rest-url class="ed-imgurl" placeholder="o pega URL de imagen…">
                                         </div>
                                         <select data-rest-shared data-rest-field="tag" name="t[{{ $loc }}][restauracion][{{ $i }}][tag]">
                                             <option value="" @selected(($re['tag'] ?? '') === '')>Sin etiqueta</option>
@@ -1069,6 +1071,7 @@
         .ed-savebar__status { font-size: 0.88rem; font-weight: 600; }
         .ed-savebar__status.is-ok { color: #246b3a; }
         .ed-savebar__status.is-err { color: #9a3b3b; }
+        .ed-imgurl { width: 100%; margin-top: 0.4rem; font-size: 0.82rem; padding: 0.4rem 0.55rem; border: 1px solid #dcd8cf; border-radius: 7px; }
         .web-toast {
             position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(20px);
             background: #20232a; color: #fff; padding: 0.7rem 1.2rem; border-radius: 10px;
@@ -1904,6 +1907,7 @@
                     '<div class="ent__preview" data-ent-preview>' + prev + '</div>' +
                     '<input type="hidden" data-ent-field="image" name="' + name + '[' + idx + '][image]" value="' + esc(en.image) + '">' +
                     '<label class="ent__upload"><input type="file" data-ent-image-input accept="image/jpeg,image/png,image/webp"><span>📷 Subir imagen</span></label>' +
+                    '<input type="url" data-ent-url class="ed-imgurl" placeholder="o pega URL de imagen…">' +
                 '</div>' +
                 '<input type="text" data-ent-title name="' + name + '[' + idx + '][title]" value="' + esc(en.title) + '" placeholder="Título" maxlength="150">' +
                 '<textarea data-ent-desc name="' + name + '[' + idx + '][description]" rows="2" placeholder="Descripción" maxlength="5000">' + esc(en.description) + '</textarea>' +
@@ -1969,6 +1973,13 @@
                     .finally(() => { input.disabled = false; input.value = ''; });
             });
         });
+        // Imagen por URL: escribe la URL en el campo image (se descarga al guardar).
+        entLists().forEach((list) => {
+            list.addEventListener('input', (e) => {
+                if (!e.target.matches('[data-ent-url]')) return;
+                setEntImage(entRowIndex(e.target.closest('.ent__row')), e.target.value.trim());
+            });
+        });
         // Importar lugares desde JSON (solo título + descripción; las imágenes se suben aparte).
         (function () {
             const modal = document.querySelector('[data-ent-modal]');
@@ -2014,6 +2025,7 @@
                         '<div class="ent__preview" data-rest-preview>' + prev + '</div>' +
                         '<input type="hidden" data-rest-field="image" name="' + name + '[' + idx + '][image]" value="' + esc(re.image) + '">' +
                         '<label class="ent__upload"><input type="file" data-rest-image-input accept="image/jpeg,image/png,image/webp"><span>📷 Subir imagen</span></label>' +
+                        '<input type="url" data-rest-url class="ed-imgurl" placeholder="o pega URL de imagen…">' +
                     '</div>' +
                     '<select data-rest-shared data-rest-field="tag" name="' + name + '[' + idx + '][tag]">' +
                         tagOpt('', 'Sin etiqueta') + tagOpt('breakfast', 'Desayuno') + tagOpt('lunch', 'Comida') + tagOpt('dinner', 'Cena') + tagOpt('recommended', 'Recomendado') +
@@ -2076,6 +2088,10 @@
         };
         restLists().forEach((list) => {
             list.addEventListener('input', onRestShared);
+            list.addEventListener('input', (e) => {
+                if (!e.target.matches('[data-rest-url]')) return;
+                setRestImage(restRowIndex(e.target.closest('.rest__row')), e.target.value.trim());
+            });
             list.addEventListener('change', (e) => {
                 if (e.target.matches('[data-rest-shared]')) { onRestShared(e); return; }
                 if (!e.target.matches('[data-rest-image-input]')) return;

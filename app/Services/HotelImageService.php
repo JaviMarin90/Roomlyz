@@ -4,6 +4,8 @@ namespace App\Services;
 
 use App\Models\Hotel;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -81,6 +83,69 @@ class HotelImageService
         imagedestroy($canvas);
 
         return '/hotels/'.$relative;
+    }
+
+    /**
+     * Descarga una imagen desde una URL externa, la optimiza (redimensiona a un
+     * máximo razonable, quita EXIF al recodificar y convierte a WebP) y la guarda
+     * en el disco del hotel. Devuelve la ruta relativa ("{id}/archivo.webp") o null
+     * si falla. Pensado para importar imágenes de entorno/restauración por URL.
+     */
+    public function storeFromUrl(Hotel $hotel, string $url): ?string
+    {
+        if (! filter_var($url, FILTER_VALIDATE_URL)) {
+            return null;
+        }
+        if (! in_array(parse_url($url, PHP_URL_SCHEME), ['http', 'https'], true)) {
+            return null;
+        }
+
+        try {
+            $response = Http::timeout(20)
+                ->withHeaders(['User-Agent' => 'Mozilla/5.0 RoomlyzImporter/1.0'])
+                ->get($url);
+
+            if (! $response->successful()) {
+                return null;
+            }
+            $body = $response->body();
+            if ($body === '' || strlen($body) > 12 * 1024 * 1024) {
+                return null;
+            }
+
+            $img = @imagecreatefromstring($body);
+            if ($img === false) {
+                return null;
+            }
+
+            $origW = imagesx($img);
+            $origH = imagesy($img);
+            $maxW = 1600;                                   // suficiente para web; evita imágenes enormes
+            $newW = max(1, min($origW, $maxW));
+            $newH = (int) round($origH * ($newW / $origW));
+
+            $canvas = imagecreatetruecolor($newW, $newH);
+            imagealphablending($canvas, false);
+            imagesavealpha($canvas, true);
+            imagecopyresampled($canvas, $img, 0, 0, 0, 0, $newW, $newH, $origW, $origH);
+            imagedestroy($img);
+
+            $useWebp = function_exists('imagewebp');
+            $ext = $useWebp ? 'webp' : 'jpg';
+            $relative = $hotel->id.'/'.Str::random(24).'.'.$ext;
+            $absolute = Storage::disk(self::DISK)->path($relative);
+            if (! is_dir(dirname($absolute))) {
+                @mkdir(dirname($absolute), 0755, true);
+            }
+
+            $ok = $useWebp ? imagewebp($canvas, $absolute, 82) : imagejpeg($canvas, $absolute, 82);
+            imagedestroy($canvas);
+
+            return $ok ? $relative : null;
+        } catch (\Throwable $e) {
+            Log::warning('HotelImageService::storeFromUrl failed', ['url' => $url, 'err' => $e->getMessage()]);
+            return null;
+        }
     }
 
     /**

@@ -321,8 +321,8 @@ class WebEditorController extends Controller
                 $features = $this->cleanFeatures($t['features'] ?? null);
                 $faq = $this->cleanFaq($t['faq'] ?? null);
                 $reviews = $plan === 'premium' ? $this->cleanReviews($t['reviews'] ?? null) : [];
-                $entornoItems = $plan === 'premium' ? $this->cleanEntorno($t['entorno'] ?? null) : [];
-                $restItems = $plan === 'premium' ? $this->cleanRestauracion($t['restauracion'] ?? null) : [];
+                $entornoItems = $plan === 'premium' ? $this->cleanEntorno($hotel, $t['entorno'] ?? null) : [];
+                $restItems = $plan === 'premium' ? $this->cleanRestauracion($hotel, $t['restauracion'] ?? null) : [];
                 $roomsItems = $plan === 'premium' ? $this->cleanRooms($t['rooms'] ?? null) : [];
 
                 $hasContent = ! empty($t['hero_titulo']) || ! empty($t['descripcion'])
@@ -779,8 +779,38 @@ class WebEditorController extends Controller
         return $out;
     }
 
+    /** Caché por petición: URL externa → URL local ya descargada (evita re-descargas por idioma). */
+    private array $imageUrlCache = [];
+
+    /**
+     * Si la imagen es una URL externa (http/https) y no es ya una imagen nuestra,
+     * la descarga, optimiza y guarda en el servidor, devolviendo nuestra URL.
+     * Si ya es nuestra o no es URL, la deja tal cual. Si la descarga falla,
+     * conserva la URL original (al menos se ve).
+     */
+    private function localizeImage(Hotel $hotel, string $img): string
+    {
+        $img = trim($img);
+        if ($img === '') {
+            return '';
+        }
+        if (str_contains($img, '/hotels/'.$hotel->id.'/')) {
+            return $img; // ya es una imagen subida nuestra
+        }
+        if (! preg_match('#^https?://#i', $img)) {
+            return $img;
+        }
+        if (isset($this->imageUrlCache[$img])) {
+            return $this->imageUrlCache[$img];
+        }
+        $stored = $this->images->storeFromUrl($hotel, $img);
+        $local = $stored ? asset('hotels/'.$hotel->id.'/'.basename($stored)) : $img;
+
+        return $this->imageUrlCache[$img] = $local;
+    }
+
     /** Limpia los elementos de "El entorno": descarta los vacíos (máx 6). */
-    private function cleanEntorno(mixed $list): array
+    private function cleanEntorno(Hotel $hotel, mixed $list): array
     {
         if (! is_array($list)) {
             return [];
@@ -796,7 +826,7 @@ class WebEditorController extends Controller
             if ($title === '' && $desc === '' && $img === '') {
                 continue;
             }
-            $out[] = ['image' => $img, 'title' => $title, 'description' => $desc];
+            $out[] = ['image' => $this->localizeImage($hotel, $img), 'title' => $title, 'description' => $desc];
             if (count($out) >= 6) {
                 break;
             }
@@ -805,7 +835,7 @@ class WebEditorController extends Controller
     }
 
     /** Limpia los elementos de "Restauración": descarta los vacíos (máx 8). */
-    private function cleanRestauracion(mixed $list): array
+    private function cleanRestauracion(Hotel $hotel, mixed $list): array
     {
         if (! is_array($list)) {
             return [];
@@ -824,7 +854,7 @@ class WebEditorController extends Controller
             }
             $tag = (string) ($item['tag'] ?? '');
             $out[] = [
-                'image' => $img,
+                'image' => $this->localizeImage($hotel, $img),
                 'title' => $title,
                 'description' => $desc,
                 'tag' => in_array($tag, $tags, true) ? $tag : '',
