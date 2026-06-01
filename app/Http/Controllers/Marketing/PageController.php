@@ -28,6 +28,11 @@ class PageController extends Controller
         return $this->legal($request, 'cookies');
     }
 
+    public function terms(Request $request)
+    {
+        return $this->legal($request, 'terms');
+    }
+
     /**
      * Renderiza una pagina legal. El contenido vive en lang/{locale}/site-legal.php
      * (fallback a ES). Los datos del emisor salen de /ajustes (Settings) con

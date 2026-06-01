@@ -189,6 +189,7 @@ return [
             'legal.notice.title' => 'Aviso legal',
             'legal.privacy.title' => 'Política de privacidad',
             'legal.cookies.title' => 'Política de cookies',
+            'legal.terms.title' => 'Términos y condiciones',
         ],
 
         // ════════════════════════════ ENGLISH ════════════════════════════
@@ -363,6 +364,7 @@ return [
             'legal.notice.title' => 'Legal notice',
             'legal.privacy.title' => 'Privacy policy',
             'legal.cookies.title' => 'Cookie policy',
+            'legal.terms.title' => 'Terms and conditions',
         ],
 
         // ════════════════════════════ ITALIANO ════════════════════════════
@@ -537,6 +539,7 @@ return [
             'legal.notice.title' => 'Note legali',
             'legal.privacy.title' => 'Informativa sulla privacy',
             'legal.cookies.title' => 'Informativa sui cookie',
+            'legal.terms.title' => 'Termini e condizioni',
         ],
 
         // ════════════════════════════ FRANÇAIS ════════════════════════════
@@ -711,6 +714,7 @@ return [
             'legal.notice.title' => 'Mentions légales',
             'legal.privacy.title' => 'Politique de confidentialité',
             'legal.cookies.title' => 'Politique de cookies',
+            'legal.terms.title' => 'Conditions générales',
         ],
 
         // ════════════════════════════ DEUTSCH ════════════════════════════
@@ -885,6 +889,7 @@ return [
             'legal.notice.title' => 'Impressum',
             'legal.privacy.title' => 'Datenschutzerklärung',
             'legal.cookies.title' => 'Cookie-Richtlinie',
+            'legal.terms.title' => 'Allgemeine Geschäftsbedingungen',
         ],
 
         // ════════════════════════════ NEDERLANDS ════════════════════════════
@@ -1059,6 +1064,7 @@ return [
             'legal.notice.title' => 'Juridische informatie',
             'legal.privacy.title' => 'Privacybeleid',
             'legal.cookies.title' => 'Cookiebeleid',
+            'legal.terms.title' => 'Algemene voorwaarden',
         ],
 
         // ════════════════════════════ PORTUGUÊS ════════════════════════════
@@ -1233,6 +1239,7 @@ return [
             'legal.notice.title' => 'Aviso legal',
             'legal.privacy.title' => 'Política de privacidade',
             'legal.cookies.title' => 'Política de cookies',
+            'legal.terms.title' => 'Termos e condições',
         ],
     ],
 

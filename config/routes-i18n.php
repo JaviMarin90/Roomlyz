@@ -45,4 +45,14 @@ return [
         'pt' => 'cookies',
     ],
 
+    'terms' => [
+        'es' => 'terminos-y-condiciones',
+        'it' => 'termini-e-condizioni',
+        'fr' => 'conditions-generales',
+        'de' => 'agb',
+        'en' => 'terms',
+        'nl' => 'algemene-voorwaarden',
+        'pt' => 'termos-e-condicoes',
+    ],
+
 ];

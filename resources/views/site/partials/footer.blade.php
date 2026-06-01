@@ -48,6 +48,7 @@
             <a href="{{ \App\Support\LocalizedUrl::to('legal', $locale) }}">{{ $t('legal.notice.title') }}</a>
             <a href="{{ \App\Support\LocalizedUrl::to('privacy', $locale) }}">{{ $t('legal.privacy.title') }}</a>
             <a href="{{ \App\Support\LocalizedUrl::to('cookies', $locale) }}">{{ $t('legal.cookies.title') }}</a>
+            <a href="{{ \App\Support\LocalizedUrl::to('terms', $locale) }}">{{ $t('legal.terms.title') }}</a>
         </nav>
 
         <nav class="ft__col" aria-label="{{ $t('footer.col_access') }}">

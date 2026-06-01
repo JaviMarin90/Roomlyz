@@ -32,6 +32,7 @@ class SiteSeoController extends Controller
             'legal' => ['yearly', '0.3'],
             'privacy' => ['yearly', '0.3'],
             'cookies' => ['yearly', '0.3'],
+            'terms' => ['yearly', '0.3'],
         ];
 
         $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n";

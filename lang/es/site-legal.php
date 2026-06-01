@@ -208,4 +208,145 @@ return [
         ],
     ],
 
+    // ──────────────── TÉRMINOS Y CONDICIONES DEL SERVICIO ───────────────
+    'terms' => [
+        'title' => 'Términos y condiciones del servicio',
+        'updated' => 'Última actualización: junio de 2026',
+        'sections' => [
+            [
+                'h' => '1. Identificación y aceptación',
+                'body' => [
+                    '<p>Los presentes términos y condiciones (en adelante, los "Términos") regulan la contratación y el uso de los servicios que :company (en adelante, "Roomlyz") presta a través del sitio web :domain. Te recomendamos leerlos con atención antes de contratar.</p>',
+                    '<p>La contratación de cualquiera de nuestros planes, así como el uso del panel de cliente, implican la aceptación plena y sin reservas de estos Términos. Si no estás de acuerdo con alguno de ellos, te pedimos que no contrates el servicio.</p>',
+                    '<ul>'
+                        .'<li><strong>Prestador:</strong> :company</li>'
+                        .'<li><strong>NIF/CIF:</strong> :legal_id</li>'
+                        .'<li><strong>Domicilio:</strong> :address</li>'
+                        .'<li><strong>Correo electrónico:</strong> :email</li>'
+                        .'<li><strong>Sitio web:</strong> :domain</li>'
+                        .'</ul>',
+                ],
+            ],
+            [
+                'h' => '2. Descripción del servicio',
+                'body' => [
+                    '<p>Roomlyz es un servicio de software como servicio (SaaS) que crea, publica y mantiene páginas web profesionales para alojamientos turísticos —hoteles, villas, apartamentos, casas rurales y similares—. El cliente gestiona los contenidos de su web desde un panel sencillo, sin necesidad de conocimientos técnicos.</p>',
+                    '<p>El servicio se ofrece en distintas modalidades o planes, cuyas prestaciones concretas se describen en :domain en el momento de la contratación. Con carácter general:</p>',
+                    '<ul>'
+                        .'<li><strong>Plan Basic:</strong> web profesional de una sola página, con alojamiento incluido.</li>'
+                        .'<li><strong>Plan Premium:</strong> web de varias páginas, multi-idioma, con galería ampliada, habitaciones detalladas, estadísticas y demás prestaciones avanzadas.</li>'
+                        .'<li><strong>Demo o prueba gratuita:</strong> acceso temporal al servicio para que el cliente lo valore antes de contratar.</li>'
+                        .'</ul>',
+                    '<p>El servicio se presta en modalidad de suscripción. El cliente no adquiere el software ni las plantillas, sino el derecho a utilizarlos mientras la suscripción permanezca activa.</p>',
+                ],
+            ],
+            [
+                'h' => '3. Proceso de contratación',
+                'body' => [
+                    '<p>La contratación se realiza a través de :domain o del panel de cliente. El cliente selecciona el plan y el ciclo de facturación (mensual o anual) y completa el pago a través de la pasarela segura de pago.</p>',
+                    '<p>Una vez confirmada la contratación, se habilita una cuenta en el panel de cliente y el cliente recibe sus credenciales de acceso. El cliente es responsable de custodiar dichas credenciales y de toda actividad que se realice con ellas, debiendo notificarnos de inmediato cualquier uso no autorizado.</p>',
+                ],
+            ],
+            [
+                'h' => '4. Periodo de prueba gratuito',
+                'body' => [
+                    '<p>Roomlyz puede ofrecer un periodo de prueba gratuito, sin necesidad de aportar tarjeta y sin compromiso de permanencia. Durante ese periodo el cliente dispone de la web publicada a modo de demostración.</p>',
+                    '<p>Finalizado el periodo de prueba sin que se contrate un plan, la web pasará a estar suspendida. El periodo de prueba no genera ningún cargo automático.</p>',
+                ],
+            ],
+            [
+                'h' => '5. Precios, impuestos y facturación',
+                'body' => [
+                    '<p>Los precios aplicables son los publicados en :domain en el momento de la contratación. Salvo que se indique lo contrario, los precios se muestran sin IVA; los impuestos aplicables se calculan y añaden en función del país del cliente.</p>',
+                    '<p>El cliente puede elegir facturación mensual o anual. En la modalidad anual, el importe correspondiente a los doce meses se abona por anticipado. Las facturas se emiten en formato electrónico y quedan disponibles en el panel de cliente.</p>',
+                    '<p>Roomlyz podrá modificar los precios de sus planes. Cualquier cambio se comunicará con una antelación razonable y se aplicará a partir de la siguiente renovación, nunca dentro de un periodo ya facturado.</p>',
+                ],
+            ],
+            [
+                'h' => '6. Pago y renovación automática',
+                'body' => [
+                    '<p>El pago se procesa a través de Stripe, nuestra pasarela de pago, con la tarjeta o medio de pago que el cliente facilite. La suscripción se renueva de forma automática al final de cada periodo (mensual o anual) hasta que el cliente la cancele.</p>',
+                    '<p>Si un cobro resulta fallido, se realizarán reintentos. De no regularizarse el pago, Roomlyz podrá suspender el servicio hasta que la deuda quede saldada.</p>',
+                ],
+            ],
+            [
+                'h' => '7. Registro y gestión del nombre de dominio',
+                'body' => [
+                    '<p>Al contratar el plan, Roomlyz gestionará e incluirá el registro del nombre de dominio seleccionado en nombre del cliente. El cliente otorga su consentimiento expreso para que Roomlyz actúe como su representante técnico para dicho registro. El dominio es y será siempre propiedad del cliente.</p>',
+                    '<p>El cliente es el único responsable de la elección del nombre de dominio y garantiza que dicho nombre no infringe derechos de marca, nombre comercial ni cualquier otro derecho de terceros. Roomlyz actúa exclusivamente como intermediario técnico para el registro y no asume responsabilidad alguna por la elección del nombre realizada por el cliente.</p>',
+                    '<p>Mientras la suscripción permanezca activa, Roomlyz se encargará de la gestión y renovación del dominio. En caso de finalización del servicio, el cliente podrá solicitar la transferencia del dominio a su propia cuenta o registrador, y Roomlyz facilitará dicha transferencia, sin perjuicio de los costes de registro que correspondan.</p>',
+                    '<p>Cuando, durante el periodo de prueba o de forma transitoria, la web se publique en un subdominio de :domain (por ejemplo, nombre.:domain), dicho subdominio es titularidad de Roomlyz y se cede únicamente de forma temporal, sin que el cliente adquiera derecho alguno sobre él.</p>',
+                ],
+            ],
+            [
+                'h' => '8. Duración, cancelación y suspensión',
+                'body' => [
+                    '<p>La suscripción tiene duración indefinida y se mantiene vigente hasta que el cliente la cancele. El cliente puede cancelar en cualquier momento desde su panel; la cancelación surte efecto al término del periodo ya abonado, conservando el servicio hasta esa fecha.</p>',
+                    '<p>Salvo derecho legal de desistimiento que resulte aplicable, no se reembolsan los importes correspondientes a un periodo ya iniciado. Una vez finalizada la suscripción, la web pasará a estar suspendida y el contenido se conservará durante un plazo de 90 días por si el cliente desea reactivarla.</p>',
+                    '<p>Roomlyz podrá suspender o resolver el servicio en caso de impago o de incumplimiento grave de estos Términos por parte del cliente.</p>',
+                ],
+            ],
+            [
+                'h' => '9. Obligaciones del cliente y contenidos',
+                'body' => [
+                    '<p>El cliente se compromete a facilitar información veraz y lícita, y a no publicar a través del servicio contenidos ilícitos, ofensivos, engañosos o que vulneren derechos de terceros. El cliente garantiza que ostenta los derechos necesarios sobre los textos, imágenes y demás materiales que incorpore a su web.</p>',
+                    '<p>El cliente es el único responsable de los contenidos de su sitio web. Roomlyz actúa como mero prestador técnico y no revisa los contenidos con carácter previo, si bien podrá retirar aquellos que resulten manifiestamente ilícitos o que le sean requeridos por una autoridad competente.</p>',
+                ],
+            ],
+            [
+                'h' => '10. Propiedad intelectual',
+                'body' => [
+                    '<p>El cliente conserva la titularidad de los contenidos que aporta. Mediante la contratación, el cliente otorga a Roomlyz una licencia no exclusiva para alojar, reproducir y comunicar públicamente dichos contenidos con la única finalidad de prestar el servicio.</p>',
+                    '<p>La plataforma, las plantillas, los diseños, el código fuente y la marca Roomlyz son titularidad de :company y están protegidos por la normativa de propiedad intelectual e industrial. La contratación no implica la cesión de ningún derecho sobre ellos más allá del derecho de uso descrito en estos Términos.</p>',
+                ],
+            ],
+            [
+                'h' => '11. Protección de datos',
+                'body' => [
+                    '<p>El tratamiento de los datos personales del cliente se rige por nuestra Política de privacidad. En lo relativo a los datos personales de los visitantes o huéspedes que se traten a través de la web del cliente, Roomlyz actúa como encargado del tratamiento por cuenta del cliente, que es el responsable, tratando dichos datos únicamente conforme a sus instrucciones y a lo previsto en estos Términos.</p>',
+                    '<p>Ambas partes se comprometen a cumplir el Reglamento General de Protección de Datos (RGPD) y la demás normativa aplicable.</p>',
+                ],
+            ],
+            [
+                'h' => '12. Disponibilidad del servicio y soporte',
+                'body' => [
+                    '<p>Roomlyz pone los medios razonables para mantener el servicio disponible de forma continua, si bien no garantiza una disponibilidad ininterrumpida. Pueden producirse interrupciones temporales por tareas de mantenimiento, actualizaciones o causas ajenas a nuestro control.</p>',
+                    '<p>El soporte se presta por correo electrónico. Los planes Premium disponen de soporte prioritario, con tiempos de respuesta preferentes.</p>',
+                ],
+            ],
+            [
+                'h' => '13. Garantías y limitación de responsabilidad',
+                'body' => [
+                    '<p>El servicio se presta "tal cual", conforme a las prestaciones descritas en cada plan. En la medida permitida por la ley, Roomlyz no será responsable de los daños indirectos, lucro cesante, pérdida de reservas o de ingresos derivados del uso o de la imposibilidad de uso del servicio.</p>',
+                    '<p>La responsabilidad total de Roomlyz frente al cliente, por cualquier concepto, quedará limitada al importe efectivamente abonado por el cliente durante los doce meses anteriores al hecho que motive la reclamación. Nada en estos Términos excluye o limita la responsabilidad que no pueda excluirse o limitarse legalmente, ni los derechos que correspondan al cliente como consumidor.</p>',
+                ],
+            ],
+            [
+                'h' => '14. Modificación de los términos',
+                'body' => [
+                    '<p>Roomlyz podrá modificar estos Términos para adaptarlos a cambios legislativos, técnicos o en sus servicios. Las modificaciones sustanciales se comunicarán al cliente con una antelación razonable. El uso continuado del servicio tras la entrada en vigor de los cambios implica su aceptación.</p>',
+                ],
+            ],
+            [
+                'h' => '15. Cesión',
+                'body' => [
+                    '<p>El cliente no podrá ceder su posición contractual ni los derechos derivados de estos Términos sin el consentimiento previo y por escrito de Roomlyz. Roomlyz podrá ceder el contrato a una entidad de su grupo o como consecuencia de una operación societaria, garantizando en todo caso el mantenimiento de las condiciones del servicio.</p>',
+                ],
+            ],
+            [
+                'h' => '16. Legislación aplicable y resolución de conflictos',
+                'body' => [
+                    '<p>Estos Términos se rigen por la legislación española. Para la resolución de cualquier controversia, las partes se someten a los juzgados y tribunales del domicilio de :company, salvo que la normativa de consumo aplicable establezca un fuero distinto.</p>',
+                    '<p>Si el cliente actúa como consumidor, dispone además de la plataforma de resolución de litigios en línea de la Comisión Europea, accesible en <a href="https://ec.europa.eu/consumers/odr" target="_blank" rel="noopener">ec.europa.eu/consumers/odr</a>.</p>',
+                ],
+            ],
+            [
+                'h' => '17. Contacto',
+                'body' => [
+                    '<p>Para cualquier duda relativa a estos Términos o al servicio, puedes escribirnos a :email. Estaremos encantados de ayudarte.</p>',
+                ],
+            ],
+        ],
+    ],
+
 ];

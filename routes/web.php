@@ -63,6 +63,7 @@ Route::domain($wwwDomain)->group(function () use ($locales, $i18n, $defaultLocal
                     'legal'   => [PageController::class, 'legalNotice'],
                     'privacy' => [PageController::class, 'privacy'],
                     'cookies' => [PageController::class, 'cookies'],
+                    'terms'   => [PageController::class, 'terms'],
                     default   => null,
                 };
 

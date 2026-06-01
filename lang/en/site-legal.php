@@ -200,4 +200,145 @@ return [
         ],
     ],
 
+    // ──────────────────── TERMS AND CONDITIONS OF SERVICE ───────────────
+    'terms' => [
+        'title' => 'Terms and conditions of service',
+        'updated' => 'Last updated: June 2026',
+        'sections' => [
+            [
+                'h' => '1. Identification and acceptance',
+                'body' => [
+                    '<p>These terms and conditions (the "Terms") govern the contracting and use of the services that :company ("Roomlyz") provides through the website :domain. We recommend reading them carefully before subscribing.</p>',
+                    '<p>Subscribing to any of our plans, as well as using the client panel, implies full and unreserved acceptance of these Terms. If you do not agree with any of them, please do not contract the service.</p>',
+                    '<ul>'
+                        .'<li><strong>Provider:</strong> :company</li>'
+                        .'<li><strong>Tax ID:</strong> :legal_id</li>'
+                        .'<li><strong>Registered address:</strong> :address</li>'
+                        .'<li><strong>Email:</strong> :email</li>'
+                        .'<li><strong>Website:</strong> :domain</li>'
+                        .'</ul>',
+                ],
+            ],
+            [
+                'h' => '2. Description of the service',
+                'body' => [
+                    '<p>Roomlyz is a software-as-a-service (SaaS) that creates, publishes and maintains professional websites for tourist accommodations —hotels, villas, apartments, country houses and similar. The client manages the content of their website from a simple panel, with no technical knowledge required.</p>',
+                    '<p>The service is offered in different plans, whose specific features are described on :domain at the time of contracting. In general terms:</p>',
+                    '<ul>'
+                        .'<li><strong>Basic plan:</strong> a professional single-page website, hosting included.</li>'
+                        .'<li><strong>Premium plan:</strong> a multi-page, multi-language website with extended gallery, detailed rooms, statistics and other advanced features.</li>'
+                        .'<li><strong>Demo or free trial:</strong> temporary access to the service so the client can evaluate it before subscribing.</li>'
+                        .'</ul>',
+                    '<p>The service is provided on a subscription basis. The client does not acquire the software or the templates, but the right to use them for as long as the subscription remains active.</p>',
+                ],
+            ],
+            [
+                'h' => '3. Contracting process',
+                'body' => [
+                    '<p>Contracting takes place through :domain or the client panel. The client selects the plan and billing cycle (monthly or annual) and completes payment through the secure payment gateway.</p>',
+                    '<p>Once the contract is confirmed, an account is enabled in the client panel and the client receives their access credentials. The client is responsible for safeguarding those credentials and for all activity carried out with them, and must notify us immediately of any unauthorised use.</p>',
+                ],
+            ],
+            [
+                'h' => '4. Free trial period',
+                'body' => [
+                    '<p>Roomlyz may offer a free trial period, with no card required and no commitment. During that period the client has the website published as a demonstration.</p>',
+                    '<p>Once the trial period ends without a plan being contracted, the website will be suspended. The trial period does not generate any automatic charge.</p>',
+                ],
+            ],
+            [
+                'h' => '5. Prices, taxes and billing',
+                'body' => [
+                    '<p>The applicable prices are those published on :domain at the time of contracting. Unless otherwise stated, prices are shown excluding VAT; applicable taxes are calculated and added based on the client\'s country.</p>',
+                    '<p>The client may choose monthly or annual billing. Under the annual option, the amount corresponding to the twelve months is paid in advance. Invoices are issued electronically and are available in the client panel.</p>',
+                    '<p>Roomlyz may modify the prices of its plans. Any change will be communicated with reasonable notice and will apply from the next renewal, never within a period already billed.</p>',
+                ],
+            ],
+            [
+                'h' => '6. Payment and automatic renewal',
+                'body' => [
+                    '<p>Payment is processed through Stripe, our payment gateway, with the card or payment method provided by the client. The subscription renews automatically at the end of each period (monthly or annual) until the client cancels it.</p>',
+                    '<p>If a charge fails, retries will be made. If payment is not settled, Roomlyz may suspend the service until the debt is paid.</p>',
+                ],
+            ],
+            [
+                'h' => '7. Domain name registration and management',
+                'body' => [
+                    '<p>Upon contracting the plan, Roomlyz will manage and include the registration of the selected domain name on behalf of the client. The client grants their express consent for Roomlyz to act as their technical representative for such registration. The domain is and will always be the property of the client.</p>',
+                    '<p>The client is solely responsible for the choice of the domain name and warrants that such name does not infringe any trademark, trade name or other third-party rights. Roomlyz acts exclusively as a technical intermediary for the registration and assumes no liability for the name chosen by the client.</p>',
+                    '<p>While the subscription remains active, Roomlyz will handle the management and renewal of the domain. Upon termination of the service, the client may request the transfer of the domain to their own account or registrar, and Roomlyz will facilitate such transfer, without prejudice to any applicable registration costs.</p>',
+                    '<p>Where, during the trial period or on a transitional basis, the website is published on a subdomain of :domain (for example, name.:domain), such subdomain belongs to Roomlyz and is provided only temporarily, without the client acquiring any right over it.</p>',
+                ],
+            ],
+            [
+                'h' => '8. Term, cancellation and suspension',
+                'body' => [
+                    '<p>The subscription has an indefinite term and remains in force until the client cancels it. The client may cancel at any time from their panel; cancellation takes effect at the end of the period already paid, keeping the service until that date.</p>',
+                    '<p>Except for any applicable legal right of withdrawal, amounts corresponding to a period already started are not refunded. Once the subscription ends, the website will be suspended and the content will be kept for a period of 90 days in case the client wishes to reactivate it.</p>',
+                    '<p>Roomlyz may suspend or terminate the service in the event of non-payment or serious breach of these Terms by the client.</p>',
+                ],
+            ],
+            [
+                'h' => '9. Client obligations and content',
+                'body' => [
+                    '<p>The client undertakes to provide truthful and lawful information, and not to publish through the service any unlawful, offensive, misleading content or content that infringes third-party rights. The client warrants that they hold the necessary rights over the texts, images and other materials added to their website.</p>',
+                    '<p>The client is solely responsible for the content of their website. Roomlyz acts as a mere technical provider and does not review content in advance, although it may remove content that is manifestly unlawful or that is required to be removed by a competent authority.</p>',
+                ],
+            ],
+            [
+                'h' => '10. Intellectual property',
+                'body' => [
+                    '<p>The client retains ownership of the content they provide. By contracting, the client grants Roomlyz a non-exclusive licence to host, reproduce and publicly communicate such content for the sole purpose of providing the service.</p>',
+                    '<p>The platform, templates, designs, source code and the Roomlyz brand are owned by :company and are protected by intellectual and industrial property regulations. Contracting does not imply the transfer of any right over them beyond the right of use described in these Terms.</p>',
+                ],
+            ],
+            [
+                'h' => '11. Data protection',
+                'body' => [
+                    '<p>The processing of the client\'s personal data is governed by our Privacy Policy. As regards the personal data of visitors or guests processed through the client\'s website, Roomlyz acts as a data processor on behalf of the client, who is the data controller, processing such data solely in accordance with their instructions and these Terms.</p>',
+                    '<p>Both parties undertake to comply with the General Data Protection Regulation (GDPR) and other applicable regulations.</p>',
+                ],
+            ],
+            [
+                'h' => '12. Service availability and support',
+                'body' => [
+                    '<p>Roomlyz uses reasonable means to keep the service continuously available, although it does not guarantee uninterrupted availability. Temporary interruptions may occur due to maintenance, updates or causes beyond our control.</p>',
+                    '<p>Support is provided by email. Premium plans include priority support with preferential response times.</p>',
+                ],
+            ],
+            [
+                'h' => '13. Warranties and limitation of liability',
+                'body' => [
+                    '<p>The service is provided "as is", according to the features described in each plan. To the extent permitted by law, Roomlyz will not be liable for indirect damages, loss of profit, lost bookings or lost revenue arising from the use of, or inability to use, the service.</p>',
+                    '<p>Roomlyz\'s total liability towards the client, on any grounds, will be limited to the amount actually paid by the client during the twelve months prior to the event giving rise to the claim. Nothing in these Terms excludes or limits liability that cannot be excluded or limited by law, nor the rights to which the client is entitled as a consumer.</p>',
+                ],
+            ],
+            [
+                'h' => '14. Changes to the terms',
+                'body' => [
+                    '<p>Roomlyz may modify these Terms to adapt them to legislative or technical changes or changes to its services. Substantial modifications will be communicated to the client with reasonable notice. Continued use of the service after the changes take effect implies acceptance of them.</p>',
+                ],
+            ],
+            [
+                'h' => '15. Assignment',
+                'body' => [
+                    '<p>The client may not assign their contractual position or the rights arising from these Terms without the prior written consent of Roomlyz. Roomlyz may assign the contract to a group entity or as a result of a corporate transaction, in any case ensuring that the service conditions are maintained.</p>',
+                ],
+            ],
+            [
+                'h' => '16. Governing law and dispute resolution',
+                'body' => [
+                    '<p>These Terms are governed by Spanish law. For the resolution of any dispute, the parties submit to the courts of :company\'s registered address, unless the applicable consumer regulations establish a different jurisdiction.</p>',
+                    '<p>If the client acts as a consumer, they also have access to the European Commission\'s online dispute resolution platform, available at <a href="https://ec.europa.eu/consumers/odr" target="_blank" rel="noopener">ec.europa.eu/consumers/odr</a>.</p>',
+                ],
+            ],
+            [
+                'h' => '17. Contact',
+                'body' => [
+                    '<p>For any questions regarding these Terms or the service, you can write to us at :email. We will be glad to help.</p>',
+                ],
+            ],
+        ],
+    ],
+
 ];
