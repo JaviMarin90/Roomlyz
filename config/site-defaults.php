@@ -100,7 +100,7 @@ return [
             'pricing.premium.feat9' => 'Botón flotante de WhatsApp',
             'pricing.premium.feat10' => 'Estadísticas de visitas en tiempo real',
             'pricing.premium.feat11' => 'SEO avanzado, datos Schema y mapa',
-            'pricing.premium.feat12' => 'Soporte prioritario · Sin marca Roomlyz',
+            'pricing.premium.feat12' => 'Soporte prioritario · Sin banner Roomlyz',
 
             'features.title' => 'Todo lo que incluye tu web',
             'features.subtitle' => 'Detalles que marcan la diferencia entre una web cualquiera y una que trabaja para ti.',
@@ -274,7 +274,7 @@ return [
             'pricing.premium.feat9' => 'Floating WhatsApp button',
             'pricing.premium.feat10' => 'Real-time visitor statistics',
             'pricing.premium.feat11' => 'Advanced SEO, Schema data and map',
-            'pricing.premium.feat12' => 'Priority support · No Roomlyz branding',
+            'pricing.premium.feat12' => 'Priority support · No Roomlyz banner',
 
             'features.title' => 'Everything your website includes',
             'features.subtitle' => 'The details that set an ordinary site apart from one that works for you.',
@@ -448,7 +448,7 @@ return [
             'pricing.premium.feat9' => 'Pulsante WhatsApp flottante',
             'pricing.premium.feat10' => 'Statistiche delle visite in tempo reale',
             'pricing.premium.feat11' => 'SEO avanzata, dati Schema e mappa',
-            'pricing.premium.feat12' => 'Supporto prioritario · Senza marchio Roomlyz',
+            'pricing.premium.feat12' => 'Supporto prioritario · Senza banner Roomlyz',
 
             'features.title' => 'Tutto ciò che include il tuo sito',
             'features.subtitle' => 'I dettagli che fanno la differenza tra un sito qualunque e uno che lavora per te.',
@@ -622,7 +622,7 @@ return [
             'pricing.premium.feat9' => 'Bouton WhatsApp flottant',
             'pricing.premium.feat10' => 'Statistiques de visites en temps réel',
             'pricing.premium.feat11' => 'SEO avancé, données Schema et carte',
-            'pricing.premium.feat12' => 'Support prioritaire · Sans marque Roomlyz',
+            'pricing.premium.feat12' => 'Support prioritaire · Sans bannière Roomlyz',
 
             'features.title' => 'Tout ce que comprend votre site',
             'features.subtitle' => 'Les détails qui font la différence entre un site quelconque et un site qui travaille pour vous.',
@@ -796,7 +796,7 @@ return [
             'pricing.premium.feat9' => 'Schwebender WhatsApp-Button',
             'pricing.premium.feat10' => 'Besucherstatistiken in Echtzeit',
             'pricing.premium.feat11' => 'Fortgeschrittenes SEO, Schema-Daten und Karte',
-            'pricing.premium.feat12' => 'Prioritäts-Support · Ohne Roomlyz-Branding',
+            'pricing.premium.feat12' => 'Prioritäts-Support · Ohne Roomlyz-Banner',
 
             'features.title' => 'Alles, was Ihre Website enthält',
             'features.subtitle' => 'Die Details, die den Unterschied machen zwischen irgendeiner Website und einer, die für Sie arbeitet.',
@@ -970,7 +970,7 @@ return [
             'pricing.premium.feat9' => 'Zwevende WhatsApp-knop',
             'pricing.premium.feat10' => 'Bezoekersstatistieken in realtime',
             'pricing.premium.feat11' => 'Geavanceerde SEO, Schema-gegevens en kaart',
-            'pricing.premium.feat12' => 'Prioriteitssupport · Zonder Roomlyz-merk',
+            'pricing.premium.feat12' => 'Prioriteitssupport · Zonder Roomlyz-banner',
 
             'features.title' => 'Alles wat je website bevat',
             'features.subtitle' => 'De details die het verschil maken tussen zomaar een site en een die voor je werkt.',
@@ -1144,7 +1144,7 @@ return [
             'pricing.premium.feat9' => 'Botão flutuante de WhatsApp',
             'pricing.premium.feat10' => 'Estatísticas de visitas em tempo real',
             'pricing.premium.feat11' => 'SEO avançado, dados Schema e mapa',
-            'pricing.premium.feat12' => 'Suporte prioritário · Sem marca Roomlyz',
+            'pricing.premium.feat12' => 'Suporte prioritário · Sem banner Roomlyz',
 
             'features.title' => 'Tudo o que o teu site inclui',
             'features.subtitle' => 'Os detalhes que fazem a diferença entre um site qualquer e um que trabalha por ti.',
