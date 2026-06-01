@@ -146,7 +146,7 @@
                         <div class="field">
                             <label for="wa_phone">Botón de WhatsApp (teléfono)</label>
                             <input id="wa_phone" name="whatsapp" type="text" maxlength="40"
-                                   value="{{ old('whatsapp', $hotel->whatsapp) }}"
+                                   value="{{ old('whatsapp', $hotel->whatsapp ?: $hotel->telefono) }}"
                                    placeholder="{{ $hotel->telefono ?: '+34 600 000 000' }}">
                             <span class="field__hint">Si lo rellenas, sale un botón flotante de WhatsApp abajo a la derecha. Si lo dejas vacío, no aparece. Pon el número con prefijo de país.</span>
                             @error('whatsapp')<span class="field__error">{{ $message }}</span>@enderror
@@ -154,8 +154,8 @@
                         <div class="field">
                             <label for="wa_size">Tamaño del botón de WhatsApp (px)</label>
                             <input id="wa_size" name="whatsapp_size" type="number" min="44" max="96"
-                                   value="{{ old('whatsapp_size', $hotel->whatsapp_size) }}" placeholder="64">
-                            <span class="field__hint">Entre 44 y 96 px. Por defecto 64.</span>
+                                   value="{{ old('whatsapp_size', $hotel->whatsapp_size ?: 70) }}" placeholder="70">
+                            <span class="field__hint">Entre 44 y 96 px. Por defecto 70.</span>
                             @error('whatsapp_size')<span class="field__error">{{ $message }}</span>@enderror
                         </div>
                     </div>
@@ -411,30 +411,30 @@
                     <div class="ed-field">
                         <div class="ed-field__head">
                             <label>Título del hero</label>
-                            <span class="ed-field__hint">A la derecha, el tamaño en px (def. 80; bájalo si es largo).</span>
+                            <span class="ed-field__hint">A la derecha, el tamaño en px (def. 36; súbelo si lo quieres más grande).</span>
                         </div>
                         <div class="ed-inline">
                             <input type="text" class="ed-inline__main" name="t[{{ $loc }}][hero_titulo]" data-field-hero-titulo="{{ $loc }}"
                                    value="{{ old('t.'.$loc.'.hero_titulo', $c->hero_titulo) }}" maxlength="200">
                             <input type="number" class="ed-inline__size" min="20" max="160" name="t[{{ $loc }}][hero_title_size]"
                                    data-size="title" data-size-loc="{{ $loc }}"
-                                   value="{{ old('t.'.$loc.'.hero_title_size', $c->hero_title_size) }}"
-                                   placeholder="80" title="Tamaño del título (px)">
+                                   value="{{ old('t.'.$loc.'.hero_title_size', $c->hero_title_size ?: 36) }}"
+                                   placeholder="36" title="Tamaño del título (px)">
                         </div>
                     </div>
 
                     <div class="ed-field">
                         <div class="ed-field__head">
                             <label>Subtítulo</label>
-                            <span class="ed-field__hint">A la derecha, el tamaño en px (def. 22).</span>
+                            <span class="ed-field__hint">A la derecha, el tamaño en px (def. 16).</span>
                         </div>
                         <div class="ed-inline">
                             <input type="text" class="ed-inline__main" name="t[{{ $loc }}][hero_subtitulo]" data-field-hero-subtitulo="{{ $loc }}"
                                    value="{{ old('t.'.$loc.'.hero_subtitulo', $c->hero_subtitulo) }}" maxlength="300">
                             <input type="number" class="ed-inline__size" min="10" max="48" name="t[{{ $loc }}][hero_subtitle_size]"
                                    data-size="sub" data-size-loc="{{ $loc }}"
-                                   value="{{ old('t.'.$loc.'.hero_subtitle_size', $c->hero_subtitle_size) }}"
-                                   placeholder="22" title="Tamaño del subtítulo (px)">
+                                   value="{{ old('t.'.$loc.'.hero_subtitle_size', $c->hero_subtitle_size ?: 16) }}"
+                                   placeholder="16" title="Tamaño del subtítulo (px)">
                         </div>
                     </div>
 
@@ -460,16 +460,6 @@
                             'rows' => $featRows(old('t.'.$loc.'.hero_features', $c->hero_features)),
                             'iconOptions' => $iconOptions,
                         ])
-                    </div>
-
-                    <div class="ed-field">
-                        <div class="ed-field__head">
-                            <label>Título de la sección de servicios</label>
-                            <span class="ed-field__hint">Por defecto «Alojamiento, servicios y zonas comunes». Se traduce.</span>
-                        </div>
-                        <input type="text" name="t[{{ $loc }}][services_title]" data-field-services-title="{{ $loc }}"
-                               value="{{ old('t.'.$loc.'.services_title', $c->services_title) }}" maxlength="150"
-                               placeholder="Alojamiento, servicios y zonas comunes">
                     </div>
 
                     <div class="ed-field">
@@ -591,7 +581,10 @@
                                 </div>
                             @endforeach
                         </div>
-                        <button type="button" class="btn btn--ghost btn--sm" data-rev-add="reviews-{{ $loc }}">+ Añadir reseña</button>
+                        <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+                            <button type="button" class="btn btn--ghost btn--sm" data-rev-add="reviews-{{ $loc }}">+ Añadir reseña</button>
+                            <button type="button" class="btn btn--ghost btn--sm" data-rev-import="reviews-{{ $loc }}">Importar JSON</button>
+                        </div>
                     </div>
                     @endif
 
@@ -838,6 +831,22 @@
             <div class="faq-modal__foot">
                 <button type="button" class="btn btn--ghost" data-ent-modal-close>Cancelar</button>
                 <button type="button" class="btn btn--primary" data-ent-import-run>Importar lugares</button>
+            </div>
+        </div>
+    </div>
+
+    {{-- Modal: importar reseñas desde JSON --}}
+    <div class="faq-modal" data-rev-modal hidden>
+        <div class="faq-modal__box">
+            <div class="faq-modal__head">
+                <h3>Importar reseñas (JSON)</h3>
+                <button type="button" class="faq-modal__close" data-rev-modal-close aria-label="Cerrar">×</button>
+            </div>
+            <p class="field__hint">Pega un JSON con formato <code>[{"nombre":"…","imagen":"…","fecha":"15/09/2025","puntuacion":"5","fuente":"Google","mensaje":"…"}, …]</code>. Importa hasta 9 reseñas en el idioma actual; el texto se traduce luego con «Traducir».</p>
+            <textarea data-rev-import-source rows="10" placeholder='[{"nombre": "Rosalia Vitale", "imagen": "https://…", "fecha": "15/09/2025", "puntuacion": "5", "fuente": "Google", "mensaje": "…"}]'></textarea>
+            <div class="faq-modal__foot">
+                <button type="button" class="btn btn--ghost" data-rev-modal-close>Cancelar</button>
+                <button type="button" class="btn btn--primary" data-rev-import-run>Importar reseñas</button>
             </div>
         </div>
     </div>
@@ -1260,7 +1269,6 @@
             { key: 'hero_subtitulo', sel: 'data-field-hero-subtitulo', label: 'subtítulo' },
             { key: 'reservation_button_text', sel: 'data-field-reservation-button-text', label: 'botón de reserva' },
             { key: 'about_title', sel: 'data-field-about-title', label: 'título de «Acerca»' },
-            { key: 'services_title', sel: 'data-field-services-title', label: 'título de servicios' },
             { key: 'faq_title', sel: 'data-field-faq-title', label: 'título de FAQ' },
             { key: 'reviews_title', sel: 'data-field-reviews-title', label: 'título de reseñas' },
             { key: 'entorno_title', sel: 'data-field-entorno-title', label: 'título de el entorno' },
@@ -1791,6 +1799,60 @@
             });
         })();
 
+        // Importar reseñas desde JSON. Acepta claves en español (nombre, imagen,
+        // fecha, puntuacion, fuente, mensaje) o en inglés. La fecha admite DD/MM/AAAA.
+        (function () {
+            const modal = document.querySelector('[data-rev-modal]');
+            if (!modal) return;
+            const ta = modal.querySelector('[data-rev-import-source]');
+            let targetId = null;
+            const closeModal = () => { modal.hidden = true; targetId = null; };
+            document.querySelectorAll('[data-rev-import]').forEach((btn) => {
+                btn.addEventListener('click', () => { targetId = btn.getAttribute('data-rev-import'); ta.value = ''; modal.hidden = false; ta.focus(); });
+            });
+            modal.querySelectorAll('[data-rev-modal-close]').forEach((b) => b.addEventListener('click', closeModal));
+            modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+            document.addEventListener('keydown', (e) => { if (!modal.hidden && e.key === 'Escape') closeModal(); });
+
+            const toIsoDate = (v) => {
+                v = String(v || '').trim();
+                const m = v.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+                if (m) return m[3] + '-' + m[2] + '-' + m[1];
+                if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
+                return '';
+            };
+            const toSource = (v) => {
+                v = String(v || '').trim().toLowerCase();
+                if (v.indexOf('google') !== -1) return 'google';
+                if (v.indexOf('booking') !== -1) return 'booking';
+                return '';
+            };
+
+            modal.querySelector('[data-rev-import-run]').addEventListener('click', () => {
+                let data;
+                try { data = JSON.parse(ta.value); } catch (err) { alert('JSON no válido: ' + err.message); return; }
+                if (!Array.isArray(data)) { alert('El JSON debe ser una lista [ … ].'); return; }
+                let items = data.map((it) => ({
+                    photo: String((it && (it.imagen ?? it.photo)) || '').trim(),
+                    name: String((it && (it.nombre ?? it.name)) || '').trim(),
+                    date: toIsoDate(it && (it.fecha ?? it.date)),
+                    rating: parseInt((it && (it.puntuacion ?? it.rating)) || 5, 10) || 5,
+                    source: toSource(it && (it.fuente ?? it.source)),
+                    text: String((it && (it.mensaje ?? it.text)) || '').trim(),
+                })).filter((it) => it.name !== '' || it.text !== '');
+                if (!items.length) { alert('No se encontraron reseñas en el JSON.'); return; }
+                if (items.length > REV_MAX) items = items.slice(0, REV_MAX);
+                const target = document.getElementById(targetId);
+                if (target) setReviews(target, items);
+                // En los demás idiomas, mismas filas con los campos compartidos y el texto vacío (se traduce luego).
+                revLists().forEach((list) => {
+                    if (list === target) return;
+                    setReviews(list, items.map((it) => ({ photo: it.photo, name: it.name, date: it.date, rating: it.rating, source: it.source, text: '' })));
+                });
+                closeModal();
+            });
+        })();
+
         // ---- El entorno (repetidor por idioma; imagen compartida, texto por idioma) ----
         const buildEntRow = (name, idx, en) => {
             en = en || {};
@@ -2265,7 +2327,7 @@
         const GROUP_BY_SEL = [
             ['hero', ['[data-field-hero-titulo]', '[data-field-hero-subtitulo]', '[data-feat-type="hero_features"]']],
             ['reserva_text', ['[data-field-reservation-button-text]']],
-            ['servicios', ['[data-field-services-title]', '[data-feat-type="features"]']],
+            ['servicios', ['[data-feat-type="features"]']],
             ['descripcion', ['[data-field-about-title]', '[data-regen-source]', '[data-quill-locale]', '[data-field-descripcion]']],
             ['faq', ['[data-field-faq-title]', '[data-faq-list]']],
             ['entorno', ['[data-field-entorno-title]', '[data-field-entorno-subtitle]', '[data-ent-list]']],

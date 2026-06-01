@@ -1,6 +1,6 @@
 @php
     $waLink = $hotel->whatsappLink();
-    $waSize = max(44, min(96, (int) ($hotel->whatsapp_size ?: 64)));
+    $waSize = max(44, min(96, (int) ($hotel->whatsapp_size ?: 70)));
 @endphp
 @if($waLink)
     {{-- Botón flotante de WhatsApp (solo si el hotel tiene número configurado) --}}
