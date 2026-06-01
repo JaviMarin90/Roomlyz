@@ -124,22 +124,25 @@ class WebEditorController extends Controller
         // ocasionalmente exceden el limite del campo. En lugar de tirar 422 a la
         // cara del usuario, truncamos al maximo y dejamos la validacion solo
         // como salvaguarda final. Limites generosos para no perder contenido util.
+        // IMPORTANTE: cada límite DEBE coincidir con el largo real de su columna en
+        // la BD. Si se trunca por encima de la columna, una traducción larga (p. ej.
+        // meta_title) provoca "Data too long" (error 500) al guardar.
         $limits = [
-            'hero_titulo' => 300,
-            'hero_subtitulo' => 500,
-            'about_title' => 300,
-            'meta_title' => 200,
-            'meta_description' => 320,
-            'reservation_button_text' => 120,
-            'services_title' => 300,
-            'faq_title' => 300,
-            'contact_title' => 300,
-            'contact_subtitle' => 500,
-            'reviews_title' => 300,
-            'entorno_title' => 300,
-            'entorno_subtitle' => 500,
-            'restauracion_title' => 300,
-            'restauracion_subtitle' => 500,
+            'hero_titulo' => 200,
+            'hero_subtitulo' => 300,
+            'about_title' => 150,
+            'meta_title' => 70,
+            'meta_description' => 160,
+            'reservation_button_text' => 80,
+            'services_title' => 150,
+            'faq_title' => 150,
+            'contact_title' => 150,
+            'contact_subtitle' => 300,
+            'reviews_title' => 150,
+            'entorno_title' => 150,
+            'entorno_subtitle' => 300,
+            'restauracion_title' => 150,
+            'restauracion_subtitle' => 300,
         ];
         $itemLimits = [
             // [path bajo t.{loc}, max]
