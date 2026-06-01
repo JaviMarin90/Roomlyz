@@ -324,14 +324,6 @@
                         <label for="codigo_postal">Código postal</label>
                         <input id="codigo_postal" name="codigo_postal" type="text" maxlength="20" value="{{ old('codigo_postal', $shared->codigo_postal) }}">
                     </div>
-                    <div class="field">
-                        <label for="latitud">Latitud</label>
-                        <input id="latitud" name="latitud" type="number" step="0.0000001" min="-90" max="90" value="{{ old('latitud', $shared->latitud) }}">
-                    </div>
-                    <div class="field">
-                        <label for="longitud">Longitud</label>
-                        <input id="longitud" name="longitud" type="number" step="0.0000001" min="-180" max="180" value="{{ old('longitud', $shared->longitud) }}">
-                    </div>
                 </div>
                 @if($plan === 'premium')
                     <p class="field__hint">El mapa de la página de contacto se genera automáticamente con el nombre del alojamiento y la ciudad.</p>

@@ -167,26 +167,6 @@
             </select>
         </div>
         <div class="field">
-            <label for="capacity">Capacidad (huéspedes)</label>
-            <input id="capacity" name="capacity" type="number" min="1" max="200"
-                   value="{{ old('capacity', $hotel->capacity) }}">
-        </div>
-        <div class="field">
-            <label for="bedrooms">Dormitorios</label>
-            <input id="bedrooms" name="bedrooms" type="number" min="0" max="50"
-                   value="{{ old('bedrooms', $hotel->bedrooms) }}">
-        </div>
-        <div class="field">
-            <label for="beds">Camas</label>
-            <input id="beds" name="beds" type="number" min="0" max="100"
-                   value="{{ old('beds', $hotel->beds) }}">
-        </div>
-        <div class="field">
-            <label for="bathrooms">Baños</label>
-            <input id="bathrooms" name="bathrooms" type="number" min="0" max="50"
-                   value="{{ old('bathrooms', $hotel->bathrooms) }}">
-        </div>
-        <div class="field">
             <label for="google_place_id">Google Place ID</label>
             <input id="google_place_id" name="google_place_id" type="text" maxlength="191"
                    value="{{ old('google_place_id', $hotel->google_place_id) }}"
@@ -287,24 +267,6 @@
             @error('pais')<span class="field__error">{{ $message }}</span>@enderror
         </div>
     </div>
-</div>
-
-{{-- ── RECOVERY OFFER ── --}}
-<div class="form-section">
-    <h2 class="form-section__title">{{ __('admin.recovery_admin_section') }}</h2>
-    <p class="field__hint" style="margin-bottom:1rem">{{ __('admin.recovery_admin_hint') }}</p>
-
-    <label class="check">
-        <input type="checkbox" name="recovery_offer_enabled" value="1"
-               @checked(old('recovery_offer_enabled', $hotel->recovery_offer_enabled))>
-        <span>{{ __('admin.recovery_admin_enabled') }}</span>
-    </label>
-
-    @if($hotel->recovery_offer_paid_at)
-        <p class="field__hint" style="margin-top:0.8rem;color:var(--success);font-weight:600">
-            ✓ {{ __('admin.recovery_admin_paid', ['date' => $hotel->recovery_offer_paid_at->format('d/m/Y H:i')]) }}
-        </p>
-    @endif
 </div>
 
 {{-- ── MODAL: Place ID duplicado ──
@@ -450,14 +412,3 @@
 })();
 </script>
 
-{{-- ── NOTAS INTERNAS ── --}}
-<div class="form-section">
-    <h2 class="form-section__title">{{ __('admin.hotel_section_internal') }}</h2>
-
-    <div class="field">
-        <label for="notas_internas">{{ __('admin.hotel_f_notas') }}</label>
-        <textarea id="notas_internas" name="notas_internas" rows="4" maxlength="2000">{{ old('notas_internas', $hotel->notas_internas) }}</textarea>
-        <span class="field__hint">{{ __('admin.hotel_f_notas_hint') }}</span>
-        @error('notas_internas')<span class="field__error">{{ $message }}</span>@enderror
-    </div>
-</div>
