@@ -351,12 +351,19 @@ class HotelMarketingController extends Controller
             ? number_format((float) $f['reviews_rating'], 1, ',', '')
             : 'X,X';
 
-        // Recuperación: el hotel tenía un dominio que se le caducó y se lo recuperamos.
+        $hasDomain = trim($f['domain'] ?? '') !== '';
+
+        // Recuperación + dominio propio: pitch de "web propia" con apunte de dominio caducado al final.
+        if (! empty($f['recovery']) && $hasDomain) {
+            return "Genial {$e} os escribo porque vuestro hotel me ha gustado mucho, {$count} reseñas y un {$rating} de valoración media en Google no lo tiene cualquiera. Lo único que le falta es *tener una web propia* {$m} así que os he preparado una web entera de varias páginas, con las habitaciones, vuestras fotos, el entorno y traducida a 7 idiomas entre muchas otras cosas. Os la puedo enseñar? sin compromiso ninguno, estoy seguro de que os encantará. Además, me he dado cuenta que en su día teníais un dominio propio del hotel y se os ha caducado 😢 pero tranquilos que os lo recuperamos y dejamos ahí la web que os he preparado.";
+        }
+
+        // Recuperación (sin dominio): el hotel tenía un dominio que se le caducó y se lo recuperamos.
         if (! empty($f['recovery'])) {
             return "Genial {$e} os escribo porque vuestro hotel me ha gustado mucho, {$count} reseñas en Google y un {$rating} de valoración media no lo tiene cualquiera. He visto que en su día teníais un dominio del hotel y se os ha caducado {$m} una pena porque era vuestro, pero tranquilos que os lo recuperamos y dejamos ahí la web que os he preparado, entera y ya acabada, con todos los datos del hotel, las habitaciones, vuestras fotos, el entorno y lo más importante *traducida a 7 idiomas* entre muchas otras cosas más. Os la puedo enseñar? sin compromiso ninguno, estoy seguro de que os encantará";
         }
 
-        if (trim($f['domain'] ?? '') === '') {
+        if (! $hasDomain) {
             return "Genial {$e} os escribo porque vuestro hotel me ha gustado mucho, {$count} reseñas en Google y un {$rating} de valoración media no lo tiene cualquiera. Lo único que le falta es *tener una web propia* {$m} así que os he preparado una web entera de varias páginas, con las habitaciones, vuestras fotos, el entorno y traducida a 7 idiomas entre muchas otras cosas. Os la puedo enseñar? sin compromiso ninguno, estoy seguro de que os encantará.";
         }
 
@@ -412,7 +419,9 @@ P;
             ? number_format((float) $f['reviews_rating'], 1, ',', '')
             : 'muy alta';
         $hasDomain = trim($f['domain'] ?? '') !== '';
-        if (! empty($f['recovery'])) {
+        if (! empty($f['recovery']) && $hasDomain) {
+            $domainPart = 'El hotel todavía no tiene una web propia (lo que le falta es tener su propia web; ese es el gancho principal). Además, te has dado cuenta de que en su día TENÍA un dominio propio del hotel que se le ha caducado: menciónalo con tacto al FINAL del mensaje y ofrécele que se lo recuperáis y dejáis ahí la web que ya le has preparado.';
+        } elseif (! empty($f['recovery'])) {
             $domainPart = 'El hotel TENÍA un dominio propio que se le ha caducado. Menciónalo con tacto y empatía (una pena, porque era suyo) y ofrécele que se lo RECUPERAS y dejas ahí la web que ya le has preparado, acabada.';
         } elseif ($hasDomain) {
             $domainPart = 'El hotel YA tiene dominio propio, pero su web está en construcción / a medias. Menciónalo con tacto y empatía (estas cosas se suelen quedar a medias con el lío del día a día).';
