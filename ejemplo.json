@@ -1,5 +1,7 @@
 {
-  "_comentario": "Estructura completa para 'Importar en JSON' del editor de la web (premium). Se importa en el idioma actual; luego pulsa 'Traducir' para los demas. Las OPINIONES van en su propio importador (boton aparte en la seccion Opiniones). En entorno/restauracion, 'imagen' puede ser una URL externa: al guardar se descarga y optimiza en el servidor. Los iconos aceptan la clave (ej. 'wifi') o el nombre visible. Etiquetas de restauracion validas: breakfast, lunch, dinner, recommended (o vacio).",
+  "_comentario": "Estructura completa para 'Importar en JSON' del editor de la web (premium). Se importa en el idioma actual; luego pulsa 'Traducir' para los demas. Las OPINIONES van en su propio importador (boton aparte en la seccion Opiniones). En entorno/restauracion, 'imagen' puede ser una URL externa: al guardar se descarga y optimiza en el servidor. Los iconos aceptan la clave (ej. 'wifi') o el nombre visible. Iconos de cabecera validos: flower, leaf, palm, wave, house, mountains, key, sun, anchor, building, star. Etiquetas de restauracion validas: breakfast, lunch, dinner, recommended (o vacio). La direccion, ciudad y codigo postal son compartidos (no se traducen).",
+
+  "icono_cabecera": "sun",
 
   "hero_titulo": "Prima Luce · B&B con piscina cerca del mar en Nova Siri",
   "hero_subtitulo": "Un refugio tranquilo entre el verde y el azul del Jónico, a un paso de la playa.",
@@ -10,6 +12,10 @@
 
   "meta_titulo": "Prima Luce | B&B con piscina cerca del mar en Nova Siri",
   "meta_descripcion": "B&B con piscina, desayuno casero y habitaciones tranquilas a un paso de la playa de Nova Siri. Reserva directa al mejor precio.",
+
+  "direccion": "Contrada Marinella, 12",
+  "ciudad": "Nova Siri",
+  "codigo_postal": "75020",
 
   "destacados": [
     { "icono": "pool", "texto": "Piscina exterior" },

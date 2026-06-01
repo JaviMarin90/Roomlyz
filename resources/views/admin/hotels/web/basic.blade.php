@@ -2432,6 +2432,7 @@
             const resolveIcon = (raw) => { raw = String(raw || '').trim(); if (!raw) return ''; if (ICON_OPTIONS[raw]) return raw; return LABEL_TO_KEY[raw.toLowerCase()] || ''; };
             const S = (v) => String(v == null ? '' : v).trim();
             const setFlat = (sel, val) => { if (val == null) return; const el = document.querySelector('[' + sel + '="' + SRC + '"]'); if (el) el.value = S(val); };
+            const setShared = (name, val) => { if (val == null) return; const el = document.querySelector('[name="' + name + '"]'); if (el) el.value = S(val); };
 
             modal.querySelector('[data-mass-import-run]').addEventListener('click', () => {
                 let d;
@@ -2452,6 +2453,29 @@
                 setFlat('data-field-contact-subtitle', d.subtitulo_contacto);
                 setFlat('data-field-meta-title', d.meta_titulo);
                 setFlat('data-field-meta-description', d.meta_descripcion);
+
+                // Ubicación (campos compartidos, no por idioma)
+                setShared('direccion', d.direccion);
+                setShared('ciudad', d.ciudad);
+                setShared('codigo_postal', d.codigo_postal);
+
+                // Icono de la cabecera (logo). Acepta la clave (p. ej. "sun") o el nombre visible.
+                if (d.icono_cabecera) {
+                    const sel = document.querySelector('[data-brand-icon]');
+                    if (sel) {
+                        const raw = S(d.icono_cabecera).toLowerCase();
+                        let val = '';
+                        Array.prototype.forEach.call(sel.options, (o) => {
+                            if (o.value.toLowerCase() === raw || o.textContent.trim().toLowerCase() === raw) val = o.value;
+                        });
+                        if (val) {
+                            const radio = document.querySelector('[data-brand-type][value="icon"]');
+                            if (radio && !radio.checked) { radio.checked = true; radio.dispatchEvent(new Event('change', { bubbles: true })); }
+                            sel.value = val;
+                            sel.dispatchEvent(new Event('change', { bubbles: true }));
+                        }
+                    }
+                }
 
                 // Descripción (editor enriquecido)
                 if (d.descripcion && quills[SRC]) {
