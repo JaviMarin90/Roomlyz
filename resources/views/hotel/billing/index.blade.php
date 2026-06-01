@@ -40,37 +40,28 @@
         $oppositePlan = $activePlan === 'premium' ? 'basic' : 'premium';
         $cancelPending = $subscription && $subscription->canceled_at;
 
+        // Nombre, tagline y caracteristicas IDENTICOS a los de la home (roomlyz.com),
+        // leidos de la misma fuente (config site-defaults) en el idioma del panel del
+        // cliente. Asi nunca se desincronizan: si cambian en la home, cambian aqui.
+        $sl = app()->getLocale() ?: 'es';
+        $txLoc = (array) config("site-defaults.texts.$sl", []);
+        $txEs = (array) config('site-defaults.texts.es', []);
+        $tx = fn ($key) => $txLoc[$key] ?? ($txEs[$key] ?? '');
+        $featsFor = fn (string $plan, int $max) => array_values(array_filter(
+            array_map(fn ($i) => $tx("pricing.$plan.feat$i"), range(1, $max))
+        ));
+
         $plans = [
             'basic' => [
-                'name' => 'Basic',
-                'tagline' => 'Web limpia y profesional, en una sola página.',
-                'features' => [
-                    'Web en tu dominio propio',
-                    'Diseño limpio en una sola página',
-                    '2 idiomas a elegir',
-                    'Galería de hasta 5 fotos',
-                    'Botón "Reservar" enlazado a tu sistema',
-                    'Datos de contacto y mapa',
-                    'SEO básico',
-                    'Soporte por email',
-                ],
+                'name' => $tx('pricing.basic.name') ?: 'Basic',
+                'tagline' => $tx('pricing.basic.tagline'),
+                'features' => $featsFor('basic', 8),
                 'highlight' => false,
             ],
             'premium' => [
-                'name' => 'Premium',
-                'tagline' => 'Todo lo que necesitas para vender directo.',
-                'features' => [
-                    'Web multipágina en tu dominio',
-                    '7 idiomas con traducción automática',
-                    'Galería hasta 100 fotos',
-                    'Habitaciones detalladas con carrusel',
-                    'Sección "El entorno" y restauración',
-                    'Opiniones reales Google + Booking',
-                    'Botón reserva con comprobador de fechas',
-                    'Estadísticas en tiempo real',
-                    'SEO avanzado + Schema.org',
-                    'Soporte prioritario',
-                ],
+                'name' => $tx('pricing.premium.name') ?: 'Premium',
+                'tagline' => $tx('pricing.premium.tagline'),
+                'features' => $featsFor('premium', 12),
                 'highlight' => true,
             ],
         ];
@@ -279,7 +270,7 @@
                     </li>
                     <li>
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
-                        <span><strong>Soporte prioritario</strong> en menos de 24h y sin marca Roomlyz.</span>
+                        <span><strong>Soporte prioritario</strong> en menos de 24h y sin banner Roomlyz.</span>
                     </li>
                 </ul>
 
@@ -382,8 +373,8 @@
 
         <div style="display:flex;justify-content:center;margin:0 0 1.4rem">
             <div class="billing-toggle" data-billing-toggle>
-                <button type="button" class="billing-toggle__btn is-active" data-billing-mode="monthly">Mensual</button>
-                <button type="button" class="billing-toggle__btn" data-billing-mode="yearly">
+                <button type="button" class="billing-toggle__btn" data-billing-mode="monthly">Mensual</button>
+                <button type="button" class="billing-toggle__btn is-active" data-billing-mode="yearly">
                     Anual
                     <span class="billing-toggle__badge">2 meses gratis</span>
                 </button>
@@ -401,11 +392,11 @@
                     <h3 class="plan-card__name">{{ $plan['name'] }}</h3>
                     <p class="plan-card__tagline">{{ $plan['tagline'] }}</p>
 
-                    <div class="plan-card__price" data-billing-mode="monthly">
+                    <div class="plan-card__price" data-billing-mode="monthly" hidden>
                         <span class="plan-card__amount">{{ $fmt($pp['monthly']) }}€</span>
                         <span class="plan-card__period">/mes + IVA</span>
                     </div>
-                    <div class="plan-card__price" data-billing-mode="yearly" hidden>
+                    <div class="plan-card__price" data-billing-mode="yearly">
                         <span class="plan-card__amount">{{ $fmt($pp['monthly_equivalent']) }}€</span>
                         <span class="plan-card__period">/mes · facturado anualmente</span>
                         <small class="plan-card__savings">{{ $fmt($pp['yearly']) }}€/año · ahorras {{ $fmt($pp['savings']) }}€</small>
@@ -423,7 +414,7 @@
                     <form method="POST" action="{{ route('hotel.billing.checkout') }}" data-plan-form>
                         @csrf
                         <input type="hidden" name="plan" value="{{ $key }}">
-                        <input type="hidden" name="interval" value="monthly" data-billing-interval>
+                        <input type="hidden" name="interval" value="yearly" data-billing-interval>
                         <button type="submit" class="plan-card__cta {{ $plan['highlight'] ? 'plan-card__cta--primary' : '' }}">
                             Contratar {{ $plan['name'] }} →
                         </button>
