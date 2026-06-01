@@ -33,7 +33,7 @@
     $reviewsList = is_array($content->reviews)
         ? array_filter($content->reviews, fn ($x) => is_array($x) && (trim($x['name'] ?? '') !== '' || trim($x['text'] ?? '') !== ''))
         : [];
-    $showReviews = ($hotel->reviews_source ?? 'none') !== 'none' && count($reviewsList) > 0;
+    $showReviews = count($reviewsList) > 0;
 
     $subPhone = $hotel->telefono;
     $subEmail = $hotel->email_contacto;

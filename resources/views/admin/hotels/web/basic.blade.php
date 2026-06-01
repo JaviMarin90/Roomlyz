@@ -161,23 +161,6 @@
                     </div>
                 </div>
 
-                {{-- Reseñas: fuente + valoración media + nº de valoraciones — solo Premium --}}
-                <div class="form-section ed-sec" data-sec="resenas">
-                    <h2 class="form-section__title">Opiniones</h2>
-                    <p class="field__hint" style="margin-bottom:1rem">Activa la sección de opiniones y elige la fuente por defecto. Cada opinión puede tener su propia fuente (Google/Booking) más abajo, en «Opiniones». Con «Ninguna» la sección no aparece. La media y el nº de valoraciones ya no se muestran.</p>
-                    <div class="form-grid">
-                        <div class="field">
-                            <label for="reviews_source">Mostrar opiniones / fuente por defecto</label>
-                            <select id="reviews_source" name="reviews_source">
-                                <option value="none" @selected(old('reviews_source', $hotel->reviews_source ?? 'none') === 'none')>Ninguna (ocultar sección)</option>
-                                <option value="booking" @selected(old('reviews_source', $hotel->reviews_source) === 'booking')>Booking</option>
-                                <option value="google" @selected(old('reviews_source', $hotel->reviews_source) === 'google')>Google</option>
-                            </select>
-                            @error('reviews_source')<span class="field__error">{{ $message }}</span>@enderror
-                        </div>
-                    </div>
-                </div>
-
                 {{-- Restauración: tipo (define si se muestra la página) — solo Premium --}}
                 <div class="form-section ed-sec" data-sec="restauracion_cfg">
                     <h2 class="form-section__title">Restauración</h2>
@@ -2349,10 +2332,10 @@
             if (sec.querySelector('input[name="about_image"]')) sec.dataset.fgroup = 'descripcion';
         });
 
-        const ZONA_A_KEYS = ['idioma', 'sub', 'resenas', 'restauracion_cfg', 'cabecera', 'reserva', 'ubicacion', 'galeria'];
+        const ZONA_A_KEYS = ['idioma', 'sub', 'restauracion_cfg', 'cabecera', 'reserva', 'ubicacion', 'galeria'];
         const SEC_GROUP = { hero: 'hero', servicios: 'servicios', descripcion: 'descripcion', faq: 'faq', entorno: 'entorno', opiniones: 'opiniones', restauracion: 'restauracion', habitaciones: 'rooms', contacto: 'contacto', seo: 'seo', textos: 'all' };
         // Secciones que muestran config (Zona A) + contenido por idioma (Zona B) a la vez.
-        const SEC_CONFIG = { opiniones: 'resenas', restauracion: 'restauracion_cfg' };
+        const SEC_CONFIG = { restauracion: 'restauracion_cfg' };
 
         const applyGroup = (group) => {
             if (!cardB) return;
@@ -2430,7 +2413,7 @@
             host.appendChild(bar);
         };
         if (cardA) cardA.querySelectorAll('.form-section.ed-sec').forEach((sec) => {
-            if (sec.dataset.sec === 'galeria' || sec.dataset.sec === 'resenas') return;
+            if (sec.dataset.sec === 'galeria') return;
             addSaveBar(sec, sec.dataset.sec === 'idioma');
         });
         if (cardB) addSaveBar(cardB, false);

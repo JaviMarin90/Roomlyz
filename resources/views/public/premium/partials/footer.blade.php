@@ -38,7 +38,11 @@
     $hasRestauracion = $hasRestauracion ?? (
         ($plan ?? 'premium') === 'premium' && ($hotel->restauracion_type ?? 'none') !== 'none'
     );
-    $showReviews = $showReviews ?? (($plan ?? 'premium') === 'premium' && ! empty(($hotel->reviews_source ?? 'none')) && ($hotel->reviews_source ?? 'none') !== 'none');
+    $showReviews = $showReviews ?? (
+        ($plan ?? 'premium') === 'premium'
+        && is_array($content->reviews ?? null)
+        && count(array_filter((array) $content->reviews, fn ($x) => is_array($x) && (trim($x['name'] ?? '') !== '' || trim($x['text'] ?? '') !== ''))) > 0
+    );
 
     // Datos de contacto / dirección con fallbacks.
     $fAddress = trim(implode(' ', array_filter([

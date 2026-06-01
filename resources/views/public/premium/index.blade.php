@@ -98,7 +98,7 @@
         : [];
     $reviewsRating = $hotel->reviews_rating !== null ? (float) $hotel->reviews_rating : null;
     $reviewsCount = $hotel->reviews_count;
-    $showReviews = $plan === 'premium' && $reviewsSource !== 'none' && count($reviews) > 0;
+    $showReviews = $plan === 'premium' && count($reviews) > 0;
     $revCountWord = ['es' => 'valoraciones', 'en' => 'reviews', 'it' => 'recensioni', 'fr' => 'avis', 'de' => 'Bewertungen', 'nl' => 'beoordelingen', 'pt' => 'avaliações'][$locale] ?? 'valoraciones';
     $revOnWord = ['es' => 'en', 'en' => 'on', 'it' => 'su', 'fr' => 'sur', 'de' => 'auf', 'nl' => 'op', 'pt' => 'no'][$locale] ?? 'en';
     $reviewSourceName = $reviewsSource === 'google' ? 'Google' : 'Booking.com';
