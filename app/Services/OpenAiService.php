@@ -24,12 +24,15 @@ class OpenAiService
 {
     private string $apiKey;
     private string $model;
+    private string $outreachModel;
     private string $endpoint = 'https://api.openai.com/v1/chat/completions';
+    private string $responsesEndpoint = 'https://api.openai.com/v1/responses';
 
     public function __construct()
     {
         $this->apiKey = (string) config('services.openai.key', env('OPENAI_API_KEY', ''));
         $this->model = (string) config('services.openai.model', env('OPENAI_MODEL', 'gpt-4o-mini'));
+        $this->outreachModel = (string) config('services.openai.outreach_model', 'gpt-5.5');
     }
 
     public function isConfigured(): bool
@@ -235,6 +238,68 @@ SYS;
             return array_fill_keys($schema, null);
         }
         return array_merge(array_fill_keys($schema, null), $data);
+    }
+
+    /**
+     * Genera texto con el modelo de razonamiento (Responses API, gpt-5.5).
+     * Pensado para los mensajes de outreach de la seccion Marketing.
+     *
+     * @param string $prompt  Instruccion + contexto (todo en el mensaje de usuario).
+     * @param string $effort  Nivel de razonamiento: none|low|medium|high|xhigh (default medium).
+     */
+    public function respond(string $prompt, string $effort = 'medium', int $maxOutputTokens = 4000): string
+    {
+        if (! $this->isConfigured()) {
+            throw new RuntimeException('OpenAI API key no configurada. Define OPENAI_API_KEY en el .env.');
+        }
+
+        $payload = [
+            'model' => $this->outreachModel,
+            'reasoning' => ['effort' => $effort],
+            'input' => [
+                ['role' => 'user', 'content' => $prompt],
+            ],
+            'max_output_tokens' => $maxOutputTokens,
+        ];
+
+        $response = Http::withToken($this->apiKey)
+            ->timeout(90)
+            ->retry(1, 1500, throw: false)
+            ->post($this->responsesEndpoint, $payload);
+
+        if (! $response->successful()) {
+            Log::warning('OpenAI Responses API error', ['status' => $response->status(), 'body' => $response->body()]);
+            throw new RuntimeException('OpenAI API error: '.$response->status().' '.$response->body());
+        }
+
+        $json = $response->json();
+
+        // Texto: preferimos el atajo output_text; si no, recorremos el array output.
+        $text = (string) ($json['output_text'] ?? '');
+        if ($text === '' && is_array($json['output'] ?? null)) {
+            foreach ($json['output'] as $item) {
+                if (($item['type'] ?? '') !== 'message') {
+                    continue;
+                }
+                foreach (($item['content'] ?? []) as $c) {
+                    if (($c['type'] ?? '') === 'output_text') {
+                        $text .= $c['text'] ?? '';
+                    }
+                }
+            }
+        }
+
+        $text = trim($text);
+
+        // El modelo agoto el presupuesto razonando sin llegar a responder.
+        if ($text === '' && ($json['status'] ?? '') === 'incomplete') {
+            throw new RuntimeException('El modelo no llego a responder (se agoto el presupuesto razonando). Reintenta.');
+        }
+
+        // Quita comillas envolventes que el modelo a veces añade.
+        $text = trim($text, "\"“”");
+
+        return $text;
     }
 
     /**

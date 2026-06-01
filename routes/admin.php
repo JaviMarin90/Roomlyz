@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\HotelContentController;
 use App\Http\Controllers\Admin\HotelController;
 use App\Http\Controllers\Admin\HotelEditorController;
+use App\Http\Controllers\Admin\HotelMarketingController;
 use App\Http\Controllers\Admin\HotelOwnerController;
 use App\Http\Controllers\Admin\InvoiceAdminController;
 use App\Http\Controllers\Admin\MailTestController;
@@ -112,6 +113,13 @@ Route::domain('app.'.config('roomlyz.base_domain'))->group(function () {
             ->where('plan', 'basic|premium')->name('admin.hotels.web.gallery.order');
         Route::post('/hoteles/{hotel}/web/{plan}/entorno-imagen', [WebEditorController::class, 'entornoImageUpload'])
             ->where('plan', 'basic|premium')->name('admin.hotels.web.entorno.upload');
+
+        // Marketing / outreach por hotel
+        Route::get('/hoteles/{hotel}/marketing', [HotelMarketingController::class, 'show'])->name('admin.hotels.marketing');
+        Route::post('/hoteles/{hotel}/marketing/campos', [HotelMarketingController::class, 'saveFields'])->name('admin.hotels.marketing.fields');
+        Route::post('/hoteles/{hotel}/marketing/idiomas', [HotelMarketingController::class, 'savePrefs'])->name('admin.hotels.marketing.prefs');
+        Route::post('/hoteles/{hotel}/marketing/paso', [HotelMarketingController::class, 'saveStep'])->name('admin.hotels.marketing.step');
+        Route::post('/hoteles/{hotel}/marketing/regenerar', [HotelMarketingController::class, 'regenerate'])->name('admin.hotels.marketing.regenerate');
 
         // Habitaciones (rooms) por hotel
         Route::get('/hoteles/{hotel}/habitaciones', [RoomController::class, 'index'])->name('admin.hotels.rooms.index');

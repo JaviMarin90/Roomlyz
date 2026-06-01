@@ -25,6 +25,9 @@ return [
     'openai' => [
         'key' => env('OPENAI_API_KEY'),
         'model' => env('OPENAI_MODEL', 'gpt-4o-mini'),
+        // Modelo de razonamiento (Responses API) para los mensajes de outreach.
+        // Si el slug cambia en tu cuenta, ajustalo aqui sin tocar codigo.
+        'outreach_model' => env('OPENAI_OUTREACH_MODEL', 'gpt-5.5'),
     ],
 
     'brevo' => [

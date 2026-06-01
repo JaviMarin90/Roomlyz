@@ -143,6 +143,9 @@
                                 @endif
                             </td>
                             <td class="table__actions">
+                                <a href="{{ route('admin.hotels.marketing', $hotel) }}" class="table__btn" aria-label="marketing" title="Marketing">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+                                </a>
                                 <a href="{{ route('admin.analytics.hotel', $hotel) }}" class="table__btn" aria-label="estadísticas" title="Estadísticas">
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><path d="M7 15l3-4 3 2 4-6"/></svg>
                                 </a>

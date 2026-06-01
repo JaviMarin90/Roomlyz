@@ -1,0 +1,353 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Hotel;
+use App\Models\HotelMarketing;
+use App\Services\AuditService;
+use App\Services\OpenAiService;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+
+/**
+ * Seccion "Marketing" de cada hotel: embudo de outreach por pasos (saludo,
+ * gancho...). Los textos y el estado de cada paso se guardan en hotel_marketing,
+ * sin tocar los datos reales del hotel. Al marcar un paso como enviado/contestado
+ * se actualiza el Outreach del hotel (estado + fecha de ultimo contacto).
+ */
+class HotelMarketingController extends Controller
+{
+    /** Pasos del embudo, en orden. Cada paso se desbloquea cuando el anterior está "contestado". */
+    public const STEPS = ['saludo', 'gancho'];
+
+    /** Emojis que rotan en las plantillas base. */
+    private const GREET_EMOJIS = ['😊', '🥰', '😀', '😋', '☺️', '🤗', '😇', '👋'];
+    private const HOOK_EMOJIS = ['😊', '🥰', '😀', '😋', '☺️', '🤗', '😇'];
+    private const MONKEY_EMOJIS = ['🙊', '🙈', '😜'];
+
+    public function __construct(private OpenAiService $openai)
+    {
+    }
+
+    public function show(Hotel $hotel)
+    {
+        $marketing = HotelMarketing::firstOrNew(['hotel_id' => $hotel->id]);
+
+        $fields = array_merge($this->defaultFields($hotel), (array) ($marketing->fields ?? []));
+        $steps = (array) ($marketing->steps ?? []);
+
+        return view('admin.hotels.marketing.show', [
+            'hotel' => $hotel,
+            'fields' => $fields,
+            'inputLang' => $marketing->input_lang ?: 'es',
+            'outputLang' => $marketing->output_lang,
+            'steps' => $steps,
+            'baseTemplates' => [
+                'saludo' => $this->baseSaludo($fields),
+                'gancho' => $this->baseGancho($fields),
+            ],
+            'stepsMeta' => [
+                'saludo' => ['title' => 'Saludo inicial', 'btn' => 'Regenerar saludo'],
+                'gancho' => ['title' => 'Revelar gancho', 'btn' => 'Regenerar gancho'],
+            ],
+            'locales' => config('roomlyz.locales'),
+        ]);
+    }
+
+    /** Guarda los campos editables de la cabecera (Guardar). */
+    public function saveFields(Request $request, Hotel $hotel)
+    {
+        $data = $request->validate([
+            'hotel_name' => ['nullable', 'string', 'max:150'],
+            'city' => ['nullable', 'string', 'max:120'],
+            'phone' => ['nullable', 'string', 'max:40'],
+            'email' => ['nullable', 'string', 'max:191'],
+            'domain' => ['nullable', 'string', 'max:191'],
+            'reservation_network' => ['nullable', 'string', 'max:60'],
+            'reviews_count' => ['nullable', 'integer', 'min:0', 'max:100000000'],
+            'reviews_rating' => ['nullable', 'numeric', 'between:0,5'],
+            'comment' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        $m = HotelMarketing::firstOrNew(['hotel_id' => $hotel->id]);
+        $m->fields = array_merge($this->defaultFields($hotel), $data);
+        if (! $m->input_lang) {
+            $m->input_lang = 'es';
+        }
+        $m->save();
+
+        AuditService::log('hotel.marketing.fields', $hotel->id);
+
+        return back()->with('flash_success', 'Datos de marketing guardados.');
+    }
+
+    /** Guarda los idiomas de entrada/salida (AJAX, al cambiar los selects). */
+    public function savePrefs(Request $request, Hotel $hotel)
+    {
+        $localesCsv = implode(',', array_keys(config('roomlyz.locales')));
+
+        $data = $request->validate([
+            'input_lang' => ['required', 'in:'.$localesCsv],
+            'output_lang' => ['nullable', 'in:'.$localesCsv],
+        ]);
+
+        $m = HotelMarketing::firstOrNew(['hotel_id' => $hotel->id]);
+        $m->input_lang = $data['input_lang'];
+        $m->output_lang = $data['output_lang'] ?: null;
+        $m->save();
+
+        return response()->json(['ok' => true]);
+    }
+
+    /** Guarda el texto + estado de un paso y sincroniza el Outreach (AJAX). */
+    public function saveStep(Request $request, Hotel $hotel)
+    {
+        $data = $request->validate([
+            'step' => ['required', Rule::in(self::STEPS)],
+            'left' => ['nullable', 'string', 'max:5000'],
+            'right' => ['nullable', 'string', 'max:5000'],
+            'status' => ['required', 'in:none,sent,answered'],
+        ]);
+
+        $m = HotelMarketing::firstOrNew(['hotel_id' => $hotel->id]);
+        $steps = (array) $m->steps;
+        $prev = $steps[$data['step']] ?? [];
+        $now = now()->toIso8601String();
+
+        $entry = [
+            'left' => $data['left'] ?? '',
+            'right' => $data['right'] ?? '',
+            'status' => $data['status'],
+            'sent_at' => $prev['sent_at'] ?? null,
+            'answered_at' => $prev['answered_at'] ?? null,
+        ];
+
+        if ($data['status'] === 'none') {
+            $entry['sent_at'] = null;
+            $entry['answered_at'] = null;
+        } elseif ($data['status'] === 'sent') {
+            $entry['sent_at'] = $entry['sent_at'] ?: $now;
+            $entry['answered_at'] = null;
+        } elseif ($data['status'] === 'answered') {
+            $entry['sent_at'] = $entry['sent_at'] ?: $now;
+            $entry['answered_at'] = $now;
+        }
+
+        $steps[$data['step']] = $entry;
+        $m->steps = $steps;
+        if (! $m->input_lang) {
+            $m->input_lang = 'es';
+        }
+        $m->save();
+
+        $this->syncOutreach($hotel, $data['status']);
+
+        return response()->json(['ok' => true, 'step' => $data['step'], 'status' => $data['status']]);
+    }
+
+    /** Regenera el mensaje del paso con IA (Responses API, gpt-5.5). AJAX. */
+    public function regenerate(Request $request, Hotel $hotel)
+    {
+        $localesCsv = implode(',', array_keys(config('roomlyz.locales')));
+
+        $data = $request->validate([
+            'step' => ['required', Rule::in(self::STEPS)],
+            'input_lang' => ['required', 'in:'.$localesCsv],
+            'output_lang' => ['nullable', 'in:'.$localesCsv],
+            'current' => ['nullable', 'string', 'max:5000'],
+            'hotel_name' => ['nullable', 'string', 'max:150'],
+            'city' => ['nullable', 'string', 'max:120'],
+            'domain' => ['nullable', 'string', 'max:191'],
+            'reviews_count' => ['nullable', 'string', 'max:20'],
+            'reviews_rating' => ['nullable', 'string', 'max:10'],
+        ]);
+
+        if (! $this->openai->isConfigured()) {
+            return response()->json(['error' => 'OpenAI no está configurado (OPENAI_API_KEY).'], 503);
+        }
+
+        // Contexto: valores actuales del formulario por encima de lo guardado y los defaults.
+        $m = HotelMarketing::firstOrNew(['hotel_id' => $hotel->id]);
+        $f = array_merge($this->defaultFields($hotel), (array) ($m->fields ?? []));
+        foreach (['hotel_name', 'city', 'domain', 'reviews_count', 'reviews_rating'] as $k) {
+            if ($request->filled($k)) {
+                $f[$k] = $request->input($k);
+            }
+        }
+
+        $prompt = $data['step'] === 'saludo'
+            ? $this->saludoPrompt($f, $data['input_lang'], $data['current'] ?? '')
+            : $this->ganchoPrompt($f, $data['input_lang'], $data['current'] ?? '');
+
+        try {
+            $left = $this->openai->respond($prompt, 'medium');
+            $right = '';
+            if (! empty($data['output_lang']) && $data['output_lang'] !== $data['input_lang']) {
+                $right = $this->openai->respond(
+                    $this->adaptPrompt($left, $data['output_lang']),
+                    'medium'
+                );
+            }
+        } catch (\Throwable $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+
+        return response()->json(['ok' => true, 'left' => $left, 'right' => $right]);
+    }
+
+    // ─────────────────────────── helpers ───────────────────────────
+
+    /** Outreach: WhatsApp enviado / Negociando + fecha. Solo avanza, no degrada. */
+    private function syncOutreach(Hotel $hotel, string $status): void
+    {
+        if ($status === 'none') {
+            return;
+        }
+
+        $update = ['last_contact_at' => now()];
+
+        if ($status === 'sent') {
+            if (in_array($hotel->outreach_status, [null, 'sin_contactar', 'email_enviado', 'whatsapp_enviado'], true)) {
+                $update['outreach_status'] = 'whatsapp_enviado';
+            }
+        } elseif ($status === 'answered') {
+            if ($hotel->outreach_status !== 'cliente') {
+                $update['outreach_status'] = 'negociando';
+            }
+        }
+
+        $hotel->update($update);
+    }
+
+    /** Valores por defecto de los campos, tomados de lo que ya sabemos del hotel. */
+    private function defaultFields(Hotel $hotel): array
+    {
+        $content = $hotel->content('premium', $hotel->idioma_default ?? 'es')
+            ?? $hotel->content('basic', $hotel->idioma_default ?? 'es')
+            ?? $hotel->contents()->first();
+
+        return [
+            'hotel_name' => $hotel->nombre ?? '',
+            'city' => $content->ciudad ?? '',
+            'phone' => $hotel->telefono ?? '',
+            'email' => $hotel->email_contacto ?? '',
+            'domain' => $hotel->dominio_custom ?? '',
+            'reservation_network' => 'Booking',
+            'reviews_count' => $hotel->reviews_count !== null ? (string) $hotel->reviews_count : '',
+            'reviews_rating' => $hotel->reviews_rating !== null ? (string) $hotel->reviews_rating : '',
+            'comment' => '',
+        ];
+    }
+
+    private function greetWord(): string
+    {
+        $h = (int) now()->setTimezone('Europe/Madrid')->format('G');
+        if ($h >= 6 && $h < 13) {
+            return 'Buenos días';
+        }
+        if ($h >= 13 && $h < 21) {
+            return 'Buenas tardes';
+        }
+        return 'Buenas noches';
+    }
+
+    private function baseSaludo(array $f): string
+    {
+        $emoji = self::GREET_EMOJIS[array_rand(self::GREET_EMOJIS)];
+        $name = trim($f['hotel_name'] ?? '') !== '' ? $f['hotel_name'] : '(nombre del hotel)';
+        $city = trim($f['city'] ?? '') !== '' ? $f['city'] : '(ciudad)';
+
+        return $this->greetWord()." {$emoji} gestionan ustedes el {$name} en {$city}";
+    }
+
+    private function baseGancho(array $f): string
+    {
+        $e = self::HOOK_EMOJIS[array_rand(self::HOOK_EMOJIS)];
+        $m = self::MONKEY_EMOJIS[array_rand(self::MONKEY_EMOJIS)];
+        $count = trim((string) ($f['reviews_count'] ?? '')) !== '' ? $f['reviews_count'] : 'XXX';
+        $rating = trim((string) ($f['reviews_rating'] ?? '')) !== ''
+            ? number_format((float) $f['reviews_rating'], 1, ',', '')
+            : 'X,X';
+
+        if (trim($f['domain'] ?? '') === '') {
+            return "Genial {$e} os escribo porque vuestro hotel me ha gustado mucho, {$count} reseñas en Google y un {$rating} de valoración media no lo tiene cualquiera. Lo único que le falta es *tener una web propia* {$m} así que os he preparado una web entera de varias páginas, con las habitaciones, vuestras fotos, el entorno y traducida a 7 idiomas entre muchas otras cosas. Os la puedo enseñar? sin compromiso ninguno, estoy seguro de que os encantará.";
+        }
+
+        return "Genial {$e} os escribo porque vuestro hotel me ha gustado mucho, {$count} reseñas en Google y un {$rating} de valoración media no lo tiene cualquiera. He visto que tenéis vuestro dominio pero la web está en construcción todavía {$m} sé que estas cosas se suelen quedar a medias con el lío del día a día, así que os he montado una web entera ya acabada, con todos los datos de vuestro hotel, con las habitaciones, vuestras fotos, el entorno y lo más importante *traducida a 7 idiomas* entre muchas otras cosas más. Os la puedo enseñar? sin compromiso ninguno, estoy seguro de que os encantará.";
+    }
+
+    private function langName(string $code): string
+    {
+        return [
+            'es' => 'español (España)',
+            'en' => 'inglés',
+            'it' => 'italiano',
+            'fr' => 'francés',
+            'de' => 'alemán',
+            'nl' => 'neerlandés',
+            'pt' => 'portugués',
+        ][$code] ?? 'español';
+    }
+
+    private function saludoPrompt(array $f, string $lang, string $current): string
+    {
+        $L = $this->langName($lang);
+        $name = trim($f['hotel_name'] ?? '') !== '' ? $f['hotel_name'] : 'el hotel';
+        $city = trim($f['city'] ?? '');
+        $cityPart = $city !== '' ? " situado en {$city}" : '';
+        $avoid = trim($current) !== ''
+            ? "\n\nNo repitas este mensaje anterior, genera uno claramente distinto:\n\"{$current}\""
+            : '';
+
+        return <<<P
+Eres el fundador de Roomlyz y escribes el PRIMER mensaje de WhatsApp a un alojamiento para iniciar conversación en frío. Todavía no vendes nada: solo confirmas de forma natural y cercana que estás hablando con quien gestiona el hotel.
+
+Idioma del mensaje: {$L}. Trato de usted. Tono humano, cálido y muy breve (1 o 2 frases), nada comercial ni robótico. Incluye un único emoji cálido.
+
+Datos: hotel "{$name}"{$cityPart}.
+
+Escribe solo el mensaje, sin comillas ni explicaciones.{$avoid}
+P;
+    }
+
+    private function ganchoPrompt(array $f, string $lang, string $current): string
+    {
+        $L = $this->langName($lang);
+        $count = trim((string) ($f['reviews_count'] ?? '')) !== '' ? $f['reviews_count'] : 'varias';
+        $rating = trim((string) ($f['reviews_rating'] ?? '')) !== ''
+            ? number_format((float) $f['reviews_rating'], 1, ',', '')
+            : 'muy alta';
+        $hasDomain = trim($f['domain'] ?? '') !== '';
+        $domainPart = $hasDomain
+            ? 'El hotel YA tiene dominio propio, pero su web está en construcción / a medias. Menciónalo con tacto y empatía (estas cosas se suelen quedar a medias con el lío del día a día).'
+            : 'El hotel NO tiene web propia todavía; lo único que le falta es tener una web propia.';
+        $avoid = trim($current) !== ''
+            ? "\n\nNo repitas este mensaje anterior, genera uno claramente distinto:\n\"{$current}\""
+            : '';
+
+        return <<<P
+Eres el fundador de Roomlyz y escribes el SEGUNDO mensaje de WhatsApp (el "gancho"), después de que el hotel haya respondido al saludo.
+
+Objetivo: halagar de forma sincera sus reseñas ({$count} reseñas en Google y {$rating} de valoración media) y ofrecerle ENSEÑARLE, sin compromiso, una web completa que ya le has preparado (web de varias páginas, con las habitaciones, sus fotos, el entorno y traducida a 7 idiomas, entre otras cosas). Termina preguntando si se la puedes enseñar.
+
+{$domainPart}
+
+Idioma del mensaje: {$L}. Trato cercano y natural, humano, nada agresivo. Incluye 1 o 2 emojis con naturalidad. Longitud de un mensaje de WhatsApp (3-5 frases).
+
+Escribe solo el mensaje, sin comillas ni explicaciones.{$avoid}
+P;
+    }
+
+    private function adaptPrompt(string $text, string $to): string
+    {
+        $T = $this->langName($to);
+
+        return <<<P
+Adapta el siguiente mensaje al {$T}, manteniendo el mismo tono cercano y natural, los emojis y el sentido. No lo traduzcas de forma literal: que suene como lo diría un nativo. Devuelve solo el mensaje adaptado, sin comillas ni explicaciones.
+
+Mensaje:
+{$text}
+P;
+    }
+}
