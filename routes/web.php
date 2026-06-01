@@ -64,6 +64,7 @@ Route::domain($wwwDomain)->group(function () use ($locales, $i18n, $defaultLocal
                     'privacy' => [PageController::class, 'privacy'],
                     'cookies' => [PageController::class, 'cookies'],
                     'terms'   => [PageController::class, 'terms'],
+                    'contact' => [PageController::class, 'contactPage'],
                     default   => null,
                 };
 

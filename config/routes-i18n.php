@@ -55,4 +55,14 @@ return [
         'pt' => 'termos-e-condicoes',
     ],
 
+    'contact' => [
+        'es' => 'contacto',
+        'it' => 'contatto',
+        'fr' => 'contact',
+        'de' => 'kontakt',
+        'en' => 'contact',
+        'nl' => 'contact',
+        'pt' => 'contacto',
+    ],
+
 ];

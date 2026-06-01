@@ -29,6 +29,7 @@ class SiteSeoController extends Controller
         // route => [changefreq, priority]
         $routes = [
             'home' => ['weekly', '1.0'],
+            'contact' => ['monthly', '0.6'],
             'legal' => ['yearly', '0.3'],
             'privacy' => ['yearly', '0.3'],
             'cookies' => ['yearly', '0.3'],

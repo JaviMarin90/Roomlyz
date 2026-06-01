@@ -1,7 +1,8 @@
-@extends('emails._layout', ['title' => 'Nueva solicitud de demo', 'preheader' => $alojamiento.' · '.$nombre, 'locale' => 'es'])
+@php $isSupport = ($source ?? 'demo') === 'soporte'; @endphp
+@extends('emails._layout', ['title' => $isSupport ? 'Nuevo mensaje de contacto' : 'Nueva solicitud de demo', 'preheader' => trim(($alojamiento ?: ($asunto ?? '')).' · '.$nombre, ' ·'), 'locale' => 'es'])
 
 @section('heading')
-    Nueva solicitud de demo
+    {{ $isSupport ? 'Nuevo mensaje de contacto' : 'Nueva solicitud de demo' }}
 @endsection
 
 @section('content')
@@ -12,10 +13,18 @@
             <td style="padding:10px 0;border-bottom:1px solid #eef1f5;color:#6b7785;font-size:13px;width:140px">Nombre</td>
             <td style="padding:10px 0;border-bottom:1px solid #eef1f5;font-weight:600">{{ $nombre }}</td>
         </tr>
+        @if(! empty($asunto))
+        <tr>
+            <td style="padding:10px 0;border-bottom:1px solid #eef1f5;color:#6b7785;font-size:13px">Asunto</td>
+            <td style="padding:10px 0;border-bottom:1px solid #eef1f5;font-weight:600">{{ $asunto }}</td>
+        </tr>
+        @endif
+        @if(! empty($alojamiento))
         <tr>
             <td style="padding:10px 0;border-bottom:1px solid #eef1f5;color:#6b7785;font-size:13px">Alojamiento</td>
             <td style="padding:10px 0;border-bottom:1px solid #eef1f5;font-weight:600">{{ $alojamiento }}</td>
         </tr>
+        @endif
         <tr>
             <td style="padding:10px 0;border-bottom:1px solid #eef1f5;color:#6b7785;font-size:13px">Email</td>
             <td style="padding:10px 0;border-bottom:1px solid #eef1f5;font-weight:600"><a href="mailto:{{ $visitorEmail }}" style="color:#0e3a5f">{{ $visitorEmail }}</a></td>

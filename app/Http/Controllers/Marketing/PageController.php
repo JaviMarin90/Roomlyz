@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Marketing;
 use App\Http\Controllers\Controller;
 use App\Mail\SiteContactMail;
 use App\Models\Setting;
+use App\Support\LocalizedUrl;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -31,6 +32,16 @@ class PageController extends Controller
     public function terms(Request $request)
     {
         return $this->legal($request, 'terms');
+    }
+
+    /** Página de contacto / soporte de roomlyz.com (formulario + WhatsApp + email). */
+    public function contactPage(Request $request)
+    {
+        $locale = $request->attributes->get('locale', app()->getLocale());
+
+        return view('site.contact', $this->siteData($locale) + [
+            'currentRoute' => 'contact',
+        ]);
     }
 
     /**
@@ -120,13 +131,21 @@ class PageController extends Controller
      */
     public function sendContact(Request $request)
     {
+        // Dos orígenes: el formulario "probar gratis" de la landing (demo) y la
+        // página de contacto/soporte (soporte). Cambian validación y redirección.
+        $source = $request->input('source') === 'soporte' ? 'soporte' : 'demo';
+        $localesCsv = implode(',', array_keys(config('roomlyz.locales')));
+
         $data = $request->validate([
             'nombre' => 'required|string|max:120',
-            'alojamiento' => 'required|string|max:120',
+            // En demo el alojamiento es obligatorio; en soporte es opcional.
+            'alojamiento' => ($source === 'soporte' ? 'nullable' : 'required').'|string|max:120',
             'email' => 'required|email:rfc|max:191',
-            'mensaje' => 'nullable|string|max:2000',
+            // En soporte el mensaje es obligatorio; en demo es opcional.
+            'mensaje' => ($source === 'soporte' ? 'required' : 'nullable').'|string|max:2000',
+            'asunto' => 'nullable|string|max:120',
             'gdpr' => 'accepted',
-            'locale' => 'nullable|string|in:'.implode(',', array_keys(config('roomlyz.locales'))),
+            'locale' => 'nullable|string|in:'.$localesCsv,
             // Honeypot anti-spam (debe venir vacio)
             'website' => 'nullable|max:0',
         ]);
@@ -157,10 +176,12 @@ class PageController extends Controller
             if (config('mail.mailers.smtp.host') && config('mail.mailers.smtp.username')) {
                 Mail::to(config('roomlyz.superadmin_email'))->send(new SiteContactMail(
                     nombre: $data['nombre'],
-                    alojamiento: $data['alojamiento'],
+                    alojamiento: $data['alojamiento'] ?? '',
                     email: $data['email'],
                     mensaje: $data['mensaje'] ?? null,
                     lang: $locale,
+                    asunto: $data['asunto'] ?? null,
+                    source: $source,
                 ));
             }
         } catch (\Throwable $e) {
@@ -168,6 +189,10 @@ class PageController extends Controller
                 Log::warning('site.contact.mail_failed', ['error' => $e->getMessage()]);
             } catch (\Throwable $e2) {
             }
+        }
+
+        if ($source === 'soporte') {
+            return redirect(LocalizedUrl::to('contact', $locale).'?ok=1#contact-form');
         }
 
         return redirect('/'.$locale.'/?ok=1#probar');

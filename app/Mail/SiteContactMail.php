@@ -28,14 +28,25 @@ class SiteContactMail extends Mailable
         // Ojo: NO usar $locale como nombre: Mailable ya tiene esa propiedad (sin tipo)
         // y redeclararla con tipo provoca un error fatal de PHP.
         public string $lang = 'es',
+        public ?string $asunto = null,
+        // Origen del formulario: 'demo' (probar gratis) o 'soporte' (página de contacto).
+        public string $source = 'demo',
     ) {
     }
 
     public function envelope(): Envelope
     {
+        if ($this->source === 'soporte') {
+            $subject = '[Roomlyz] Contacto/Soporte'
+                .($this->asunto ? ' · '.$this->asunto : '')
+                .($this->alojamiento ? ' · '.$this->alojamiento : '');
+        } else {
+            $subject = '[Roomlyz] Nueva solicitud de demo · '.$this->alojamiento;
+        }
+
         return new Envelope(
             replyTo: [new Address($this->email, $this->nombre)],
-            subject: '[Roomlyz] Nueva solicitud de demo · '.$this->alojamiento,
+            subject: $subject,
         );
     }
 
@@ -49,6 +60,8 @@ class SiteContactMail extends Mailable
                 'visitorEmail' => $this->email,
                 'mensaje' => $this->mensaje,
                 'locale' => $this->lang,
+                'asunto' => $this->asunto,
+                'source' => $this->source,
             ],
         );
     }

@@ -54,7 +54,7 @@
         <nav class="ft__col" aria-label="{{ $t('footer.col_access') }}">
             <h3>{{ $t('footer.col_access') }}</h3>
             <a href="{{ $panelUrl }}">{{ $t('footer.access_panel') }}</a>
-            <a href="#probar">{{ $t('footer.need_help') }}</a>
+            <a href="{{ \App\Support\LocalizedUrl::to('contact', $locale) }}">{{ $t('footer.need_help') }}</a>
             <a href="mailto:{{ $contactEmail }}">{{ $contactEmail }}</a>
         </nav>
     </div>
