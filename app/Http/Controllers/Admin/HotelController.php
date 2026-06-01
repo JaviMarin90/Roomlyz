@@ -96,6 +96,18 @@ class HotelController extends Controller
     {
         $data = $request->validated();
 
+        // Aviso de Place ID duplicado: si ya esta vinculado a otro hotel y el admin
+        // no ha confirmado, recargamos el formulario con un modal en vez de crear.
+        $placeOwner = $request->boolean('force_place_id')
+            ? null
+            : $this->placeIdOwner($data['google_place_id'] ?? null);
+        if ($placeOwner) {
+            return back()->withInput()->with('place_id_conflict', [
+                'name' => $placeOwner->nombre,
+                'edit_url' => route('admin.hotels.edit', $placeOwner),
+            ]);
+        }
+
         $result = DB::transaction(function () use ($data, $onboarding) {
             $hotel = Hotel::create($data);
 
@@ -165,6 +177,18 @@ class HotelController extends Controller
     public function update(UpdateHotelRequest $request, Hotel $hotel)
     {
         $data = $request->validated();
+
+        // Aviso de Place ID duplicado (ignorando el propio hotel).
+        $placeOwner = $request->boolean('force_place_id')
+            ? null
+            : $this->placeIdOwner($data['google_place_id'] ?? null, $hotel->id);
+        if ($placeOwner) {
+            return back()->withInput()->with('place_id_conflict', [
+                'name' => $placeOwner->nombre,
+                'edit_url' => route('admin.hotels.edit', $placeOwner),
+            ]);
+        }
+
         $before = $this->loggable($hotel);
 
         // Override manual del admin: si pone el hotel en 'activo' (sin Stripe de por medio)
@@ -220,6 +244,22 @@ class HotelController extends Controller
         return redirect()
             ->route('admin.hotels.index')
             ->with('flash_success', 'Hotel eliminado.');
+    }
+
+    /**
+     * Devuelve el hotel (distinto de $ignoreId) que ya tiene vinculado ese
+     * google_place_id, o null si no hay ninguno. Sirve para avisar de duplicados.
+     */
+    private function placeIdOwner(?string $placeId, ?int $ignoreId = null): ?Hotel
+    {
+        $placeId = trim((string) $placeId);
+        if ($placeId === '') {
+            return null;
+        }
+
+        return Hotel::where('google_place_id', $placeId)
+            ->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))
+            ->first();
     }
 
     /**

@@ -193,6 +193,8 @@
                    placeholder="ChIJN1t_tDeuEmsRUsoyG83frY4">
             <span class="field__hint">Para reseñas Google.</span>
             @error('google_place_id')<span class="field__error">{{ $message }}</span>@enderror
+            {{-- Marca de confirmacion cuando el Place ID ya esta en otro hotel (modal abajo). --}}
+            <input type="hidden" name="force_place_id" value="0" data-force-place-id>
         </div>
     </div>
 </div>
@@ -304,6 +306,53 @@
         </p>
     @endif
 </div>
+
+{{-- ── MODAL: Place ID duplicado ──
+     Aparece solo cuando, al guardar, el Place ID ya estaba vinculado a otro hotel.
+     "VER HOTEL" abre la ficha de ese hotel; "CONTINUAR IGUALMENTE" reenvia el form
+     con force_place_id=1 (lo crea/guarda igual); la X cierra para corregir el ID. --}}
+@if(session('place_id_conflict'))
+    @php $pidConflict = session('place_id_conflict'); @endphp
+    <div data-pid-modal
+         style="position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:1rem">
+        <div data-pid-close style="position:absolute;inset:0;background:rgba(14,22,40,.55)"></div>
+        <div role="dialog" aria-modal="true" aria-label="Place ID duplicado"
+             style="position:relative;background:#fff;border-radius:14px;max-width:460px;width:100%;padding:1.8rem;box-shadow:0 30px 80px -20px rgba(0,0,0,.5)">
+            <button type="button" data-pid-close aria-label="Cerrar"
+                    style="position:absolute;top:.4rem;right:.7rem;border:0;background:transparent;font-size:1.8rem;line-height:1;cursor:pointer;color:#8a8f98">&times;</button>
+            <h3 style="margin:0 0 .8rem;font-size:1.2rem;color:#0e3a5f">Place ID duplicado</h3>
+            <p style="margin:0 0 1.5rem;color:#4a5568;line-height:1.55">
+                Este Place ID ya está vinculado al hotel <strong>{{ $pidConflict['name'] }}</strong>.
+                Compruébalo o continúa igualmente si es correcto.
+            </p>
+            <div style="display:flex;gap:.6rem;flex-wrap:wrap">
+                <a href="{{ $pidConflict['edit_url'] }}" class="btn btn--secondary"
+                   style="flex:1;justify-content:center;text-align:center;white-space:nowrap">VER HOTEL</a>
+                <button type="submit" data-pid-continue class="btn btn--primary"
+                        style="flex:1;justify-content:center;white-space:nowrap">CONTINUAR IGUALMENTE</button>
+            </div>
+        </div>
+    </div>
+    <script @nonce>
+    (function () {
+        var modal = document.querySelector('[data-pid-modal]');
+        if (!modal) return;
+        // Cerrar (X o fondo): quita el modal sin hacer nada, para corregir el ID.
+        modal.querySelectorAll('[data-pid-close]').forEach(function (el) {
+            el.addEventListener('click', function () { modal.remove(); });
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && document.body.contains(modal)) modal.remove();
+        });
+        // Continuar igualmente: marca el forzado antes de enviar el formulario.
+        var cont = modal.querySelector('[data-pid-continue]');
+        var force = document.querySelector('[data-force-place-id]');
+        if (cont && force) {
+            cont.addEventListener('click', function () { force.value = '1'; });
+        }
+    })();
+    </script>
+@endif
 
 {{-- ── TRACKING / AFILIADO BOOKING ── --}}
 <div class="form-section">
