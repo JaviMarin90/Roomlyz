@@ -50,8 +50,9 @@
             <h1>Web {{ $planLabel }}</h1>
             <p class="topbar__sub">Toda la web {{ $planLabel }} en una página. Rellena un idioma y pulsa «Traducir» para los demás.</p>
         </div>
-        <div class="topbar__actions" style="display:flex;gap:0.5rem;flex-wrap:wrap">
+        <div class="topbar__actions" style="display:flex;gap:0.5rem;flex-wrap:wrap;flex-direction:column;align-items:flex-end">
             <a href="{{ $webUrl }}" target="_blank" rel="noopener" class="btn btn--ghost">Ver web {{ $planLabel }} →</a>
+            <button type="button" class="btn btn--secondary" data-mass-import>Importar en JSON</button>
         </div>
     </div>
 @endsection
@@ -864,6 +865,22 @@
             <div class="faq-modal__foot">
                 <button type="button" class="btn btn--ghost" data-room-modal-close>Cancelar</button>
                 <button type="button" class="btn btn--primary" data-room-import-run>Importar habitaciones</button>
+            </div>
+        </div>
+    </div>
+
+    {{-- Modal: importacion masiva (toda la web en un JSON, excepto opiniones) --}}
+    <div class="faq-modal" data-mass-modal hidden>
+        <div class="faq-modal__box">
+            <div class="faq-modal__head">
+                <h3>Importar toda la web (JSON)</h3>
+                <button type="button" class="faq-modal__close" data-mass-modal-close aria-label="Cerrar">×</button>
+            </div>
+            <p class="field__hint">Pega un único JSON con toda la web (textos, destacados, servicios, FAQ, entorno, restauración y habitaciones). Se importa en el idioma actual ({{ strtoupper($defaultLocale ?? 'es') }}); luego pulsa «Traducir». Las imágenes por URL del entorno/restauración se descargan al guardar. <strong>Las opiniones se importan aparte.</strong> Tienes la estructura completa en <code>ejemplo.json</code> (raíz del proyecto).</p>
+            <textarea data-mass-import-source rows="14" placeholder='{ "hero_titulo": "…", "servicios": [ … ], "habitaciones": [ … ] }'></textarea>
+            <div class="faq-modal__foot">
+                <button type="button" class="btn btn--ghost" data-mass-modal-close>Cancelar</button>
+                <button type="button" class="btn btn--primary" data-mass-import-run>Importar todo</button>
             </div>
         </div>
     </div>
@@ -2395,6 +2412,92 @@
                     if (list !== target) setFeatures(list, items.map((it) => ({ icon: it.icon, text: '' })));
                 });
                 closeModal();
+            });
+        })();
+
+        // ---- Importación masiva: toda la web en un solo JSON (excepto opiniones) ----
+        (function () {
+            const modal = document.querySelector('[data-mass-modal]');
+            const openBtn = document.querySelector('[data-mass-import]');
+            if (!modal || !openBtn) return;
+            const ta = modal.querySelector('[data-mass-import-source]');
+            const close = () => { modal.hidden = true; };
+            openBtn.addEventListener('click', () => { ta.value = ''; modal.hidden = false; ta.focus(); });
+            modal.querySelectorAll('[data-mass-modal-close]').forEach((b) => b.addEventListener('click', close));
+            modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
+            document.addEventListener('keydown', (e) => { if (!modal.hidden && e.key === 'Escape') close(); });
+
+            const LABEL_TO_KEY = {};
+            Object.keys(ICON_OPTIONS).forEach((k) => { LABEL_TO_KEY[ICON_OPTIONS[k].toLowerCase()] = k; });
+            const resolveIcon = (raw) => { raw = String(raw || '').trim(); if (!raw) return ''; if (ICON_OPTIONS[raw]) return raw; return LABEL_TO_KEY[raw.toLowerCase()] || ''; };
+            const S = (v) => String(v == null ? '' : v).trim();
+            const setFlat = (sel, val) => { if (val == null) return; const el = document.querySelector('[' + sel + '="' + SRC + '"]'); if (el) el.value = S(val); };
+
+            modal.querySelector('[data-mass-import-run]').addEventListener('click', () => {
+                let d;
+                try { d = JSON.parse(ta.value); } catch (err) { alert('JSON no válido: ' + err.message); return; }
+                if (!d || typeof d !== 'object' || Array.isArray(d)) { alert('El JSON debe ser un objeto { … }.'); return; }
+
+                // Textos planos
+                setFlat('data-field-hero-titulo', d.hero_titulo);
+                setFlat('data-field-hero-subtitulo', d.hero_subtitulo);
+                setFlat('data-field-reservation-button-text', d.boton_reserva);
+                setFlat('data-field-about-title', d.titulo_descripcion);
+                setFlat('data-field-faq-title', d.titulo_faq);
+                setFlat('data-field-entorno-title', d.titulo_entorno);
+                setFlat('data-field-entorno-subtitle', d.subtitulo_entorno);
+                setFlat('data-field-restauracion-title', d.titulo_restauracion);
+                setFlat('data-field-restauracion-subtitle', d.subtitulo_restauracion);
+                setFlat('data-field-contact-title', d.titulo_contacto);
+                setFlat('data-field-contact-subtitle', d.subtitulo_contacto);
+                setFlat('data-field-meta-title', d.meta_titulo);
+                setFlat('data-field-meta-description', d.meta_descripcion);
+
+                // Descripción (editor enriquecido)
+                if (d.descripcion && quills[SRC]) {
+                    quills[SRC].root.innerHTML = S(d.descripcion);
+                    const h = document.querySelector('[data-field-descripcion="' + SRC + '"]'); if (h) h.value = quills[SRC].root.innerHTML;
+                }
+
+                const mapFeats = (arr) => (Array.isArray(arr) ? arr : [])
+                    .map((it) => ({ icon: resolveIcon(it && (it.icono ?? it.icon)), text: S(it && (it.texto ?? it.text)) }))
+                    .filter((it) => it.text !== '' || it.icon !== '');
+                const hero = document.getElementById('hero-features-' + SRC);
+                if (hero && d.destacados) setFeatures(hero, mapFeats(d.destacados).slice(0, 5));
+                const feats = document.getElementById('features-' + SRC);
+                if (feats && (d.servicios || d.caracteristicas)) setFeatures(feats, mapFeats(d.servicios || d.caracteristicas).slice(0, 100));
+
+                const faqEl = document.getElementById('faq-' + SRC);
+                if (faqEl && Array.isArray(d.faq)) setFaq(faqEl, d.faq
+                    .map((it) => ({ q: S(it && (it.pregunta ?? it.q)), a: S(it && (it.respuesta ?? it.a)) }))
+                    .filter((it) => it.q !== '').slice(0, 10));
+
+                const entEl = document.getElementById('entorno-' + SRC);
+                if (entEl && Array.isArray(d.entorno)) setEntorno(entEl, d.entorno
+                    .map((it) => ({ image: S(it && (it.imagen ?? it.image)), title: S(it && (it.titulo ?? it.title)), description: S(it && (it.descripcion ?? it.description)) }))
+                    .filter((it) => it.title !== '' || it.description !== '' || it.image !== '').slice(0, 6));
+
+                const restEl = document.getElementById('restauracion-' + SRC);
+                if (restEl && Array.isArray(d.restauracion)) setRestauracion(restEl, d.restauracion
+                    .map((it) => ({
+                        image: S(it && (it.imagen ?? it.image)),
+                        tag: S(it && (it.etiqueta ?? it.tag)),
+                        title: S(it && (it.titulo ?? it.title)),
+                        description: S(it && (it.descripcion ?? it.description)),
+                        hours: S(it && (it.horario ?? it.hours)),
+                        price: S(it && (it.precio ?? it.price)),
+                        distance: S(it && (it.distancia ?? it.distance)),
+                        link: S(it && (it.enlace ?? it.link)),
+                    }))
+                    .filter((it) => it.title !== '' || it.description !== '' || it.image !== '').slice(0, 8));
+
+                const roomEl = document.getElementById('rooms-' + SRC);
+                if (roomEl && Array.isArray(d.habitaciones)) setRooms(roomEl, d.habitaciones
+                    .map((it) => ({ photos: [], title: S(it && (it.nombre ?? it.title)), subtitle: S(it && (it.descripcion ?? it.subtitle ?? it.description)) }))
+                    .filter((it) => it.title !== '' || it.subtitle !== '').slice(0, 12));
+
+                close();
+                alert('Importado en ' + SRC.toUpperCase() + '. Revisa el contenido, pulsa «Traducir» para los demás idiomas y guarda (las imágenes por URL se descargan al guardar).');
             });
         })();
 

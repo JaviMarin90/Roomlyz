@@ -1,0 +1,91 @@
+{
+  "_comentario": "Estructura completa para 'Importar en JSON' del editor de la web (premium). Se importa en el idioma actual; luego pulsa 'Traducir' para los demas. Las OPINIONES van en su propio importador (boton aparte en la seccion Opiniones). En entorno/restauracion, 'imagen' puede ser una URL externa: al guardar se descarga y optimiza en el servidor. Los iconos aceptan la clave (ej. 'wifi') o el nombre visible. Etiquetas de restauracion validas: breakfast, lunch, dinner, recommended (o vacio).",
+
+  "hero_titulo": "Prima Luce · B&B con piscina cerca del mar en Nova Siri",
+  "hero_subtitulo": "Un refugio tranquilo entre el verde y el azul del Jónico, a un paso de la playa.",
+  "boton_reserva": "Reservar ahora",
+
+  "titulo_descripcion": "Sobre el alojamiento",
+  "descripcion": "<p>Prima Luce es un pequeño <strong>bed & breakfast</strong> rodeado de naturaleza, pensado para quienes buscan descansar de verdad. Habitaciones luminosas, una piscina al aire libre y desayuno casero cada mañana.</p><p>A pocos minutos de las playas de Nova Siri y de los pueblos con encanto de Basilicata, es el punto de partida perfecto para descubrir la zona.</p>",
+
+  "meta_titulo": "Prima Luce | B&B con piscina cerca del mar en Nova Siri",
+  "meta_descripcion": "B&B con piscina, desayuno casero y habitaciones tranquilas a un paso de la playa de Nova Siri. Reserva directa al mejor precio.",
+
+  "destacados": [
+    { "icono": "pool", "texto": "Piscina exterior" },
+    { "icono": "wifi", "texto": "WiFi gratis" },
+    { "icono": "parking", "texto": "Parking privado" },
+    { "icono": "coffee", "texto": "Desayuno casero" },
+    { "icono": "beach", "texto": "A 5 min de la playa" }
+  ],
+
+  "servicios": [
+    { "icono": "ac", "texto": "Aire acondicionado en todas las habitaciones" },
+    { "icono": "garden", "texto": "Jardín y zona chill-out" },
+    { "icono": "terrace", "texto": "Terraza con vistas" },
+    { "icono": "pets", "texto": "Admite mascotas" },
+    { "icono": "tv", "texto": "TV de pantalla plana" },
+    { "icono": "key", "texto": "Check-in flexible" }
+  ],
+
+  "titulo_faq": "Preguntas frecuentes",
+  "faq": [
+    { "pregunta": "¿A qué hora son el check-in y el check-out?", "respuesta": "El check-in es a partir de las 14:00 y el check-out hasta las 11:00. Si necesitas otro horario, escríbenos y lo organizamos." },
+    { "pregunta": "¿El desayuno está incluido?", "respuesta": "Sí, todas las reservas incluyen desayuno casero con productos locales." },
+    { "pregunta": "¿Hay parking?", "respuesta": "Sí, disponemos de parking privado gratuito dentro de la propiedad." }
+  ],
+
+  "titulo_entorno": "El entorno",
+  "subtitulo_entorno": "Lugares que merece la pena descubrir cerca del alojamiento.",
+  "entorno": [
+    {
+      "titulo": "Playa de Nova Siri",
+      "descripcion": "Arena fina y aguas tranquilas, ideal para familias. A solo 5 minutos en coche.",
+      "imagen": "https://images.example.com/playa-nova-siri.jpg"
+    },
+    {
+      "titulo": "Centro histórico de Rocca Imperiale",
+      "descripcion": "Un pueblo medieval con un castillo y callejuelas con encanto, a 20 minutos.",
+      "imagen": "https://images.example.com/rocca-imperiale.jpg"
+    }
+  ],
+
+  "titulo_restauracion": "Dónde comer",
+  "subtitulo_restauracion": "Nuestras recomendaciones de desayuno, comida y cena.",
+  "restauracion": [
+    {
+      "titulo": "Desayuno en Prima Luce",
+      "descripcion": "Bizcochos caseros, fruta de temporada, embutidos y quesos locales.",
+      "imagen": "https://images.example.com/desayuno.jpg",
+      "etiqueta": "breakfast",
+      "horario": "8:00 – 10:30",
+      "precio": "Incluido",
+      "distancia": "En el alojamiento",
+      "enlace": ""
+    },
+    {
+      "titulo": "Trattoria da Mario",
+      "descripcion": "Cocina tradicional lucana, pasta fresca y pescado del día.",
+      "imagen": "https://images.example.com/trattoria.jpg",
+      "etiqueta": "dinner",
+      "horario": "19:30 – 23:00",
+      "precio": "25–35 € por persona",
+      "distancia": "A 10 min andando",
+      "enlace": "https://maps.google.com/?q=Trattoria+da+Mario"
+    }
+  ],
+
+  "titulo_contacto": "Contacto y reservas",
+  "subtitulo_contacto": "Estamos encantados de ayudarte con tu reserva o cualquier duda.",
+
+  "habitaciones": [
+    {
+      "nombre": "Habitación matrimonial con baño privado y aire acondicionado",
+      "descripcion": "Habitación amplia y cómoda de 25 m², perfecta para una estancia tranquila en pareja. Dispone de 1 cama matrimonial grande, baño privado, aire acondicionado, calefacción, TV de pantalla plana y WiFi gratuito. Incluye nevera, armario, ropa de cama y toallas."
+    },
+    {
+      "nombre": "Habitación familiar amplia con vistas a las montañas",
+      "descripcion": "Habitación familiar de 35 m², ideal para quienes buscan más espacio. Dispone de 1 cama individual y 1 cama matrimonial extragrande, baño privado, vistas a las montañas, calefacción, WiFi gratuito y TV de pantalla plana. Incluye minibar, cafetera y armario."
+    }
+  ]
+}
