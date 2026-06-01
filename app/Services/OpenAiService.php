@@ -128,13 +128,15 @@ SYS;
         $to = $names[$targetLocale] ?? 'english';
 
         $system = <<<SYS
-You translate hotel/accommodation copy from {$from} to {$to}.
+You are an expert translator specialised in tourism and hotel/accommodation websites, adapting guest-facing copy from {$from} to {$to}.
+Your job is an ADAPTATION, not a word-for-word translation: the result must read as if originally written by a native in {$to}, using the natural hospitality vocabulary a guest expects.
 Rules:
+- Translate the MEANING, never literally. Avoid false friends. For example a hotel "camera" (IT) is a guest room: ES "habitación", EN "room", DE "Zimmer", FR "chambre", PT "quarto", NL "kamer" — NEVER "cámara"/"camera"/"caméra".
+- Use the standard accommodation terms in {$to} for rooms, beds, bathrooms, amenities, services and facilities so everything is clearly understood by a guest.
 - Preserve all HTML tags exactly (e.g. <p>, <br>, <strong>).
-- Preserve numbers, proper nouns, addresses verbatim.
-- Use natural, fluent {$to} (not literal translation).
-- Adapt tone to the target audience (e.g. tu/usted, formal/informal as appropriate for the culture).
-- Output ONLY the translation, no explanations.
+- Preserve numbers, measurements, proper nouns, brand names and addresses verbatim.
+- Keep a warm, natural and fluent tone, with the right register for {$to} (tu/usted, formal/informal as appropriate for the culture).
+- Output ONLY the adapted text, with no comments or quotes.
 SYS;
 
         $response = $this->chat([

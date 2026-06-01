@@ -710,7 +710,10 @@
                                 </div>
                             @endforeach
                         </div>
-                        <button type="button" class="btn btn--ghost btn--sm" data-room-add="rooms-{{ $loc }}">+ Añadir habitación</button>
+                        <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+                            <button type="button" class="btn btn--ghost btn--sm" data-room-add="rooms-{{ $loc }}">+ Añadir habitación</button>
+                            <button type="button" class="btn btn--ghost btn--sm" data-room-import="rooms-{{ $loc }}">Importar JSON</button>
+                        </div>
                     </div>
                     @endif
 
@@ -830,6 +833,22 @@
             <div class="faq-modal__foot">
                 <button type="button" class="btn btn--ghost" data-rev-modal-close>Cancelar</button>
                 <button type="button" class="btn btn--primary" data-rev-import-run>Importar reseñas</button>
+            </div>
+        </div>
+    </div>
+
+    {{-- Modal: importar habitaciones desde JSON --}}
+    <div class="faq-modal" data-room-modal hidden>
+        <div class="faq-modal__box">
+            <div class="faq-modal__head">
+                <h3>Importar habitaciones (JSON)</h3>
+                <button type="button" class="faq-modal__close" data-room-modal-close aria-label="Cerrar">×</button>
+            </div>
+            <p class="field__hint">Pega un JSON con formato <code>[{"nombre":"…","descripcion":"…"}, …]</code>. Importa el nombre y la descripción en el idioma actual; las fotos las subes tú en cada habitación y el texto se traduce luego con «Traducir».</p>
+            <textarea data-room-import-source rows="10" placeholder='[{"nombre": "Habitación matrimonial", "descripcion": "…"}]'></textarea>
+            <div class="faq-modal__foot">
+                <button type="button" class="btn btn--ghost" data-room-modal-close>Cancelar</button>
+                <button type="button" class="btn btn--primary" data-room-import-run>Importar habitaciones</button>
             </div>
         </div>
     </div>
@@ -2222,6 +2241,42 @@
                 const titles = Array.prototype.map.call(list.querySelectorAll('[data-room-title]'), (t) => t.value);
                 const subs = Array.prototype.map.call(list.querySelectorAll('[data-room-subtitle]'), (t) => t.value);
                 setRooms(list, src.map((rm, i) => ({ photos: rm.photos, title: titles[i] || '', subtitle: subs[i] || '' })));
+            });
+        })();
+
+        // Importar habitaciones desde JSON. Acepta claves en español (nombre,
+        // descripcion) o en inglés. Las fotos se suben aparte en cada habitación.
+        (function () {
+            const modal = document.querySelector('[data-room-modal]');
+            if (!modal) return;
+            const ta = modal.querySelector('[data-room-import-source]');
+            let targetId = null;
+            const closeModal = () => { modal.hidden = true; targetId = null; };
+            document.querySelectorAll('[data-room-import]').forEach((btn) => {
+                btn.addEventListener('click', () => { targetId = btn.getAttribute('data-room-import'); ta.value = ''; modal.hidden = false; ta.focus(); });
+            });
+            modal.querySelectorAll('[data-room-modal-close]').forEach((b) => b.addEventListener('click', closeModal));
+            modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+            document.addEventListener('keydown', (e) => { if (!modal.hidden && e.key === 'Escape') closeModal(); });
+            modal.querySelector('[data-room-import-run]').addEventListener('click', () => {
+                let data;
+                try { data = JSON.parse(ta.value); } catch (err) { alert('JSON no válido: ' + err.message); return; }
+                if (!Array.isArray(data)) { alert('El JSON debe ser una lista [ … ].'); return; }
+                let items = data.map((it) => ({
+                    photos: [],
+                    title: String((it && (it.nombre ?? it.title)) || '').trim(),
+                    subtitle: String((it && (it.descripcion ?? it.subtitle ?? it.description)) || '').trim(),
+                })).filter((it) => it.title !== '' || it.subtitle !== '');
+                if (!items.length) { alert('No se encontraron habitaciones en el JSON.'); return; }
+                if (items.length > ROOMS_MAX) items = items.slice(0, ROOMS_MAX);
+                const target = document.getElementById(targetId);
+                if (target) setRooms(target, items);
+                // En los demás idiomas, mismas filas vacías (texto se traduce luego).
+                roomsLists().forEach((list) => {
+                    if (list === target) return;
+                    setRooms(list, items.map(() => ({ photos: [], title: '', subtitle: '' })));
+                });
+                closeModal();
             });
         })();
         (function () {
