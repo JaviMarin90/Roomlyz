@@ -1335,8 +1335,11 @@
                 // Cola de tareas: SOLO los campos que falten por traducir. Contamos total y hechos.
                 const srcHasDesc = quills[SRC] ? quills[SRC].getText().trim() !== '' : false;
                 const tasks = [];
-                let totalFields = 0, alreadyDone = 0;
-                const need = (has, filled) => { if (has) { totalFields++; if (filled) alreadyDone++; } return has && ! filled; };
+                let totalFields = 0;
+                // Retraduce SIEMPRE desde el idioma origen (sobrescribe el destino), para que
+                // al editar el contenido en el idioma master se propague a los demás idiomas.
+                // (Antes solo rellenaba los vacíos y los cambios del master no se reflejaban.)
+                const need = (has) => { if (has) { totalFields++; } return !! has; };
                 targets.forEach((t) => {
                     FLAT_FIELDS.forEach((f) => {
                         const el = document.querySelector('[' + f.sel + '="' + t + '"]');
@@ -1361,12 +1364,10 @@
                 });
 
                 if (! tasks.length) {
-                    alert(totalFields > 0
-                        ? ('✓ Todo está traducido: ' + totalFields + ' campos en ' + targets.length + ' idiomas. No hay nada pendiente.')
-                        : ('No hay nada que traducir todavía. Rellena el contenido en ' + SRC.toUpperCase() + ' primero.'));
+                    alert('No hay nada que traducir todavía. Rellena el contenido en ' + SRC.toUpperCase() + ' primero.');
                     return;
                 }
-                if (! confirm('Campos traducibles: ' + totalFields + '\nYa traducidos: ' + alreadyDone + '\nPendientes: ' + tasks.length + '\n\n¿Traducir ahora los ' + tasks.length + ' que faltan? (los ya traducidos no se tocan)')) return;
+                if (! confirm('Se regenerarán las traducciones de ' + tasks.length + ' campo(s) en ' + targets.length + ' idioma(s) a partir de ' + SRC.toUpperCase() + '.\nLas traducciones actuales se sobrescribirán.\n\n¿Continuar?')) return;
 
                 tbtn.disabled = true;
                 const orig = tbtn.innerHTML;
