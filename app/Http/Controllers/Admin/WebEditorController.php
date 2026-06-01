@@ -331,7 +331,10 @@ class WebEditorController extends Controller
                 }
 
                 $payload = array_merge($sharedContent, [
-                    'hero_titulo' => $t['hero_titulo'] ?: $hotel->nombre,
+                    // No autorellenar con el nombre del hotel: si va vacío se guarda vacío
+                    // (la web pública ya muestra el nombre del hotel como fallback) y así
+                    // "Traducir" puede rellenar ese idioma en vez de saltarlo por estar lleno.
+                    'hero_titulo' => $t['hero_titulo'] ?? null,
                     'hero_title_size' => $t['hero_title_size'] ?? null,
                     'hero_subtitulo' => $t['hero_subtitulo'] ?? null,
                     'hero_subtitle_size' => $t['hero_subtitle_size'] ?? null,
