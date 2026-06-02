@@ -71,6 +71,7 @@
                 <input id="subdomain" name="subdomain" type="text" maxlength="63"
                        style="flex:1"
                        placeholder="villadalias"
+                       data-slug-auto="{{ $hotel->exists ? '0' : '1' }}"
                        value="{{ old('subdomain', $subdomainValue) }}">
                 <span style="color:var(--ink-soft);white-space:nowrap">.{{ $baseDomain }}</span>
             </div>
@@ -409,6 +410,43 @@
         const country = map[idi.value] || idi.value.toUpperCase();
         pais.value = country;
     });
+})();
+</script>
+
+<script @nonce>
+(function () {
+    // 1) Autogenera el subdominio desde el nombre (solo al crear y mientras el
+    //    usuario no escriba el subdominio a mano). "Hotel Aspavientos B&B" -> "hotel-aspavientos-bb".
+    const nombre = document.getElementById('nombre');
+    const sub = document.getElementById('subdomain');
+    if (nombre && sub) {
+        let autoFill = sub.dataset.slugAuto === '1' && sub.value.trim() === '';
+        const slugify = function (s) {
+            return s.toString().normalize('NFD').replace(/[̀-ͯ]/g, '') // quita acentos
+                .toLowerCase()
+                .replace(/&/g, '')             // "B&B" -> "bb"
+                .replace(/[^a-z0-9]+/g, '-')   // resto no alfanumérico -> guion
+                .replace(/^-+|-+$/g, '');      // sin guiones en los extremos
+        };
+        sub.addEventListener('input', function () { autoFill = false; }); // el usuario toma el control
+        nombre.addEventListener('input', function () {
+            if (autoFill) sub.value = slugify(nombre.value);
+        });
+    }
+
+    // 2) Al escribir la Redirección 301 (Booking), rellena el botón Reservar
+    //    premium: plataforma = Booking y URL de reserva = esa misma URL.
+    const redir = document.getElementById('expired_redirect_url');
+    const platf = document.getElementById('reservation_platform');
+    const resUrl = document.getElementById('reservation_url');
+    if (redir && platf && resUrl) {
+        redir.addEventListener('input', function () {
+            const v = redir.value.trim();
+            if (v === '') return;
+            platf.value = 'booking';
+            resUrl.value = v;
+        });
+    }
 })();
 </script>
 

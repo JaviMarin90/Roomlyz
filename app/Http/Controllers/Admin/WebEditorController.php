@@ -377,12 +377,13 @@ class WebEditorController extends Controller
                     $current
                 );
 
-                // Otro plan: mismos campos comunes, conservando su estado de publicación
-                // y sus posibles campos extra (no incluidos en $payload).
+                // Otro plan: mismos campos comunes (comparten casi todo) y sus
+                // posibles campos extra (no incluidos en $payload) se conservan.
+                // Lo publicamos también: al guardar una web (p. ej. premium) la otra
+                // (básica) queda igualmente disponible sin tener que entrar a guardarla.
                 $other = HotelContent::firstOrNew(['hotel_id' => $hotel->id, 'plan' => $otherPlan, 'idioma' => $loc]);
-                $wasPublished = $other->exists ? $other->publicado : false;
                 $other->fill($payload);
-                $other->publicado = $wasPublished;
+                $other->publicado = true;
                 $other->save();
             }
 
