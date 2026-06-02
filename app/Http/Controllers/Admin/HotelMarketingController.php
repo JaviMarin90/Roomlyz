@@ -180,9 +180,9 @@ class HotelMarketingController extends Controller
             $f['recovery'] = $request->boolean('recovery');
         }
 
-        // El saludo es spintax local (sin IA) y barajado para que salga distinto cada vez.
+        // El saludo se genera local (sin IA): una frase concreta distinta cada vez.
         if ($data['step'] === 'saludo') {
-            return response()->json(['ok' => true, 'left' => $this->buildSaludoSpintax($f), 'right' => '']);
+            return response()->json(['ok' => true, 'left' => $this->buildSaludo($f), 'right' => '']);
         }
 
         if (! $this->openai->isConfigured()) {
@@ -218,20 +218,14 @@ class HotelMarketingController extends Controller
         $data = $request->validate([
             'text' => ['required', 'string', 'max:5000'],
             'output_lang' => ['required', 'in:'.$localesCsv],
-            'step' => ['nullable', Rule::in(self::STEPS)],
         ]);
 
         if (! $this->openai->isConfigured()) {
             return response()->json(['error' => 'OpenAI no está configurado (OPENAI_API_KEY).'], 503);
         }
 
-        // El saludo está en spintax: hay que conservar la estructura de llaves al adaptar.
-        $prompt = ($data['step'] ?? null) === 'saludo'
-            ? $this->adaptSpintaxPrompt($data['text'], $data['output_lang'])
-            : $this->adaptPrompt($data['text'], $data['output_lang']);
-
         try {
-            $right = $this->openai->respond($prompt, 'medium');
+            $right = $this->openai->respond($this->adaptPrompt($data['text'], $data['output_lang']), 'medium');
         } catch (\Throwable $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
@@ -348,15 +342,15 @@ class HotelMarketingController extends Controller
 
     private function baseSaludo(array $f): string
     {
-        return $this->buildSaludoSpintax($f);
+        return $this->buildSaludo($f);
     }
 
     /**
-     * Construye el saludo en formato spintax {a|b|c}. El trato se ignora aquí
-     * (lo pidió Javi). Se barajan las alternativas para que cada "Regenerar"
-     * devuelva un spintax visualmente distinto.
+     * Construye un saludo concreto eligiendo al azar una alternativa de cada
+     * grupo del spintax base (el trato se ignora aquí, lo pidió Javi). Cada
+     * "Regenerar" devuelve una frase normal distinta, lista para enviar.
      */
-    private function buildSaludoSpintax(array $f): string
+    private function buildSaludo(array $f): string
     {
         $name = trim($f['hotel_name'] ?? '') !== '' ? $f['hotel_name'] : '[NOMBRE HOTEL]';
         $greet = $this->greetWord();                   // "Buenos días" / "Buenas tardes" / "Buenas noches"
@@ -366,11 +360,11 @@ class HotelMarketingController extends Controller
         $g2 = ['. 🤗', '. 😇', '. 😊', '. 🙂', '.'];
         $g3 = ['Hablo con', 'Es este el teléfono de contacto de', 'Este es el contacto de', 'Este es el WhatsApp de', 'Es este el WhatsApp de', 'Es este el contacto de'];
 
-        shuffle($g1);
-        shuffle($g2);
-        shuffle($g3);
+        $a = $g1[array_rand($g1)];
+        $b = $g2[array_rand($g2)];
+        $c = $g3[array_rand($g3)];
 
-        return '{'.implode('|', $g1).'}{'.implode('|', $g2).'} ¿{'.implode('|', $g3).'} '.$name.'?';
+        return $a.$b.' ¿'.$c.' '.$name.'?';
     }
 
     private function baseGancho(array $f): string
@@ -493,27 +487,6 @@ P;
 
         return <<<P
 Adapta el siguiente mensaje al {$T}, manteniendo el mismo tono cercano y natural, los emojis y el sentido. No lo traduzcas de forma literal: que suene como lo diría un nativo. Devuelve solo el mensaje adaptado, sin comillas ni explicaciones.
-
-Mensaje:
-{$text}
-P;
-    }
-
-    /** Adapta un spintax conservando la estructura de llaves {a|b|c}. */
-    private function adaptSpintaxPrompt(string $text, string $to): string
-    {
-        $T = $this->langName($to);
-
-        return <<<P
-El siguiente mensaje está en formato SPINTAX: uno o varios grupos de alternativas entre llaves separadas por la barra vertical, así {opción1|opción2|opción3}. Adáptalo al {$T}.
-
-REGLAS OBLIGATORIAS:
-- Conserva EXACTAMENTE la estructura: las mismas llaves, el mismo número de alternativas en cada grupo y los separadores "|".
-- Adapta de forma natural el contenido de cada alternativa (como lo diría un nativo, no literal).
-- Conserva los emojis, los signos de interrogación de apertura/cierre y lo que esté entre corchetes (p. ej. [NOMBRE HOTEL]) tal cual.
-- No añadas ni quites alternativas ni grupos. No expliques nada.
-
-Devuelve solo el spintax adaptado.
 
 Mensaje:
 {$text}

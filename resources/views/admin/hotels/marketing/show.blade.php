@@ -373,7 +373,7 @@
             if (!text) { alert('Escribe primero el mensaje en el idioma de entrada.'); return; }
             const original = btn.textContent;
             btn.disabled = true; btn.textContent = 'Adaptando…';
-            post(ROUTES.adapt, { text: text, output_lang: out, step: sec.dataset.step }).then(function (res) {
+            post(ROUTES.adapt, { text: text, output_lang: out }).then(function (res) {
                 btn.disabled = false; btn.textContent = original;
                 if (!res.ok) { alert((res.j && res.j.error) || 'No se pudo adaptar el mensaje.'); return; }
                 if (rightTa) rightTa.value = res.j.right || '';
