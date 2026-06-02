@@ -124,6 +124,19 @@
                     </svg>
                     {{ __('admin.nav_settings') }}
                 </a>
+                @php
+                    $unreadNotifications = \App\Models\AdminNotification::whereNull('read_at')->count();
+                @endphp
+                <a href="{{ route('admin.notifications.index') }}"
+                   class="sidebar__link {{ ($currentRoute ?? '') === 'notifications' ? 'is-active' : '' }}">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                    </svg>
+                    {{ __('admin.nav_notifications') }}
+                    @if($unreadNotifications > 0)
+                        <span class="sidebar__badge" style="background:#d92d20;color:#fff;border-radius:999px;padding:1px 8px;font-weight:700">{{ $unreadNotifications }}</span>
+                    @endif
+                </a>
                 <a href="{{ route('admin.audit.index') }}"
                    class="sidebar__link {{ ($currentRoute ?? '') === 'audit' ? 'is-active' : '' }}">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">

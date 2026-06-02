@@ -91,6 +91,7 @@ return [
 
     // SaaS global settings
     'nav_settings' => 'Settings',
+    'nav_notifications' => 'Notifications',
     'settings_title' => 'Settings · Roomlyz',
     'settings_h1' => 'Global SaaS settings',
     'settings_sub' => 'These values apply to all hotel websites unless a specific hotel overrides them.',

@@ -91,6 +91,7 @@ return [
 
     // Ajustes globales del SaaS
     'nav_settings' => 'Ajustes',
+    'nav_notifications' => 'Notificaciones',
     'settings_title' => 'Ajustes · Roomlyz',
     'settings_h1' => 'Ajustes globales del SaaS',
     'settings_sub' => 'Estos valores se aplican a todas las webs de hoteles, salvo que un hotel concreto los sobreescriba en su ficha.',

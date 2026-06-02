@@ -8,6 +8,7 @@ use App\Models\Hotel;
 use App\Models\Invoice;
 use App\Models\Subscription;
 use App\Models\User;
+use App\Services\AdminNotificationService;
 use App\Services\AuditService;
 use App\Services\InvoiceService;
 use App\Services\StripeService;
@@ -149,6 +150,12 @@ class StripeWebhookController extends Controller
             hotelId: $hotel->id,
             datosNuevos: ['status' => $sub->status, 'plan' => $plan],
         );
+
+        // Notificación al admin solo en alta nueva (no en cada actualización).
+        if ($event->type === 'customer.subscription.created'
+            && in_array($sub->status, ['active', 'trialing'], true) && $plan) {
+            AdminNotificationService::subscriptionCreated($hotel, $plan, $interval);
+        }
     }
 
     private function onSubscriptionDeleted(Event $event): void
@@ -167,12 +174,15 @@ class StripeWebhookController extends Controller
         ]);
 
         // El hotel pasa a suspendido al cancelar
+        $planBefore = $hotel->plan_activo;
         $hotel->update(['estado' => 'suspendido']);
 
         AuditService::log(
             accion: 'billing.subscription.canceled',
             hotelId: $hotel->id,
         );
+
+        AdminNotificationService::subscriptionCanceled($hotel, $planBefore);
     }
 
     /**
@@ -214,6 +224,12 @@ class StripeWebhookController extends Controller
         ]);
 
         $this->sendInvoiceEmail($hotel, $invoice);
+
+        // Notificación de renovación: solo en cobros de ciclo (no la primera factura).
+        if (($stripeInvoice->billing_reason ?? null) === 'subscription_cycle') {
+            $amount = number_format((int) ($stripeInvoice->amount_paid ?? 0) / 100, 2, ',', '.').' €';
+            AdminNotificationService::subscriptionRenewed($hotel, $amount);
+        }
     }
 
     /**

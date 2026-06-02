@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\HotelMarketingController;
 use App\Http\Controllers\Admin\HotelOwnerController;
 use App\Http\Controllers\Admin\InvoiceAdminController;
 use App\Http\Controllers\Admin\MailTestController;
+use App\Http\Controllers\Admin\NotificationController;
 use App\Http\Controllers\Admin\SubscriptionController as AdminSubscriptionController;
 use App\Http\Controllers\Admin\HotelPublishController;
 use App\Http\Controllers\Admin\RoomController;
@@ -192,6 +193,12 @@ Route::domain('app.'.config('roomlyz.base_domain'))->group(function () {
         Route::get('/tickets/{ticket}', [AdminTicketController::class, 'show'])->name('admin.tickets.show');
         Route::post('/tickets/{ticket}/responder', [AdminTicketController::class, 'reply'])->name('admin.tickets.reply');
         Route::post('/tickets/{ticket}/estado', [AdminTicketController::class, 'changeStatus'])->name('admin.tickets.status');
+
+        // Notificaciones del admin
+        Route::get('/notificaciones', [NotificationController::class, 'index'])->name('admin.notifications.index');
+        Route::post('/notificaciones/leidas', [NotificationController::class, 'markAllRead'])->name('admin.notifications.read_all');
+        Route::post('/notificaciones/{notification}/leida', [NotificationController::class, 'markRead'])->name('admin.notifications.read');
+        Route::delete('/notificaciones/{notification}', [NotificationController::class, 'destroy'])->name('admin.notifications.destroy');
 
         // Audit log
         Route::get('/auditoria', [AuditLogController::class, 'index'])->name('admin.audit.index');

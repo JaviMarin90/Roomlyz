@@ -91,6 +91,7 @@ return [
 
     // Paramètres globaux
     'nav_settings' => 'Paramètres',
+    'nav_notifications' => 'Notifications',
     'settings_title' => 'Paramètres · Roomlyz',
     'settings_h1' => 'Paramètres globaux du SaaS',
     'settings_sub' => 'Ces valeurs s\'appliquent à tous les sites d\'hôtels, sauf si un hôtel spécifique les surcharge.',

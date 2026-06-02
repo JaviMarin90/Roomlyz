@@ -46,3 +46,10 @@ Schedule::command('trial:reminder')
     ->dailyAt('09:00')
     ->withoutOverlapping()
     ->onOneServer();
+
+// Notificaciones admin: avisa de demos que expiran en 1 día (sin convertir)
+// y purga las notificaciones leídas de más de 7 días.
+Schedule::command('admin:notifications-scan')
+    ->dailyAt('08:00')
+    ->withoutOverlapping()
+    ->onOneServer();

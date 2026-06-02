@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Hotel;
 
 use App\Http\Controllers\Controller;
+use App\Services\AdminNotificationService;
 use App\Services\ViesService;
 use Illuminate\Http\Request;
 
@@ -47,6 +48,11 @@ class BillingProfileController extends Controller
         }
 
         $hotel->update($data);
+
+        // Avisa al admin solo si cambiaron datos fiscales reales (no validaciones VIES).
+        if ($hotel->wasChanged(['billing_name', 'billing_address', 'billing_city', 'billing_postal_code', 'billing_country', 'billing_vat'])) {
+            AdminNotificationService::fiscalUpdated($hotel);
+        }
 
         return redirect()->route('hotel.billing.profile.edit')
             ->with('flash_success', 'Datos de facturación actualizados. Se aplicarán en las próximas facturas.');
