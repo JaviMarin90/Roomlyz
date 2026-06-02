@@ -22,7 +22,6 @@ class HotelMarketingController extends Controller
     public const STEPS = ['saludo', 'gancho', 'presentacion'];
 
     /** Emojis que rotan en las plantillas base. */
-    private const GREET_EMOJIS = ['😊', '🥰', '😀', '😋', '☺️', '🤗', '😇', '👋'];
     private const HOOK_EMOJIS = ['😊', '🥰', '😀', '😋', '☺️', '🤗', '😇'];
     private const MONKEY_EMOJIS = ['🙊', '🙈', '😜'];
 
@@ -69,6 +68,7 @@ class HotelMarketingController extends Controller
             'reservation_network' => ['nullable', 'string', 'max:60'],
             'reviews_count' => ['nullable', 'integer', 'min:0', 'max:100000000'],
             'reviews_rating' => ['nullable', 'numeric', 'between:0,5'],
+            'treatment' => ['nullable', Rule::in(['usted', 'tu', 'ustedes', 'vosotros'])],
             'comment' => ['nullable', 'string', 'max:2000'],
             'recovery' => ['nullable', 'boolean'],
         ]);
@@ -164,17 +164,14 @@ class HotelMarketingController extends Controller
             'domain' => ['nullable', 'string', 'max:191'],
             'reviews_count' => ['nullable', 'string', 'max:20'],
             'reviews_rating' => ['nullable', 'string', 'max:10'],
+            'treatment' => ['nullable', Rule::in(['usted', 'tu', 'ustedes', 'vosotros'])],
             'recovery' => ['nullable', 'boolean'],
         ]);
-
-        if (! $this->openai->isConfigured()) {
-            return response()->json(['error' => 'OpenAI no está configurado (OPENAI_API_KEY).'], 503);
-        }
 
         // Contexto: valores actuales del formulario por encima de lo guardado y los defaults.
         $m = HotelMarketing::firstOrNew(['hotel_id' => $hotel->id]);
         $f = array_merge($this->defaultFields($hotel), (array) ($m->fields ?? []));
-        foreach (['hotel_name', 'city', 'domain', 'reviews_count', 'reviews_rating'] as $k) {
+        foreach (['hotel_name', 'city', 'domain', 'reviews_count', 'reviews_rating', 'treatment'] as $k) {
             if ($request->filled($k)) {
                 $f[$k] = $request->input($k);
             }
@@ -183,8 +180,16 @@ class HotelMarketingController extends Controller
             $f['recovery'] = $request->boolean('recovery');
         }
 
+        // El saludo es spintax local (sin IA) y barajado para que salga distinto cada vez.
+        if ($data['step'] === 'saludo') {
+            return response()->json(['ok' => true, 'left' => $this->buildSaludoSpintax($f), 'right' => '']);
+        }
+
+        if (! $this->openai->isConfigured()) {
+            return response()->json(['error' => 'OpenAI no está configurado (OPENAI_API_KEY).'], 503);
+        }
+
         $prompt = match ($data['step']) {
-            'saludo' => $this->saludoPrompt($f, $data['input_lang'], $data['current'] ?? ''),
             'gancho' => $this->ganchoPrompt($f, $data['input_lang'], $data['current'] ?? ''),
             'presentacion' => $this->presentacionPrompt($f, $data['input_lang'], $this->webUrl($hotel), $data['current'] ?? ''),
         };
@@ -213,14 +218,20 @@ class HotelMarketingController extends Controller
         $data = $request->validate([
             'text' => ['required', 'string', 'max:5000'],
             'output_lang' => ['required', 'in:'.$localesCsv],
+            'step' => ['nullable', Rule::in(self::STEPS)],
         ]);
 
         if (! $this->openai->isConfigured()) {
             return response()->json(['error' => 'OpenAI no está configurado (OPENAI_API_KEY).'], 503);
         }
 
+        // El saludo está en spintax: hay que conservar la estructura de llaves al adaptar.
+        $prompt = ($data['step'] ?? null) === 'saludo'
+            ? $this->adaptSpintaxPrompt($data['text'], $data['output_lang'])
+            : $this->adaptPrompt($data['text'], $data['output_lang']);
+
         try {
-            $right = $this->openai->respond($this->adaptPrompt($data['text'], $data['output_lang']), 'medium');
+            $right = $this->openai->respond($prompt, 'medium');
         } catch (\Throwable $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
@@ -309,6 +320,8 @@ class HotelMarketingController extends Controller
             'reservation_network' => 'Booking',
             'reviews_count' => $hotel->reviews_count !== null ? (string) $hotel->reviews_count : '',
             'reviews_rating' => $hotel->reviews_rating !== null ? (string) $hotel->reviews_rating : '',
+            // Trato por defecto: vosotros (informal plural, España).
+            'treatment' => 'vosotros',
             'comment' => '',
             // El hotel tenia un dominio que se le caduco y se lo recuperamos.
             'recovery' => false,
@@ -335,11 +348,29 @@ class HotelMarketingController extends Controller
 
     private function baseSaludo(array $f): string
     {
-        $emoji = self::GREET_EMOJIS[array_rand(self::GREET_EMOJIS)];
-        $name = trim($f['hotel_name'] ?? '') !== '' ? $f['hotel_name'] : '(nombre del hotel)';
-        $city = trim($f['city'] ?? '') !== '' ? $f['city'] : '(ciudad)';
+        return $this->buildSaludoSpintax($f);
+    }
 
-        return $this->greetWord()." {$emoji} gestionan ustedes el {$name} en {$city}?";
+    /**
+     * Construye el saludo en formato spintax {a|b|c}. El trato se ignora aquí
+     * (lo pidió Javi). Se barajan las alternativas para que cada "Regenerar"
+     * devuelva un spintax visualmente distinto.
+     */
+    private function buildSaludoSpintax(array $f): string
+    {
+        $name = trim($f['hotel_name'] ?? '') !== '' ? $f['hotel_name'] : '[NOMBRE HOTEL]';
+        $greet = $this->greetWord();                   // "Buenos días" / "Buenas tardes" / "Buenas noches"
+        $greetLower = mb_strtolower($greet, 'UTF-8');   // "buenos días"
+
+        $g1 = [$greet, 'Hola', 'Hola, muy buenas', 'Hola, '.$greetLower];
+        $g2 = ['. 🤗', '. 😇', '. 😊', '. 🙂', '.'];
+        $g3 = ['Hablo con', 'Es este el teléfono de contacto de', 'Este es el contacto de', 'Este es el WhatsApp de', 'Es este el WhatsApp de', 'Es este el contacto de'];
+
+        shuffle($g1);
+        shuffle($g2);
+        shuffle($g3);
+
+        return '{'.implode('|', $g1).'}{'.implode('|', $g2).'} ¿{'.implode('|', $g3).'} '.$name.'?';
     }
 
     private function baseGancho(array $f): string
@@ -390,25 +421,15 @@ class HotelMarketingController extends Controller
         ][$code] ?? 'español';
     }
 
-    private function saludoPrompt(array $f, string $lang, string $current): string
+    /** Instrucción de trato (persona gramatical) para los prompts de IA. */
+    private function treatmentPhrase(string $t): string
     {
-        $L = $this->langName($lang);
-        $name = trim($f['hotel_name'] ?? '') !== '' ? $f['hotel_name'] : 'el hotel';
-        $city = trim($f['city'] ?? '');
-        $cityPart = $city !== '' ? " situado en {$city}" : '';
-        $avoid = trim($current) !== ''
-            ? "\n\nNo repitas este mensaje anterior, genera uno claramente distinto:\n\"{$current}\""
-            : '';
-
-        return <<<P
-Eres el fundador de Roomlyz y escribes el PRIMER mensaje de WhatsApp a un alojamiento para iniciar conversación en frío. Todavía no vendes nada: solo confirmas de forma natural y cercana que estás hablando con quien gestiona el hotel.
-
-Idioma del mensaje: {$L}. Trato de usted. Tono humano, cálido y muy breve (1 o 2 frases), nada comercial ni robótico. Incluye un único emoji cálido.
-
-Datos: hotel "{$name}"{$cityPart}.
-
-Escribe solo el mensaje, sin comillas ni explicaciones.{$avoid}
-P;
+        return [
+            'usted' => 'Trato de USTED (singular formal): trátale de usted ("su hotel", "usted", "le").',
+            'tu' => 'Trato de TÚ (singular informal): tutéale ("tu hotel", "tú", "te").',
+            'ustedes' => 'Trato de USTEDES (plural formal): "su hotel", "ustedes", "les".',
+            'vosotros' => 'Trato de VOSOTROS (plural informal, España): "vuestro hotel", "vosotros", "os".',
+        ][$t] ?? 'Trato de VOSOTROS (plural informal): "vuestro hotel", "vosotros", "os".';
     }
 
     private function ganchoPrompt(array $f, string $lang, string $current): string
@@ -428,6 +449,7 @@ P;
         } else {
             $domainPart = 'El hotel NO tiene web propia todavía; lo único que le falta es tener una web propia.';
         }
+        $treat = $this->treatmentPhrase($f['treatment'] ?? 'vosotros');
         $avoid = trim($current) !== ''
             ? "\n\nNo repitas este mensaje anterior, genera uno claramente distinto:\n\"{$current}\""
             : '';
@@ -439,7 +461,7 @@ Objetivo: halagar de forma sincera sus reseñas ({$count} reseñas en Google y {
 
 {$domainPart}
 
-Idioma del mensaje: {$L}. Trato cercano y natural, humano, nada agresivo. Incluye 1 o 2 emojis con naturalidad. Longitud de un mensaje de WhatsApp (3-5 frases).
+Idioma del mensaje: {$L}. {$treat} Trato cercano y natural, humano, nada agresivo. Incluye 1 o 2 emojis con naturalidad. Longitud de un mensaje de WhatsApp (3-5 frases).
 
 Escribe solo el mensaje, sin comillas ni explicaciones.{$avoid}
 P;
@@ -449,6 +471,7 @@ P;
     {
         $L = $this->langName($lang);
         $url = trim($webUrl) !== '' ? $webUrl : 'el enlace de la web';
+        $treat = $this->treatmentPhrase($f['treatment'] ?? 'vosotros');
         $avoid = trim($current) !== ''
             ? "\n\nNo repitas este mensaje anterior, genera uno claramente distinto:\n\"{$current}\""
             : '';
@@ -458,7 +481,7 @@ Eres Javier, fundador de Roomlyz, y escribes el TERCER mensaje de WhatsApp: te p
 
 Objetivo: presentarte como Javier de Roomlyz, compartir el enlace ({$url}), explicar en una frase que es una web bonita para presentar mejor su hotel y enviar las consultas o reservas a Booking, WhatsApp o los canales que ya usan habitualmente, y dejar muy claro que es SIN compromiso: si no les interesa la quitas y ya está, sin insistir.
 
-Idioma del mensaje: {$L}. Trato cercano, humano y muy amable. Incluye algún emoji con naturalidad. Puede tener saltos de línea. El enlace {$url} debe aparecer tal cual.
+Idioma del mensaje: {$L}. {$treat} Trato cercano, humano y muy amable. Incluye algún emoji con naturalidad. Puede tener saltos de línea. El enlace {$url} debe aparecer tal cual.
 
 Escribe solo el mensaje, sin comillas ni explicaciones.{$avoid}
 P;
@@ -470,6 +493,27 @@ P;
 
         return <<<P
 Adapta el siguiente mensaje al {$T}, manteniendo el mismo tono cercano y natural, los emojis y el sentido. No lo traduzcas de forma literal: que suene como lo diría un nativo. Devuelve solo el mensaje adaptado, sin comillas ni explicaciones.
+
+Mensaje:
+{$text}
+P;
+    }
+
+    /** Adapta un spintax conservando la estructura de llaves {a|b|c}. */
+    private function adaptSpintaxPrompt(string $text, string $to): string
+    {
+        $T = $this->langName($to);
+
+        return <<<P
+El siguiente mensaje está en formato SPINTAX: uno o varios grupos de alternativas entre llaves separadas por la barra vertical, así {opción1|opción2|opción3}. Adáptalo al {$T}.
+
+REGLAS OBLIGATORIAS:
+- Conserva EXACTAMENTE la estructura: las mismas llaves, el mismo número de alternativas en cada grupo y los separadores "|".
+- Adapta de forma natural el contenido de cada alternativa (como lo diría un nativo, no literal).
+- Conserva los emojis, los signos de interrogación de apertura/cierre y lo que esté entre corchetes (p. ej. [NOMBRE HOTEL]) tal cual.
+- No añadas ni quites alternativas ni grupos. No expliques nada.
+
+Devuelve solo el spintax adaptado.
 
 Mensaje:
 {$text}

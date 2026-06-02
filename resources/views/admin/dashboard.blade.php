@@ -89,7 +89,7 @@
     <div class="panel">
         <div class="panel__head" style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap">
             <h2>Visitas · últimos 30 días <small style="color:var(--ink-soft);font-weight:500">todos los hoteles</small></h2>
-            <a href="{{ route('admin.analytics.index') }}" class="btn btn--primary">
+            <a href="{{ route('admin.analytics.index') }}" class="btn btn--primary" style="color:#fff">
                 Ver estadísticas detalladas →
             </a>
         </div>

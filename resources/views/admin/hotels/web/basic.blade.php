@@ -165,7 +165,7 @@
                 {{-- Restauración: tipo (define si se muestra la página) — solo Premium --}}
                 <div class="form-section ed-sec" data-sec="restauracion_cfg">
                     <h2 class="form-section__title">Restauración</h2>
-                    <p class="field__hint" style="margin-bottom:1rem">Elige el tipo. Con «Ninguna» no se muestra la página de restauración. Los textos y los lugares se editan aquí mismo, abajo, por idioma.</p>
+                    <p class="field__hint" style="margin-bottom:1rem">El tipo solo decide el <strong>título por defecto</strong> de la página y de su enlace en el menú («Desayunos», «Restaurante», «Cocina», «Dónde comer cerca»), además del dato SEO. Con «Ninguna» la página de restauración <strong>no se publica</strong>. El contenido real (los sitios/platos con foto, nombre, descripción y horario) se rellena siempre abajo, por idioma, independientemente del tipo.</p>
                     <div class="form-grid">
                         <div class="field">
                             <label for="restauracion_type">Tipo de restauración</label>

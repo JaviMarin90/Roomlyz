@@ -132,6 +132,16 @@
             <label for="f-reviews_rating">Puntuación media</label>
             <input id="f-reviews_rating" name="reviews_rating" type="number" min="0" max="5" step="0.1" value="{{ old('reviews_rating', $fields['reviews_rating']) }}">
         </div>
+        @php $tr = old('treatment', $fields['treatment'] ?? 'vosotros'); @endphp
+        <div class="mkt-field">
+            <label for="f-treatment">Trato</label>
+            <select id="f-treatment" name="treatment">
+                <option value="usted" @selected($tr === 'usted')>De usted</option>
+                <option value="tu" @selected($tr === 'tu')>De tú</option>
+                <option value="ustedes" @selected($tr === 'ustedes')>De ustedes</option>
+                <option value="vosotros" @selected($tr === 'vosotros')>De vosotros</option>
+            </select>
+        </div>
         <div class="mkt-field mkt-field--full">
             <label for="f-comment">Comentario adicional</label>
             <textarea id="f-comment" name="comment" maxlength="2000">{{ old('comment', $fields['comment']) }}</textarea>
@@ -335,6 +345,7 @@
                 domain: fieldVal('domain'),
                 reviews_count: fieldVal('reviews_count'),
                 reviews_rating: fieldVal('reviews_rating'),
+                treatment: fieldVal('treatment'),
                 recovery: recoveryVal(),
             }).then(function (res) {
                 btn.disabled = false; btn.textContent = original;
@@ -362,7 +373,7 @@
             if (!text) { alert('Escribe primero el mensaje en el idioma de entrada.'); return; }
             const original = btn.textContent;
             btn.disabled = true; btn.textContent = 'Adaptando…';
-            post(ROUTES.adapt, { text: text, output_lang: out }).then(function (res) {
+            post(ROUTES.adapt, { text: text, output_lang: out, step: sec.dataset.step }).then(function (res) {
                 btn.disabled = false; btn.textContent = original;
                 if (!res.ok) { alert((res.j && res.j.error) || 'No se pudo adaptar el mensaje.'); return; }
                 if (rightTa) rightTa.value = res.j.right || '';
