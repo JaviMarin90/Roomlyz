@@ -2604,3 +2604,29 @@ strong { font-weight: 700; }
   text-align: center;
   font-style: italic;
 }
+
+/* ============ RESPONSIVE MÓVIL (panel como app) ============ */
+@media (max-width: 760px) {
+  /* Nada debe desbordar el ancho del móvil */
+  .content-body { overflow-x: hidden; }
+
+  /* Tablas: scroll horizontal propio en vez de romper la página */
+  .content-body table {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .content-body table th,
+  .content-body table td { white-space: nowrap; }
+
+  /* Acciones de la topbar: que bajen y ocupen el ancho */
+  .topbar__row { flex-direction: column; }
+  .topbar__actions { flex-wrap: wrap; width: 100%; }
+}
+
+/* En modo app (pantalla de inicio), respeta el área segura del iPhone */
+@media (display-mode: standalone) {
+  .sidebar { padding-top: calc(0.6rem + env(safe-area-inset-top)); }
+  .content-body { padding-bottom: calc(1.5rem + env(safe-area-inset-bottom)); }
+}

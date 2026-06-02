@@ -14,6 +14,13 @@
     <link rel="apple-touch-icon" href="{{ asset('img/icono.png') }}">
     <meta name="theme-color" content="#061829">
 
+    {{-- PWA: permite "Añadir a pantalla de inicio" y abrir como app a pantalla completa --}}
+    <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="apple-mobile-web-app-title" content="Roomlyz">
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500;600;700;900&display=swap" rel="stylesheet">
@@ -29,6 +36,11 @@
                 <a href="{{ route('admin.dashboard') }}">
                     <img src="{{ asset('img/logo.png') }}" alt="Roomlyz">
                 </a>
+                <button type="button" class="sidebar__toggle" data-sidebar-toggle aria-label="Abrir menú" aria-expanded="false">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+                    </svg>
+                </button>
             </div>
 
             <nav class="sidebar__nav" aria-label="Panel">
@@ -200,6 +212,24 @@
     </div>
 
     <script @nonce>
+    // Menú lateral en móvil: el botón hamburguesa abre/cierra el drawer.
+    (function () {
+        var sidebar = document.querySelector('.sidebar');
+        var toggle = document.querySelector('[data-sidebar-toggle]');
+        if (!sidebar || !toggle) return;
+        toggle.addEventListener('click', function () {
+            var open = sidebar.classList.toggle('is-open');
+            toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        // Al pulsar un enlace del menú, lo cerramos (en móvil navega a otra página).
+        sidebar.querySelectorAll('.sidebar__nav a').forEach(function (a) {
+            a.addEventListener('click', function () {
+                sidebar.classList.remove('is-open');
+                toggle.setAttribute('aria-expanded', 'false');
+            });
+        });
+    })();
+
     // Dropdown idioma admin
     document.addEventListener('click', function (e) {
         var toggle = e.target.closest('[data-lang-toggle]');
