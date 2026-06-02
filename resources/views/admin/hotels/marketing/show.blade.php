@@ -171,7 +171,16 @@
     @php
         $st = $steps[$key] ?? [];
         $status = $st['status'] ?? 'none';
-        $leftVal = ($st['left'] ?? '') !== '' ? $st['left'] : ($baseTemplates[$key] ?? '');
+        // "Enviar web" (gancho) se compone de DOS partes (dos WhatsApp seguidos).
+        $two = $key === 'gancho';
+        if ($two) {
+            $base = is_array($baseTemplates[$key] ?? null) ? $baseTemplates[$key] : ['part1' => '', 'part2' => ''];
+            $leftVal = ($st['left'] ?? '') !== '' ? $st['left'] : ($base['part1'] ?? '');
+            $left2Val = ($st['left2'] ?? '') !== '' ? $st['left2'] : ($base['part2'] ?? '');
+            $right2Val = $st['right2'] ?? '';
+        } else {
+            $leftVal = ($st['left'] ?? '') !== '' ? $st['left'] : ($baseTemplates[$key] ?? '');
+        }
         $rightVal = $st['right'] ?? '';
         $locked = ! $prevAnswered;
         $num = $loop->iteration;
@@ -185,22 +194,40 @@
 
         <div class="mkt-tas">
             <div class="mkt-ta" data-side="left">
-                <div class="mkt-ta__label" data-role="left-label">{!! $flagLabel($inputLang) !!}</div>
+                <div class="mkt-ta__label" data-role="left-label" @if($two) data-suffix=" · 1" @endif>{!! $flagLabel($inputLang) !!}@if($two) · 1@endif</div>
                 <div class="mkt-ta__wrap">
                     <textarea data-left>{{ $leftVal }}</textarea>
                     <button type="button" class="mkt-copy" data-copy aria-label="Copiar" title="Copiar">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
                     </button>
                 </div>
+                @if($two)
+                <div class="mkt-ta__label" data-role="left-label" data-suffix=" · 2" style="margin-top:.9rem">{!! $flagLabel($inputLang) !!} · 2</div>
+                <div class="mkt-ta__wrap">
+                    <textarea data-left2>{{ $left2Val }}</textarea>
+                    <button type="button" class="mkt-copy" data-copy aria-label="Copiar" title="Copiar">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+                    </button>
+                </div>
+                @endif
             </div>
             <div class="mkt-ta" data-side="right" @if(! $outputLang) hidden @endif>
-                <div class="mkt-ta__label" data-role="right-label">{!! $flagLabel($outputLang) !!}</div>
+                <div class="mkt-ta__label" data-role="right-label" @if($two) data-suffix=" · 1" @endif>{!! $flagLabel($outputLang) !!}@if($two) · 1@endif</div>
                 <div class="mkt-ta__wrap">
                     <textarea data-right>{{ $rightVal }}</textarea>
                     <button type="button" class="mkt-copy" data-copy aria-label="Copiar" title="Copiar">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
                     </button>
                 </div>
+                @if($two)
+                <div class="mkt-ta__label" data-role="right-label" data-suffix=" · 2" style="margin-top:.9rem">{!! $flagLabel($outputLang) !!} · 2</div>
+                <div class="mkt-ta__wrap">
+                    <textarea data-right2>{{ $right2Val }}</textarea>
+                    <button type="button" class="mkt-copy" data-copy aria-label="Copiar" title="Copiar">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+                    </button>
+                </div>
+                @endif
             </div>
         </div>
 
@@ -247,9 +274,9 @@
         });
     }
 
-    function labelHtml(code) {
+    function labelHtml(code, suffix) {
         if (!code) return '';
-        return '<img src="' + FLAG + code + '.svg" width="22" height="14" alt=""> ' + (NATIVE[code] || code.toUpperCase());
+        return '<img src="' + FLAG + code + '.svg" width="22" height="14" alt=""> ' + (NATIVE[code] || code.toUpperCase()) + (suffix || '');
     }
 
     const inputSel = document.getElementById('mkt-input-lang');
@@ -263,9 +290,9 @@
         if (out) { outputFlag.src = FLAG + out + '.svg'; outputFlag.hidden = false; }
         else { outputFlag.hidden = true; }
 
-        document.querySelectorAll('[data-role="left-label"]').forEach(function (el) { el.innerHTML = labelHtml(inputSel.value); });
+        document.querySelectorAll('[data-role="left-label"]').forEach(function (el) { el.innerHTML = labelHtml(inputSel.value, el.dataset.suffix); });
         document.querySelectorAll('.mkt-ta[data-side="right"]').forEach(function (el) { el.hidden = !out; });
-        if (out) document.querySelectorAll('[data-role="right-label"]').forEach(function (el) { el.innerHTML = labelHtml(out); });
+        if (out) document.querySelectorAll('[data-role="right-label"]').forEach(function (el) { el.innerHTML = labelHtml(out, el.dataset.suffix); });
         // Los botones de "Adaptar" solo tienen sentido si hay idioma de salida.
         document.querySelectorAll('[data-adapt]').forEach(function (el) { el.hidden = !out; });
     }
@@ -334,8 +361,14 @@
             }).then(function (res) {
                 btn.disabled = false; btn.textContent = original;
                 if (!res.ok) { alert((res.j && res.j.error) || 'No se pudo generar el mensaje.'); return; }
-                if (res.j.left) leftTa.value = res.j.left;
-                if (outputSel.value && rightTa) rightTa.value = res.j.right || '';
+                if (res.j.left !== undefined) leftTa.value = res.j.left;
+                const leftTa2 = sec.querySelector('[data-left2]');
+                if (leftTa2 && res.j.left2 !== undefined) leftTa2.value = res.j.left2;
+                if (outputSel.value) {
+                    if (rightTa && res.j.right !== undefined) rightTa.value = res.j.right || '';
+                    const rightTa2 = sec.querySelector('[data-right2]');
+                    if (rightTa2 && res.j.right2 !== undefined) rightTa2.value = res.j.right2 || '';
+                }
             }).catch(function () {
                 btn.disabled = false; btn.textContent = original;
                 alert('Error de red al generar el mensaje.');
@@ -344,23 +377,29 @@
     });
 
     // Adaptar: coge el texto de la izquierda (manual o generado) y lo adapta al
-    // idioma de salida en el textarea derecho. No traduce literal.
+    // idioma de salida en el textarea derecho. No traduce literal. En "Enviar web"
+    // hay dos partes, así que se adaptan ambas.
     document.querySelectorAll('[data-adapt]').forEach(function (btn) {
         btn.addEventListener('click', function () {
             const sec = btn.closest('.mkt-step');
             if (sec.classList.contains('is-locked')) return;
             const out = outputSel.value;
             if (!out) return;
-            const leftTa = sec.querySelector('[data-left]');
-            const rightTa = sec.querySelector('[data-right]');
-            const text = leftTa.value.trim();
-            if (!text) { alert('Escribe primero el mensaje en el idioma de entrada.'); return; }
+            const pairs = [[sec.querySelector('[data-left]'), sec.querySelector('[data-right]')]];
+            const l2 = sec.querySelector('[data-left2]'), r2 = sec.querySelector('[data-right2]');
+            if (l2 && r2) pairs.push([l2, r2]);
+            const jobs = pairs.filter(function (p) { return p[0] && p[1] && p[0].value.trim(); });
+            if (!jobs.length) { alert('Escribe primero el mensaje en el idioma de entrada.'); return; }
             const original = btn.textContent;
             btn.disabled = true; btn.textContent = 'Adaptando…';
-            post(ROUTES.adapt, { text: text, output_lang: out }).then(function (res) {
+            Promise.all(jobs.map(function (p) {
+                return post(ROUTES.adapt, { text: p[0].value.trim(), output_lang: out }).then(function (res) {
+                    if (res.ok && p[1]) p[1].value = res.j.right || '';
+                    return res.ok;
+                });
+            })).then(function (oks) {
                 btn.disabled = false; btn.textContent = original;
-                if (!res.ok) { alert((res.j && res.j.error) || 'No se pudo adaptar el mensaje.'); return; }
-                if (rightTa) rightTa.value = res.j.right || '';
+                if (oks.indexOf(false) !== -1) alert('No se pudo adaptar alguna parte del mensaje.');
             }).catch(function () {
                 btn.disabled = false; btn.textContent = original;
                 alert('Error de red al adaptar el mensaje.');
@@ -375,6 +414,8 @@
         const answered = sec.querySelector('[data-chk-answered]');
         const leftTa = sec.querySelector('[data-left]');
         const rightTa = sec.querySelector('[data-right]');
+        const leftTa2 = sec.querySelector('[data-left2]');
+        const rightTa2 = sec.querySelector('[data-right2]');
 
         function compute() {
             if (answered.checked) return 'answered';
@@ -389,6 +430,8 @@
                 status: status,
                 left: leftTa.value,
                 right: rightTa ? rightTa.value : '',
+                left2: leftTa2 ? leftTa2.value : '',
+                right2: rightTa2 ? rightTa2.value : '',
             }).then(function (res) {
                 if (!res.ok) alert((res.j && res.j.error) || 'No se pudo guardar el estado.');
             });
@@ -417,7 +460,9 @@
         }).then(function (res) {
             if (!res.ok) return;
             const lt = gancho.querySelector('[data-left]');
-            if (lt && res.j.text) lt.value = res.j.text;
+            const lt2 = gancho.querySelector('[data-left2]');
+            if (lt && res.j.text !== undefined) lt.value = res.j.text;
+            if (lt2 && res.j.text2 !== undefined) lt2.value = res.j.text2;
         });
     }
 

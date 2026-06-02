@@ -40,7 +40,7 @@ class HotelMarketingController extends Controller
             'steps' => $steps,
             'baseTemplates' => [
                 'saludo' => $this->baseSaludo($fields),
-                'gancho' => $this->buildGancho($fields, $this->webUrl($hotel)),
+                'gancho' => $this->buildGanchoParts($fields, $this->webUrl($hotel)),
                 'presentacion' => $this->basePresentacion($fields, $this->webUrl($hotel)),
             ],
             'stepsMeta' => [
@@ -103,6 +103,8 @@ class HotelMarketingController extends Controller
             'step' => ['required', Rule::in(self::STEPS)],
             'left' => ['nullable', 'string', 'max:5000'],
             'right' => ['nullable', 'string', 'max:5000'],
+            'left2' => ['nullable', 'string', 'max:5000'],
+            'right2' => ['nullable', 'string', 'max:5000'],
             'status' => ['required', 'in:none,sent,answered'],
         ]);
 
@@ -114,6 +116,8 @@ class HotelMarketingController extends Controller
         $entry = [
             'left' => $data['left'] ?? '',
             'right' => $data['right'] ?? '',
+            'left2' => $data['left2'] ?? '',
+            'right2' => $data['right2'] ?? '',
             'status' => $data['status'],
             'sent_at' => $prev['sent_at'] ?? null,
             'answered_at' => $prev['answered_at'] ?? null,
@@ -176,7 +180,9 @@ class HotelMarketingController extends Controller
             return response()->json(['ok' => true, 'left' => $this->buildSaludo($f), 'right' => '']);
         }
         if ($data['step'] === 'gancho') {
-            return response()->json(['ok' => true, 'left' => $this->buildGancho($f, $this->webUrl($hotel)), 'right' => '']);
+            $parts = $this->buildGanchoParts($f, $this->webUrl($hotel));
+
+            return response()->json(['ok' => true, 'left' => $parts['part1'], 'left2' => $parts['part2'], 'right' => '', 'right2' => '']);
         }
 
         if (! $this->openai->isConfigured()) {
@@ -257,9 +263,15 @@ class HotelMarketingController extends Controller
             }
         }
 
+        // El gancho son dos partes (dos WhatsApp seguidos).
+        if ($data['step'] === 'gancho') {
+            $parts = $this->buildGanchoParts($build, $this->webUrl($hotel));
+
+            return response()->json(['ok' => true, 'text' => $parts['part1'], 'text2' => $parts['part2']]);
+        }
+
         $text = match ($data['step']) {
             'saludo' => $this->baseSaludo($build),
-            'gancho' => $this->buildGancho($build, $this->webUrl($hotel)),
             'presentacion' => $this->basePresentacion($build, $this->webUrl($hotel)),
         };
 
@@ -371,12 +383,13 @@ class HotelMarketingController extends Controller
     }
 
     /**
-     * Construye el gancho concreto a partir del spintax base, distinto cada vez.
-     * Hay dos versiones según el trato (tú / vosotros). El primer bloque (dominio
-     * caducado + recuperación) solo se incluye si está marcada la "Recuperación";
-     * el segundo bloque (pitch de la web) va siempre.
+     * Construye el gancho como DOS partes (se envían como dos WhatsApp seguidos).
+     * Hay dos versiones según el trato (tú / vosotros). Con "Recuperación": parte
+     * 1 = bloque del dominio caducado, parte 2 = pitch de la web. Sin recuperación:
+     * parte 1 = pitch, parte 2 = vacía (no hay bloque de dominio).
+     * Devuelve ['part1' => ..., 'part2' => ...].
      */
-    private function buildGancho(array $f, string $webUrl): string
+    private function buildGanchoParts(array $f, string $webUrl): array
     {
         $name = trim($f['hotel_name'] ?? '') !== '' ? $f['hotel_name'] : '[NOMBRE DEL ALOJAMIENTO]';
         $url = trim($webUrl) !== '' ? $webUrl : 'tu-web.roomlyz.com';
@@ -393,11 +406,15 @@ class HotelMarketingController extends Controller
             $block2 = '{Es una pena|Da rabia|Es una lástima} que con esa {valoración|puntuación|nota} tan alta que tenéis en {Booking y Google}, no tengáis una {buena web|buena página web|web en condiciones|página web decente}. La web que {yo os he creado|os he preparado|os he montado} ha quedado {muy|súper} completa, con {toda la|la} información del alojamiento, {con vuestras fotos|vuestras mejores fotos|vuestra galería de imágenes}, con {opiniones reales|reseñas reales|comentarios reales} de vuestros huéspedes y disponible en 7 idiomas, entre {muchas otras cosas|otras muchas funciones}.'."\n\n".'Si os {gusta|ha gustado}, me lo {decís|comentáis} y os {comento|explico|cuento} más sobre {cómo funciona|el funcionamiento de} mi plataforma (Roomlyz). Si por el contrario no os {gusta|encaja} o no os hace falta, me lo {decís|comentáis} igualmente y la {elimino|borro|quito del sistema}. Sin{ ningún| ningún tipo de} compromiso. {😉|😊|👍|🙂}';
         }
 
-        $full = ! empty($f['recovery'])
-            ? $block1."\n\n--------------------\n--------------------\n\n".$block2
-            : $block2;
+        // Sin recuperación no hay bloque de dominio: el pitch va en la parte 1.
+        if (empty($f['recovery'])) {
+            return ['part1' => trim($this->spin($block2)), 'part2' => ''];
+        }
 
-        return $this->spin($full);
+        return [
+            'part1' => trim($this->spin($block1)),
+            'part2' => trim($this->spin($block2)),
+        ];
     }
 
     private function basePresentacion(array $f, string $webUrl): string
