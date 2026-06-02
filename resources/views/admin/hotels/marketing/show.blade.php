@@ -194,7 +194,7 @@
 
         <div class="mkt-tas">
             <div class="mkt-ta" data-side="left">
-                <div class="mkt-ta__label" data-role="left-label" @if($two) data-suffix=" · 1" @endif>{!! $flagLabel($inputLang) !!}@if($two) · 1@endif</div>
+                <div class="mkt-ta__label" data-role="left-label" @if($two) data-suffix=" · 1" @endif>{!! $flagLabel($inputLang) !!}{{ $two ? ' · 1' : '' }}</div>
                 <div class="mkt-ta__wrap">
                     <textarea data-left>{{ $leftVal }}</textarea>
                     <button type="button" class="mkt-copy" data-copy aria-label="Copiar" title="Copiar">
@@ -212,7 +212,7 @@
                 @endif
             </div>
             <div class="mkt-ta" data-side="right" @if(! $outputLang) hidden @endif>
-                <div class="mkt-ta__label" data-role="right-label" @if($two) data-suffix=" · 1" @endif>{!! $flagLabel($outputLang) !!}@if($two) · 1@endif</div>
+                <div class="mkt-ta__label" data-role="right-label" @if($two) data-suffix=" · 1" @endif>{!! $flagLabel($outputLang) !!}{{ $two ? ' · 1' : '' }}</div>
                 <div class="mkt-ta__wrap">
                     <textarea data-right>{{ $rightVal }}</textarea>
                     <button type="button" class="mkt-copy" data-copy aria-label="Copiar" title="Copiar">
