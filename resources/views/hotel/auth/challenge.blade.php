@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>2FA · Roomlyz</title>
+    <title>{{ __('panel.challenge_page_title') }}</title>
     <meta name="robots" content="noindex, nofollow">
     <link rel="icon" href="{{ asset('favicon.ico') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,7 +20,7 @@
         <form method="POST" action="{{ route('hotel.2fa.verify') }}">
             @csrf
             <div class="field">
-                <label for="code">{{ __('admin.tfa_setup_code') ?? 'Código de 6 dígitos' }}</label>
+                <label for="code">{{ __('admin.tfa_setup_code') ?? __('panel.challenge_code_label') }}</label>
                 <input id="code" name="code" type="text" inputmode="numeric" pattern="\d{6}" maxlength="6" required autofocus
                        style="font-size:1.4rem;letter-spacing:0.4em;text-align:center;font-family:monospace">
                 @error('code')<span class="field__error">{{ $message }}</span>@enderror

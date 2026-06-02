@@ -29,14 +29,14 @@
 @section('topbar')
     <div class="topbar__row">
         <div>
-            <a href="{{ route('hotel.contents.index') }}" class="topbar__back">← Volver a idiomas</a>
-            <h1>Tu web en {{ $locales[$idioma]['native'] }}</h1>
-            <p class="topbar__sub">Edita los textos, las fotos y los datos de esta versión.</p>
+            <a href="{{ route('hotel.contents.index') }}" class="topbar__back">{{ __('panel.contedit_back_to_languages') }}</a>
+            <h1>{{ __('panel.contedit_your_web_in', ['language' => $locales[$idioma]['native']]) }}</h1>
+            <p class="topbar__sub">{{ __('panel.contedit_topbar_sub') }}</p>
         </div>
         <div class="topbar__actions">
             @if($content->exists)
                 <span class="badge badge--{{ $content->publicado ? 'activo' : 'demo' }}">
-                    {{ $content->publicado ? 'Publicado' : 'Borrador' }}
+                    {{ $content->publicado ? __('panel.contedit_status_published') : __('panel.contedit_status_draft') }}
                 </span>
             @endif
         </div>
@@ -53,16 +53,16 @@
         @method('PUT')
 
         <div class="form-section">
-            <h2 class="form-section__title">Cabecera</h2>
+            <h2 class="form-section__title">{{ __('panel.contedit_section_header') }}</h2>
             <div class="form-grid">
                 <div class="field field--col-2">
-                    <label for="hero_titulo">Título principal (H1) <span class="req">*</span></label>
+                    <label for="hero_titulo">{{ __('panel.contedit_hero_title_label') }} <span class="req">*</span></label>
                     <input id="hero_titulo" name="hero_titulo" type="text" required maxlength="200"
                            value="{{ old('hero_titulo', $content->hero_titulo) }}">
                     @error('hero_titulo')<span class="field__error">{{ $message }}</span>@enderror
                 </div>
                 <div class="field field--col-2">
-                    <label for="hero_subtitulo">Subtítulo</label>
+                    <label for="hero_subtitulo">{{ __('panel.contedit_hero_subtitle_label') }}</label>
                     <input id="hero_subtitulo" name="hero_subtitulo" type="text" maxlength="300"
                            value="{{ old('hero_subtitulo', $content->hero_subtitulo) }}">
                 </div>
@@ -70,28 +70,28 @@
         </div>
 
         <div class="form-section">
-            <h2 class="form-section__title">Descripción</h2>
+            <h2 class="form-section__title">{{ __('panel.contedit_section_description') }}</h2>
             <div class="field">
-                <label for="descripcion">Descripción de tu hotel</label>
+                <label for="descripcion">{{ __('panel.contedit_description_label') }}</label>
                 <textarea id="descripcion" name="descripcion" rows="8" maxlength="5000">{{ old('descripcion', $content->descripcion) }}</textarea>
                 @error('descripcion')<span class="field__error">{{ $message }}</span>@enderror
             </div>
         </div>
 
         <div class="form-section">
-            <h2 class="form-section__title">Reservas</h2>
+            <h2 class="form-section__title">{{ __('panel.contedit_section_bookings') }}</h2>
             <div class="field">
-                <label for="booking_url">Tu enlace de Booking</label>
+                <label for="booking_url">{{ __('panel.contedit_booking_url_label') }}</label>
                 <input id="booking_url" name="booking_url" type="url" maxlength="500"
                        placeholder="https://www.booking.com/hotel/..."
                        value="{{ old('booking_url', $content->booking_url) }}">
-                <span class="field__hint">El botón "Reservar" de tu web apuntará aquí.</span>
+                <span class="field__hint">{{ __('panel.contedit_booking_url_hint') }}</span>
                 @error('booking_url')<span class="field__error">{{ $message }}</span>@enderror
             </div>
         </div>
 
         <div class="form-section">
-            <h2 class="form-section__title">Servicios</h2>
+            <h2 class="form-section__title">{{ __('panel.contedit_section_services') }}</h2>
             <div class="services" id="services-list">
                 @foreach(old('servicios', $servicios) as $i => $servicio)
                     @php
@@ -100,59 +100,59 @@
                     @endphp
                     <div class="services__row">
                         <input type="text" name="servicios[{{ $i }}][nombre]" value="{{ $nombre }}"
-                               placeholder="Ej: Piscina exterior" maxlength="80">
+                               placeholder="{{ __('panel.contedit_service_name_placeholder') }}" maxlength="80">
                         <input type="text" name="servicios[{{ $i }}][descripcion]" value="{{ $descripcion }}"
-                               placeholder="Descripción breve (opcional)" maxlength="300">
-                        <button type="button" class="services__remove" aria-label="quitar">×</button>
+                               placeholder="{{ __('panel.contedit_service_desc_placeholder') }}" maxlength="300">
+                        <button type="button" class="services__remove" aria-label="{{ __('panel.contedit_remove') }}">×</button>
                     </div>
                 @endforeach
             </div>
-            <button type="button" class="btn btn--ghost" id="services-add">+ Añadir servicio</button>
+            <button type="button" class="btn btn--ghost" id="services-add">{{ __('panel.contedit_add_service') }}</button>
             @error('servicios.*.nombre')<span class="field__error">{{ $message }}</span>@enderror
         </div>
 
         <div class="form-section">
-            <h2 class="form-section__title">SEO y metadatos</h2>
+            <h2 class="form-section__title">{{ __('panel.contedit_section_seo') }}</h2>
             <div class="form-grid">
                 <div class="field field--col-2">
-                    <label for="meta_title">Meta title</label>
+                    <label for="meta_title">{{ __('panel.contedit_meta_title_label') }}</label>
                     <input id="meta_title" name="meta_title" type="text" maxlength="70"
                            value="{{ old('meta_title', $content->meta_title) }}">
-                    <span class="field__hint">Máx. 70 caracteres. Aparece en pestañas y resultados de Google.</span>
+                    <span class="field__hint">{{ __('panel.contedit_meta_title_hint') }}</span>
                 </div>
                 <div class="field field--col-2">
-                    <label for="meta_description">Meta description</label>
+                    <label for="meta_description">{{ __('panel.contedit_meta_description_label') }}</label>
                     <textarea id="meta_description" name="meta_description" rows="3" maxlength="160">{{ old('meta_description', $content->meta_description) }}</textarea>
-                    <span class="field__hint">Máx. 160 caracteres.</span>
+                    <span class="field__hint">{{ __('panel.contedit_meta_description_hint') }}</span>
                 </div>
             </div>
         </div>
 
         <div class="form-section">
-            <h2 class="form-section__title">Ubicación</h2>
+            <h2 class="form-section__title">{{ __('panel.contedit_section_location') }}</h2>
             <div class="form-grid">
                 <div class="field field--col-2">
-                    <label for="direccion">Dirección</label>
+                    <label for="direccion">{{ __('panel.contedit_address_label') }}</label>
                     <input id="direccion" name="direccion" type="text" maxlength="255"
                            value="{{ old('direccion', $content->direccion) }}">
                 </div>
                 <div class="field">
-                    <label for="ciudad">Ciudad</label>
+                    <label for="ciudad">{{ __('panel.contedit_city_label') }}</label>
                     <input id="ciudad" name="ciudad" type="text" maxlength="100"
                            value="{{ old('ciudad', $content->ciudad) }}">
                 </div>
                 <div class="field">
-                    <label for="codigo_postal">Código postal</label>
+                    <label for="codigo_postal">{{ __('panel.contedit_postal_code_label') }}</label>
                     <input id="codigo_postal" name="codigo_postal" type="text" maxlength="20"
                            value="{{ old('codigo_postal', $content->codigo_postal) }}">
                 </div>
                 <div class="field">
-                    <label for="latitud">Latitud</label>
+                    <label for="latitud">{{ __('panel.contedit_latitude_label') }}</label>
                     <input id="latitud" name="latitud" type="number" step="0.0000001" min="-90" max="90"
                            value="{{ old('latitud', $content->latitud) }}">
                 </div>
                 <div class="field">
-                    <label for="longitud">Longitud</label>
+                    <label for="longitud">{{ __('panel.contedit_longitude_label') }}</label>
                     <input id="longitud" name="longitud" type="number" step="0.0000001" min="-180" max="180"
                            value="{{ old('longitud', $content->longitud) }}">
                 </div>
@@ -160,10 +160,10 @@
         </div>
 
         <div class="form-section">
-            <h2 class="form-section__title">Colores de marca</h2>
+            <h2 class="form-section__title">{{ __('panel.contedit_section_brand_colors') }}</h2>
             <div class="form-grid">
                 <div class="field">
-                    <label for="color_primario">Color primario</label>
+                    <label for="color_primario">{{ __('panel.contedit_primary_color_label') }}</label>
                     <div class="color-row">
                         <input id="color_primario" name="color_primario" type="color"
                                value="{{ old('color_primario', $content->color_primario ?: '#1a3c5e') }}">
@@ -173,7 +173,7 @@
                     </div>
                 </div>
                 <div class="field">
-                    <label for="color_acento">Color de acento</label>
+                    <label for="color_acento">{{ __('panel.contedit_accent_color_label') }}</label>
                     <div class="color-row">
                         <input id="color_acento" name="color_acento" type="color"
                                value="{{ old('color_acento', $content->color_acento ?: '#c9a84c') }}">
@@ -186,25 +186,25 @@
         </div>
 
         <div class="form-section">
-            <h2 class="form-section__title">Publicación</h2>
+            <h2 class="form-section__title">{{ __('panel.contedit_section_publication') }}</h2>
             <label class="check">
                 <input type="checkbox" name="publicado" value="1" @checked(old('publicado', $content->publicado))>
-                <span>Hacer visible esta versión en mi web</span>
+                <span>{{ __('panel.contedit_publish_label') }}</span>
             </label>
-            <p class="field__hint" style="margin-top:0.5rem">Si está desmarcado, no se ve en tu web pública.</p>
+            <p class="field__hint" style="margin-top:0.5rem">{{ __('panel.contedit_publish_hint') }}</p>
         </div>
 
         <div class="form-footer">
-            <a href="{{ route('hotel.contents.index') }}" class="btn btn--ghost">Cancelar</a>
-            <button type="submit" class="btn btn--primary">Guardar contenido</button>
+            <a href="{{ route('hotel.contents.index') }}" class="btn btn--ghost">{{ __('panel.contedit_cancel') }}</a>
+            <button type="submit" class="btn btn--primary">{{ __('panel.contedit_save_content') }}</button>
         </div>
     </form>
 
     {{-- Galería --}}
     <div class="form-section">
-        <h2 class="form-section__title">Galería de fotos</h2>
+        <h2 class="form-section__title">{{ __('panel.contedit_section_gallery') }}</h2>
         <p class="field__hint" style="margin-bottom:1rem">
-            JPG, PNG o WebP. Máximo {{ $maxUploadMb }} MB por imagen. Hasta {{ $maxImagesDisplay }} fotos en este plan.
+            {{ __('panel.contedit_gallery_hint', ['mb' => $maxUploadMb, 'max' => $maxImagesDisplay]) }}
             · {{ count($gallery) }}/{{ $maxImagesDisplay }}
         </p>
 
@@ -213,16 +213,16 @@
             @csrf
             <label class="gallery-upload__drop">
                 <input type="file" name="files[]" multiple accept="image/jpeg,image/png,image/webp" required>
-                <span>📷 Subir imágenes</span>
+                <span>📷 {{ __('panel.contedit_upload_images') }}</span>
             </label>
-            <button type="submit" class="btn btn--secondary">Subir</button>
+            <button type="submit" class="btn btn--secondary">{{ __('panel.contedit_upload') }}</button>
             @error('file')<span class="field__error">{{ $message }}</span>@enderror
             @error('files')<span class="field__error">{{ $message }}</span>@enderror
             @error('files.*')<span class="field__error">{{ $message }}</span>@enderror
         </form>
 
         @if(count($gallery) === 0)
-            <p class="gallery__empty">Aún no hay imágenes.</p>
+            <p class="gallery__empty">{{ __('panel.contedit_gallery_empty') }}</p>
         @else
             <div class="gallery">
                 @foreach($gallery as $item)
@@ -235,7 +235,7 @@
                                 @csrf
                                 @method('DELETE')
                                 <input type="hidden" name="path" value="{{ $path }}">
-                                <button type="submit" class="gallery__remove" aria-label="eliminar">×</button>
+                                <button type="submit" class="gallery__remove" aria-label="{{ __('panel.contedit_delete') }}">×</button>
                             </form>
                         </div>
                     @endif

@@ -1,14 +1,14 @@
 @extends('hotel.layouts.app', [
-    'title' => 'Facturas · Roomlyz',
+    'title' => __('panel.inv_page_title'),
     'currentRoute' => 'invoices',
 ])
 
 @section('topbar')
     <div class="topbar__row">
         <div>
-            <a href="{{ route('hotel.billing.index') }}" class="topbar__back">← Suscripción</a>
-            <h1>Tus facturas</h1>
-            <p class="topbar__sub">Descarga aquí las facturas en PDF de tus pagos.</p>
+            <a href="{{ route('hotel.billing.index') }}" class="topbar__back">← {{ __('panel.inv_back_subscription') }}</a>
+            <h1>{{ __('panel.inv_heading') }}</h1>
+            <p class="topbar__sub">{{ __('panel.inv_subtitle') }}</p>
         </div>
     </div>
 @endsection
@@ -16,17 +16,17 @@
 @section('content')
     @if($invoices->isEmpty())
         <div class="panel panel--empty">
-            <p>Aún no tienes facturas. Cuando hagas tu primer pago, aparecerá aquí.</p>
+            <p>{{ __('panel.inv_empty') }}</p>
         </div>
     @else
         <div class="table-wrap">
             <table class="table">
                 <thead>
                     <tr>
-                        <th>Número</th>
-                        <th>Fecha</th>
-                        <th>Concepto</th>
-                        <th class="text-right">Total</th>
+                        <th>{{ __('panel.inv_col_number') }}</th>
+                        <th>{{ __('panel.inv_col_date') }}</th>
+                        <th>{{ __('panel.inv_col_concept') }}</th>
+                        <th class="text-right">{{ __('panel.inv_col_total') }}</th>
                         <th class="table__actions"></th>
                     </tr>
                 </thead>
@@ -39,10 +39,10 @@
                             <td class="table__date">{{ $invoice->issued_at?->format('d/m/Y') }}</td>
                             <td>
                                 @if($invoice->concept === 'subscription')
-                                    Plan {{ ucfirst($invoice->plan) }}
+                                    {{ __('panel.inv_concept_plan', ['plan' => ucfirst($invoice->plan)]) }}
                                     @if($invoice->period_label)<br><small style="color:var(--mute)">{{ $invoice->period_label }}</small>@endif
                                 @elseif($invoice->concept === 'recovery')
-                                    Recuperación de dominio
+                                    {{ __('panel.inv_concept_recovery') }}
                                 @else
                                     {{ $invoice->period_label ?? '—' }}
                                 @endif
@@ -50,9 +50,9 @@
                             <td class="text-right">
                                 <strong>{{ number_format($invoice->total(), 2, ',', '.') }} €</strong>
                                 @if($invoice->tax_regime === 'eu_reverse')
-                                    <br><small style="color:var(--mute)">IVA exento (VIES)</small>
+                                    <br><small style="color:var(--mute)">{{ __('panel.inv_vat_exempt_vies') }}</small>
                                 @elseif($invoice->tax_regime === 'export')
-                                    <br><small style="color:var(--mute)">Exportación</small>
+                                    <br><small style="color:var(--mute)">{{ __('panel.inv_export') }}</small>
                                 @endif
                             </td>
                             <td class="table__actions">

@@ -26,7 +26,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $title ?? 'Panel · Roomlyz' }}</title>
+    <title>{{ $title ?? __('panel.nav_default_title') }}</title>
 
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
     <link rel="apple-touch-icon" href="{{ asset('img/icono.png') }}">
@@ -48,7 +48,7 @@
                 </a>
                 {{-- Boton hamburguesa SOLO visible en mobile (CSS oculta en >900px) --}}
                 <button type="button" class="sidebar__toggle" id="rmlz-sidebar-toggle"
-                        aria-controls="rmlz-sidebar" aria-label="Abrir menú">
+                        aria-controls="rmlz-sidebar" aria-label="{{ __('panel.nav_open_menu') }}">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <line x1="3" y1="6" x2="21" y2="6"/>
                         <line x1="3" y1="12" x2="21" y2="12"/>
@@ -87,7 +87,7 @@
                     </svg>
                     @lang('panel.nav_analytics')
                     @if($statsRestricted)
-                        <svg width="16" height="16" viewBox="0 0 24 24" style="margin-left:auto" aria-label="Solo Premium">
+                        <svg width="16" height="16" viewBox="0 0 24 24" style="margin-left:auto" aria-label="{{ __('panel.nav_premium_only') }}">
                             <defs>
                                 <linearGradient id="crwn-g" x1="0" y1="0" x2="0" y2="1">
                                     <stop offset="0%" stop-color="#ffd766"/>
@@ -148,7 +148,7 @@
             <div class="sidebar__foot">
                 {{-- Selector de idioma del panel cliente (mismo estilo que el admin) --}}
                 @php
-                    $panelLocale = $user?->idioma_panel ?? 'es';
+                    $panelLocale = $user?->panelLocale() ?? 'es';
                     $panelLangs = [
                         'es' => 'Español',
                         'en' => 'English',
@@ -188,7 +188,7 @@
                         <span class="sidebar__user-name">{{ $user?->nombre ?? '—' }}</span>
                         <span class="sidebar__user-email" title="{{ $sidebarDomain }}">{{ $sidebarDomain ?: '—' }}</span>
                     </div>
-                    <a href="{{ route('hotel.cuenta') }}" class="sidebar__user-edit" title="Editar perfil" aria-label="Editar perfil">
+                    <a href="{{ route('hotel.cuenta') }}" class="sidebar__user-edit" title="{{ __('panel.nav_edit_profile') }}" aria-label="{{ __('panel.nav_edit_profile') }}">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
                             <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4Z"/>
@@ -212,15 +212,14 @@
             @if(session('impersonated_from_admin_id'))
                 <div class="impersonate-banner">
                     <span>
-                        Estás impersonando como <strong>{{ $user?->nombre }}</strong>
-                        ({{ $hotel?->nombre }}) desde el admin
+                        {!! __('panel.nav_impersonating', ['name' => '<strong>'.e($user?->nombre).'</strong>', 'hotel' => e($hotel?->nombre)]) !!}
                         @if(session('impersonated_admin_name'))
                             · {{ session('impersonated_admin_name') }}
                         @endif
                     </span>
                     <form method="POST" action="{{ route('hotel.impersonate.stop') }}">
                         @csrf
-                        <button type="submit" class="impersonate-banner__btn">← Volver al admin</button>
+                        <button type="submit" class="impersonate-banner__btn">← {{ __('panel.nav_back_to_admin') }}</button>
                     </form>
                 </div>
             @endif

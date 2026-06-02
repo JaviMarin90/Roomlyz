@@ -1,14 +1,14 @@
 @extends('hotel.layouts.app', [
-    'title' => 'Estadísticas · Roomlyz',
+    'title' => __('panel.an_title'),
     'currentRoute' => 'analytics',
 ])
 
 @section('topbar')
     <div class="topbar__row">
         <div>
-            <span class="eyebrow">Estadísticas</span>
-            <h1>Cómo va tu web</h1>
-            <p class="topbar__sub">Visitas, conversiones y de dónde llegan tus huéspedes. Sin cookies, RGPD-friendly.</p>
+            <span class="eyebrow">{{ __('panel.an_eyebrow') }}</span>
+            <h1>{{ __('panel.an_heading') }}</h1>
+            <p class="topbar__sub">{{ __('panel.an_subtitle') }}</p>
         </div>
         <div class="range-selector">
             @foreach([7, 30, 90, 365] as $r)
@@ -58,16 +58,16 @@
                     <circle cx="12" cy="19.3" r=".7" fill="#c83d3d"/>
                 </svg>
             </div>
-            <h2>Las estadísticas solo están disponibles en el plan Premium</h2>
-            <p>Con Premium ves <strong>en tiempo real</strong> qué visitas recibes, de qué países, cuántos clicaron en "Reservar" y cuál es tu tasa de conversión real — datos para tomar mejores decisiones cada mes.</p>
+            <h2>{{ __('panel.an_lock_title') }}</h2>
+            <p>{!! __('panel.an_lock_desc') !!}</p>
             <ul class="stats-lock__perks">
-                <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg> Visitas únicas, países y dispositivos</li>
-                <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg> Clics a Booking y conversión real</li>
-                <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg> Top páginas, idiomas y referrers</li>
-                <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg> Comparativa con el periodo anterior</li>
-                <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg> Exportación a CSV para tu contabilidad</li>
+                <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg> {{ __('panel.an_perk_visits') }}</li>
+                <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg> {{ __('panel.an_perk_clicks') }}</li>
+                <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg> {{ __('panel.an_perk_top_pages') }}</li>
+                <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg> {{ __('panel.an_perk_compare') }}</li>
+                <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg> {{ __('panel.an_perk_csv') }}</li>
             </ul>
-            <a href="{{ route('hotel.billing.index') }}" class="btn btn--primary">Pasar a Premium →</a>
+            <a href="{{ route('hotel.billing.index') }}" class="btn btn--primary">{{ __('panel.an_upgrade_arrow') }}</a>
         </div>
     @else
         @if($isTrial)
@@ -89,11 +89,11 @@
                         <circle cx="12" cy="19.3" r=".7" fill="#c83d3d"/>
                     </svg>
                     <div style="min-width:0">
-                        <strong style="color:var(--ink,#0e3a5f);display:block">Estás viendo las estadísticas del plan Premium en modo demo</strong>
-                        <span style="color:var(--ink-soft,#6b7785);font-size:.9rem">Cuando termine tu prueba, esta sección solo está disponible contratando el plan Premium.</span>
+                        <strong style="color:var(--ink,#0e3a5f);display:block">{{ __('panel.an_demo_title') }}</strong>
+                        <span style="color:var(--ink-soft,#6b7785);font-size:.9rem">{{ __('panel.an_demo_desc') }}</span>
                     </div>
                 </div>
-                <a href="{{ route('hotel.billing.index') }}" class="btn btn--primary" style="white-space:nowrap">Pasar a Premium</a>
+                <a href="{{ route('hotel.billing.index') }}" class="btn btn--primary" style="white-space:nowrap">{{ __('panel.an_upgrade') }}</a>
             </div>
         @endif
 
@@ -103,7 +103,7 @@
             <div style="margin-top:1rem">
                 <a href="{{ route('hotel.analytics.export', ['range' => $range]) }}"
                    class="btn btn--secondary" style="padding:0.5rem 0.9rem;font-size:0.85rem">
-                    ⬇ Exportar a CSV
+                    {{ __('panel.an_export_csv') }}
                 </a>
             </div>
         </div>

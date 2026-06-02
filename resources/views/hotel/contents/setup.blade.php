@@ -1,5 +1,5 @@
 @extends('hotel.layouts.app', [
-    'title' => 'Configura tus idiomas · Roomlyz',
+    'title' => __('panel.contsetup_page_title'),
     'currentRoute' => 'contents',
 ])
 
@@ -17,10 +17,10 @@
 @section('topbar')
     <div class="topbar__row">
         <div>
-            <a href="{{ route('hotel.dashboard') }}" class="topbar__back">← Tu panel</a>
-            <h1>Configura los idiomas de tu web</h1>
+            <a href="{{ route('hotel.dashboard') }}" class="topbar__back">← {{ __('panel.contsetup_back') }}</a>
+            <h1>{{ __('panel.contsetup_heading') }}</h1>
             <p class="topbar__sub">
-                Tu plan Basic incluye {{ $maxLanguages }} idiomas. Elige los más importantes para tus clientes.
+                {{ __('panel.contsetup_sub', ['count' => $maxLanguages]) }}
             </p>
         </div>
     </div>
@@ -35,7 +35,7 @@
         @endif
 
         <p class="lang-setup__hint">
-            Marca exactamente <strong>{{ $maxLanguages }} idiomas</strong>. Después podrás cambiarlos cuando quieras.
+            {!! __('panel.contsetup_hint', ['count' => '<strong>'.$maxLanguages.'</strong>']) !!}
         </p>
 
         <div class="lang-setup__grid">
@@ -58,10 +58,10 @@
 
         <div class="lang-setup__action">
             <span class="lang-setup__counter">
-                <span id="lang-count">0</span> de {{ $maxLanguages }} seleccionados
+                <span id="lang-count">0</span> {{ __('panel.contsetup_counter', ['max' => $maxLanguages]) }}
             </span>
             <button type="submit" class="btn btn--primary" id="lang-submit" disabled>
-                Guardar idiomas
+                {{ __('panel.contsetup_submit') }}
             </button>
         </div>
     </form>

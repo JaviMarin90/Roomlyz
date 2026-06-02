@@ -1,5 +1,5 @@
 @extends('hotel.layouts.app', [
-    'title' => 'Tu web · '.$hotel->nombre,
+    'title' => __('panel.contidx_title', ['name' => $hotel->nombre]),
     'currentRoute' => 'contents',
 ])
 
@@ -17,14 +17,14 @@
 @section('topbar')
     <div class="topbar__row">
         <div>
-            <span class="eyebrow">Tu web</span>
-            <h1>Edita tu hotel</h1>
-            <p class="topbar__sub">Elige un idioma para editar los textos y las fotos de esa versión.</p>
+            <span class="eyebrow">{{ __('panel.contidx_eyebrow') }}</span>
+            <h1>{{ __('panel.contidx_heading') }}</h1>
+            <p class="topbar__sub">{{ __('panel.contidx_subheading') }}</p>
         </div>
         @if($plan === 'basic')
             <div class="topbar__actions">
                 <a href="{{ route('hotel.contents.setup') }}" class="btn btn--secondary">
-                    Cambiar idiomas
+                    {{ __('panel.contidx_change_languages') }}
                 </a>
             </div>
         @endif
@@ -51,14 +51,14 @@
                 </div>
                 <div class="lang-card__status">
                     @if($isPublished)
-                        <span class="badge badge--activo">Publicado</span>
+                        <span class="badge badge--activo">{{ __('panel.contidx_status_published') }}</span>
                     @elseif($hasContent)
-                        <span class="badge badge--demo">Borrador</span>
+                        <span class="badge badge--demo">{{ __('panel.contidx_status_draft') }}</span>
                     @else
-                        <span class="badge badge--mute">Pendiente</span>
+                        <span class="badge badge--mute">{{ __('panel.contidx_status_pending') }}</span>
                     @endif
                     @if($hasContent)
-                        <span class="lang-card__time">Actualizado {{ $content->updated_at->diffForHumans() }}</span>
+                        <span class="lang-card__time">{{ __('panel.contidx_updated', ['time' => $content->updated_at->diffForHumans()]) }}</span>
                     @endif
                 </div>
                 <svg class="lang-card__arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -76,10 +76,10 @@
                 </svg>
             </div>
             <div class="upsell__text">
-                <strong>¿Necesitas más idiomas o varias páginas?</strong>
-                <span>Con el plan Premium tienes los 5 idiomas, galería ilimitada, mapa y email propio.</span>
+                <strong>{{ __('panel.contidx_upsell_title') }}</strong>
+                <span>{{ __('panel.contidx_upsell_text') }}</span>
             </div>
-            <a href="{{ route('hotel.billing.index') }}" class="btn btn--secondary">Ver Premium</a>
+            <a href="{{ route('hotel.billing.index') }}" class="btn btn--secondary">{{ __('panel.contidx_upsell_cta') }}</a>
         </div>
     @endif
 @endsection

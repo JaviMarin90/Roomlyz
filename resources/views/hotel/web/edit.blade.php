@@ -1,5 +1,5 @@
 @extends('hotel.layouts.app', [
-    'title' => 'Mi web · Roomlyz',
+    'title' => __('panel.webedit_page_title'),
     'currentRoute' => 'mi-web',
 ])
 
@@ -290,12 +290,11 @@
                 {{-- Idiomas adicionales con checkbox + bandera --}}
                 @if($isBasic)
                     <p style="margin:0 0 .8rem;font-size:.88rem;color:var(--ink-soft,#6b7785)">
-                        Elige <strong>UN</strong> idioma adicional. En el plan Básico solo se permite un segundo idioma además del principal.
-                        Para cambiarlo, desmarca el actual primero.
+                        {!! __('panel.webedit_lang_extra_basic') !!}
                     </p>
                 @else
                     <p style="margin:0 0 .8rem;font-size:.88rem;color:var(--ink-soft,#6b7785)">
-                        Todos los idiomas vienen activos. Desmarca los que no quieras tener en tu web.
+                        @lang('panel.webedit_lang_extra_premium')
                     </p>
                 @endif
 
@@ -531,30 +530,30 @@
                 <div class="field">
                     <label>@lang('panel.web_desc_label')</label>
                     <div class="rmlz-editor" data-editor>
-                        <div class="rmlz-editor__bar" role="toolbar" aria-label="Formato">
-                            <button type="button" class="rmlz-editor__btn" data-cmd="bold" title="Negrita (Ctrl+B)"><strong>B</strong></button>
-                            <button type="button" class="rmlz-editor__btn" data-cmd="italic" title="Cursiva (Ctrl+I)"><em>I</em></button>
-                            <button type="button" class="rmlz-editor__btn" data-cmd="underline" title="Subrayado"><u>U</u></button>
+                        <div class="rmlz-editor__bar" role="toolbar" aria-label="{{ __('panel.webedit_editor_toolbar') }}">
+                            <button type="button" class="rmlz-editor__btn" data-cmd="bold" title="{{ __('panel.webedit_editor_bold') }}"><strong>B</strong></button>
+                            <button type="button" class="rmlz-editor__btn" data-cmd="italic" title="{{ __('panel.webedit_editor_italic') }}"><em>I</em></button>
+                            <button type="button" class="rmlz-editor__btn" data-cmd="underline" title="{{ __('panel.webedit_editor_underline') }}"><u>U</u></button>
                             <div class="rmlz-editor__sep"></div>
-                            <button type="button" class="rmlz-editor__btn" data-cmd="formatBlock" data-arg="H2" title="Título grande">H2</button>
-                            <button type="button" class="rmlz-editor__btn" data-cmd="formatBlock" data-arg="H3" title="Título pequeño">H3</button>
-                            <button type="button" class="rmlz-editor__btn" data-cmd="formatBlock" data-arg="P" title="Párrafo">¶</button>
+                            <button type="button" class="rmlz-editor__btn" data-cmd="formatBlock" data-arg="H2" title="{{ __('panel.webedit_editor_h2') }}">H2</button>
+                            <button type="button" class="rmlz-editor__btn" data-cmd="formatBlock" data-arg="H3" title="{{ __('panel.webedit_editor_h3') }}">H3</button>
+                            <button type="button" class="rmlz-editor__btn" data-cmd="formatBlock" data-arg="P" title="{{ __('panel.webedit_editor_paragraph') }}">¶</button>
                             <div class="rmlz-editor__sep"></div>
-                            <button type="button" class="rmlz-editor__btn" data-cmd="insertUnorderedList" title="Lista con viñetas">
+                            <button type="button" class="rmlz-editor__btn" data-cmd="insertUnorderedList" title="{{ __('panel.webedit_editor_bullet_list') }}">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></svg>
                             </button>
-                            <button type="button" class="rmlz-editor__btn" data-cmd="insertOrderedList" title="Lista numerada">
+                            <button type="button" class="rmlz-editor__btn" data-cmd="insertOrderedList" title="{{ __('panel.webedit_editor_numbered_list') }}">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4M4 10h2M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
                             </button>
                             <div class="rmlz-editor__sep"></div>
-                            <button type="button" class="rmlz-editor__btn" data-cmd="createLink" title="Enlace">
+                            <button type="button" class="rmlz-editor__btn" data-cmd="createLink" title="{{ __('panel.webedit_editor_link') }}">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
                             </button>
-                            <button type="button" class="rmlz-editor__btn" data-cmd="unlink" title="Quitar enlace">
+                            <button type="button" class="rmlz-editor__btn" data-cmd="unlink" title="{{ __('panel.webedit_editor_unlink') }}">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.84 12.25l1.72-1.71a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M5.17 11.75l-1.71 1.71a5 5 0 0 0 7.07 7.07l1.71-1.71"/><line x1="3" y1="3" x2="21" y2="21"/></svg>
                             </button>
                             <div class="rmlz-editor__sep"></div>
-                            <button type="button" class="rmlz-editor__btn" data-cmd="removeFormat" title="Quitar formato">
+                            <button type="button" class="rmlz-editor__btn" data-cmd="removeFormat" title="{{ __('panel.webedit_editor_remove_format') }}">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7V4h16v3M5 20h6M13 4L8 20"/></svg>
                             </button>
                         </div>
@@ -674,19 +673,19 @@
                             <polyline points="17 8 12 3 7 8"/>
                             <line x1="12" y1="3" x2="12" y2="15"/>
                         </svg>
-                        <span>Añadir foto</span>
+                        <span>@lang('panel.webedit_gallery_add_photo')</span>
                         <input type="file" accept="image/jpeg,image/png,image/webp">
                     </label>
                 </div>
 
                 <div class="gal-status">
                     <span><span class="gal-counter" id="gal-counter">{{ $shown }}</span>/{{ $max }} @lang('panel.web_gallery_count')</span>
-                    <span style="font-size:.78rem">Arrastra para reordenar · La 1ª foto es la portada</span>
+                    <span style="font-size:.78rem">@lang('panel.webedit_gallery_reorder_hint')</span>
                 </div>
 
                 @if($hasPending)
                     <div class="gal-pending">
-                        ⏳ Has tocado la galería. Estos cambios se enviarán a revisión al pulsar <strong>Enviar a revisión</strong> abajo.
+                        ⏳ {!! __('panel.webedit_gallery_pending') !!}
                     </div>
                 @endif
 
@@ -829,18 +828,17 @@
                     <div style="margin-bottom:1.4rem;padding:1.1rem 1.2rem;background:linear-gradient(135deg,rgba(14,58,95,.04) 0%,rgba(201,168,76,.06) 100%);border:1px solid rgba(14,58,95,.12);border-radius:10px">
                         <div style="display:flex;align-items:center;gap:.6rem;font-size:.92rem;color:var(--ink,#0e3a5f);font-weight:600;margin-bottom:.5rem">
                             <span style="background:#c9a84c;color:#0e3a5f;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.78rem">✨</span>
-                            Flujo de reserva Premium
+                            @lang('panel.webedit_booking_flow_title')
                         </div>
                         <div style="display:flex;align-items:center;gap:.4rem;font-size:.85rem;color:var(--ink-soft,#475569);flex-wrap:wrap">
-                            <span style="background:#fff;padding:.3rem .6rem;border:1px solid var(--line,#e6e9ef);border-radius:6px">El huésped pulsa <strong>«Reservar»</strong></span>
+                            <span style="background:#fff;padding:.3rem .6rem;border:1px solid var(--line,#e6e9ef);border-radius:6px">{!! __('panel.webedit_booking_flow_step1') !!}</span>
                             <span>→</span>
-                            <span style="background:#fff;padding:.3rem .6rem;border:1px solid var(--line,#e6e9ef);border-radius:6px">Se abre modal con <strong>fechas + huéspedes</strong></span>
+                            <span style="background:#fff;padding:.3rem .6rem;border:1px solid var(--line,#e6e9ef);border-radius:6px">{!! __('panel.webedit_booking_flow_step2') !!}</span>
                             <span>→</span>
-                            <span style="background:#fff;padding:.3rem .6rem;border:1px solid var(--line,#e6e9ef);border-radius:6px">Saltamos a la plataforma con esos datos</span>
+                            <span style="background:#fff;padding:.3rem .6rem;border:1px solid var(--line,#e6e9ef);border-radius:6px">@lang('panel.webedit_booking_flow_step3')</span>
                         </div>
                         <p style="margin:.6rem 0 0;font-size:.82rem;color:var(--ink-soft,#475569)">
-                            El modal pre-rellena las fechas en la plataforma (Booking, Airbnb…) y mejora la conversión.
-                            Se activa automáticamente cuando rellenas la URL de reserva más abajo.
+                            @lang('panel.webedit_booking_flow_note')
                         </p>
                     </div>
                 @endif
@@ -854,17 +852,17 @@
                                 <option value="{{ $val }}" @selected(old('reservation_platform', $hotel->reservation_platform) === $val)>{{ $lbl }}</option>
                             @endforeach
                         </select>
-                        <span class="field__hint">Si la dejas vacía, no aparecerá el botón en tu web.</span>
+                        <span class="field__hint">@lang('panel.webedit_booking_platform_hint')</span>
                     </div>
                     <div class="field">
                         <label for="reservation_url">@lang('panel.web_booking_url')</label>
                         <input id="reservation_url" name="reservation_url" type="url" maxlength="500" value="{{ old('reservation_url', $hotel->reservation_url) }}" placeholder="https://www.booking.com/hotel/...">
-                        <span class="field__hint">URL completa de la página de tu hotel en la plataforma.</span>
+                        <span class="field__hint">@lang('panel.webedit_booking_url_hint')</span>
                     </div>
                     <div class="field field--col-2">
                         <label for="reservation_button_text">@lang('panel.web_booking_text')</label>
                         <input id="reservation_button_text" name="reservation_button_text" type="text" maxlength="80" value="{{ old('reservation_button_text', $hotel->reservation_button_text) }}" placeholder="@lang('panel.web_booking_text_placeholder')">
-                        <span class="field__hint">Vacío = texto por defecto según la plataforma elegida ("Reservar en Booking", "Reservar en Airbnb"…)</span>
+                        <span class="field__hint">@lang('panel.webedit_booking_text_hint')</span>
                     </div>
                 </div>
 
@@ -928,7 +926,7 @@
             @else
                 <div class="we-section">
                     <h3>@lang('panel.web_tab_rooms')</h3>
-                    <p class="we-section__sub">Tus habitaciones tal y como aparecen en la web. Edita título, subtítulo y hasta 3 fotos por habitación.</p>
+                    <p class="we-section__sub">@lang('panel.webedit_rooms_sub')</p>
 
                     @php
                         $roomsSlots = $roomsItems;
@@ -955,7 +953,7 @@
                                             @endif
                                             <div class="item-photo__empty">
                                                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-                                                <span>{{ $pi === 0 ? 'Portada' : 'Foto '.($pi + 1) }}</span>
+                                                <span>{{ $pi === 0 ? __('panel.webedit_rooms_cover') : __('panel.webedit_rooms_photo_n', ['n' => $pi + 1]) }}</span>
                                             </div>
                                             <input type="file" accept="image/jpeg,image/png,image/webp">
                                         </label>
@@ -964,15 +962,15 @@
                                 </div>
                                 <div class="item-fields">
                                     <div class="field">
-                                        <label>Título</label>
+                                        <label>@lang('panel.webedit_rooms_title_label')</label>
                                         <input type="text" name="rooms_items[{{ $idx }}][title]" maxlength="120"
                                                value="{{ old('rooms_items.'.$idx.'.title', $room['title'] ?? '') }}"
-                                               placeholder="Suite con vistas al mar">
+                                               placeholder="@lang('panel.webedit_rooms_title_placeholder')">
                                     </div>
                                     <div class="field">
-                                        <label>Subtítulo / descripción corta</label>
+                                        <label>@lang('panel.webedit_rooms_subtitle_label')</label>
                                         <textarea name="rooms_items[{{ $idx }}][subtitle]" rows="3" maxlength="200"
-                                                  placeholder="Cama king-size, baño privado, terraza y vistas al mar.">{{ old('rooms_items.'.$idx.'.subtitle', $room['subtitle'] ?? '') }}</textarea>
+                                                  placeholder="@lang('panel.webedit_rooms_subtitle_placeholder')">{{ old('rooms_items.'.$idx.'.subtitle', $room['subtitle'] ?? '') }}</textarea>
                                     </div>
                                 </div>
                             </div>
@@ -980,8 +978,8 @@
                     </div>
 
                     <div style="margin-top:1rem;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap">
-                        <button type="button" class="btn btn--secondary" data-add-room>+ Añadir habitación</button>
-                        <span style="font-size:.82rem;color:var(--ink-soft)">Máximo 12 habitaciones. La 1ª foto de cada una es la portada.</span>
+                        <button type="button" class="btn btn--secondary" data-add-room>@lang('panel.webedit_rooms_add')</button>
+                        <span style="font-size:.82rem;color:var(--ink-soft)">@lang('panel.webedit_rooms_add_hint')</span>
                     </div>
                 </div>
             @endif
@@ -1005,16 +1003,16 @@
             @else
                 <div class="we-section">
                     <h3>@lang('panel.web_tab_area')</h3>
-                    <p class="we-section__sub">Lugares de interés cerca de tu hotel: playas, monumentos, restaurantes, miradores… (hasta 6).</p>
+                    <p class="we-section__sub">@lang('panel.webedit_area_sub')</p>
 
                     <div class="form-grid">
                         <div class="field field--col-2">
-                            <label>Título de la sección (opcional)</label>
-                            <input type="text" name="entorno_title" maxlength="200" value="{{ old('entorno_title', $content->entorno_title ?? '') }}" placeholder="El entorno">
+                            <label>@lang('panel.webedit_section_title_label')</label>
+                            <input type="text" name="entorno_title" maxlength="200" value="{{ old('entorno_title', $content->entorno_title ?? '') }}" placeholder="@lang('panel.webedit_area_title_placeholder')">
                         </div>
                         <div class="field field--col-2">
-                            <label>Subtítulo de la sección (opcional)</label>
-                            <input type="text" name="entorno_subtitle" maxlength="400" value="{{ old('entorno_subtitle', $content->entorno_subtitle ?? '') }}" placeholder="Lo mejor que hay alrededor del hotel">
+                            <label>@lang('panel.webedit_section_subtitle_label')</label>
+                            <input type="text" name="entorno_subtitle" maxlength="400" value="{{ old('entorno_subtitle', $content->entorno_subtitle ?? '') }}" placeholder="@lang('panel.webedit_area_subtitle_placeholder')">
                         </div>
                     </div>
 
@@ -1034,22 +1032,22 @@
                                     @endif
                                     <div class="item-photo__empty">
                                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-                                        <span>Subir foto</span>
+                                        <span>@lang('panel.webedit_upload_photo')</span>
                                     </div>
                                     <input type="file" accept="image/jpeg,image/png,image/webp">
                                 </label>
                                 <div class="item-fields">
                                     <input type="hidden" name="entorno_items[{{ $i }}][image]" id="entorno-photo-{{ $i }}" value="{{ old('entorno_items.'.$i.'.image', $img) }}">
                                     <div class="field">
-                                        <label>Título</label>
+                                        <label>@lang('panel.webedit_area_item_title_label')</label>
                                         <input type="text" name="entorno_items[{{ $i }}][title]" maxlength="120"
                                                value="{{ old('entorno_items.'.$i.'.title', $item['title'] ?? '') }}"
-                                               placeholder="Ej: Playa de las Catedrales">
+                                               placeholder="@lang('panel.webedit_area_item_title_placeholder')">
                                     </div>
                                     <div class="field">
-                                        <label>Descripción corta</label>
+                                        <label>@lang('panel.webedit_area_item_desc_label')</label>
                                         <textarea name="entorno_items[{{ $i }}][description]" rows="3" maxlength="400"
-                                                  placeholder="A 10 minutos en coche, ideal al atardecer">{{ old('entorno_items.'.$i.'.description', $item['description'] ?? '') }}</textarea>
+                                                  placeholder="@lang('panel.webedit_area_item_desc_placeholder')">{{ old('entorno_items.'.$i.'.description', $item['description'] ?? '') }}</textarea>
                                     </div>
                                 </div>
                             </div>
@@ -1057,8 +1055,8 @@
                     </div>
 
                     <div style="margin-top:1rem;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap">
-                        <button type="button" class="btn btn--secondary" data-add-entorno>+ Añadir lugar</button>
-                        <span style="font-size:.82rem;color:var(--ink-soft)">Máximo 6 lugares. Los items vacíos no se publican.</span>
+                        <button type="button" class="btn btn--secondary" data-add-entorno>@lang('panel.webedit_area_add')</button>
+                        <span style="font-size:.82rem;color:var(--ink-soft)">@lang('panel.webedit_area_add_hint')</span>
                     </div>
                 </div>
             @endif
@@ -1082,16 +1080,16 @@
             @else
                 <div class="we-section">
                     <h3>@lang('panel.web_tab_dining')</h3>
-                    <p class="we-section__sub">Desayuno, restaurante propio, recomendaciones cercanas. Hasta 8 items con foto + nombre + descripción + horario opcional.</p>
+                    <p class="we-section__sub">@lang('panel.webedit_dining_sub')</p>
 
                     <div class="form-grid">
                         <div class="field field--col-2">
-                            <label>Título de la sección (opcional)</label>
-                            <input type="text" name="restauracion_title" maxlength="200" value="{{ old('restauracion_title', $content->restauracion_title ?? '') }}" placeholder="Restauración">
+                            <label>@lang('panel.webedit_section_title_label')</label>
+                            <input type="text" name="restauracion_title" maxlength="200" value="{{ old('restauracion_title', $content->restauracion_title ?? '') }}" placeholder="@lang('panel.webedit_dining_title_placeholder')">
                         </div>
                         <div class="field field--col-2">
-                            <label>Subtítulo de la sección (opcional)</label>
-                            <input type="text" name="restauracion_subtitle" maxlength="400" value="{{ old('restauracion_subtitle', $content->restauracion_subtitle ?? '') }}" placeholder="Sabores locales en un entorno único">
+                            <label>@lang('panel.webedit_section_subtitle_label')</label>
+                            <input type="text" name="restauracion_subtitle" maxlength="400" value="{{ old('restauracion_subtitle', $content->restauracion_subtitle ?? '') }}" placeholder="@lang('panel.webedit_dining_subtitle_placeholder')">
                         </div>
                     </div>
 
@@ -1111,7 +1109,7 @@
                                     @endif
                                     <div class="item-photo__empty">
                                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-                                        <span>Subir foto</span>
+                                        <span>@lang('panel.webedit_upload_photo')</span>
                                     </div>
                                     <input type="file" accept="image/jpeg,image/png,image/webp">
                                 </label>
@@ -1119,20 +1117,20 @@
                                     <input type="hidden" name="restauracion_items[{{ $i }}][image]" id="rest-photo-{{ $i }}" value="{{ old('restauracion_items.'.$i.'.image', $img) }}">
                                     <div class="form-grid">
                                         <div class="field">
-                                            <label>Nombre</label>
+                                            <label>@lang('panel.webedit_dining_name_label')</label>
                                             <input type="text" name="restauracion_items[{{ $i }}][title]" maxlength="120"
                                                    value="{{ old('restauracion_items.'.$i.'.title', $item['title'] ?? '') }}"
-                                                   placeholder="Restaurante La Marina">
+                                                   placeholder="@lang('panel.webedit_dining_name_placeholder')">
                                         </div>
                                         <div class="field">
-                                            <label>Tipo</label>
+                                            <label>@lang('panel.webedit_dining_type_label')</label>
                                             <select name="restauracion_items[{{ $i }}][tag]">
                                                 @foreach([
-                                                    '' => '— sin etiqueta —',
-                                                    'breakfast' => 'Desayuno',
-                                                    'lunch' => 'Comida',
-                                                    'dinner' => 'Cena',
-                                                    'recommended' => 'Recomendado',
+                                                    '' => __('panel.webedit_dining_type_none'),
+                                                    'breakfast' => __('panel.webedit_dining_type_breakfast'),
+                                                    'lunch' => __('panel.webedit_dining_type_lunch'),
+                                                    'dinner' => __('panel.webedit_dining_type_dinner'),
+                                                    'recommended' => __('panel.webedit_dining_type_recommended'),
                                                 ] as $tk => $tl)
                                                     <option value="{{ $tk }}" @selected(old('restauracion_items.'.$i.'.tag', $item['tag'] ?? '') === $tk)>{{ $tl }}</option>
                                                 @endforeach
@@ -1140,31 +1138,31 @@
                                         </div>
                                     </div>
                                     <div class="field">
-                                        <label>Descripción</label>
+                                        <label>@lang('panel.webedit_dining_desc_label')</label>
                                         <textarea name="restauracion_items[{{ $i }}][description]" rows="2" maxlength="400"
-                                                  placeholder="A 5 min andando, especialidad en pescado del día.">{{ old('restauracion_items.'.$i.'.description', $item['description'] ?? '') }}</textarea>
+                                                  placeholder="@lang('panel.webedit_dining_desc_placeholder')">{{ old('restauracion_items.'.$i.'.description', $item['description'] ?? '') }}</textarea>
                                     </div>
                                     <div class="form-grid">
                                         <div class="field">
-                                            <label>Horario</label>
+                                            <label>@lang('panel.webedit_dining_hours_label')</label>
                                             <input type="text" name="restauracion_items[{{ $i }}][hours]" maxlength="60"
                                                    value="{{ old('restauracion_items.'.$i.'.hours', $item['hours'] ?? '') }}"
                                                    placeholder="13:00 – 16:00 / 20:00 – 23:00">
                                         </div>
                                         <div class="field">
-                                            <label>Precio</label>
+                                            <label>@lang('panel.webedit_dining_price_label')</label>
                                             <input type="text" name="restauracion_items[{{ $i }}][price]" maxlength="60"
                                                    value="{{ old('restauracion_items.'.$i.'.price', $item['price'] ?? '') }}"
                                                    placeholder="25-40 €">
                                         </div>
                                         <div class="field">
-                                            <label>Distancia</label>
+                                            <label>@lang('panel.webedit_dining_distance_label')</label>
                                             <input type="text" name="restauracion_items[{{ $i }}][distance]" maxlength="60"
                                                    value="{{ old('restauracion_items.'.$i.'.distance', $item['distance'] ?? '') }}"
-                                                   placeholder="A 200 m">
+                                                   placeholder="@lang('panel.webedit_dining_distance_placeholder')">
                                         </div>
                                         <div class="field">
-                                            <label>Enlace (opcional)</label>
+                                            <label>@lang('panel.webedit_dining_link_label')</label>
                                             <input type="url" name="restauracion_items[{{ $i }}][link]" maxlength="500"
                                                    value="{{ old('restauracion_items.'.$i.'.link', $item['link'] ?? '') }}"
                                                    placeholder="https://maps.google.com/...">
@@ -1176,8 +1174,8 @@
                     </div>
 
                     <div style="margin-top:1rem;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap">
-                        <button type="button" class="btn btn--secondary" data-add-rest>+ Añadir item</button>
-                        <span style="font-size:.82rem;color:var(--ink-soft)">Máximo 8 items. Los vacíos no se publican.</span>
+                        <button type="button" class="btn btn--secondary" data-add-rest>@lang('panel.webedit_dining_add')</button>
+                        <span style="font-size:.82rem;color:var(--ink-soft)">@lang('panel.webedit_dining_add_hint')</span>
                     </div>
                 </div>
             @endif
@@ -1299,7 +1297,7 @@
             @else
                 <div class="we-section">
                     <h3>@lang('panel.web_tab_reviews')</h3>
-                    <p class="we-section__sub">Añade opiniones reales de tus huéspedes (de Booking, Google, o cualquier comentario que te envíen). Hasta 12.</p>
+                    <p class="we-section__sub">@lang('panel.webedit_reviews_sub')</p>
 
                     <div id="reviews-repeater" style="display:flex;flex-direction:column;gap:.8rem">
                         @php
@@ -1312,13 +1310,13 @@
                             <div style="padding:1rem 1.1rem;background:#fafbfc;border:1px solid var(--line,#e6e9ef);border-radius:8px">
                                 <div class="form-grid">
                                     <div class="field">
-                                        <label>Nombre</label>
+                                        <label>@lang('panel.webedit_reviews_name_label')</label>
                                         <input type="text" name="reviews[{{ $i }}][name]" maxlength="120"
                                                value="{{ old('reviews.'.$i.'.name', $r['name'] ?? '') }}"
                                                placeholder="Marta R.">
                                     </div>
                                     <div class="field">
-                                        <label>Puntuación</label>
+                                        <label>@lang('panel.webedit_reviews_rating_label')</label>
                                         <select name="reviews[{{ $i }}][rating]">
                                             @for($s = 5; $s >= 1; $s--)
                                                 <option value="{{ $s }}" @selected(old('reviews.'.$i.'.rating', $r['rating'] ?? 5) == $s)>{{ str_repeat('★', $s).str_repeat('☆', 5 - $s) }} ({{ $s }})</option>
@@ -1326,9 +1324,9 @@
                                         </select>
                                     </div>
                                     <div class="field field--col-2">
-                                        <label>Comentario</label>
+                                        <label>@lang('panel.webedit_reviews_comment_label')</label>
                                         <textarea name="reviews[{{ $i }}][text]" rows="3" maxlength="1000"
-                                                  placeholder="Una experiencia única, volveremos sin duda">{{ old('reviews.'.$i.'.text', $r['text'] ?? '') }}</textarea>
+                                                  placeholder="@lang('panel.webedit_reviews_comment_placeholder')">{{ old('reviews.'.$i.'.text', $r['text'] ?? '') }}</textarea>
                                     </div>
                                 </div>
                             </div>
@@ -1336,7 +1334,7 @@
                     </div>
 
                     <p style="margin-top:1rem;font-size:.85rem;color:var(--ink-soft)">
-                        Deja en blanco las opiniones que no uses. Las vacías no se publican.
+                        @lang('panel.webedit_reviews_note')
                     </p>
                 </div>
             @endif

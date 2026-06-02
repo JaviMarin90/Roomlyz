@@ -1,14 +1,14 @@
 @extends('hotel.layouts.app', [
-    'title' => ($isNew ? 'Nueva habitación' : 'Editar habitación').' · Roomlyz',
+    'title' => ($isNew ? __('panel.roomsedit_title_new') : __('panel.roomsedit_title_edit')).' · Roomlyz',
     'currentRoute' => 'rooms',
 ])
 
 @section('topbar')
     <div class="topbar__row">
         <div>
-            <a href="{{ route('hotel.rooms.index') }}" class="topbar__back">← Habitaciones</a>
-            <h1>{{ $isNew ? 'Nueva habitación' : 'Editar habitación' }}</h1>
-            <p class="topbar__sub">Tus cambios pasan por aprobación antes de publicarse.</p>
+            <a href="{{ route('hotel.rooms.index') }}" class="topbar__back">← {{ __('panel.roomsedit_back') }}</a>
+            <h1>{{ $isNew ? __('panel.roomsedit_title_new') : __('panel.roomsedit_title_edit') }}</h1>
+            <p class="topbar__sub">{{ __('panel.roomsedit_topbar_sub') }}</p>
         </div>
     </div>
 @endsection
@@ -23,32 +23,32 @@
         @if(! $isNew)@method('PUT')@endif
 
         <div class="form-section">
-            <h2 class="form-section__title">Datos</h2>
+            <h2 class="form-section__title">{{ __('panel.roomsedit_section_data') }}</h2>
             <div class="form-grid">
                 <div class="field">
-                    <label for="slug">Slug interno <span class="req">*</span></label>
+                    <label for="slug">{{ __('panel.roomsedit_slug_label') }} <span class="req">*</span></label>
                     <input id="slug" name="slug" type="text" required maxlength="80"
                            pattern="^[a-z0-9]+(-[a-z0-9]+)*$"
                            value="{{ old('slug', $room->slug ?? '') }}">
-                    <span class="field__hint">Ej: villa-completa, suite-junior</span>
+                    <span class="field__hint">{{ __('panel.roomsedit_slug_hint') }}</span>
                 </div>
                 <div class="field">
-                    <label for="orden">Orden</label>
+                    <label for="orden">{{ __('panel.roomsedit_order') }}</label>
                     <input id="orden" name="orden" type="number" min="0" max="255"
                            value="{{ old('orden', $room->orden) }}">
                 </div>
                 <div class="field">
-                    <label for="capacity">Huéspedes</label>
+                    <label for="capacity">{{ __('panel.roomsedit_guests') }}</label>
                     <input id="capacity" name="capacity" type="number" min="0" max="50"
                            value="{{ old('capacity', $room->capacity) }}">
                 </div>
                 <div class="field">
-                    <label for="beds">Camas</label>
+                    <label for="beds">{{ __('panel.roomsedit_beds') }}</label>
                     <input id="beds" name="beds" type="number" min="0" max="50"
                            value="{{ old('beds', $room->beds) }}">
                 </div>
                 <div class="field">
-                    <label for="bathrooms">Baños</label>
+                    <label for="bathrooms">{{ __('panel.roomsedit_bathrooms') }}</label>
                     <input id="bathrooms" name="bathrooms" type="number" min="0" max="50"
                            value="{{ old('bathrooms', $room->bathrooms) }}">
                 </div>
@@ -62,7 +62,7 @@
 
         <div class="editor-card">
             <div class="editor-card__head">
-                <h2>Textos por idioma</h2>
+                <h2>{{ __('panel.roomsedit_texts_by_language') }}</h2>
             </div>
             <nav class="editor-tabs" role="tablist">
                 @foreach($enabled as $loc)
@@ -79,17 +79,17 @@
                 @php $tr = $translations[$loc] ?? null; @endphp
                 <div class="editor-panel {{ $loop->first ? 'is-active' : '' }}" data-panel="r{{ $loc }}">
                     <div class="ed-field">
-                        <div class="ed-field__head"><label>Nombre</label></div>
+                        <div class="ed-field__head"><label>{{ __('panel.roomsedit_name') }}</label></div>
                         <input type="text" name="t[{{ $loc }}][nombre]" maxlength="150"
                                value="{{ old('t.'.$loc.'.nombre', $tr?->nombre) }}">
                     </div>
                     <div class="ed-field">
-                        <div class="ed-field__head"><label>Subtítulo</label></div>
+                        <div class="ed-field__head"><label>{{ __('panel.roomsedit_subtitle') }}</label></div>
                         <input type="text" name="t[{{ $loc }}][subtitulo]" maxlength="200"
                                value="{{ old('t.'.$loc.'.subtitulo', $tr?->subtitulo) }}">
                     </div>
                     <div class="ed-field">
-                        <div class="ed-field__head"><label>Descripción HTML</label></div>
+                        <div class="ed-field__head"><label>{{ __('panel.roomsedit_description_html') }}</label></div>
                         <textarea name="t[{{ $loc }}][descripcion_html]" rows="6" maxlength="20000">{{ old('t.'.$loc.'.descripcion_html', $tr?->descripcion_html) }}</textarea>
                     </div>
                 </div>
@@ -97,8 +97,8 @@
         </div>
 
         <div class="form-footer">
-            <a href="{{ route('hotel.rooms.index') }}" class="btn btn--ghost">Cancelar</a>
-            <button type="submit" class="btn btn--primary">Enviar para aprobación</button>
+            <a href="{{ route('hotel.rooms.index') }}" class="btn btn--ghost">{{ __('panel.roomsedit_cancel') }}</a>
+            <button type="submit" class="btn btn--primary">{{ __('panel.roomsedit_submit_approval') }}</button>
         </div>
     </form>
 

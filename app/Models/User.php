@@ -71,6 +71,16 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->belongsTo(Hotel::class);
     }
 
+    /**
+     * Idioma efectivo del panel: el que el cliente haya elegido y, si todavía no
+     * ha elegido ninguno (idioma_panel vacío), el idioma por defecto del hotel.
+     * Así, la primera vez que entra ve el panel en el idioma de su web.
+     */
+    public function panelLocale(): string
+    {
+        return $this->idioma_panel ?: ($this->hotel?->idioma_default ?? 'es');
+    }
+
     public function isOwner(): bool
     {
         return $this->rol === 'hotel_owner';

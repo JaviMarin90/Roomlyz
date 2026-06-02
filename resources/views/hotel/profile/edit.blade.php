@@ -55,7 +55,7 @@
                     <label for="idioma_panel">{{ __('panel.language') }}</label>
                     <select id="idioma_panel" name="idioma_panel">
                         @foreach(config('roomlyz.locales') as $code => $loc)
-                            <option value="{{ $code }}" @selected(old('idioma_panel', $user->idioma_panel ?? 'es') === $code)>{{ $loc['native'] }}</option>
+                            <option value="{{ $code }}" @selected(old('idioma_panel', $user->panelLocale()) === $code)>{{ $loc['native'] }}</option>
                         @endforeach
                     </select>
                 </div>

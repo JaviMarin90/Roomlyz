@@ -1,14 +1,14 @@
 @extends('hotel.layouts.app', [
-    'title' => 'Amenities · Roomlyz',
+    'title' => __('panel.amen_page_title'),
     'currentRoute' => 'amenities',
 ])
 
 @section('topbar')
     <div class="topbar__row">
         <div>
-            <span class="eyebrow">Tu web</span>
-            <h1>Servicios y equipamiento</h1>
-            <p class="topbar__sub">Marca los que ofrece tu alojamiento. Tus cambios pasan por revisión.</p>
+            <span class="eyebrow">{{ __('panel.amen_eyebrow') }}</span>
+            <h1>{{ __('panel.amen_heading') }}</h1>
+            <p class="topbar__sub">{{ __('panel.amen_subtitle') }}</p>
         </div>
     </div>
 @endsection
@@ -56,7 +56,7 @@
         @endforeach
 
         <div class="form-footer">
-            <button type="submit" class="btn btn--primary">Enviar para aprobación</button>
+            <button type="submit" class="btn btn--primary">{{ __('panel.amen_submit') }}</button>
         </div>
     </form>
 @endsection

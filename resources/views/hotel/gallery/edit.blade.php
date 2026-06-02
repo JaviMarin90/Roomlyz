@@ -1,14 +1,14 @@
 @extends('hotel.layouts.app', [
-    'title' => 'Galería · Roomlyz',
+    'title' => __('panel.gal_page_title'),
     'currentRoute' => 'gallery',
 ])
 
 @section('topbar')
     <div class="topbar__row">
         <div>
-            <span class="eyebrow">Tu web</span>
-            <h1>Galería de fotos</h1>
-            <p class="topbar__sub">La primera foto es la portada. Sube fotos, ordénalas arrastrando, y elimina las que no quieras.</p>
+            <span class="eyebrow">{{ __('panel.gal_eyebrow') }}</span>
+            <h1>{{ __('panel.gal_heading') }}</h1>
+            <p class="topbar__sub">{{ __('panel.gal_subtitle') }}</p>
         </div>
     </div>
 @endsection
@@ -19,16 +19,16 @@
     @endif
 
     <div class="panel" style="margin-bottom:1rem">
-        <h3 style="margin:0 0 0.5rem;font-size:1rem">Cómo funciona</h3>
-        <p style="margin:0;color:var(--ink-soft);font-size:0.9rem">Las fotos se procesan automáticamente: se elimina EXIF, se escalan 10% y se convierten a WebP. Los cambios se publican tras aprobación.</p>
+        <h3 style="margin:0 0 0.5rem;font-size:1rem">{{ __('panel.gal_how_it_works_title') }}</h3>
+        <p style="margin:0;color:var(--ink-soft);font-size:0.9rem">{{ __('panel.gal_how_it_works_text') }}</p>
     </div>
 
     <div class="panel" style="margin-bottom:1rem">
         <label class="gallery-drop">
             <input type="file" id="upload" accept="image/jpeg,image/png,image/webp" multiple style="display:none">
             <div class="gallery-drop__inner">
-                <strong>📷 Subir fotos</strong>
-                <span>JPG, PNG o WebP · máx 8 MB cada una</span>
+                <strong>📷 {{ __('panel.gal_upload_button') }}</strong>
+                <span>{{ __('panel.gal_upload_hint') }}</span>
             </div>
         </label>
         <div id="upload-status" style="margin-top:0.6rem;color:var(--ink-soft);font-size:0.9rem"></div>
@@ -47,7 +47,7 @@
         </div>
 
         <div class="form-footer">
-            <button type="submit" class="btn btn--primary">Enviar para aprobación</button>
+            <button type="submit" class="btn btn--primary">{{ __('panel.gal_submit_button') }}</button>
         </div>
     </form>
 

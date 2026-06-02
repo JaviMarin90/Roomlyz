@@ -1,11 +1,11 @@
-@extends('hotel.layouts.app', ['title' => 'Ticket: '.$ticket->subject, 'currentRoute' => 'tickets'])
+@extends('hotel.layouts.app', ['title' => __('panel.tickshow_title', ['subject' => $ticket->subject]), 'currentRoute' => 'tickets'])
 
 @section('topbar')
-    <a href="{{ route('hotel.tickets.index') }}" class="topbar__back">← Soporte</a>
+    <a href="{{ route('hotel.tickets.index') }}" class="topbar__back">← {{ __('panel.tickshow_back_support') }}</a>
     <h1>{{ $ticket->subject }}</h1>
     @php $bc = ['abierto' => '#d92d20', 'resuelto' => '#2d6a3f', 'sin_resolver' => '#6b7785'][$ticket->estado] ?? '#6b7785'; @endphp
     <p class="topbar__sub">
-        Estado:
+        {{ __('panel.tickshow_status_label') }}
         <span style="background:{{ $bc }}1a;color:{{ $bc }};border-radius:999px;padding:3px 10px;font-weight:600;font-size:.8rem">{{ $ticket->estadoLabel() }}</span>
     </p>
 @endsection
@@ -27,7 +27,7 @@
             @foreach($ticket->messages as $m)
                 <div class="msg msg--{{ $m->author_kind }}">
                     <div class="msg__head">
-                        <strong>{{ $m->author_kind === 'admin' ? 'Soporte Roomlyz' : $m->author_name }}</strong>
+                        <strong>{{ $m->author_kind === 'admin' ? __('panel.tickshow_support_name') : $m->author_name }}</strong>
                         <span>{{ $m->created_at->diffForHumans() }}</span>
                     </div>
                     <div class="msg__body">{{ $m->body }}</div>
@@ -37,19 +37,19 @@
 
         @if($ticket->estado === 'resuelto')
             <p style="background:rgba(45,106,63,0.08);color:#2d6a3f;padding:10px 14px;border-radius:8px;font-size:.9rem">
-                Este ticket está marcado como <strong>resuelto</strong>. Si necesitas algo más, escribe abajo y se reabrirá automáticamente.
+                {{ __('panel.tickshow_resolved_notice_pre') }} <strong>{{ __('panel.tickshow_resolved_word') }}</strong>. {{ __('panel.tickshow_resolved_notice_post') }}
             </p>
         @endif
 
         <form method="POST" action="{{ route('hotel.tickets.reply', $ticket) }}">
             @csrf
             <div class="field">
-                <label for="reply-body">Tu respuesta</label>
-                <textarea id="reply-body" name="body" rows="5" required maxlength="10000" placeholder="Añade más información o responde a Soporte..."></textarea>
+                <label for="reply-body">{{ __('panel.tickshow_reply_label') }}</label>
+                <textarea id="reply-body" name="body" rows="5" required maxlength="10000" placeholder="{{ __('panel.tickshow_reply_placeholder') }}"></textarea>
                 @error('body')<span class="field__error">{{ $message }}</span>@enderror
             </div>
             <div class="form-footer">
-                <button type="submit" class="btn btn--primary">Enviar respuesta</button>
+                <button type="submit" class="btn btn--primary">{{ __('panel.tickshow_send_reply') }}</button>
             </div>
         </form>
     </div>

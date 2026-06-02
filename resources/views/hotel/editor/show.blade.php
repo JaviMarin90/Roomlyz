@@ -1,14 +1,14 @@
 @extends('hotel.layouts.app', [
-    'title' => 'Editar contenidos · Roomlyz',
+    'title' => __('panel.editor_page_title'),
     'currentRoute' => 'editor',
 ])
 
 @section('topbar')
     <div class="topbar__row">
         <div>
-            <span class="eyebrow">Tu web</span>
-            <h1>Editar contenidos</h1>
-            <p class="topbar__sub">Edita el contenido en todos los idiomas. Tus cambios se revisarán antes de publicarse (normalmente menos de 24h).</p>
+            <span class="eyebrow">{{ __('panel.editor_eyebrow') }}</span>
+            <h1>{{ __('panel.editor_heading') }}</h1>
+            <p class="topbar__sub">{{ __('panel.editor_subtitle') }}</p>
         </div>
     </div>
 @endsection
@@ -20,7 +20,11 @@
 
     @if($pendingCount > 0)
         <div class="flash flash--info" style="background:#fef6e1;border:1px solid #f5d390;color:#7c5e16;border-radius:8px;padding:0.9rem 1.1rem;margin-bottom:1rem">
-            Tienes <strong>{{ $pendingCount }}</strong> cambio{{ $pendingCount > 1 ? 's' : '' }} pendiente{{ $pendingCount > 1 ? 's' : '' }} de revisión. Te avisaremos cuando lo{{ $pendingCount > 1 ? 's' : '' }} aprobemos.
+            @if($pendingCount > 1)
+                {!! __('panel.editor_pending_changes_plural', ['count' => '<strong>'.$pendingCount.'</strong>']) !!}
+            @else
+                {!! __('panel.editor_pending_changes_singular', ['count' => '<strong>'.$pendingCount.'</strong>']) !!}
+            @endif
         </div>
     @endif
 
@@ -31,8 +35,8 @@
 
         <div class="editor-card">
             <div class="editor-card__head">
-                <h2>Contenido por idioma</h2>
-                <p>Edita los textos. La descripción admite negritas, listas y enlaces.</p>
+                <h2>{{ __('panel.editor_content_by_language') }}</h2>
+                <p>{{ __('panel.editor_content_by_language_hint') }}</p>
             </div>
 
             <nav class="editor-tabs" role="tablist">
@@ -58,13 +62,13 @@
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                                     <path d="M12 2l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>
                                 </svg>
-                                <h3>Generar título y descripción con IA</h3>
+                                <h3>{{ __('panel.editor_ai_generate_title') }}</h3>
                             </div>
-                            <p>Escribe en 1-2 líneas las características clave. La IA rellenará todos los campos en {{ $localeMeta[$loc]['native'] ?? $loc }}.</p>
+                            <p>{{ __('panel.editor_ai_generate_hint', ['language' => $localeMeta[$loc]['native'] ?? $loc]) }}</p>
                             <textarea data-brief="{{ $loc }}" rows="2"
-                                placeholder="Ej: Villa con piscina privada en Calp, 8 huéspedes, 4 dormitorios, vistas al Peñón de Ifach..."></textarea>
+                                placeholder="{{ __('panel.editor_ai_brief_placeholder') }}"></textarea>
                             <button type="button" class="btn btn--secondary ai-card__btn" data-generate-brief="{{ $loc }}">
-                                ✨ Generar título y descripción
+                                ✨ {{ __('panel.editor_ai_generate_button') }}
                             </button>
                         </div>
                     @endif
@@ -72,24 +76,24 @@
                     @if($aiAvailable && $loc === $defaultLocale && count($enabled) > 1)
                         <div class="ai-card ai-card--translate">
                             <div>
-                                <strong>Traducir a TODOS los idiomas con IA</strong>
-                                <p>Rellena los 4 campos en {{ count($enabled) - 1 }} idiomas a partir del {{ $localeMeta[$defaultLocale]['native'] ?? $defaultLocale }}.</p>
+                                <strong>{{ __('panel.editor_translate_all_title') }}</strong>
+                                <p>{{ __('panel.editor_translate_all_hint', ['count' => count($enabled) - 1, 'language' => $localeMeta[$defaultLocale]['native'] ?? $defaultLocale]) }}</p>
                             </div>
                             <button type="button" class="btn btn--primary" data-translate-all="{{ $defaultLocale }}">
-                                🌐 Traducir a todos los idiomas
+                                🌐 {{ __('panel.editor_translate_all_button') }}
                             </button>
                         </div>
                     @endif
 
                     <div class="ed-field">
-                        <div class="ed-field__head"><label>Título ({{ strtoupper($loc) }})</label></div>
+                        <div class="ed-field__head"><label>{{ __('panel.editor_label_title', ['locale' => strtoupper($loc)]) }}</label></div>
                         <input type="text" name="t[{{ $loc }}][hero_titulo]"
                                data-field-hero-titulo="{{ $loc }}"
                                value="{{ old('t.'.$loc.'.hero_titulo', $c->hero_titulo) }}" maxlength="200">
                     </div>
 
                     <div class="ed-field">
-                        <div class="ed-field__head"><label>Subtítulo</label></div>
+                        <div class="ed-field__head"><label>{{ __('panel.editor_label_subtitle') }}</label></div>
                         <input type="text" name="t[{{ $loc }}][hero_subtitulo]"
                                data-field-hero-subtitulo="{{ $loc }}"
                                value="{{ old('t.'.$loc.'.hero_subtitulo', $c->hero_subtitulo) }}" maxlength="300">
@@ -97,8 +101,8 @@
 
                     <div class="ed-field">
                         <div class="ed-field__head">
-                            <label>Descripción</label>
-                            <span class="ed-field__hint">Puedes usar negritas, listas, enlaces.</span>
+                            <label>{{ __('panel.editor_label_description') }}</label>
+                            <span class="ed-field__hint">{{ __('panel.editor_description_hint') }}</span>
                         </div>
                         <div class="quill-wrap" data-quill-locale="{{ $loc }}"></div>
                         <textarea name="t[{{ $loc }}][descripcion]" data-field-descripcion="{{ $loc }}" hidden>{{ old('t.'.$loc.'.descripcion', $c->descripcion) }}</textarea>
@@ -107,8 +111,8 @@
                     <div class="ed-row">
                         <div class="ed-field">
                             <div class="ed-field__head">
-                                <label>Meta título (SEO)</label>
-                                <span class="ed-field__hint">Máx 60 caracteres</span>
+                                <label>{{ __('panel.editor_label_meta_title') }}</label>
+                                <span class="ed-field__hint">{{ __('panel.editor_meta_title_hint') }}</span>
                             </div>
                             <input type="text" name="t[{{ $loc }}][meta_title]"
                                    data-field-meta-title="{{ $loc }}"
@@ -116,8 +120,8 @@
                         </div>
                         <div class="ed-field">
                             <div class="ed-field__head">
-                                <label>Meta description (SEO)</label>
-                                <span class="ed-field__hint">Máx 160 caracteres</span>
+                                <label>{{ __('panel.editor_label_meta_description') }}</label>
+                                <span class="ed-field__hint">{{ __('panel.editor_meta_description_hint') }}</span>
                             </div>
                             <input type="text" name="t[{{ $loc }}][meta_description]"
                                    data-field-meta-description="{{ $loc }}"
@@ -129,7 +133,7 @@
         </div>
 
         <div class="form-footer">
-            <button type="submit" class="btn btn--primary">Enviar cambios para revisión</button>
+            <button type="submit" class="btn btn--primary">{{ __('panel.editor_submit_for_review') }}</button>
         </div>
     </form>
 
@@ -179,8 +183,8 @@
             btn.addEventListener('click', function () {
                 var loc = btn.dataset.generateBrief;
                 var brief = (document.querySelector('[data-brief="' + loc + '"]')?.value || '').trim();
-                if (brief.length < 10) { alert('Escribe al menos 10 caracteres.'); return; }
-                btn.disabled = true; var orig = btn.innerHTML; btn.innerHTML = 'Generando...';
+                if (brief.length < 10) { alert(@json(__('panel.editor_js_min_chars'))); return; }
+                btn.disabled = true; var orig = btn.innerHTML; btn.innerHTML = @json(__('panel.editor_js_generating'));
                 fetch(@json(route('hotel.editor.generate')), {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': token() },
@@ -188,7 +192,7 @@
                 })
                 .then(r => r.json())
                 .then(j => {
-                    if (j.error) { alert('Error: ' + j.error); return; }
+                    if (j.error) { alert(@json(__('panel.editor_js_error_prefix')) + j.error); return; }
                     var f = j.fields || {};
                     if (f.hero_titulo) document.querySelector('[data-field-hero-titulo="' + loc + '"]').value = f.hero_titulo;
                     if (f.hero_subtitulo) document.querySelector('[data-field-hero-subtitulo="' + loc + '"]').value = f.hero_subtitulo;
@@ -199,7 +203,7 @@
                         document.querySelector('[data-field-descripcion="' + loc + '"]').value = f.descripcion;
                     }
                 })
-                .catch(e => alert('Error: ' + e.message))
+                .catch(e => alert(@json(__('panel.editor_js_error_prefix')) + e.message))
                 .finally(() => { btn.disabled = false; btn.innerHTML = orig; });
             });
         });
@@ -214,8 +218,8 @@
                     meta_title: document.querySelector('[data-field-meta-title="' + src + '"]').value,
                     meta_description: document.querySelector('[data-field-meta-description="' + src + '"]').value,
                 };
-                if (!fields.hero_titulo && !fields.descripcion) { alert('Rellena al menos título o descripción.'); return; }
-                btn.disabled = true; var orig = btn.innerHTML; btn.innerHTML = 'Traduciendo...';
+                if (!fields.hero_titulo && !fields.descripcion) { alert(@json(__('panel.editor_js_fill_title_or_desc'))); return; }
+                btn.disabled = true; var orig = btn.innerHTML; btn.innerHTML = @json(__('panel.editor_js_translating'));
                 fetch(@json(route('hotel.editor.translateAll')), {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': token() },
@@ -223,7 +227,7 @@
                 })
                 .then(r => r.json())
                 .then(j => {
-                    if (j.error) { alert('Error: ' + j.error); return; }
+                    if (j.error) { alert(@json(__('panel.editor_js_error_prefix')) + j.error); return; }
                     var translations = j.translations || {};
                     Object.keys(translations).forEach(function (target) {
                         var t = translations[target];
@@ -236,9 +240,9 @@
                             document.querySelector('[data-field-descripcion="' + target + '"]').value = t.descripcion;
                         }
                     });
-                    alert('✓ Traducido a ' + Object.keys(translations).length + ' idiomas.');
+                    alert('✓ ' + @json(__('panel.editor_js_translated_prefix')) + ' ' + Object.keys(translations).length + ' ' + @json(__('panel.editor_js_translated_suffix')));
                 })
-                .catch(e => alert('Error: ' + e.message))
+                .catch(e => alert(@json(__('panel.editor_js_error_prefix')) + e.message))
                 .finally(() => { btn.disabled = false; btn.innerHTML = orig; });
             });
         });

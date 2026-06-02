@@ -18,7 +18,8 @@ class HotelLocaleMiddleware
     {
         $user = $request->user('hotel');
         if ($user) {
-            $locale = $user->idioma_panel ?? 'es';
+            // Idioma elegido por el cliente o, si no ha elegido, el del hotel.
+            $locale = $user->panelLocale();
             if (in_array($locale, self::SUPPORTED, true)) {
                 app()->setLocale($locale);
             }
