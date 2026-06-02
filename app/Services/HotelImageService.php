@@ -113,39 +113,73 @@ class HotelImageService
                 return null;
             }
 
-            $img = @imagecreatefromstring($body);
-            if ($img === false) {
-                return null;
-            }
-
-            $origW = imagesx($img);
-            $origH = imagesy($img);
-            $maxW = 1600;                                   // suficiente para web; evita imágenes enormes
-            $newW = max(1, min($origW, $maxW));
-            $newH = (int) round($origH * ($newW / $origW));
-
-            $canvas = imagecreatetruecolor($newW, $newH);
-            imagealphablending($canvas, false);
-            imagesavealpha($canvas, true);
-            imagecopyresampled($canvas, $img, 0, 0, 0, 0, $newW, $newH, $origW, $origH);
-            imagedestroy($img);
-
-            $useWebp = function_exists('imagewebp');
-            $ext = $useWebp ? 'webp' : 'jpg';
-            $relative = $hotel->id.'/'.Str::random(24).'.'.$ext;
-            $absolute = Storage::disk(self::DISK)->path($relative);
-            if (! is_dir(dirname($absolute))) {
-                @mkdir(dirname($absolute), 0755, true);
-            }
-
-            $ok = $useWebp ? imagewebp($canvas, $absolute, 82) : imagejpeg($canvas, $absolute, 82);
-            imagedestroy($canvas);
-
-            return $ok ? $relative : null;
+            return $this->storeImageBytes($hotel, $body);
         } catch (\Throwable $e) {
             Log::warning('HotelImageService::storeFromUrl failed', ['url' => $url, 'err' => $e->getMessage()]);
             return null;
         }
+    }
+
+    /**
+     * Decodifica una imagen embebida en data URI (data:image/...;base64,XXXX),
+     * la optimiza y la guarda igual que storeFromUrl. Devuelve la ruta relativa
+     * ("{id}/archivo.webp") o null si no es un data URI de imagen válido.
+     */
+    public function storeFromData(Hotel $hotel, string $dataUri): ?string
+    {
+        if (! preg_match('#^data:image/[a-z0-9.+-]+;base64,#i', $dataUri)) {
+            return null;
+        }
+        $base64 = substr($dataUri, strpos($dataUri, ',') + 1);
+        $body = base64_decode($base64, true);
+        if ($body === false || $body === '' || strlen($body) > 12 * 1024 * 1024) {
+            return null;
+        }
+
+        try {
+            return $this->storeImageBytes($hotel, $body);
+        } catch (\Throwable $e) {
+            Log::warning('HotelImageService::storeFromData failed', ['err' => $e->getMessage()]);
+            return null;
+        }
+    }
+
+    /**
+     * Optimiza unos bytes de imagen (redimensiona a un máximo razonable, quita
+     * EXIF al recodificar y convierte a WebP) y los guarda en el disco del hotel.
+     * Devuelve la ruta relativa ("{id}/archivo.webp") o null si falla.
+     */
+    private function storeImageBytes(Hotel $hotel, string $body): ?string
+    {
+        $img = @imagecreatefromstring($body);
+        if ($img === false) {
+            return null;
+        }
+
+        $origW = imagesx($img);
+        $origH = imagesy($img);
+        $maxW = 1600;                                   // suficiente para web; evita imágenes enormes
+        $newW = max(1, min($origW, $maxW));
+        $newH = (int) round($origH * ($newW / $origW));
+
+        $canvas = imagecreatetruecolor($newW, $newH);
+        imagealphablending($canvas, false);
+        imagesavealpha($canvas, true);
+        imagecopyresampled($canvas, $img, 0, 0, 0, 0, $newW, $newH, $origW, $origH);
+        imagedestroy($img);
+
+        $useWebp = function_exists('imagewebp');
+        $ext = $useWebp ? 'webp' : 'jpg';
+        $relative = $hotel->id.'/'.Str::random(24).'.'.$ext;
+        $absolute = Storage::disk(self::DISK)->path($relative);
+        if (! is_dir(dirname($absolute))) {
+            @mkdir(dirname($absolute), 0755, true);
+        }
+
+        $ok = $useWebp ? imagewebp($canvas, $absolute, 82) : imagejpeg($canvas, $absolute, 82);
+        imagedestroy($canvas);
+
+        return $ok ? $relative : null;
     }
 
     /**

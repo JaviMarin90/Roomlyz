@@ -210,13 +210,16 @@ class WebEditorController extends Controller
             $rules["t.$loc.entorno_title"] = ['nullable', 'string', 'max:300'];
             $rules["t.$loc.entorno_subtitle"] = ['nullable', 'string', 'max:500'];
             $rules["t.$loc.entorno"] = ['nullable', 'array', 'max:6'];
-            $rules["t.$loc.entorno.*.image"] = ['nullable', 'string', 'max:500'];
+            // La imagen entra como URL (puede ser larga) o data URI base64 (MB);
+            // se descarga/decodifica y se guarda como ruta corta. El tope alto es
+            // solo para dejar pasar la validacion del valor crudo.
+            $rules["t.$loc.entorno.*.image"] = ['nullable', 'string', 'max:16000000'];
             $rules["t.$loc.entorno.*.title"] = ['nullable', 'string', 'max:250'];
             $rules["t.$loc.entorno.*.description"] = ['nullable', 'string', 'max:8000'];
             $rules["t.$loc.restauracion_title"] = ['nullable', 'string', 'max:300'];
             $rules["t.$loc.restauracion_subtitle"] = ['nullable', 'string', 'max:500'];
             $rules["t.$loc.restauracion"] = ['nullable', 'array', 'max:8'];
-            $rules["t.$loc.restauracion.*.image"] = ['nullable', 'string', 'max:500'];
+            $rules["t.$loc.restauracion.*.image"] = ['nullable', 'string', 'max:16000000'];
             $rules["t.$loc.restauracion.*.title"] = ['nullable', 'string', 'max:250'];
             $rules["t.$loc.restauracion.*.description"] = ['nullable', 'string', 'max:8000'];
             $rules["t.$loc.restauracion.*.tag"] = ['nullable', 'string', 'max:30'];
@@ -783,10 +786,13 @@ class WebEditorController extends Controller
     private array $imageUrlCache = [];
 
     /**
-     * Si la imagen es una URL externa (http/https) y no es ya una imagen nuestra,
-     * la descarga, optimiza y guarda en el servidor, devolviendo nuestra URL.
-     * Si ya es nuestra o no es URL, la deja tal cual. Si la descarga falla,
-     * conserva la URL original (al menos se ve).
+     * Normaliza el valor de una imagen de item antes de guardarlo:
+     *   - URL externa (http/https): se descarga, optimiza y guarda → URL nuestra.
+     *     Si la descarga falla, conserva la URL original (al menos se ve).
+     *   - data URI base64 (data:image/...;base64,...): se decodifica, optimiza y
+     *     guarda → URL nuestra. Si falla, se descarta (no guardamos el base64
+     *     gigante en la BD).
+     *   - Si ya es una imagen nuestra o no es ni URL ni data URI, se deja tal cual.
      */
     private function localizeImage(Hotel $hotel, string $img): string
     {
@@ -797,11 +803,18 @@ class WebEditorController extends Controller
         if (str_contains($img, '/hotels/'.$hotel->id.'/')) {
             return $img; // ya es una imagen subida nuestra
         }
-        if (! preg_match('#^https?://#i', $img)) {
-            return $img;
-        }
         if (isset($this->imageUrlCache[$img])) {
             return $this->imageUrlCache[$img];
+        }
+        // Imagen embebida en base64
+        if (preg_match('#^data:image/#i', $img)) {
+            $stored = $this->images->storeFromData($hotel, $img);
+            $local = $stored ? asset('hotels/'.$hotel->id.'/'.basename($stored)) : '';
+
+            return $this->imageUrlCache[$img] = $local;
+        }
+        if (! preg_match('#^https?://#i', $img)) {
+            return $img;
         }
         $stored = $this->images->storeFromUrl($hotel, $img);
         $local = $stored ? asset('hotels/'.$hotel->id.'/'.basename($stored)) : $img;
