@@ -59,7 +59,8 @@
   font-weight: 600;
   letter-spacing: 0.01em;
   color: var(--b-ink);
-  line-height: 1;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
 }
 
 /* --- Navegación --- */
@@ -535,11 +536,23 @@
   .b-nav__link::after { display: none; }
   .b-nav__link:last-child { border-bottom: 0; }
   .b-burger { display: flex; }
+
+  /* Nombre largo: la marca cede espacio y el nombre pasa a 2 líneas compactas
+     (no empuja el burger ni agranda el header de 74px). */
+  .b-brand { flex-shrink: 1; min-width: 0; }
+  .b-brand__name {
+    font-size: 1.25rem;
+    line-height: 1.1;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
 }
 
 @media (max-width: 560px) {
   .b-header .b-btn--book { display: none; }   /* en móvil queda el botón del hero */
-  .b-brand__name { font-size: 1.3rem; }
+  .b-brand__name { font-size: 1.1rem; }
   .b-header__inner {
     padding-left: 10px;
     padding-right: 10px;
