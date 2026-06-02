@@ -188,6 +188,50 @@ class Hotel extends Model
             ->whereIn('estado', ['active', 'trialing']);
     }
 
+    public function marketing()
+    {
+        return $this->hasOne(HotelMarketing::class);
+    }
+
+    /**
+     * Etapa del embudo de outreach para la columna de la lista admin.
+     * Se deriva del progreso de los mensajes de marketing (hotel_marketing.steps)
+     * y del estado comercial. Devuelve la clave, el índice alcanzado (0..5), el
+     * total de hitos y si está descartado.
+     */
+    public function funnelStage(): array
+    {
+        $steps = (array) ($this->marketing->steps ?? []);
+        $status = fn (string $k): string => $steps[$k]['status'] ?? 'none';
+        $total = 5; // Saludo · Web · Info de pago · Negociando · Cliente
+
+        // Cliente: ha contratado un plan o se ha marcado como tal.
+        if (in_array($this->plan_activo, ['basic', 'premium'], true) || $this->outreach_status === 'cliente') {
+            return ['key' => 'cliente', 'index' => 5, 'total' => $total, 'lost' => false];
+        }
+        // No interesado: rama perdida. Calculamos hasta dónde llegó para los puntos.
+        if ($this->outreach_status === 'descartado') {
+            $reached = $status('presentacion') !== 'none' ? 3
+                : ($status('gancho') !== 'none' ? 2 : ($status('saludo') !== 'none' ? 1 : 0));
+
+            return ['key' => 'descartado', 'index' => $reached, 'total' => $total, 'lost' => true];
+        }
+        if ($status('presentacion') === 'answered') {
+            return ['key' => 'negociando', 'index' => 4, 'total' => $total, 'lost' => false];
+        }
+        if ($status('presentacion') !== 'none') {
+            return ['key' => 'info', 'index' => 3, 'total' => $total, 'lost' => false];
+        }
+        if ($status('gancho') !== 'none') {
+            return ['key' => 'web', 'index' => 2, 'total' => $total, 'lost' => false];
+        }
+        if ($status('saludo') !== 'none') {
+            return ['key' => 'saludo', 'index' => 1, 'total' => $total, 'lost' => false];
+        }
+
+        return ['key' => 'sin_contactar', 'index' => 0, 'total' => $total, 'lost' => false];
+    }
+
     public function content(string $plan, string $idioma): ?HotelContent
     {
         return $this->contents()

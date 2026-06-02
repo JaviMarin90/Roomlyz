@@ -2630,3 +2630,30 @@ strong { font-weight: 700; }
   .sidebar { padding-top: calc(0.6rem + env(safe-area-inset-top)); }
   .content-body { padding-bottom: calc(1.5rem + env(safe-area-inset-bottom)); }
 }
+
+/* ============ COLUMNA OUTREACH (embudo) ============ */
+.col-outreach { text-align: center; vertical-align: middle; }
+.funnel-tag {
+  display: inline-block;
+  font-size: 0.68rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase;
+  padding: 0.28rem 0.62rem; border-radius: 999px; white-space: nowrap;
+  background: #eef0f3; color: #6b7785;
+}
+.funnel-tag--saludo,
+.funnel-tag--web,
+.funnel-tag--info { background: #fdf3df; color: #9a6b00; }
+.funnel-tag--negociando { background: #e7eefc; color: #1f4fae; }
+.funnel-tag--cliente { background: #e7f6ec; color: #1f7a44; }
+.funnel-tag--descartado { background: #ffeae7; color: #b3261e; }
+.funnel-tag--sin_contactar { background: #eef0f3; color: #98a0ab; }
+.funnel-dots { display: flex; gap: 5px; justify-content: center; margin: 0.5rem 0 0.25rem; }
+.funnel-dot {
+  width: 15px; height: 15px; border-radius: 50%;
+  background: #e3e6ec; color: #fff;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background 150ms ease;
+}
+.funnel-dot.is-done { background: #2d9a5b; }
+.funnel-dot.is-lost { background: #e0a9a4; }
+.funnel-dot svg { width: 9px; height: 9px; }
+.funnel-date { display: block; color: var(--ink-soft, #8a8f98); font-size: 0.72rem; margin-top: 0.1rem; }

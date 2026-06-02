@@ -66,6 +66,15 @@ return [
     'outreach_status_negociando' => 'Negotiating',
     'outreach_status_cliente' => 'Customer',
     'outreach_status_descartado' => 'Discarded',
+
+    // Funnel stages (Outreach column of the hotels list)
+    'funnel_sin_contactar' => 'Not contacted',
+    'funnel_saludo' => 'Greeting sent',
+    'funnel_web' => 'Website sent',
+    'funnel_info' => 'Pricing info sent',
+    'funnel_negociando' => 'Negotiating',
+    'funnel_cliente' => 'Customer',
+    'funnel_descartado' => 'Not interested',
     'outreach_section_title' => 'Sales follow-up (outreach)',
     'outreach_section_hint' => 'Pipeline state for this hotel: when you contacted them, through which channel, what they said. Only you see it.',
     'outreach_last_contact' => 'Last contact',

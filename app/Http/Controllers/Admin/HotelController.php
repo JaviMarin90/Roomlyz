@@ -36,7 +36,9 @@ class HotelController extends Controller
         $query = Hotel::query()
             ->select(['id', 'uuid', 'slug', 'nombre', 'dominio_original', 'dominio_demo',
                       'dominio_custom', 'plan_activo', 'estado', 'pais', 'demo_expires_at',
-                      'outreach_status', 'last_contact_at', 'created_at']);
+                      'outreach_status', 'last_contact_at', 'created_at'])
+            // Para derivar la etapa del embudo en la columna Outreach (evita N+1).
+            ->with('marketing:id,hotel_id,steps');
 
         if ($search = $request->input('q')) {
             // LIKE seguro: Eloquent usa prepared statements internamente.

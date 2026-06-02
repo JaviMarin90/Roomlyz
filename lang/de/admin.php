@@ -66,6 +66,15 @@ return [
     'outreach_status_negociando' => 'In Verhandlung',
     'outreach_status_cliente' => 'Kunde',
     'outreach_status_descartado' => 'Verworfen',
+
+    // Funnel-Phasen (Outreach-Spalte der Hotelliste)
+    'funnel_sin_contactar' => 'Nicht kontaktiert',
+    'funnel_saludo' => 'Begrüßung gesendet',
+    'funnel_web' => 'Website gesendet',
+    'funnel_info' => 'Preisinfo gesendet',
+    'funnel_negociando' => 'In Verhandlung',
+    'funnel_cliente' => 'Kunde',
+    'funnel_descartado' => 'Kein Interesse',
     'outreach_section_title' => 'Vertriebs-Follow-up (Outreach)',
     'outreach_section_hint' => 'Pipeline-Status für dieses Hotel: wann kontaktiert, über welchen Kanal, was er sagte. Nur du siehst es.',
     'outreach_last_contact' => 'Letzter Kontakt',

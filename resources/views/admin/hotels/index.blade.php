@@ -90,7 +90,7 @@
                         <th>{{ __('admin.hotels_th_name') }}</th>
                         <th>{{ __('admin.hotels_th_plan') }}</th>
                         <th>{{ __('admin.hotels_th_estado') }}</th>
-                        <th>{{ __('admin.outreach_label') }}</th>
+                        <th class="col-outreach">{{ __('admin.outreach_label') }}</th>
                         <th>{{ __('admin.hotels_th_dominio') }}</th>
                         <th>{{ __('admin.hotels_th_demo') }}</th>
                         <th class="table__actions" aria-label="acciones"></th>
@@ -118,13 +118,21 @@
                                     {{ __('admin.hotel_status_'.$hotel->estado) }}
                                 </span>
                             </td>
-                            <td>
-                                @php $outreach = $hotel->outreach_status ?? 'sin_contactar'; @endphp
-                                <span class="badge badge--outreach badge--outreach-{{ $outreach }}">
-                                    {{ __('admin.outreach_status_'.$outreach) }}
-                                </span>
+                            <td class="col-outreach">
+                                @php $fs = $hotel->funnelStage(); @endphp
+                                <span class="funnel-tag funnel-tag--{{ $fs['key'] }}">{{ __('admin.funnel_'.$fs['key']) }}</span>
+                                <div class="funnel-dots" title="{{ $fs['index'] }}/{{ $fs['total'] }}" aria-hidden="true">
+                                    @for($i = 1; $i <= $fs['total']; $i++)
+                                        @php $done = $i <= $fs['index']; @endphp
+                                        <span class="funnel-dot {{ $done ? 'is-done' : '' }} {{ $done && $fs['lost'] ? 'is-lost' : '' }}">
+                                            @if($done && ! $fs['lost'])
+                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                                            @endif
+                                        </span>
+                                    @endfor
+                                </div>
                                 @if($hotel->last_contact_at)
-                                    <br><small style="color:var(--ink-soft)">{{ $hotel->last_contact_at->format('d/m/Y') }}</small>
+                                    <small class="funnel-date">{{ $hotel->last_contact_at->format('d/m/Y') }}</small>
                                 @endif
                             </td>
                             <td class="table__domain">

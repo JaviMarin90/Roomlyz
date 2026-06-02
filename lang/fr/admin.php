@@ -66,6 +66,15 @@ return [
     'outreach_status_negociando' => 'En négociation',
     'outreach_status_cliente' => 'Client',
     'outreach_status_descartado' => 'Écarté',
+
+    // Étapes du tunnel (colonne Outreach de la liste des hébergements)
+    'funnel_sin_contactar' => 'Non contacté',
+    'funnel_saludo' => 'Message envoyé',
+    'funnel_web' => 'Site envoyé',
+    'funnel_info' => 'Infos tarifs envoyées',
+    'funnel_negociando' => 'En négociation',
+    'funnel_cliente' => 'Client',
+    'funnel_descartado' => 'Pas intéressé',
     'outreach_section_title' => 'Suivi commercial (outreach)',
     'outreach_section_hint' => 'État du pipeline pour cet hôtel : quand tu l\'as contacté, par quel canal, ce qu\'il a dit. Toi seul le vois.',
     'outreach_last_contact' => 'Dernier contact',

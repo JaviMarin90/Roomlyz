@@ -66,6 +66,15 @@ return [
     'outreach_status_negociando' => 'In trattativa',
     'outreach_status_cliente' => 'Cliente',
     'outreach_status_descartado' => 'Scartato',
+
+    // Fasi dell'imbuto (colonna Outreach della lista alloggi)
+    'funnel_sin_contactar' => 'Non contattato',
+    'funnel_saludo' => 'Saluto inviato',
+    'funnel_web' => 'Sito inviato',
+    'funnel_info' => 'Info pagamento inviate',
+    'funnel_negociando' => 'In trattativa',
+    'funnel_cliente' => 'Cliente',
+    'funnel_descartado' => 'Non interessato',
     'outreach_section_title' => 'Follow-up commerciale (outreach)',
     'outreach_section_hint' => 'Stato della pipeline per questo hotel: quando l\'hai contattato, su quale canale, cosa ha detto. Solo tu lo vedi.',
     'outreach_last_contact' => 'Ultimo contatto',
