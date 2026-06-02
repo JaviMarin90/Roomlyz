@@ -21,10 +21,6 @@ class HotelMarketingController extends Controller
     /** Pasos del embudo, en orden. Cada paso se desbloquea cuando el anterior está "contestado". */
     public const STEPS = ['saludo', 'gancho', 'presentacion'];
 
-    /** Emojis que rotan en las plantillas base. */
-    private const HOOK_EMOJIS = ['😊', '🥰', '😀', '😋', '☺️', '🤗', '😇'];
-    private const MONKEY_EMOJIS = ['🙊', '🙈', '😜'];
-
     public function __construct(private OpenAiService $openai)
     {
     }
@@ -44,7 +40,7 @@ class HotelMarketingController extends Controller
             'steps' => $steps,
             'baseTemplates' => [
                 'saludo' => $this->baseSaludo($fields),
-                'gancho' => $this->baseGancho($fields),
+                'gancho' => $this->buildGancho($fields, $this->webUrl($hotel)),
                 'presentacion' => $this->basePresentacion($fields, $this->webUrl($hotel)),
             ],
             'stepsMeta' => [
@@ -180,9 +176,12 @@ class HotelMarketingController extends Controller
             $f['recovery'] = $request->boolean('recovery');
         }
 
-        // El saludo se genera local (sin IA): una frase concreta distinta cada vez.
+        // El saludo y el gancho son spintax local (sin IA): una frase concreta distinta cada vez.
         if ($data['step'] === 'saludo') {
             return response()->json(['ok' => true, 'left' => $this->buildSaludo($f), 'right' => '']);
+        }
+        if ($data['step'] === 'gancho') {
+            return response()->json(['ok' => true, 'left' => $this->buildGancho($f, $this->webUrl($hotel)), 'right' => '']);
         }
 
         if (! $this->openai->isConfigured()) {
@@ -190,7 +189,6 @@ class HotelMarketingController extends Controller
         }
 
         $prompt = match ($data['step']) {
-            'gancho' => $this->ganchoPrompt($f, $data['input_lang'], $data['current'] ?? ''),
             'presentacion' => $this->presentacionPrompt($f, $data['input_lang'], $this->webUrl($hotel), $data['current'] ?? ''),
         };
 
@@ -267,7 +265,7 @@ class HotelMarketingController extends Controller
 
         $text = match ($data['step']) {
             'saludo' => $this->baseSaludo($build),
-            'gancho' => $this->baseGancho($build),
+            'gancho' => $this->buildGancho($build, $this->webUrl($hotel)),
             'presentacion' => $this->basePresentacion($build, $this->webUrl($hotel)),
         };
 
@@ -367,32 +365,41 @@ class HotelMarketingController extends Controller
         return $a.$b.' ¿'.$c.' '.$name.'?';
     }
 
-    private function baseGancho(array $f): string
+    /**
+     * Resuelve un texto spintax {a|b|c}: cada grupo se sustituye por una de sus
+     * alternativas al azar. Los grupos de una sola opción quedan tal cual (sin
+     * llaves). No admite anidación (el spintax de marketing no la usa).
+     */
+    private function spin(string $text): string
     {
-        $e = self::HOOK_EMOJIS[array_rand(self::HOOK_EMOJIS)];
-        $m = self::MONKEY_EMOJIS[array_rand(self::MONKEY_EMOJIS)];
-        $count = trim((string) ($f['reviews_count'] ?? '')) !== '' ? $f['reviews_count'] : 'XXX';
-        $rating = trim((string) ($f['reviews_rating'] ?? '')) !== ''
-            ? number_format((float) $f['reviews_rating'], 1, ',', '')
-            : 'X,X';
+        return preg_replace_callback('/\{([^{}]*)\}/u', function ($m) {
+            $options = explode('|', $m[1]);
 
-        $hasDomain = trim($f['domain'] ?? '') !== '';
+            return $options[array_rand($options)];
+        }, $text);
+    }
 
-        // Recuperación + dominio propio: pitch de "web propia" con apunte de dominio caducado al final.
-        if (! empty($f['recovery']) && $hasDomain) {
-            return "Genial {$e} os escribo porque vuestro hotel me ha gustado mucho, {$count} reseñas y un {$rating} de valoración media en Google no lo tiene cualquiera. Lo único que le falta es *tener una web propia* {$m} así que os he preparado una web entera de varias páginas, con las habitaciones, vuestras fotos, el entorno y traducida a 7 idiomas entre muchas otras cosas. Os la puedo enseñar? sin compromiso ninguno, estoy seguro de que os encantará. Además, me he dado cuenta que en su día teníais un dominio propio del hotel y se os ha caducado 😢 pero tranquilos que os lo recuperamos y dejamos ahí la web que os he preparado.";
-        }
+    /**
+     * Construye el gancho concreto a partir del spintax base, distinto cada vez.
+     * El primer bloque (dominio caducado) solo se incluye si está marcada la
+     * "Recuperación"; el segundo bloque (pitch de la web) va siempre.
+     */
+    private function buildGancho(array $f, string $webUrl): string
+    {
+        $name = trim($f['hotel_name'] ?? '') !== '' ? $f['hotel_name'] : '[NOMBRE DEL ALOJAMIENTO]';
+        $url = trim($webUrl) !== '' ? $webUrl : 'tu-web.roomlyz.com';
 
-        // Recuperación (sin dominio): el hotel tenía un dominio que se le caducó y se lo recuperamos.
-        if (! empty($f['recovery'])) {
-            return "Genial {$e} os escribo porque vuestro hotel me ha gustado mucho, {$count} reseñas en Google y un {$rating} de valoración media no lo tiene cualquiera. He visto que en su día teníais un dominio del hotel y se os ha caducado {$m} una pena porque era vuestro, pero tranquilos que os lo recuperamos y dejamos ahí la web que os he preparado, entera y ya acabada, con todos los datos del hotel, las habitaciones, vuestras fotos, el entorno y lo más importante *traducida a 7 idiomas* entre muchas otras cosas más. Os la puedo enseñar? sin compromiso ninguno, estoy seguro de que os encantará";
-        }
+        // Bloque 1 · dominio caducado + recuperación (solo si "Recuperación").
+        $block1 = '{¡Perfecto!|¡Genial!} {🤗|😊|🙂} Os {escribo|contacto|escribo este WhatsApp} {ya que|porque} {os he creado|os he preparado|os he diseñado|os he dejado lista} una {página web nueva|nueva página web} para '.$name.":\n\n👉 https://".$url."\n\n".'{Es que he visto|El motivo es|He visto|Es que he comprobado} que {vuestro|el} dominio que teníais {caducó|ha caducado|está expirado|expiró}. Nosotros {podríamos recuperarlo|os ayudaríamos a recuperarlo|podemos recuperarlo|lo podríamos recuperar} y dejar la web nueva que hemos {creado|diseñado|preparado} {en|bajo} {el|vuestro} dominio de siempre. {🤗|😇|😊|🙂|😉}';
 
-        if (! $hasDomain) {
-            return "Genial {$e} os escribo porque vuestro hotel me ha gustado mucho, {$count} reseñas en Google y un {$rating} de valoración media no lo tiene cualquiera. Lo único que le falta es *tener una web propia* {$m} así que os he preparado una web entera de varias páginas, con las habitaciones, vuestras fotos, el entorno y traducida a 7 idiomas entre muchas otras cosas. Os la puedo enseñar? sin compromiso ninguno, estoy seguro de que os encantará.";
-        }
+        // Bloque 2 · pitch de la web (siempre).
+        $block2 = '{Es una pena|Da rabia|Es una lástima} que con esa {valoración|puntuación|nota} tan alta que tenéis en {Booking y Google}, no tengáis una {buena web|buena página web|web en condiciones|página web decente}. La web que {yo os he creado|os he preparado|os he montado} ha quedado {muy|súper} completa, con {toda la|la} información del alojamiento, {con vuestras fotos|vuestras mejores fotos|vuestra galería de imágenes}, con {opiniones reales|reseñas reales|comentarios reales} de vuestros huéspedes y disponible en 7 idiomas, entre {muchas otras cosas|otras muchas funciones}.'."\n\n".'Si os {gusta|ha gustado}, me lo {decís|comentáis} y os {comento|explico|cuento} más sobre {cómo funciona|el funcionamiento de} nuestra plataforma (Roomlyz). Si por el contrario no os {gusta|encaja} o no os hace falta, me lo {decís|comentáis} igualmente y la {elimino|borro|quito del sistema}. Sin{ ningún| ningún tipo de} compromiso. {😉|😊|👍|🙂}';
 
-        return "Genial {$e} os escribo porque vuestro hotel me ha gustado mucho, {$count} reseñas en Google y un {$rating} de valoración media no lo tiene cualquiera. He visto que tenéis vuestro dominio pero la web está en construcción todavía {$m} sé que estas cosas se suelen quedar a medias con el lío del día a día, así que os he montado una web entera ya acabada, con todos los datos de vuestro hotel, con las habitaciones, vuestras fotos, el entorno y lo más importante *traducida a 7 idiomas* entre muchas otras cosas más. Os la puedo enseñar? sin compromiso ninguno, estoy seguro de que os encantará.";
+        $full = ! empty($f['recovery'])
+            ? $block1."\n\n--------------------\n--------------------\n\n".$block2
+            : $block2;
+
+        return $this->spin($full);
     }
 
     private function basePresentacion(array $f, string $webUrl): string
@@ -424,41 +431,6 @@ class HotelMarketingController extends Controller
             'ustedes' => 'Trato de USTEDES (plural formal): "su hotel", "ustedes", "les".',
             'vosotros' => 'Trato de VOSOTROS (plural informal, España): "vuestro hotel", "vosotros", "os".',
         ][$t] ?? 'Trato de VOSOTROS (plural informal): "vuestro hotel", "vosotros", "os".';
-    }
-
-    private function ganchoPrompt(array $f, string $lang, string $current): string
-    {
-        $L = $this->langName($lang);
-        $count = trim((string) ($f['reviews_count'] ?? '')) !== '' ? $f['reviews_count'] : 'varias';
-        $rating = trim((string) ($f['reviews_rating'] ?? '')) !== ''
-            ? number_format((float) $f['reviews_rating'], 1, ',', '')
-            : 'muy alta';
-        $hasDomain = trim($f['domain'] ?? '') !== '';
-        if (! empty($f['recovery']) && $hasDomain) {
-            $domainPart = 'El hotel todavía no tiene una web propia (lo que le falta es tener su propia web; ese es el gancho principal). Además, te has dado cuenta de que en su día TENÍA un dominio propio del hotel que se le ha caducado: menciónalo con tacto al FINAL del mensaje y ofrécele que se lo recuperáis y dejáis ahí la web que ya le has preparado.';
-        } elseif (! empty($f['recovery'])) {
-            $domainPart = 'El hotel TENÍA un dominio propio que se le ha caducado. Menciónalo con tacto y empatía (una pena, porque era suyo) y ofrécele que se lo RECUPERAS y dejas ahí la web que ya le has preparado, acabada.';
-        } elseif ($hasDomain) {
-            $domainPart = 'El hotel YA tiene dominio propio, pero su web está en construcción / a medias. Menciónalo con tacto y empatía (estas cosas se suelen quedar a medias con el lío del día a día).';
-        } else {
-            $domainPart = 'El hotel NO tiene web propia todavía; lo único que le falta es tener una web propia.';
-        }
-        $treat = $this->treatmentPhrase($f['treatment'] ?? 'vosotros');
-        $avoid = trim($current) !== ''
-            ? "\n\nNo repitas este mensaje anterior, genera uno claramente distinto:\n\"{$current}\""
-            : '';
-
-        return <<<P
-Eres el fundador de Roomlyz y escribes el SEGUNDO mensaje de WhatsApp (el "gancho"), después de que el hotel haya respondido al saludo.
-
-Objetivo: halagar de forma sincera sus reseñas ({$count} reseñas en Google y {$rating} de valoración media) y ofrecerle ENSEÑARLE, sin compromiso, una web completa que ya le has preparado (web de varias páginas, con las habitaciones, sus fotos, el entorno y traducida a 7 idiomas, entre otras cosas). Termina preguntando si se la puedes enseñar.
-
-{$domainPart}
-
-Idioma del mensaje: {$L}. {$treat} Trato cercano y natural, humano, nada agresivo. Incluye 1 o 2 emojis con naturalidad. Longitud de un mensaje de WhatsApp (3-5 frases).
-
-Escribe solo el mensaje, sin comillas ni explicaciones.{$avoid}
-P;
     }
 
     private function presentacionPrompt(array $f, string $lang, string $webUrl, string $current): string
