@@ -41,7 +41,7 @@ class HotelMarketingController extends Controller
             'baseTemplates' => [
                 'saludo' => $this->baseSaludo($fields),
                 'gancho' => $this->buildGanchoParts($fields, $this->webUrl($hotel)),
-                'presentacion' => $this->basePresentacion($fields, $this->webUrl($hotel)),
+                'presentacion' => $this->buildPresentacionParts($fields, $this->webUrl($hotel)),
             ],
             'stepsMeta' => [
                 'saludo' => ['title' => 'Saludo inicial', 'btn' => 'Regenerar saludo', 'adapt' => 'Adaptar saludo'],
@@ -175,38 +175,17 @@ class HotelMarketingController extends Controller
             $f['recovery'] = $request->boolean('recovery');
         }
 
-        // El saludo y el gancho son spintax local (sin IA): una frase concreta distinta cada vez.
+        // Los tres pasos son spintax local (sin IA): una versión concreta distinta
+        // cada vez. La traducción al idioma de salida se hace aparte, con "Adaptar".
         if ($data['step'] === 'saludo') {
             return response()->json(['ok' => true, 'left' => $this->buildSaludo($f), 'right' => '']);
         }
-        if ($data['step'] === 'gancho') {
-            $parts = $this->buildGanchoParts($f, $this->webUrl($hotel));
 
-            return response()->json(['ok' => true, 'left' => $parts['part1'], 'left2' => $parts['part2'], 'right' => '', 'right2' => '']);
-        }
+        $parts = $data['step'] === 'gancho'
+            ? $this->buildGanchoParts($f, $this->webUrl($hotel))
+            : $this->buildPresentacionParts($f, $this->webUrl($hotel));
 
-        if (! $this->openai->isConfigured()) {
-            return response()->json(['error' => 'OpenAI no está configurado (OPENAI_API_KEY).'], 503);
-        }
-
-        $prompt = match ($data['step']) {
-            'presentacion' => $this->presentacionPrompt($f, $data['input_lang'], $this->webUrl($hotel), $data['current'] ?? ''),
-        };
-
-        try {
-            $left = $this->openai->respond($prompt, 'medium');
-            $right = '';
-            if (! empty($data['output_lang']) && $data['output_lang'] !== $data['input_lang']) {
-                $right = $this->openai->respond(
-                    $this->adaptPrompt($left, $data['output_lang']),
-                    'medium'
-                );
-            }
-        } catch (\Throwable $e) {
-            return response()->json(['error' => $e->getMessage()], 500);
-        }
-
-        return response()->json(['ok' => true, 'left' => $left, 'right' => $right]);
+        return response()->json(['ok' => true, 'left' => $parts['part1'], 'left2' => $parts['part2'], 'right' => '', 'right2' => '']);
     }
 
     /** Adapta (no traduce literal) el texto de la izquierda al idioma de salida. AJAX. */
@@ -263,19 +242,16 @@ class HotelMarketingController extends Controller
             }
         }
 
-        // El gancho son dos partes (dos WhatsApp seguidos).
-        if ($data['step'] === 'gancho') {
-            $parts = $this->buildGanchoParts($build, $this->webUrl($hotel));
+        // El gancho y la presentación son dos partes (dos WhatsApp seguidos).
+        if ($data['step'] === 'gancho' || $data['step'] === 'presentacion') {
+            $parts = $data['step'] === 'gancho'
+                ? $this->buildGanchoParts($build, $this->webUrl($hotel))
+                : $this->buildPresentacionParts($build, $this->webUrl($hotel));
 
             return response()->json(['ok' => true, 'text' => $parts['part1'], 'text2' => $parts['part2']]);
         }
 
-        $text = match ($data['step']) {
-            'saludo' => $this->baseSaludo($build),
-            'presentacion' => $this->basePresentacion($build, $this->webUrl($hotel)),
-        };
-
-        return response()->json(['ok' => true, 'text' => $text]);
+        return response()->json(['ok' => true, 'text' => $this->baseSaludo($build)]);
     }
 
     // ─────────────────────────── helpers ───────────────────────────
@@ -417,11 +393,29 @@ class HotelMarketingController extends Controller
         ];
     }
 
-    private function basePresentacion(array $f, string $webUrl): string
+    /**
+     * Construye la presentación como DOS partes (dos WhatsApp seguidos), con
+     * versión tú / vosotros. Sustituye el subdominio (premium y /basic/) y un
+     * número de alojamientos aleatorio (140-190) + ese número +1.
+     * Devuelve ['part1' => ..., 'part2' => ...].
+     */
+    private function buildPresentacionParts(array $f, string $webUrl): array
     {
-        $url = trim($webUrl) !== '' ? $webUrl : '(tu-web).roomlyz.com';
+        $url = trim($webUrl) !== '' ? $webUrl : 'tu-web.roomlyz.com';
+        $n = random_int(140, 190);
+        $n1 = $n + 1;
 
-        return "Por cierto, que no me he presentado, soy Javier de Roomlyz 🙂\n\nAquí tenéis la web 👉 {$url}\n\nUna web bien bonita para presentar mejor vuestro hotel y enviar las consultas o reservas a Booking, WhatsApp o los canales que ya usáis habitualmente. Si os gusta me decís y os cuento más, y si no, sin compromiso ninguno, ni os insisto ni nada, simplemente la quito. La he hecho con todo el gusto del mundo igualmente. 🥰";
+        if (($f['treatment'] ?? 'vosotros') === 'tu') {
+            // Trato de tú (singular)
+            $part1 = '{Me voy a presentar que todavía no me he presentado|Me presento, que todavía no lo he hecho}, soy Javi, CEO de Roomlyz.com, en el que ya contamos con '.$n.' alojamientos ('.$n1.' si te animas con el tuyo 😜) en apenas 1 mes desde que lancé {el|este} servicio.'."\n\n".'La versión que {hay|ves|puedes ver} en '.$url.' es la *PREMIUM*, que como {ves|puedes ver} en la imagen {de arriba|adjunta|que te adjunto} es la más {completa|completa y detallada|detallada} que hay, te incluiría: tu propio dominio, alojamiento, adaptación a 7 idiomas (Italiano, Inglés, Español, Francés, Alemán, Neerlandés y Portugués), opiniones reales de tus huéspedes, correo personalizado nombre@tudominio.com, estadísticas y Optimización SEO avanzada, entre {otras|muchas otras} {funciones|cosas}.';
+            $part2 = 'Sin embargo, puedes ver la versión básica, que es una sola página en '.$url.'/basic/ donde a diferencia de la PREMIUM, pues es una sola página de arriba a abajo, la web en 2 idiomas (Italiano + otro a elegir), galería de 5 fotos, botón de contacto, SEO básico y poco más, algo sencillo.'."\n\n".'Doy *14 DÍAS DE PRUEBA GRATIS*, sin meter tarjeta ni nada, incluso si quieres que lo ponga en tu dominio para que veas como queda, puedo hacerlo sin problema y lo pruebas durante 14 días sin pagar nada. Si no te interesa, no pasa nada, la elimino y no pasa nada, ya te lo dije, sin ningún tipo de compromiso.'."\n\n".'Por cierto, en caso de que decidas contratar alguno de los planes, que sepas que *NO HAY PERMANENCIA*. Puedes cancelar cuando quieras sin problemas ni ataduras. Y además, si contratas plan anual, consigues *DOS MESES GRATIS*. 🥰';
+        } else {
+            // Trato de vosotros (plural)
+            $part1 = '{Me voy a presentar que todavía no me he presentado|Me presento, que todavía no lo he hecho}, soy Javi, CEO de Roomlyz.com, en el que ya contamos con '.$n.' alojamientos ('.$n1.' si os animáis con el vuestro 😜) en apenas 1 mes desde que lancé {el|este} servicio.'."\n\n".'La versión que {hay|veis|podéis ver} en '.$url.' es la *PREMIUM*, que como {veis|podéis ver} en la imagen {de arriba|adjunta|que os adjunto} es la más {completa|completa y detallada|detallada} que hay, os incluiría: vuestro propio dominio, alojamiento, adaptación a 7 idiomas (Italiano, Inglés, Español, Francés, Alemán, Neerlandés y Portugués), opiniones reales de vuestros huéspedes, correo personalizado nombre@vuestrodominio.com, estadísticas y Optimización SEO avanzada, entre {otras|muchas otras} {funciones|cosas}.';
+            $part2 = 'Sin embargo, podéis ver la versión básica, que es una sola página en '.$url.'/basic/ donde a diferencia de la PREMIUM, pues es una sola página de arriba a abajo, la web en 2 idiomas (Italiano + otro a elegir), galería de 5 fotos, botón de contacto, SEO básico y poco más, algo sencillo.'."\n\n".'Doy *14 DÍAS DE PRUEBA GRATIS*, sin meter tarjeta ni nada, incluso si queréis que lo ponga en vuestro dominio para que veáis cómo queda, puedo hacerlo sin problema y lo probáis durante 14 días sin pagar nada. Si no os interesa, no pasa nada, la elimino y no pasa nada, ya os lo dije, sin ningún tipo de compromiso.'."\n\n".'Por cierto, en caso de que decidáis contratar alguno de los planes, que sepáis que *NO HAY PERMANENCIA*. Podéis cancelar cuando queráis sin problemas ni ataduras. Y además, si contratáis plan anual, conseguís *DOS MESES GRATIS*. 🥰';
+        }
+
+        return ['part1' => trim($this->spin($part1)), 'part2' => trim($this->spin($part2))];
     }
 
     private function langName(string $code): string
@@ -435,37 +429,6 @@ class HotelMarketingController extends Controller
             'nl' => 'neerlandés',
             'pt' => 'portugués',
         ][$code] ?? 'español';
-    }
-
-    /** Instrucción de trato (persona gramatical) para los prompts de IA. */
-    private function treatmentPhrase(string $t): string
-    {
-        return [
-            'usted' => 'Trato de USTED (singular formal): trátale de usted ("su hotel", "usted", "le").',
-            'tu' => 'Trato de TÚ (singular informal): tutéale ("tu hotel", "tú", "te").',
-            'ustedes' => 'Trato de USTEDES (plural formal): "su hotel", "ustedes", "les".',
-            'vosotros' => 'Trato de VOSOTROS (plural informal, España): "vuestro hotel", "vosotros", "os".',
-        ][$t] ?? 'Trato de VOSOTROS (plural informal): "vuestro hotel", "vosotros", "os".';
-    }
-
-    private function presentacionPrompt(array $f, string $lang, string $webUrl, string $current): string
-    {
-        $L = $this->langName($lang);
-        $url = trim($webUrl) !== '' ? $webUrl : 'el enlace de la web';
-        $treat = $this->treatmentPhrase($f['treatment'] ?? 'vosotros');
-        $avoid = trim($current) !== ''
-            ? "\n\nNo repitas este mensaje anterior, genera uno claramente distinto:\n\"{$current}\""
-            : '';
-
-        return <<<P
-Eres Javier, fundador de Roomlyz, y escribes el TERCER mensaje de WhatsApp: te presentas brevemente, compartes el enlace de la web que ya le has preparado al hotel y le quitas toda la presión.
-
-Objetivo: presentarte como Javier de Roomlyz, compartir el enlace ({$url}), explicar en una frase que es una web bonita para presentar mejor su hotel y enviar las consultas o reservas a Booking, WhatsApp o los canales que ya usan habitualmente, y dejar muy claro que es SIN compromiso: si no les interesa la quitas y ya está, sin insistir.
-
-Idioma del mensaje: {$L}. {$treat} Trato cercano, humano y muy amable. Incluye algún emoji con naturalidad. Puede tener saltos de línea. El enlace {$url} debe aparecer tal cual.
-
-Escribe solo el mensaje, sin comillas ni explicaciones.{$avoid}
-P;
     }
 
     private function adaptPrompt(string $text, string $to): string

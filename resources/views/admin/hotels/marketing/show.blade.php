@@ -171,8 +171,8 @@
     @php
         $st = $steps[$key] ?? [];
         $status = $st['status'] ?? 'none';
-        // "Enviar web" (gancho) se compone de DOS partes (dos WhatsApp seguidos).
-        $two = $key === 'gancho';
+        // "Enviar web" y "Presentación" se componen de DOS partes (dos WhatsApp seguidos).
+        $two = in_array($key, ['gancho', 'presentacion'], true);
         if ($two) {
             $base = is_array($baseTemplates[$key] ?? null) ? $baseTemplates[$key] : ['part1' => '', 'part2' => ''];
             $leftVal = ($st['left'] ?? '') !== '' ? $st['left'] : ($base['part1'] ?? '');
@@ -311,6 +311,12 @@
             navigator.clipboard.writeText(ta.value).then(function () {
                 btn.classList.add('is-copied');
                 setTimeout(function () { btn.classList.remove('is-copied'); }, 1200);
+                // Aviso al copiar el mensaje 1 (es o traducido) de la presentación.
+                const sec = btn.closest('.mkt-step');
+                const isPart1 = ta.hasAttribute('data-left') || ta.hasAttribute('data-right');
+                if (sec && sec.dataset.step === 'presentacion' && isPart1) {
+                    alert('Recuerda adjuntar la imagen de los planes en su idioma');
+                }
             });
         });
     });
@@ -447,31 +453,33 @@
         });
     });
 
-    // Refresca el mensaje de "Enviar web" a la variante que toque (trato +
+    // Refresca un paso de dos partes a la variante que toque (trato +
     // recuperación), solo si ese paso aún no se ha enviado.
-    function refreshGancho() {
-        const gancho = sectionByStep('gancho');
-        if (!gancho || gancho.dataset.status !== 'none') return;
+    function refreshStep(step) {
+        const sec = sectionByStep(step);
+        if (!sec || sec.dataset.status !== 'none') return;
         post(ROUTES.template, {
-            step: 'gancho',
+            step: step,
             recovery: recoveryVal(),
             domain: fieldVal('domain'),
             treatment: fieldVal('treatment'),
         }).then(function (res) {
             if (!res.ok) return;
-            const lt = gancho.querySelector('[data-left]');
-            const lt2 = gancho.querySelector('[data-left2]');
+            const lt = sec.querySelector('[data-left]');
+            const lt2 = sec.querySelector('[data-left2]');
             if (lt && res.j.text !== undefined) lt.value = res.j.text;
             if (lt2 && res.j.text2 !== undefined) lt2.value = res.j.text2;
         });
     }
 
     if (recoveryChk) {
-        recoveryChk.addEventListener('change', refreshGancho);
+        // La recuperación solo afecta al gancho ("Enviar web").
+        recoveryChk.addEventListener('change', function () { refreshStep('gancho'); });
     }
     const treatmentSel = document.querySelector('[data-treatment]');
     if (treatmentSel) {
-        treatmentSel.addEventListener('change', refreshGancho);
+        // El trato afecta a "Enviar web" y a "Presentación".
+        treatmentSel.addEventListener('change', function () { refreshStep('gancho'); refreshStep('presentacion'); });
     }
 
     refreshLangs();
