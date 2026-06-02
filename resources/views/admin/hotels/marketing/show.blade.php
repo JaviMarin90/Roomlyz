@@ -120,26 +120,12 @@
             </div>
             <input id="f-domain" name="domain" type="text" maxlength="191" placeholder="hotelvistamar.com" value="{{ old('domain', $fields['domain']) }}">
         </div>
-        <div class="mkt-field">
-            <label for="f-network">Red de reservas</label>
-            <input id="f-network" name="reservation_network" type="text" maxlength="60" value="{{ old('reservation_network', $fields['reservation_network'] ?: 'Booking') }}">
-        </div>
-        <div class="mkt-field">
-            <label for="f-reviews_count">Valoraciones</label>
-            <input id="f-reviews_count" name="reviews_count" type="number" min="0" step="1" value="{{ old('reviews_count', $fields['reviews_count']) }}">
-        </div>
-        <div class="mkt-field">
-            <label for="f-reviews_rating">Puntuación media</label>
-            <input id="f-reviews_rating" name="reviews_rating" type="number" min="0" max="5" step="0.1" value="{{ old('reviews_rating', $fields['reviews_rating']) }}">
-        </div>
         @php $tr = old('treatment', $fields['treatment'] ?? 'vosotros'); @endphp
         <div class="mkt-field">
             <label for="f-treatment">Trato</label>
-            <select id="f-treatment" name="treatment">
-                <option value="usted" @selected($tr === 'usted')>De usted</option>
-                <option value="tu" @selected($tr === 'tu')>De tú</option>
-                <option value="ustedes" @selected($tr === 'ustedes')>De ustedes</option>
+            <select id="f-treatment" name="treatment" data-treatment>
                 <option value="vosotros" @selected($tr === 'vosotros')>De vosotros</option>
+                <option value="tu" @selected($tr === 'tu')>De tú</option>
             </select>
         </div>
         <div class="mkt-field mkt-field--full">
@@ -343,8 +329,6 @@
                 hotel_name: fieldVal('hotel_name'),
                 city: fieldVal('city'),
                 domain: fieldVal('domain'),
-                reviews_count: fieldVal('reviews_count'),
-                reviews_rating: fieldVal('reviews_rating'),
                 treatment: fieldVal('treatment'),
                 recovery: recoveryVal(),
             }).then(function (res) {
@@ -420,25 +404,29 @@
         });
     });
 
-    // Checkbox "Recuperación": persiste el flag y, si el gancho aún no se ha
-    // enviado, refresca su mensaje a la variante de recuperación (o la normal).
-    if (recoveryChk) {
-        recoveryChk.addEventListener('change', function () {
-            const gancho = sectionByStep('gancho');
-            post(ROUTES.template, {
-                step: 'gancho',
-                recovery: recoveryVal(),
-                domain: fieldVal('domain'),
-                reviews_count: fieldVal('reviews_count'),
-                reviews_rating: fieldVal('reviews_rating'),
-            }).then(function (res) {
-                if (!res.ok || !gancho) return;
-                if (gancho.dataset.status === 'none') {
-                    const lt = gancho.querySelector('[data-left]');
-                    if (lt && res.j.text) lt.value = res.j.text;
-                }
-            });
+    // Refresca el mensaje de "Enviar web" a la variante que toque (trato +
+    // recuperación), solo si ese paso aún no se ha enviado.
+    function refreshGancho() {
+        const gancho = sectionByStep('gancho');
+        if (!gancho || gancho.dataset.status !== 'none') return;
+        post(ROUTES.template, {
+            step: 'gancho',
+            recovery: recoveryVal(),
+            domain: fieldVal('domain'),
+            treatment: fieldVal('treatment'),
+        }).then(function (res) {
+            if (!res.ok) return;
+            const lt = gancho.querySelector('[data-left]');
+            if (lt && res.j.text) lt.value = res.j.text;
         });
+    }
+
+    if (recoveryChk) {
+        recoveryChk.addEventListener('change', refreshGancho);
+    }
+    const treatmentSel = document.querySelector('[data-treatment]');
+    if (treatmentSel) {
+        treatmentSel.addEventListener('change', refreshGancho);
     }
 
     refreshLangs();

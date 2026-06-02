@@ -45,8 +45,8 @@ class HotelMarketingController extends Controller
             ],
             'stepsMeta' => [
                 'saludo' => ['title' => 'Saludo inicial', 'btn' => 'Regenerar saludo', 'adapt' => 'Adaptar saludo'],
-                'gancho' => ['title' => 'Revelar gancho', 'btn' => 'Regenerar gancho', 'adapt' => 'Adaptar gancho'],
-                'presentacion' => ['title' => 'Presentación y envío', 'btn' => 'Regenerar presentación', 'adapt' => 'Adaptar presentación'],
+                'gancho' => ['title' => 'Enviar web', 'btn' => 'Regenerar', 'adapt' => 'Adaptar'],
+                'presentacion' => ['title' => 'Presentación e información', 'btn' => 'Regenerar presentación', 'adapt' => 'Adaptar presentación'],
             ],
             'locales' => config('roomlyz.locales'),
         ]);
@@ -61,10 +61,7 @@ class HotelMarketingController extends Controller
             'phone' => ['nullable', 'string', 'max:40'],
             'email' => ['nullable', 'string', 'max:191'],
             'domain' => ['nullable', 'string', 'max:191'],
-            'reservation_network' => ['nullable', 'string', 'max:60'],
-            'reviews_count' => ['nullable', 'integer', 'min:0', 'max:100000000'],
-            'reviews_rating' => ['nullable', 'numeric', 'between:0,5'],
-            'treatment' => ['nullable', Rule::in(['usted', 'tu', 'ustedes', 'vosotros'])],
+            'treatment' => ['nullable', Rule::in(['tu', 'vosotros'])],
             'comment' => ['nullable', 'string', 'max:2000'],
             'recovery' => ['nullable', 'boolean'],
         ]);
@@ -158,16 +155,14 @@ class HotelMarketingController extends Controller
             'hotel_name' => ['nullable', 'string', 'max:150'],
             'city' => ['nullable', 'string', 'max:120'],
             'domain' => ['nullable', 'string', 'max:191'],
-            'reviews_count' => ['nullable', 'string', 'max:20'],
-            'reviews_rating' => ['nullable', 'string', 'max:10'],
-            'treatment' => ['nullable', Rule::in(['usted', 'tu', 'ustedes', 'vosotros'])],
+            'treatment' => ['nullable', Rule::in(['tu', 'vosotros'])],
             'recovery' => ['nullable', 'boolean'],
         ]);
 
         // Contexto: valores actuales del formulario por encima de lo guardado y los defaults.
         $m = HotelMarketing::firstOrNew(['hotel_id' => $hotel->id]);
         $f = array_merge($this->defaultFields($hotel), (array) ($m->fields ?? []));
-        foreach (['hotel_name', 'city', 'domain', 'reviews_count', 'reviews_rating', 'treatment'] as $k) {
+        foreach (['hotel_name', 'city', 'domain', 'treatment'] as $k) {
             if ($request->filled($k)) {
                 $f[$k] = $request->input($k);
             }
@@ -242,8 +237,7 @@ class HotelMarketingController extends Controller
             'step' => ['required', Rule::in(self::STEPS)],
             'recovery' => ['nullable', 'boolean'],
             'domain' => ['nullable', 'string', 'max:191'],
-            'reviews_count' => ['nullable', 'string', 'max:20'],
-            'reviews_rating' => ['nullable', 'string', 'max:10'],
+            'treatment' => ['nullable', Rule::in(['tu', 'vosotros'])],
         ]);
 
         $m = HotelMarketing::firstOrNew(['hotel_id' => $hotel->id]);
@@ -257,7 +251,7 @@ class HotelMarketingController extends Controller
 
         // Para construir usamos los valores actuales del formulario (no se persisten).
         $build = $saved;
-        foreach (['domain', 'reviews_count', 'reviews_rating'] as $k) {
+        foreach (['domain', 'treatment'] as $k) {
             if ($request->filled($k)) {
                 $build[$k] = $request->input($k);
             }
@@ -309,9 +303,6 @@ class HotelMarketingController extends Controller
             'phone' => $hotel->telefono ?? '',
             'email' => $hotel->email_contacto ?? '',
             'domain' => $hotel->dominio_custom ?? '',
-            'reservation_network' => 'Booking',
-            'reviews_count' => $hotel->reviews_count !== null ? (string) $hotel->reviews_count : '',
-            'reviews_rating' => $hotel->reviews_rating !== null ? (string) $hotel->reviews_rating : '',
             // Trato por defecto: vosotros (informal plural, España).
             'treatment' => 'vosotros',
             'comment' => '',
@@ -381,19 +372,26 @@ class HotelMarketingController extends Controller
 
     /**
      * Construye el gancho concreto a partir del spintax base, distinto cada vez.
-     * El primer bloque (dominio caducado) solo se incluye si está marcada la
-     * "Recuperación"; el segundo bloque (pitch de la web) va siempre.
+     * Hay dos versiones según el trato (tú / vosotros). El primer bloque (dominio
+     * caducado + recuperación) solo se incluye si está marcada la "Recuperación";
+     * el segundo bloque (pitch de la web) va siempre.
      */
     private function buildGancho(array $f, string $webUrl): string
     {
         $name = trim($f['hotel_name'] ?? '') !== '' ? $f['hotel_name'] : '[NOMBRE DEL ALOJAMIENTO]';
         $url = trim($webUrl) !== '' ? $webUrl : 'tu-web.roomlyz.com';
+        $domain = trim($f['domain'] ?? '') !== '' ? $f['domain'] : '[DOMINIO PROPIO]';
+        $head = ":\n\n👉 https://".$url."\n\n";
 
-        // Bloque 1 · dominio caducado + recuperación (solo si "Recuperación").
-        $block1 = '{¡Perfecto!|¡Genial!} {🤗|😊|🙂} Os {escribo|contacto|escribo este WhatsApp} {ya que|porque} {os he creado|os he preparado|os he diseñado|os he dejado lista} una {página web nueva|nueva página web} para '.$name.":\n\n👉 https://".$url."\n\n".'{Es que he visto|El motivo es|He visto|Es que he comprobado} que {vuestro|el} dominio que teníais {caducó|ha caducado|está expirado|expiró}. Nosotros {podríamos recuperarlo|os ayudaríamos a recuperarlo|podemos recuperarlo|lo podríamos recuperar} y dejar la web nueva que hemos {creado|diseñado|preparado} {en|bajo} {el|vuestro} dominio de siempre. {🤗|😇|😊|🙂|😉}';
-
-        // Bloque 2 · pitch de la web (siempre).
-        $block2 = '{Es una pena|Da rabia|Es una lástima} que con esa {valoración|puntuación|nota} tan alta que tenéis en {Booking y Google}, no tengáis una {buena web|buena página web|web en condiciones|página web decente}. La web que {yo os he creado|os he preparado|os he montado} ha quedado {muy|súper} completa, con {toda la|la} información del alojamiento, {con vuestras fotos|vuestras mejores fotos|vuestra galería de imágenes}, con {opiniones reales|reseñas reales|comentarios reales} de vuestros huéspedes y disponible en 7 idiomas, entre {muchas otras cosas|otras muchas funciones}.'."\n\n".'Si os {gusta|ha gustado}, me lo {decís|comentáis} y os {comento|explico|cuento} más sobre {cómo funciona|el funcionamiento de} nuestra plataforma (Roomlyz). Si por el contrario no os {gusta|encaja} o no os hace falta, me lo {decís|comentáis} igualmente y la {elimino|borro|quito del sistema}. Sin{ ningún| ningún tipo de} compromiso. {😉|😊|👍|🙂}';
+        if (($f['treatment'] ?? 'vosotros') === 'tu') {
+            // Trato de tú (singular)
+            $block1 = '{¡Perfecto!|¡Genial!} {🤗|😊|🙂} Te {escribo|contacto|escribo este WhatsApp} {ya que|porque} {he creado|he preparado|he diseñado} una {página web nueva|nueva página web} para '.$name.$head.'{Es que he visto|El motivo es|He visto|Es que he comprobado} que el dominio que tenías {caducó|ha caducado|está expirado|expiró} ('.$domain.'). Yo {podría recuperarlo|te ayudaría a recuperarlo|puedo recuperarlo|lo podría recuperar} y dejar la web nueva que he {creado|diseñado|preparado} {en|bajo} {el|tu} dominio de siempre. {🤗|😇|😊|🙂|😉}';
+            $block2 = '{Es una pena|Da rabia|Es una lástima} que con esa {valoración|puntuación|nota} tan alta que tienes en {Booking y Google}, no tengas una {buena web|buena página web|web en condiciones|página web decente}. La web que {yo he creado|he preparado|he montado} ha quedado {muy|súper} completa, con {toda la|la} información del alojamiento, {con sus fotos|las mejores fotos|una gran galería de imágenes}, con {opiniones reales|reseñas reales|comentarios reales} de los huéspedes y disponible en 7 idiomas, entre {muchas otras cosas|otras muchas funciones}.'."\n\n".'Si te {gusta|ha gustado}, me lo {dices|comentas} y te {comento|explico|cuento} más sobre {cómo funciona|el funcionamiento de} mi plataforma (Roomlyz). Si por el contrario no te {gusta|encaja} o no te hace falta, me lo {dices|comentas} igualmente y la {elimino|borro|quito del sistema}. Sin{ ningún| ningún tipo de} compromiso. {😉|😊|👍|🙂}';
+        } else {
+            // Trato de vosotros (plural)
+            $block1 = '{¡Perfecto!|¡Genial!} {🤗|😊|🙂} Os {escribo|contacto|escribo este WhatsApp} {ya que|porque} {os he creado|os he preparado|os he diseñado|os he dejado lista} una {página web nueva|nueva página web} para '.$name.$head.'{Es que he visto|El motivo es|He visto|Es que he comprobado} que {vuestro|el} dominio que teníais {caducó|ha caducado|está expirado|expiró} ('.$domain.'). Yo {podría recuperarlo|os ayudaría a recuperarlo|puedo recuperarlo|lo podría recuperar} y dejar la web nueva que he {creado|diseñado|preparado} {en|bajo} {el|vuestro} dominio de siempre. {🤗|😇|😊|🙂|😉}';
+            $block2 = '{Es una pena|Da rabia|Es una lástima} que con esa {valoración|puntuación|nota} tan alta que tenéis en {Booking y Google}, no tengáis una {buena web|buena página web|web en condiciones|página web decente}. La web que {yo os he creado|os he preparado|os he montado} ha quedado {muy|súper} completa, con {toda la|la} información del alojamiento, {con vuestras fotos|vuestras mejores fotos|vuestra galería de imágenes}, con {opiniones reales|reseñas reales|comentarios reales} de vuestros huéspedes y disponible en 7 idiomas, entre {muchas otras cosas|otras muchas funciones}.'."\n\n".'Si os {gusta|ha gustado}, me lo {decís|comentáis} y os {comento|explico|cuento} más sobre {cómo funciona|el funcionamiento de} mi plataforma (Roomlyz). Si por el contrario no os {gusta|encaja} o no os hace falta, me lo {decís|comentáis} igualmente y la {elimino|borro|quito del sistema}. Sin{ ningún| ningún tipo de} compromiso. {😉|😊|👍|🙂}';
+        }
 
         $full = ! empty($f['recovery'])
             ? $block1."\n\n--------------------\n--------------------\n\n".$block2
