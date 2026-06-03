@@ -457,8 +457,8 @@
     <div class="editor-panel site-panel" data-tab-pane data-tab="textos">
         <div class="panel site-translate">
             <div>
-                <strong>Traducir toda la web a los demás idiomas</strong>
-                <p class="field__hint">Toma los textos en español (master) y los traduce con IA al resto. Sobrescribe las traducciones anteriores. Puedes ajustarlas a mano más abajo.</p>
+                <strong>Traducir a los demás idiomas</strong>
+                <p class="field__hint">Toma los textos en español (master) y rellena con IA solo los campos vacíos de cada idioma. Los que ya tengan texto (traducidos o ajustados a mano) no se tocan. Para volver a traducir uno, bórralo y vuelve a darle a este botón.</p>
             </div>
             @if($aiAvailable)
                 <button type="button" class="btn btn--primary" id="translate-all">🌐 Traducir todos los idiomas</button>

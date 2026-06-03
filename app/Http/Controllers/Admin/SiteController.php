@@ -221,6 +221,8 @@ class SiteController extends Controller
         $request->validate([
             'locale' => ['required', 'string', 'in:'.implode(',', array_keys(config('roomlyz.locales')))],
             'offset' => ['nullable', 'integer', 'min:0'],
+            'keys' => ['nullable', 'array'],
+            'keys.*' => ['string', 'max:80'],
         ]);
 
         $target = $request->input('locale');
@@ -235,9 +237,23 @@ class SiteController extends Controller
         @set_time_limit(120);
 
         // Fuente: textos efectivos del master (defaults + lo guardado en ES).
-        // Las características de los planes (pricing.*.feat*) son fijas: no se traducen.
+        // Se excluyen las características de planes (fijas) y las claves con master
+        // vacío (no hay nada que traducir).
         $source = SiteContent::effective(SiteContent::MASTER);
-        $source = array_filter($source, fn ($k) => ! preg_match('/^pricing\.(basic|premium)\.feat\d+$/', $k), ARRAY_FILTER_USE_KEY);
+        $source = array_filter(
+            $source,
+            fn ($v, $k) => $v !== '' && ! preg_match('/^pricing\.(basic|premium)\.feat\d+$/', $k),
+            ARRAY_FILTER_USE_BOTH
+        );
+
+        // Modo incremental: si el cliente envía la lista de claves vacías en el
+        // idioma destino, solo se traducen esas. Las que ya tienen texto (traducidas
+        // o ajustadas a mano) se quedan como están.
+        $requestedKeys = $request->input('keys');
+        if (is_array($requestedKeys) && $requestedKeys) {
+            $source = array_intersect_key($source, array_flip($requestedKeys));
+        }
+
         $keys = array_keys($source);
         $total = count($keys);
         $offset = (int) $request->input('offset', 0);

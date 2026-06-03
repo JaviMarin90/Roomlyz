@@ -158,8 +158,18 @@
             });
         }
 
+        // Devuelve las claves cuyo textarea está vacío en ese panel de idioma.
+        function emptyKeys(panel) {
+            var keys = [];
+            if (!panel) return keys;
+            panel.querySelectorAll('[data-tkey]').forEach(function (ta) {
+                if ((ta.value || '').trim() === '') keys.push(ta.dataset.tkey);
+            });
+            return keys;
+        }
+
         translateBtn.addEventListener('click', async function () {
-            if (!confirm('Se traducirán TODOS los textos desde el español al resto de idiomas, regenerando las traducciones actuales. Puede tardar unos minutos. ¿Continuar?')) return;
+            if (!confirm('Se traducirán desde el español SOLO los campos que estén vacíos en cada idioma. Los que ya tienen texto (traducidos o ajustados a mano) no se tocan. ¿Continuar?')) return;
 
             var chips = document.querySelectorAll('#translate-progress [data-chip]');
             var locales = Array.prototype.map.call(chips, function (c) { return c.dataset.chip; });
@@ -172,12 +182,16 @@
                 var panel = document.querySelector('.site-lpanel[data-lpanel="' + loc + '"]');
                 chip.className = 'site-chip is-running';
 
+                // Solo las claves vacías de este idioma; si no hay ninguna, no se traduce nada.
+                var keys = emptyKeys(panel);
+                if (keys.length === 0) { chip.className = 'site-chip is-done'; continue; }
+
                 var offset = 0, done = false, failed = false;
                 while (!done && !failed) {
                     var j = null;
                     for (var attempt = 0; attempt < 3; attempt++) {
                         try {
-                            var r = await fetch(TRANSLATE_URL, { method: 'POST', headers: headers(true), body: JSON.stringify({ locale: loc, offset: offset }) });
+                            var r = await fetch(TRANSLATE_URL, { method: 'POST', headers: headers(true), body: JSON.stringify({ locale: loc, offset: offset, keys: keys }) });
                             j = await r.json();
                             if (r.ok && j && j.ok) break;
                             j = null;
