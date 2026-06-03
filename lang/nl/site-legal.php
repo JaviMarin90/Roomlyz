@@ -248,7 +248,7 @@ return [
             [
                 'h' => '5. Prijzen, belastingen en facturatie',
                 'body' => [
-                    '<p>De van toepassing zijnde prijzen zijn die welke op het moment van afsluiten op :domain zijn gepubliceerd. Tenzij anders aangegeven, worden de prijzen exclusief btw weergegeven; de van toepassing zijnde belastingen worden berekend en toegevoegd op basis van het land van de klant.</p>',
+                    '<p>De van toepassing zijnde prijzen zijn die welke op het moment van afsluiten op :domain zijn gepubliceerd. Tenzij anders aangegeven, zijn de weergegeven prijzen inclusief de toepasselijke btw op basis van het land van de klant.</p>',
                     '<p>De klant kan kiezen voor maandelijkse of jaarlijkse facturatie. Bij de jaarlijkse optie wordt het bedrag voor de twaalf maanden vooraf betaald. Facturen worden elektronisch uitgereikt en zijn beschikbaar in het klantenpaneel.</p>',
                     '<p>Roomlyz kan de prijs van de dienst wijzigen. Elke wijziging wordt met een redelijke termijn meegedeeld en is van toepassing vanaf de volgende verlenging, nooit binnen een reeds gefactureerde periode.</p>',
                 ],

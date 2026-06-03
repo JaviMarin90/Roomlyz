@@ -248,7 +248,7 @@ return [
             [
                 'h' => '5. Prices, taxes and billing',
                 'body' => [
-                    '<p>The applicable prices are those published on :domain at the time of contracting. Unless otherwise stated, prices are shown excluding VAT; applicable taxes are calculated and added based on the client\'s country.</p>',
+                    '<p>The applicable prices are those published on :domain at the time of contracting. Unless otherwise stated, the prices shown include the applicable VAT based on the client\'s country.</p>',
                     '<p>The client may choose monthly or annual billing. Under the annual option, the amount corresponding to the twelve months is paid in advance. Invoices are issued electronically and are available in the client panel.</p>',
                     '<p>Roomlyz may modify the price of the service. Any change will be communicated with reasonable notice and will apply from the next renewal, never within a period already billed.</p>',
                 ],

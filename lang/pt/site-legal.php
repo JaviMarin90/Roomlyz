@@ -248,7 +248,7 @@ return [
             [
                 'h' => '5. Preços, impostos e faturação',
                 'body' => [
-                    '<p>Os preços aplicáveis são os publicados em :domain no momento da contratação. Salvo indicação em contrário, os preços são apresentados sem IVA; os impostos aplicáveis são calculados e adicionados em função do país do cliente.</p>',
+                    '<p>Os preços aplicáveis são os publicados em :domain no momento da contratação. Salvo indicação em contrário, os preços apresentados incluem o IVA aplicável em função do país do cliente.</p>',
                     '<p>O cliente pode escolher faturação mensal ou anual. Na modalidade anual, o montante correspondente aos doze meses é pago antecipadamente. As faturas são emitidas em formato eletrónico e ficam disponíveis no painel de cliente.</p>',
                     '<p>A Roomlyz poderá alterar o preço do serviço. Qualquer alteração será comunicada com uma antecedência razoável e aplicar-se-á a partir da renovação seguinte, nunca dentro de um período já faturado.</p>',
                 ],

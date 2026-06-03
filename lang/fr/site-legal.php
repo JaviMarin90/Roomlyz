@@ -248,7 +248,7 @@ return [
             [
                 'h' => '5. Prix, taxes et facturation',
                 'body' => [
-                    '<p>Les prix applicables sont ceux publiés sur :domain au moment de la souscription. Sauf indication contraire, les prix sont affichés hors TVA ; les taxes applicables sont calculées et ajoutées en fonction du pays du client.</p>',
+                    '<p>Les prix applicables sont ceux publiés sur :domain au moment de la souscription. Sauf indication contraire, les prix affichés incluent la TVA applicable en fonction du pays du client.</p>',
                     '<p>Le client peut choisir une facturation mensuelle ou annuelle. Dans la formule annuelle, le montant correspondant aux douze mois est payé d\'avance. Les factures sont émises au format électronique et sont disponibles dans l\'espace client.</p>',
                     '<p>Roomlyz pourra modifier le prix du service. Tout changement sera communiqué avec un préavis raisonnable et s\'appliquera à partir du renouvellement suivant, jamais au sein d\'une période déjà facturée.</p>',
                 ],

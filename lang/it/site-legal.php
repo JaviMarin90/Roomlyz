@@ -248,7 +248,7 @@ return [
             [
                 'h' => '5. Prezzi, imposte e fatturazione',
                 'body' => [
-                    '<p>I prezzi applicabili sono quelli pubblicati su :domain al momento della sottoscrizione. Salvo diversa indicazione, i prezzi sono mostrati IVA esclusa; le imposte applicabili vengono calcolate e aggiunte in base al paese del cliente.</p>',
+                    '<p>I prezzi applicabili sono quelli pubblicati su :domain al momento della sottoscrizione. Salvo diversa indicazione, i prezzi mostrati includono l\'IVA applicabile in base al paese del cliente.</p>',
                     '<p>Il cliente può scegliere la fatturazione mensile o annuale. Nella modalità annuale, l\'importo corrispondente ai dodici mesi viene pagato in anticipo. Le fatture vengono emesse in formato elettronico e sono disponibili nel pannello cliente.</p>',
                     '<p>Roomlyz potrà modificare il prezzo del servizio. Qualsiasi modifica sarà comunicata con un preavviso ragionevole e si applicherà a partire dal rinnovo successivo, mai entro un periodo già fatturato.</p>',
                 ],

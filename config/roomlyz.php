@@ -18,8 +18,9 @@ return [
     'max_upload_mb' => (int) env('ROOMLYZ_MAX_UPLOAD_MB', 5),
 
     // Planes disponibles
-    // Precios SIN IVA (Stripe Tax añade el IVA según el país del cliente).
-    // Fuente de verdad: Stripe Prices (5 prices, ver config/services.php).
+    // Precios CON IVA incluido (Stripe Tax calcula el IVA contenido en el importe
+    // según el país del cliente; el cliente siempre paga el precio mostrado).
+    // Fuente de verdad: Stripe Prices (ver config/services.php).
     // Estos valores son FALLBACK numérico si la API de Stripe no responde.
     'plans' => [
         'basic' => [

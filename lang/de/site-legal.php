@@ -248,7 +248,7 @@ return [
             [
                 'h' => '5. Preise, Steuern und Abrechnung',
                 'body' => [
-                    '<p>Es gelten die zum Zeitpunkt des Abschlusses auf :domain veröffentlichten Preise. Sofern nicht anders angegeben, werden die Preise ohne Mehrwertsteuer angezeigt; die anwendbaren Steuern werden je nach Land des Kunden berechnet und hinzugefügt.</p>',
+                    '<p>Es gelten die zum Zeitpunkt des Abschlusses auf :domain veröffentlichten Preise. Sofern nicht anders angegeben, verstehen sich die angezeigten Preise inklusive der je nach Land des Kunden anwendbaren Mehrwertsteuer.</p>',
                     '<p>Der Kunde kann zwischen monatlicher und jährlicher Abrechnung wählen. Bei der jährlichen Variante wird der den zwölf Monaten entsprechende Betrag im Voraus bezahlt. Die Rechnungen werden elektronisch ausgestellt und stehen im Kundenbereich zur Verfügung.</p>',
                     '<p>Roomlyz kann den Preis des Dienstes ändern. Jede Änderung wird mit angemessener Vorankündigung mitgeteilt und gilt ab der nächsten Verlängerung, niemals innerhalb eines bereits abgerechneten Zeitraums.</p>',
                 ],
