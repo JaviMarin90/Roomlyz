@@ -33,7 +33,13 @@ class StoreHotelRequest extends FormRequest
             // Solo gestionamos un dominio. Los campos legacy dominio_original / dominio_demo
             // se mantienen en BD por compatibilidad, pero no se editan desde el formulario.
             'dominio_custom' => ['nullable', 'string', 'max:255', 'regex:/^[a-z0-9.-]+\.[a-z]{2,}$/i', 'unique:hotels,dominio_custom'],
+            // Dominio propio reservado pero no publicado todavía (cuando se elige subdominio).
+            'dominio_propio_objetivo' => ['nullable', 'string', 'max:255', 'regex:/^[a-z0-9.-]+\.[a-z]{2,}$/i'],
+            // Dónde publicar la web: dominio propio (custom) o subdominio Roomlyz.
+            'domain_target' => ['nullable', Rule::in(['custom', 'subdomain'])],
             'numero_licencia' => ['nullable', 'string', 'max:60'],
+            'social_instagram' => ['nullable', 'string', 'max:255'],
+            'social_facebook' => ['nullable', 'string', 'max:255'],
             // Subdominio Roomlyz (nombrehotel.roomlyz.com): solo la etiqueta, sin puntos.
             'subdomain' => [
                 'nullable', 'string', 'max:63',
@@ -44,7 +50,7 @@ class StoreHotelRequest extends FormRequest
             'dominio_demo' => ['nullable', 'string', 'max:255', 'unique:hotels,dominio_demo'],
             // Redirección 301 al expirar la demo (opcional).
             'expired_redirect_url' => ['nullable', 'url', 'max:500'],
-            'plan_activo' => ['required', Rule::in(['none', 'basic', 'premium', 'booking'])],
+            'plan_activo' => ['required', Rule::in(['none', 'premium', 'booking'])],
             'estado' => ['required', Rule::in(['demo', 'activo', 'suspendido', 'inactivo'])],
             'idioma_default' => ['required', Rule::in($locales)],
             'pais' => ['required', 'string', 'size:2'],
@@ -59,14 +65,10 @@ class StoreHotelRequest extends FormRequest
             'beds' => ['nullable', 'integer', 'min:0', 'max:100'],
             'bathrooms' => ['nullable', 'integer', 'min:0', 'max:50'],
 
-            // Boton Reservar (web premium)
+            // Boton Reservar (plan unico)
             'reservation_platform' => ['nullable', Rule::in(['booking', 'airbnb', 'hotelescom', 'expedia', 'vrbo', 'direct', 'other'])],
             'reservation_url' => ['nullable', 'url', 'max:500'],
             'reservation_button_text' => ['nullable', 'string', 'max:80'],
-            // Boton Reservar (web basica)
-            'basic_reservation_platform' => ['nullable', Rule::in(['booking', 'airbnb', 'hotelescom', 'expedia', 'vrbo', 'direct', 'other'])],
-            'basic_reservation_url' => ['nullable', 'url', 'max:500'],
-            'basic_reservation_button_text' => ['nullable', 'string', 'max:80'],
 
             // Google Places
             'google_place_id' => ['nullable', 'string', 'max:191', 'regex:/^[A-Za-z0-9_\-]+$/'],
@@ -100,12 +102,21 @@ class StoreHotelRequest extends FormRequest
             $slugInput = $slug;
         }
 
+        // Dominio propio: se publica en producción (dominio_custom) o se guarda como
+        // objetivo según la elección "domain_target". La oferta de recuperar dominio
+        // se activa siempre que se haya indicado un dominio propio.
+        $typedCustom = $this->normalizeDomain($this->input('dominio_custom'));
+        $useCustom = $this->input('domain_target') !== 'subdomain';
+
         $this->merge([
             'slug' => strtolower($slugInput),
-            'dominio_custom' => $this->normalizeDomain($this->input('dominio_custom')),
+            'dominio_custom' => $useCustom ? $typedCustom : null,
+            'dominio_propio_objetivo' => $useCustom ? null : $typedCustom,
             'dominio_demo' => $this->composeDemoDomain(),
-            'pais' => strtoupper(trim((string) $this->input('pais', 'IT'))),
-            'recovery_offer_enabled' => $this->boolean('recovery_offer_enabled'),
+            // Al crear, el idioma por defecto es siempre español (no se pide en el alta).
+            'idioma_default' => $this->input('idioma_default') ?: config('roomlyz.default_locale', 'es'),
+            'pais' => strtoupper(trim((string) ($this->input('pais') ?: 'ES'))),
+            'recovery_offer_enabled' => $this->boolean('recovery_offer_enabled') || ! empty($typedCustom),
         ]);
     }
 

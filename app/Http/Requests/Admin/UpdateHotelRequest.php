@@ -36,7 +36,11 @@ class UpdateHotelRequest extends FormRequest
                 'nullable', 'string', 'max:255', 'regex:/^[a-z0-9.-]+\.[a-z]{2,}$/i',
                 Rule::unique('hotels', 'dominio_custom')->ignore($hotelId),
             ],
+            'dominio_propio_objetivo' => ['nullable', 'string', 'max:255', 'regex:/^[a-z0-9.-]+\.[a-z]{2,}$/i'],
+            'domain_target' => ['nullable', Rule::in(['custom', 'subdomain'])],
             'numero_licencia' => ['nullable', 'string', 'max:60'],
+            'social_instagram' => ['nullable', 'string', 'max:255'],
+            'social_facebook' => ['nullable', 'string', 'max:255'],
             // Subdominio Roomlyz (nombrehotel.roomlyz.com): solo la etiqueta, sin puntos.
             // No puede ser un subdominio reservado del SaaS.
             'subdomain' => [
@@ -52,7 +56,7 @@ class UpdateHotelRequest extends FormRequest
             ],
             // Redirección 301 al expirar la demo (opcional).
             'expired_redirect_url' => ['nullable', 'url', 'max:500'],
-            'plan_activo' => ['required', Rule::in(['none', 'basic', 'premium', 'booking'])],
+            'plan_activo' => ['required', Rule::in(['none', 'premium', 'booking'])],
             'estado' => ['required', Rule::in(['demo', 'activo', 'suspendido', 'inactivo'])],
             'idioma_default' => ['required', Rule::in($locales)],
             'pais' => ['required', 'string', 'size:2'],
@@ -80,14 +84,10 @@ class UpdateHotelRequest extends FormRequest
             'beds' => ['nullable', 'integer', 'min:0', 'max:100'],
             'bathrooms' => ['nullable', 'integer', 'min:0', 'max:50'],
 
-            // Boton Reservar (web premium - tiene modal de disponibilidad)
+            // Boton Reservar (plan unico - con modal de disponibilidad)
             'reservation_platform' => ['nullable', Rule::in(['booking', 'airbnb', 'hotelescom', 'expedia', 'vrbo', 'direct', 'other'])],
             'reservation_url' => ['nullable', 'url', 'max:500'],
             'reservation_button_text' => ['nullable', 'string', 'max:80'],
-            // Boton Reservar (web BASICA - independiente, sin modal, enlace directo)
-            'basic_reservation_platform' => ['nullable', Rule::in(['booking', 'airbnb', 'hotelescom', 'expedia', 'vrbo', 'direct', 'other'])],
-            'basic_reservation_url' => ['nullable', 'url', 'max:500'],
-            'basic_reservation_button_text' => ['nullable', 'string', 'max:80'],
 
             // Google Places
             'google_place_id' => ['nullable', 'string', 'max:191', 'regex:/^[A-Za-z0-9_\-]+$/'],
@@ -113,12 +113,17 @@ class UpdateHotelRequest extends FormRequest
         $existingSlug = $this->route('hotel')?->slug;
         $slugInput = trim((string) $this->input('slug'));
 
+        // Dominio propio: producción (dominio_custom) u objetivo, según "domain_target".
+        $typedCustom = $this->normalizeDomain($this->input('dominio_custom'));
+        $useCustom = $this->input('domain_target') !== 'subdomain';
+
         $this->merge([
             'slug' => $slugInput !== '' ? strtolower($slugInput) : $existingSlug,
-            'dominio_custom' => $this->normalizeDomain($this->input('dominio_custom')),
+            'dominio_custom' => $useCustom ? $typedCustom : null,
+            'dominio_propio_objetivo' => $useCustom ? null : $typedCustom,
             'dominio_demo' => $this->composeDemoDomain(),
             'pais' => strtoupper(trim((string) $this->input('pais', 'IT'))),
-            'recovery_offer_enabled' => $this->boolean('recovery_offer_enabled'),
+            'recovery_offer_enabled' => $this->boolean('recovery_offer_enabled') || ! empty($typedCustom),
             'booking_affiliate_id' => $this->normalizeBookingAid($this->input('booking_affiliate_id')),
         ]);
     }

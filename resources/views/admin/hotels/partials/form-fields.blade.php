@@ -48,8 +48,12 @@
             // roomlyz lo ignoramos como fallback del campo de dominio propio.
             $baseDomain = (string) config('roomlyz.base_domain');
             $demoIsRoomlyzSub = $hotel->dominio_demo && \Illuminate\Support\Str::endsWith(strtolower($hotel->dominio_demo), '.'.$baseDomain);
-            $customFallback = $hotel->dominio_custom
-                ?: ((! $demoIsRoomlyzSub ? $hotel->dominio_demo : null) ?: $hotel->dominio_original);
+            // Dominio propio: el activo (dominio_custom) o, si solo está reservado, el objetivo.
+            $customValue = $hotel->dominio_custom
+                ?: ($hotel->dominio_propio_objetivo
+                ?: ((! $demoIsRoomlyzSub ? $hotel->dominio_demo : null) ?: $hotel->dominio_original));
+            // Dónde publicar: 'custom' (dominio propio en producción) o 'subdomain'.
+            $domainTarget = old('domain_target', $hotel->dominio_custom ? 'custom' : ($hotel->dominio_propio_objetivo ? 'subdomain' : 'custom'));
             // Etiqueta del subdominio (lo que va antes de .roomlyz.com).
             $subdomainValue = $demoIsRoomlyzSub
                 ? substr($hotel->dominio_demo, 0, -strlen('.'.$baseDomain))
@@ -66,16 +70,34 @@
         </div>
 
         <div class="field">
+            <label for="social_instagram">Instagram</label>
+            <input id="social_instagram" name="social_instagram" type="text" maxlength="255"
+                   placeholder="https://instagram.com/tuhotel"
+                   value="{{ old('social_instagram', $hotel->social_instagram ?? '') }}">
+            <span class="field__hint">Opcional. Se usará en la sección de Marketing.</span>
+            @error('social_instagram')<span class="field__error">{{ $message }}</span>@enderror
+        </div>
+
+        <div class="field">
             <label for="dominio_custom">Dominio propio</label>
             <input id="dominio_custom" name="dominio_custom" type="text" maxlength="255"
                    placeholder="hotelvistamar.com"
-                   value="{{ old('dominio_custom', $customFallback) }}">
-            <span class="field__hint">Dominio en producción del cliente. Sin <code>https://</code> ni <code>www.</code>.</span>
+                   value="{{ old('dominio_custom', $customValue) }}">
+            <span class="field__hint">Dominio del cliente. Sin <code>https://</code> ni <code>www.</code>.</span>
             @error('dominio_custom')<span class="field__error">{{ $message }}</span>@enderror
         </div>
 
+        <div class="field">
+            <label for="social_facebook">Facebook</label>
+            <input id="social_facebook" name="social_facebook" type="text" maxlength="255"
+                   placeholder="https://facebook.com/tuhotel"
+                   value="{{ old('social_facebook', $hotel->social_facebook ?? '') }}">
+            <span class="field__hint">Opcional. Se usará en la sección de Marketing.</span>
+            @error('social_facebook')<span class="field__error">{{ $message }}</span>@enderror
+        </div>
+
         <div class="field field--col-2">
-            <label for="subdomain">Subdominio Roomlyz (demo sin dominio propio)</label>
+            <label for="subdomain">Subdominio Roomlyz</label>
             <div style="display:flex;align-items:center;gap:.4rem">
                 <input id="subdomain" name="subdomain" type="text" maxlength="63"
                        style="flex:1"
@@ -85,12 +107,33 @@
                 <span style="color:var(--ink-soft);white-space:nowrap">.{{ $baseDomain }}</span>
             </div>
             <span class="field__hint">
-                Para hoteles sin dominio propio: la demo se publica en
+                Escribe solo el nombre, sin puntos. La demo se publica en
                 <code>{{ old('subdomain', $subdomainValue) ?: 'nombrehotel' }}.{{ $baseDomain }}</code>.
-                Escribe solo el nombre, sin puntos. Cuando le compres dominio propio, ponlo arriba y vacía este campo.
             </span>
             @error('subdomain')<span class="field__error">{{ $message }}</span>@enderror
             @error('dominio_demo')<span class="field__error">{{ $message }}</span>@enderror
+        </div>
+
+        {{-- ¿Dónde se publica la web? Si hay dominio propio Y subdominio, se elige cuál usar.
+             - "Dominio propio": la web sale en el dominio del cliente (dominio_custom).
+             - "Subdominio": la web sale en el subdominio; el dominio propio se guarda como
+               objetivo (para Marketing y la oferta de recuperar dominio) pero no se publica aún. --}}
+        <div class="field field--col-2">
+            <label>¿Dónde se publica la web?</label>
+            <div style="display:flex;gap:1.4rem;flex-wrap:wrap;margin-top:.3rem">
+                <label style="display:flex;align-items:center;gap:.4rem;font-weight:500;cursor:pointer">
+                    <input type="radio" name="domain_target" value="custom" @checked($domainTarget === 'custom')>
+                    Dominio propio
+                </label>
+                <label style="display:flex;align-items:center;gap:.4rem;font-weight:500;cursor:pointer">
+                    <input type="radio" name="domain_target" value="subdomain" @checked($domainTarget === 'subdomain')>
+                    Subdominio Roomlyz
+                </label>
+            </div>
+            <span class="field__hint">
+                Si eliges <strong>Subdominio</strong>, la web se publica en el subdominio y el dominio propio
+                queda guardado (aparece en Marketing y activa la oferta de recuperar dominio) sin configurarse aún.
+            </span>
         </div>
 
         <div class="field field--col-2">
@@ -117,15 +160,13 @@
             <label for="plan_activo">{{ __('admin.hotel_f_plan') }} <span class="req">*</span></label>
             <select id="plan_activo" name="plan_activo" required>
                 <option value="none" @selected(old('plan_activo', $hotel->plan_activo) === 'none')>
-                    {{ __('admin.plan_none') }}
+                    Sin plan
                 </option>
-                @foreach(['basic','premium'] as $plan)
-                    <option value="{{ $plan }}" @selected(old('plan_activo', $hotel->plan_activo) === $plan)>
-                        {{ config('roomlyz.plans.'.$plan.'.name') }} · {{ config('roomlyz.plans.'.$plan.'.price') }}€/mes
-                    </option>
-                @endforeach
+                <option value="premium" @selected(old('plan_activo', $hotel->plan_activo) === 'premium')>
+                    Plan de pago · 29€/mes
+                </option>
                 <option value="booking" @selected(old('plan_activo', $hotel->plan_activo) === 'booking')>
-                    Solo Booking · Gratis
+                    Plan gratuito Booking
                 </option>
             </select>
             @error('plan_activo')<span class="field__error">{{ $message }}</span>@enderror
@@ -221,39 +262,8 @@
     </div>
 </div>
 
-{{-- ── BOTÓN RESERVAR (web BÁSICA, enlace directo SIN modal) ── --}}
-<div class="form-section">
-    <h2 class="form-section__title">Botón Reservar · web básica</h2>
-    <p class="field__hint" style="margin-bottom:1rem">La web básica no tiene comprobador de fechas: el botón abre directamente la URL que pongas. Si lo dejas vacío, hereda los datos de premium.</p>
-
-    <div class="form-grid form-grid--3">
-        <div class="field">
-            <label for="basic_reservation_platform">Plataforma</label>
-            <select id="basic_reservation_platform" name="basic_reservation_platform">
-                <option value="">— heredar de premium —</option>
-                @foreach(['booking' => 'Booking.com', 'airbnb' => 'Airbnb', 'hotelescom' => 'Hoteles.com', 'expedia' => 'Expedia', 'vrbo' => 'Vrbo', 'direct' => 'Reserva directa', 'other' => 'Otra'] as $val => $lbl)
-                    <option value="{{ $val }}" @selected(old('basic_reservation_platform', $hotel->basic_reservation_platform) === $val)>{{ $lbl }}</option>
-                @endforeach
-            </select>
-        </div>
-        <div class="field">
-            <label for="basic_reservation_url">URL de reserva</label>
-            <input id="basic_reservation_url" name="basic_reservation_url" type="url" maxlength="500"
-                   value="{{ old('basic_reservation_url', $hotel->basic_reservation_url) }}"
-                   placeholder="https://www.booking.com/hotel/...">
-            @error('basic_reservation_url')<span class="field__error">{{ $message }}</span>@enderror
-        </div>
-        <div class="field">
-            <label for="basic_reservation_button_text">Texto del botón</label>
-            <input id="basic_reservation_button_text" name="basic_reservation_button_text" type="text" maxlength="80"
-                   value="{{ old('basic_reservation_button_text', $hotel->basic_reservation_button_text) }}"
-                   placeholder="Reservar en Booking">
-            <span class="field__hint">Vacío = mismo texto que premium.</span>
-        </div>
-    </div>
-</div>
-
-{{-- ── META (idioma, país) ── --}}
+{{-- ── META (idioma, país) — solo al editar. Al crear, el idioma por defecto es siempre español. --}}
+@if($hotel->exists)
 <div class="form-section">
     <h2 class="form-section__title">{{ __('admin.hotel_section_meta') }}</h2>
 
@@ -278,6 +288,7 @@
         </div>
     </div>
 </div>
+@endif
 
 {{-- ── MODAL: Place ID duplicado ──
      Aparece solo cuando, al guardar, el Place ID ya estaba vinculado a otro hotel.
@@ -349,7 +360,8 @@
     </div>
 </div>
 
-{{-- ── CRM OUTREACH (interno) ── --}}
+{{-- ── CRM OUTREACH (interno) — solo al editar, no en el alta ── --}}
+@if($hotel->exists)
 <div class="form-section">
     <h2 class="form-section__title">{{ __('admin.outreach_section_title') }}</h2>
     <p class="field__hint" style="margin-bottom:1rem">{{ __('admin.outreach_section_hint') }}</p>
@@ -398,6 +410,7 @@
         </div>
     </div>
 </div>
+@endif
 
 {{-- Al cambiar el idioma por defecto del hotel, sincronizamos el código de país.
      Lee el ISO definido en config('roomlyz.locales') (es-ES → ES, en-GB → GB, etc.). --}}

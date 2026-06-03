@@ -40,6 +40,7 @@ class Hotel extends Model
         'dominio_original',
         'dominio_demo',
         'dominio_custom',
+        'dominio_propio_objetivo',
         'numero_licencia',
         'expired_redirect_url',
         'plan_activo',
