@@ -116,6 +116,8 @@ Route::domain('app.'.config('roomlyz.base_domain'))->group(function () {
             ->where('plan', 'basic|premium')->name('admin.hotels.web.gallery.order');
         Route::post('/hoteles/{hotel}/web/{plan}/entorno-imagen', [WebEditorController::class, 'entornoImageUpload'])
             ->where('plan', 'basic|premium')->name('admin.hotels.web.entorno.upload');
+        Route::post('/hoteles/{hotel}/web/{plan}/generar-imagen', [WebEditorController::class, 'generateImage'])
+            ->where('plan', 'basic|premium')->name('admin.hotels.web.generateImage');
 
         // Marketing / outreach por hotel
         Route::get('/hoteles/{hotel}/marketing', [HotelMarketingController::class, 'show'])->name('admin.hotels.marketing');

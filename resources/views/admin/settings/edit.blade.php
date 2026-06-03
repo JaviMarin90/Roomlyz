@@ -110,6 +110,19 @@
             </div>
         </div>
 
+        <div class="form-section">
+            <h2 class="form-section__title">🖼️ Generar imagen (proxies)</h2>
+            <p class="field__hint" style="margin-bottom:1rem">Proxies para el botón «Generar imagen» del editor de webs (busca en Google Images). Uno por línea, formato <code>ip:puerto:usuario:contraseña</code> (usuario y contraseña opcionales). Se usa uno al azar en cada búsqueda.</p>
+            <div class="form-grid">
+                <div class="field field--col-2">
+                    <label for="image_scraper_proxies">Proxies (uno por línea)</label>
+                    <textarea id="image_scraper_proxies" name="image_scraper_proxies" rows="5"
+                              placeholder="123.45.67.89:8080:usuario:contraseña">{{ old('image_scraper_proxies', $values['image_scraper_proxies']) }}</textarea>
+                    @error('image_scraper_proxies')<span class="field__error">{{ $message }}</span>@enderror
+                </div>
+            </div>
+        </div>
+
         {{-- ─────── Homepage — Hotel demo ─────── --}}
         <div class="form-section">
             <h2 class="form-section__title">🏨 Hotel demo de la homepage</h2>

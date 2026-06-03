@@ -22,6 +22,9 @@ class SettingsController extends Controller
             'values' => [
                 'booking_affiliate_id' => $this->settings->get('booking_affiliate_id'),
 
+                // Proxies para "Generar imagen" (Google Images). Uno por línea: ip:puerto:usuario:contraseña
+                'image_scraper_proxies' => $this->settings->get('image_scraper_proxies'),
+
                 // Homepage demo hotel
                 'home_demo_hotel_name' => Setting::get('home.demo_hotel_name', 'Acquazzurra Holidays'),
                 'home_demo_hotel_url' => Setting::get('home.demo_hotel_url', 'https://acquazzurraholidays.com'),
@@ -57,6 +60,7 @@ class SettingsController extends Controller
     {
         $data = $request->validate([
             'booking_affiliate_id' => ['nullable', 'string', 'max:32'],
+            'image_scraper_proxies' => ['nullable', 'string', 'max:20000'],
             'home_demo_hotel_name' => ['nullable', 'string', 'max:120'],
             'home_demo_hotel_url' => ['nullable', 'url', 'max:255'],
             'home_demo_hotel_rating' => ['nullable', 'string', 'max:8'],
@@ -81,6 +85,7 @@ class SettingsController extends Controller
 
         $this->settings->setMany([
             'booking_affiliate_id' => $data['booking_affiliate_id'] ?? null,
+            'image_scraper_proxies' => $data['image_scraper_proxies'] ?? null,
         ]);
 
         // Homepage settings (key separada)

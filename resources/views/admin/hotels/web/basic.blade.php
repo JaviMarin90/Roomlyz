@@ -178,12 +178,13 @@
                     <div class="form-grid">
                         <div class="field">
                             <label for="restauracion_type">Tipo de restauración</label>
+                            @php $restType = old('restauracion_type', $hotel->restauracion_type ?: 'nearby'); @endphp
                             <select id="restauracion_type" name="restauracion_type">
-                                <option value="none" @selected(old('restauracion_type', $hotel->restauracion_type ?? 'none') === 'none')>Ninguna (ocultar página)</option>
-                                <option value="breakfast" @selected(old('restauracion_type', $hotel->restauracion_type) === 'breakfast')>Desayunos</option>
-                                <option value="restaurant" @selected(old('restauracion_type', $hotel->restauracion_type) === 'restaurant')>Restaurante propio</option>
-                                <option value="kitchen" @selected(old('restauracion_type', $hotel->restauracion_type) === 'kitchen')>Cocina equipada</option>
-                                <option value="nearby" @selected(old('restauracion_type', $hotel->restauracion_type) === 'nearby')>Recomendaciones cercanas</option>
+                                <option value="none" @selected($restType === 'none')>Ninguna (ocultar página)</option>
+                                <option value="breakfast" @selected($restType === 'breakfast')>Desayunos</option>
+                                <option value="restaurant" @selected($restType === 'restaurant')>Restaurante propio</option>
+                                <option value="kitchen" @selected($restType === 'kitchen')>Cocina equipada</option>
+                                <option value="nearby" @selected($restType === 'nearby')>Recomendaciones cercanas</option>
                             </select>
                             @error('restauracion_type')<span class="field__error">{{ $message }}</span>@enderror
                         </div>
@@ -615,6 +616,7 @@
                                         <div class="ent__preview" data-ent-preview>@if(!empty($en['image']))<img src="{{ $en['image'] }}" alt="">@endif</div>
                                         <input type="hidden" data-ent-field="image" name="t[{{ $loc }}][entorno][{{ $i }}][image]" value="{{ $en['image'] ?? '' }}">
                                         <label class="ent__upload"><input type="file" data-ent-image-input accept="image/jpeg,image/png,image/webp"><span>📷 Subir imagen</span></label>
+                                        <button type="button" class="btn btn--ghost btn--sm" data-ent-gen title="Buscar imagen en Google por el título">✨ Generar</button>
                                         <input type="url" data-ent-url class="ed-imgurl" placeholder="o pega URL de imagen…">
                                     </div>
                                     <input type="text" data-ent-title name="t[{{ $loc }}][entorno][{{ $i }}][title]"
@@ -664,6 +666,7 @@
                                             <div class="ent__preview" data-rest-preview>@if(!empty($re['image']))<img src="{{ $re['image'] }}" alt="">@endif</div>
                                             <input type="hidden" data-rest-field="image" name="t[{{ $loc }}][restauracion][{{ $i }}][image]" value="{{ $re['image'] ?? '' }}">
                                             <label class="ent__upload"><input type="file" data-rest-image-input accept="image/jpeg,image/png,image/webp"><span>📷 Subir imagen</span></label>
+                                            <button type="button" class="btn btn--ghost btn--sm" data-rest-gen title="Buscar imagen en Google por el título">✨ Generar</button>
                                             <input type="url" data-rest-url class="ed-imgurl" placeholder="o pega URL de imagen…">
                                         </div>
                                         <select data-rest-shared data-rest-field="tag" name="t[{{ $loc }}][restauracion][{{ $i }}][tag]">
@@ -1938,6 +1941,7 @@
                     '<div class="ent__preview" data-ent-preview>' + prev + '</div>' +
                     '<input type="hidden" data-ent-field="image" name="' + name + '[' + idx + '][image]" value="' + esc(en.image) + '">' +
                     '<label class="ent__upload"><input type="file" data-ent-image-input accept="image/jpeg,image/png,image/webp"><span>📷 Subir imagen</span></label>' +
+                    '<button type="button" class="btn btn--ghost btn--sm" data-ent-gen title="Buscar imagen en Google por el título">✨ Generar</button>' +
                     '<input type="url" data-ent-url class="ed-imgurl" placeholder="o pega URL de imagen…">' +
                 '</div>' +
                 '<input type="text" data-ent-title name="' + name + '[' + idx + '][title]" value="' + esc(en.title) + '" placeholder="Título" maxlength="150">' +
@@ -2056,6 +2060,7 @@
                         '<div class="ent__preview" data-rest-preview>' + prev + '</div>' +
                         '<input type="hidden" data-rest-field="image" name="' + name + '[' + idx + '][image]" value="' + esc(re.image) + '">' +
                         '<label class="ent__upload"><input type="file" data-rest-image-input accept="image/jpeg,image/png,image/webp"><span>📷 Subir imagen</span></label>' +
+                        '<button type="button" class="btn btn--ghost btn--sm" data-rest-gen title="Buscar imagen en Google por el título">✨ Generar</button>' +
                         '<input type="url" data-rest-url class="ed-imgurl" placeholder="o pega URL de imagen…">' +
                     '</div>' +
                     '<select data-rest-shared data-rest-field="tag" name="' + name + '[' + idx + '][tag]">' +
@@ -2139,6 +2144,32 @@
             list.addEventListener('click', (e) => { if (e.target.matches('.rest__remove')) mirrorRemoveRest(restRowIndex(e.target.closest('.rest__row'))); });
         });
         document.querySelectorAll('[data-rest-add]').forEach((btn) => btn.addEventListener('click', () => mirrorAddRest()));
+
+        // ---- Generar imagen desde Google (entorno y restauración) ----
+        const GEN_IMG_URL = @json(route('admin.hotels.web.generateImage', [$hotel, $plan]));
+        const generateImage = (btn, kind) => {
+            const row = btn.closest(kind === 'ent' ? '.ent__row' : '.rest__row');
+            if (!row) return;
+            const titleEl = row.querySelector(kind === 'ent' ? '[data-ent-title]' : '[data-rest-title]');
+            const query = (titleEl ? titleEl.value : '').trim();
+            if (!query) { alert('Escribe primero el título para buscar la imagen en Google.'); return; }
+            const idx = (kind === 'ent') ? entRowIndex(row) : restRowIndex(row);
+            const orig = btn.innerHTML; btn.disabled = true; btn.textContent = '⏳…';
+            fetch(GEN_IMG_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': token() },
+                body: JSON.stringify({ query: query }),
+            }).then((r) => r.json()).then((j) => {
+                if (j.error || !j.url) { alert(j.error || 'No se encontró ninguna imagen. Prueba con otra búsqueda.'); return; }
+                if (kind === 'ent') setEntImage(idx, j.url); else setRestImage(idx, j.url);
+            }).catch((err) => alert('Error: ' + err.message))
+              .finally(() => { btn.disabled = false; btn.innerHTML = orig; });
+        };
+        document.addEventListener('click', (e) => {
+            const eg = e.target.closest('[data-ent-gen]'); if (eg) { generateImage(eg, 'ent'); return; }
+            const rg = e.target.closest('[data-rest-gen]'); if (rg) { generateImage(rg, 'rest'); return; }
+        });
+
         (function () {
             const source = document.getElementById('restauracion-' + SRC);
             if (!source) return;

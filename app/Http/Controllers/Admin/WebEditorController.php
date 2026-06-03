@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Hotel;
 use App\Models\HotelContent;
 use App\Services\AuditService;
+use App\Services\GoogleImageScraperService;
 use App\Services\HotelImageService;
 use App\Services\OpenAiService;
 use App\Support\Icons;
@@ -652,6 +653,28 @@ class WebEditorController extends Controller
         $stored = $this->images->store($hotel, $request->file('image'));
 
         return response()->json(['url' => asset('hotels/'.$hotel->id.'/'.basename($stored))]);
+    }
+
+    /**
+     * "Generar imagen": busca en Google Images la primera imagen para el texto
+     * (nombre del lugar/sitio) usando un proxy de Ajustes y devuelve su URL. El
+     * front la pone como imagen del item; al guardar se descarga al servidor.
+     */
+    public function generateImage(Request $request, Hotel $hotel, string $plan, GoogleImageScraperService $scraper)
+    {
+        abort_unless(in_array($plan, self::PLANS, true), 404);
+        $data = $request->validate([
+            'query' => ['required', 'string', 'max:150'],
+        ]);
+
+        $url = $scraper->firstImage($data['query']);
+        if (! $url) {
+            return response()->json([
+                'error' => 'No se pudo obtener una imagen. Prueba con otra búsqueda o revisa los proxies en Ajustes.',
+            ], 422);
+        }
+
+        return response()->json(['url' => $url]);
     }
 
     /** Fila de contenido del idioma por defecto (la crea vacía si no existe). */
