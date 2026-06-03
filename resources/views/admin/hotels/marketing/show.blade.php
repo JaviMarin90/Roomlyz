@@ -401,11 +401,12 @@
             navigator.clipboard.writeText(ta.value).then(function () {
                 btn.classList.add('is-copied');
                 setTimeout(function () { btn.classList.remove('is-copied'); }, 1200);
-                // Aviso al copiar el mensaje 1 (es o traducido) de la presentación.
+                // Aviso al copiar el mensaje 2 (es o traducido) de la presentación:
+                // ese mensaje hace referencia a la imagen del precio.
                 const sec = btn.closest('.mkt-step');
-                const isPart1 = ta.hasAttribute('data-left') || ta.hasAttribute('data-right');
-                if (sec && sec.dataset.step === 'presentacion' && isPart1) {
-                    alert('Recuerda adjuntar la imagen de los planes en su idioma');
+                const isPart2 = ta.hasAttribute('data-left2') || ta.hasAttribute('data-right2');
+                if (sec && sec.dataset.step === 'presentacion' && isPart2) {
+                    alert('Recuerda adjuntar la imagen del precio en su idioma');
                 }
             });
         });
