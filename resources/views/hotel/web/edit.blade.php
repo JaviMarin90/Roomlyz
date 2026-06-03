@@ -59,16 +59,8 @@
 
         @if($domain)
             <div class="web-head__cta">
-                @if($isDemo)
-                    <a href="{{ $premiumUrl }}" target="_blank" rel="noopener" class="btn btn--primary">@lang('panel.web_view_premium') →</a>
-                    <a href="{{ $basicUrl }}" target="_blank" rel="noopener" class="btn btn--secondary">@lang('panel.web_view_basic') →</a>
-                @elseif($isPremium)
-                    <a href="{{ $premiumUrl }}" target="_blank" rel="noopener" class="btn btn--primary">@lang('panel.web_view_my_web') →</a>
-                @else
-                    {{-- Plan basic: ve su web basic en la raíz, y puede previsualizar premium en /premium/ --}}
-                    <a href="{{ $premiumUrl }}" target="_blank" rel="noopener" class="btn btn--primary">@lang('panel.web_view_my_web') →</a>
-                    <a href="https://{{ $domain }}/premium/" target="_blank" rel="noopener" class="btn btn--secondary">@lang('panel.web_preview_premium') →</a>
-                @endif
+                {{-- Plan único: un solo botón "Ver web" hacia la web publicada. --}}
+                <a href="{{ $premiumUrl }}" target="_blank" rel="noopener" class="btn btn--primary">@lang('panel.web_view_my_web') →</a>
             </div>
         @endif
     </div>

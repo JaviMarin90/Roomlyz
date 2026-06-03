@@ -36,29 +36,25 @@ Route::middleware('tenant')->group(function () use ($localesRegex) {
     Route::get('/robots.txt', [\App\Http\Controllers\Public\PublicSeoController::class, 'robots'])->name('tenant.robots');
     Route::get('/sitemap.xml', [\App\Http\Controllers\Public\PublicSeoController::class, 'sitemap'])->name('tenant.sitemap');
 
-    // REDIRECT 301 desde el slug antiguo /basico al nuevo /basic (compat SEO).
-    Route::get('/basico', function (\Illuminate\Http\Request $r) {
+    // Ya no hay web básica: las URLs antiguas (/basic y /basico, con o sin idioma)
+    // hacen 301 a la home (la web única). Así no se pierden enlaces ni SEO.
+    Route::get('/{basicslug}', function (\Illuminate\Http\Request $r) {
         $hotel = $r->attributes->get('hotel');
-        return redirect(\App\Support\TenantUrl::basic($hotel, $hotel->idioma_default ?? 'es'), 301);
-    });
-    Route::get('/{locale}/basico', function (\Illuminate\Http\Request $r, string $locale) {
+        return redirect(\App\Support\TenantUrl::premium($hotel, $hotel->idioma_default ?? 'es'), 301);
+    })->where('basicslug', 'basic|basico');
+    Route::get('/{locale}/{basicslug}', function (\Illuminate\Http\Request $r, string $locale) {
         $hotel = $r->attributes->get('hotel');
-        return redirect(\App\Support\TenantUrl::basic($hotel, $locale), 301);
-    })->where('locale', $localesRegex);
+        return redirect(\App\Support\TenantUrl::premium($hotel, $hotel->idioma_default ?? 'es'), 301);
+    })->where(['locale' => $localesRegex, 'basicslug' => 'basic|basico']);
 
     Route::middleware('track.pageview')->group(function () use ($localesRegex) {
-        // Default (idioma del hotel)
+        // Home (web única) en el idioma por defecto del hotel.
         Route::get('/', [PublicSiteController::class, 'index'])->name('tenant.home');
-        Route::get('/basic', [PublicSiteController::class, 'previewBasic'])->name('tenant.basic');
 
         // Con prefijo idioma
         Route::get('/{locale}', [PublicSiteController::class, 'indexLocale'])
             ->where('locale', $localesRegex)
             ->name('tenant.home.locale');
-
-        Route::get('/{locale}/basic', [PublicSiteController::class, 'basicLocale'])
-            ->where('locale', $localesRegex)
-            ->name('tenant.basic.locale');
     });
 
     // Página de contacto (premium) — slug traducido por idioma (contacto|contact|contatti|kontakt)
@@ -127,39 +123,4 @@ Route::middleware('tenant')->group(function () use ($localesRegex) {
 
     // Endpoint de tracking (POST, no se cuenta como pageview)
     Route::post('/track', TrackController::class)->name('tenant.track');
-
-    // ── PREVIEW PREMIUM /premium/* (solo hoteles con plan Basic) ──
-    // Permite a un cliente Basic visualizar como se veria su web si pasara a Premium,
-    // sin contratar todavia. El middleware 'premium.preview' aborta 404 si el hotel
-    // NO es basic. Las paginas montan exactamente la misma vista premium pero
-    // con un banner sticky arriba (preview-banner.blade) que se activa porque el
-    // request lleva el attribute 'preview_premium' = true.
-    //
-    // robots.txt bloquea /premium para que Google no indexe el preview.
-    Route::prefix('premium')->middleware('premium.preview')->group(function () use ($localesRegex, $contactRegex, $laCasaRegex, $restRegex) {
-        Route::middleware('track.pageview')->group(function () use ($localesRegex, $contactRegex, $laCasaRegex, $restRegex) {
-            // Home y home con prefijo de idioma
-            Route::get('/', [PublicSiteController::class, 'index'])->name('tenant.preview.home');
-            Route::get('/{locale}', [PublicSiteController::class, 'indexLocale'])
-                ->where('locale', $localesRegex)->name('tenant.preview.home.locale');
-
-            // Contacto
-            Route::get('/{contact}', [PublicSiteController::class, 'contact'])
-                ->where('contact', $contactRegex)->name('tenant.preview.contact');
-            Route::get('/{locale}/{contact}', [PublicSiteController::class, 'contactLocale'])
-                ->where(['locale' => $localesRegex, 'contact' => $contactRegex])->name('tenant.preview.contact.locale');
-
-            // La casa
-            Route::get('/{lacasa}', [PublicSiteController::class, 'laCasaPage'])
-                ->where('lacasa', $laCasaRegex)->name('tenant.preview.lacasa');
-            Route::get('/{locale}/{lacasa}', [PublicSiteController::class, 'laCasaPageLocale'])
-                ->where(['locale' => $localesRegex, 'lacasa' => $laCasaRegex])->name('tenant.preview.lacasa.locale');
-
-            // Restauracion
-            Route::get('/{rest}', [PublicSiteController::class, 'restauracionPage'])
-                ->where('rest', $restRegex)->name('tenant.preview.restauracion');
-            Route::get('/{locale}/{rest}', [PublicSiteController::class, 'restauracionPageLocale'])
-                ->where(['locale' => $localesRegex, 'rest' => $restRegex])->name('tenant.preview.restauracion.locale');
-        });
-    });
 });
