@@ -665,9 +665,10 @@ class WebEditorController extends Controller
         abort_unless(in_array($plan, self::PLANS, true), 404);
         $data = $request->validate([
             'query' => ['required', 'string', 'max:150'],
+            'skip' => ['nullable', 'integer', 'min:0', 'max:50'],
         ]);
 
-        $url = $scraper->firstImage($data['query']);
+        $url = $scraper->firstImage($data['query'], (int) ($data['skip'] ?? 0));
         if (! $url) {
             return response()->json([
                 'error' => $scraper->lastError()

@@ -2154,11 +2154,15 @@
             const query = (titleEl ? titleEl.value : '').trim();
             if (!query) { alert('Escribe primero el título para buscar la imagen en Google.'); return; }
             const idx = (kind === 'ent') ? entRowIndex(row) : restRowIndex(row);
+            // Si cambia el título reinicia el contador; si no, avanza para traer otra imagen.
+            if (btn.dataset.lastQuery !== query) { btn.dataset.lastQuery = query; btn.dataset.skip = '0'; }
+            else { btn.dataset.skip = String((parseInt(btn.dataset.skip || '0', 10)) + 1); }
+            const skip = parseInt(btn.dataset.skip || '0', 10);
             const orig = btn.innerHTML; btn.disabled = true; btn.textContent = '⏳…';
             fetch(GEN_IMG_URL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': token() },
-                body: JSON.stringify({ query: query }),
+                body: JSON.stringify({ query: query, skip: skip }),
             }).then((r) => r.json()).then((j) => {
                 if (j.error || !j.url) { alert(j.error || 'No se encontró ninguna imagen. Prueba con otra búsqueda.'); return; }
                 if (kind === 'ent') setEntImage(idx, j.url); else setRestImage(idx, j.url);

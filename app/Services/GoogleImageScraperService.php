@@ -6,9 +6,10 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Obtiene la primera imagen para una búsqueda usando BING Images (scraping, sin
- * API). Bing devuelve la URL original de cada imagen en el atributo "murl" del
- * HTML, fácil de extraer y con muy pocos bloqueos (no necesita proxy en general).
+ * Obtiene una imagen para una búsqueda usando el endpoint asíncrono de BING
+ * Images (images/async, scraping sin API). Ese endpoint devuelve directamente
+ * el grid real de resultados (~35) con la URL original de cada imagen en el
+ * atributo "murl"; la página normal images/search devuelve solo 1 random.
  *
  * Ayuda interna del admin para rellenar rápido las imágenes del entorno/restauración.
  * Best-effort: si no encuentra nada, devuelve null y el admin sube la imagen a mano.
@@ -23,26 +24,21 @@ class GoogleImageScraperService
     {
     }
 
-    /**
-     * User-Agents ANTIGUOS a propósito. Con un UA moderno Bing sirve la página
-     * nueva (cargada por JS) cuyo HTML trae sobre todo tiles de tendencias y
-     * promociones (de ahí salían imágenes random como un calendario). Con un UA
-     * legacy Bing devuelve el HTML simple con los resultados reales en "murl".
-     */
-    private const USER_AGENTS = [
-        'Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/41.0.2272.96',
-        'Mozilla/5.0 (iPhone; CPU iPhone OS 10_3_3 like Mac OS X) AppleWebKit/603.3.8 (KHTML, like Gecko) Version/10.0 Mobile/14G60 Safari/602.1',
-        'Mozilla/5.0 (Windows NT 6.1; Trident/7.0; rv:11.0) like Gecko',
-    ];
-
     /** Motivo del último fallo (o null). */
     public function lastError(): ?string
     {
         return $this->lastError;
     }
 
-    /** Primera URL de imagen para la búsqueda, o null si no se encuentra. */
-    public function firstImage(string $query): ?string
+    /**
+     * URL de imagen para la búsqueda, o null si no se encuentra.
+     *
+     * Usa el endpoint asíncrono de Bing (images/async): la página normal
+     * images/search devuelve solo 1 resultado random sin cookies de sesión,
+     * pero images/async sirve directamente el grid real (35 resultados
+     * relevantes). $skip permite saltar las primeras N para pedir "otra imagen".
+     */
+    public function firstImage(string $query, int $skip = 0): ?string
     {
         $this->lastError = null;
         $query = trim($query);
@@ -50,48 +46,44 @@ class GoogleImageScraperService
             return null;
         }
 
-        $url = 'https://www.bing.com/images/search?'.http_build_query([
+        $url = 'https://www.bing.com/images/async?'.http_build_query([
             'q' => $query,
-            'first' => '1',
+            'first' => '0',
+            'count' => '35',
+            'relp' => '35',
+            'scenario' => 'ImageBasicHover',
+            'datsrc' => 'N_I',
+            'layout' => 'RowBased',
+            'mmasync' => '1',
             'safeSearch' => 'moderate',
         ]);
 
-        $proxy = $this->randomProxy();
+        $request = Http::withHeaders([
+            'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+            'Accept' => 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8',
+            'Accept-Language' => 'en-US,en;q=0.9',
+            'Referer' => 'https://www.bing.com/images/search?q='.rawurlencode($query),
+        ])->timeout(20)->withoutVerifying();
 
-        // Probar con varios UAs legacy: si uno no devuelve imagen utilizable, el siguiente.
-        foreach (self::USER_AGENTS as $userAgent) {
-            $request = Http::withHeaders([
-                'User-Agent' => $userAgent,
-                'Accept' => 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8',
-                'Accept-Language' => 'en-US,en;q=0.9',
-                'Upgrade-Insecure-Requests' => '1',
-                'Referer' => 'https://www.bing.com/',
-            ])->timeout(20)->withoutVerifying();
-
-            if ($proxy) {
-                $request = $request->withOptions(['proxy' => $proxy]);
-            }
-
-            try {
-                $res = $request->get($url);
-            } catch (\Throwable $e) {
-                Log::warning('ImageScraper Bing: fallo de red', ['q' => $query, 'err' => $e->getMessage()]);
-                $this->lastError = 'Error de red al consultar Bing Images.';
-                continue;
-            }
-
-            if (! $res->ok()) {
-                Log::warning('ImageScraper Bing: respuesta no OK', ['status' => $res->status()]);
-                $this->lastError = 'Bing respondió '.$res->status().'. Reintenta o configura un proxy en Ajustes.';
-                continue;
-            }
-
-            if ($image = $this->extractBingImage($res->body())) {
-                return $image;
-            }
+        if ($proxy = $this->randomProxy()) {
+            $request = $request->withOptions(['proxy' => $proxy]);
         }
 
-        return null;
+        try {
+            $res = $request->get($url);
+        } catch (\Throwable $e) {
+            Log::warning('ImageScraper Bing: fallo de red', ['q' => $query, 'err' => $e->getMessage()]);
+            $this->lastError = 'Error de red al consultar Bing Images.';
+            return null;
+        }
+
+        if (! $res->ok()) {
+            Log::warning('ImageScraper Bing: respuesta no OK', ['status' => $res->status()]);
+            $this->lastError = 'Bing respondió '.$res->status().'. Reintenta o configura un proxy en Ajustes.';
+            return null;
+        }
+
+        return $this->extractBingImage($res->body(), $skip);
     }
 
     /**
@@ -99,7 +91,7 @@ class GoogleImageScraperService
      * original en "murl" dentro de los datos JSON (HTML-entity-encoded) de cada
      * resultado. Se descartan las miniaturas de Bing (dominios tse... y bing).
      */
-    private function extractBingImage(string $html): ?string
+    private function extractBingImage(string $html, int $skip = 0): ?string
     {
         // Formato habitual: ...&quot;murl&quot;:&quot;https://.../foto.jpg&quot;...
         preg_match_all('/&quot;murl&quot;:&quot;(https?:[^&]+)&quot;/', $html, $m);
@@ -115,6 +107,8 @@ class GoogleImageScraperService
             return null;
         }
 
+        // Recopilar todas las URLs utilizables (descartando miniaturas/CDN de Bing).
+        $usable = [];
         foreach ($candidates as $raw) {
             $url = html_entity_decode($raw, ENT_QUOTES | ENT_HTML5, 'UTF-8');
             $url = str_replace('\\/', '/', $url);
@@ -122,15 +116,19 @@ class GoogleImageScraperService
                 continue;
             }
             $host = strtolower((string) parse_url($url, PHP_URL_HOST));
-            // Descartar miniaturas/CDN de Bing.
             if ($host === '' || str_starts_with($host, 'tse') || str_contains($host, 'bing.net') || str_contains($host, 'bing.com')) {
                 continue;
             }
-            return $url;
+            $usable[] = $url;
         }
 
-        $this->lastError = 'No se encontró ninguna imagen utilizable. Prueba con otra búsqueda.';
-        return null;
+        if (empty($usable)) {
+            $this->lastError = 'No se encontró ninguna imagen utilizable. Prueba con otra búsqueda.';
+            return null;
+        }
+
+        // $skip permite pedir "otra imagen"; si se pasa del final, vuelve a la primera.
+        return $usable[$skip % count($usable)];
     }
 
     /** Proxy aleatorio en formato Guzzle (http://user:pass@ip:port) o null. */
