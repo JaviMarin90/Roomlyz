@@ -622,7 +622,7 @@ return [
     'billing_recovery_ribbon' => 'Offre spéciale',
     'billing_recovery_name' => 'Récupérer le domaine',
     'billing_recovery_tagline' => 'Devenez propriétaire de votre domaine',
-    'billing_recovery_period' => 'paiement unique + IVA',
+    'billing_recovery_period' => 'paiement unique · TVA incluse',
     'billing_recovery_feat_transfer' => 'Nous transférons le domaine à votre nom',
     'billing_recovery_feat_no_sub' => 'Sans abonnement ni frais récurrents',
     'billing_recovery_feat_contact' => 'Contact personnalisé par WhatsApp ou e-mail',

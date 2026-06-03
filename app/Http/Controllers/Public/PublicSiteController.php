@@ -149,13 +149,13 @@ class PublicSiteController extends Controller
             ->pluck('idioma')
             ->toArray();
 
-        if ($plan === 'premium') {
-            return array_values(array_intersect($configured, $published));
-        }
-
+        // Idiomas disponibles en la web = los que el cliente dejó marcados
+        // (languages_enabled). Si no ha elegido ninguno, se muestran todos los
+        // que tengan contenido publicado. El idioma por defecto siempre entra.
+        $default = $hotel->idioma_default ?? 'es';
         $enabled = is_array($hotel->languages_enabled) && ! empty($hotel->languages_enabled)
-            ? $hotel->languages_enabled
-            : [$hotel->idioma_default ?? 'es'];
+            ? array_values(array_unique(array_merge([$default], $hotel->languages_enabled)))
+            : $configured;
 
         return array_values(array_intersect($configured, $enabled, $published));
     }

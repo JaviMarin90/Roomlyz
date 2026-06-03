@@ -633,7 +633,7 @@ return [
     'billing_recovery_ribbon' => 'Oferta especial',
     'billing_recovery_name' => 'Recuperar dominio',
     'billing_recovery_tagline' => 'Llévate tu dominio en propiedad',
-    'billing_recovery_period' => 'pago único + IVA',
+    'billing_recovery_period' => 'pago único · IVA incluido',
     'billing_recovery_feat_transfer' => 'Transferimos el dominio a tu nombre',
     'billing_recovery_feat_no_sub' => 'Sin suscripción ni cuota recurrente',
     'billing_recovery_feat_contact' => 'Contacto personalizado por WhatsApp o email',

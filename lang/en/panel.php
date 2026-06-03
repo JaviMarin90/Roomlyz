@@ -622,7 +622,7 @@ return [
     'billing_recovery_ribbon' => 'Special offer',
     'billing_recovery_name' => 'Recover domain',
     'billing_recovery_tagline' => 'Take ownership of your domain',
-    'billing_recovery_period' => 'one-time payment + IVA',
+    'billing_recovery_period' => 'one-time payment · VAT included',
     'billing_recovery_feat_transfer' => 'We transfer the domain to your name',
     'billing_recovery_feat_no_sub' => 'No subscription or recurring fee',
     'billing_recovery_feat_contact' => 'Personalised contact via WhatsApp or email',

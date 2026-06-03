@@ -183,11 +183,12 @@
 
                 @php
                     $defaultLang = old('idioma_default', $hotel->idioma_default ?? 'es');
-                    // En demo, si el cliente aún no ha elegido idiomas, salen TODOS marcados
-                    // (principal + el resto) para que pueda desmarcar los que no quiera.
+                    // Por defecto salen TODOS los idiomas marcados (la web está disponible en
+                    // todos). Si el cliente ya guardó una selección, se respeta. Lo que quite,
+                    // dejará de estar disponible en la web pública.
                     $enabledLangs = is_array($hotel->languages_enabled) && ! empty($hotel->languages_enabled)
                         ? $hotel->languages_enabled
-                        : ($isDemo ? array_keys(config('roomlyz.locales')) : [$defaultLang]);
+                        : array_keys(config('roomlyz.locales'));
                     // Para basic: el segundo idioma actualmente activo (si lo hay)
                     $currentSecond = collect($enabledLangs)->first(fn($l) => $l !== $defaultLang);
                 @endphp

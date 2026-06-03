@@ -622,7 +622,7 @@ return [
     'billing_recovery_ribbon' => 'Sonderangebot',
     'billing_recovery_name' => 'Domain zurückholen',
     'billing_recovery_tagline' => 'Sichere dir deine Domain als Eigentum',
-    'billing_recovery_period' => 'Einmalzahlung + IVA',
+    'billing_recovery_period' => 'Einmalzahlung · inkl. MwSt.',
     'billing_recovery_feat_transfer' => 'Wir übertragen die Domain auf deinen Namen',
     'billing_recovery_feat_no_sub' => 'Kein Abonnement und keine wiederkehrende Gebühr',
     'billing_recovery_feat_contact' => 'Persönlicher Kontakt per WhatsApp oder E-Mail',
