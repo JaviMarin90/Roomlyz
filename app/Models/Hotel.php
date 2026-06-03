@@ -207,8 +207,8 @@ class Hotel extends Model
         $status = fn (string $k): string => $steps[$k]['status'] ?? 'none';
         $total = 5; // Saludo · Web · Info de pago · Negociando · Cliente
 
-        // Cliente: ha contratado un plan o se ha marcado como tal.
-        if (in_array($this->plan_activo, ['basic', 'premium'], true) || $this->outreach_status === 'cliente') {
+        // Cliente: ha contratado el plan o se ha marcado como tal.
+        if ($this->plan_activo === 'premium' || $this->outreach_status === 'cliente') {
             return ['key' => 'cliente', 'index' => 5, 'total' => $total, 'lost' => false];
         }
         // No interesado: rama perdida. Calculamos hasta dónde llegó para los puntos.

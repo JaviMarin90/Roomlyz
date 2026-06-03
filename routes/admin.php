@@ -125,6 +125,7 @@ Route::domain('app.'.config('roomlyz.base_domain'))->group(function () {
         Route::post('/hoteles/{hotel}/marketing/regenerar', [HotelMarketingController::class, 'regenerate'])->name('admin.hotels.marketing.regenerate');
         Route::post('/hoteles/{hotel}/marketing/adaptar', [HotelMarketingController::class, 'adapt'])->name('admin.hotels.marketing.adapt');
         Route::post('/hoteles/{hotel}/marketing/plantilla', [HotelMarketingController::class, 'template'])->name('admin.hotels.marketing.template');
+        Route::post('/hoteles/{hotel}/marketing/no-interesa', [HotelMarketingController::class, 'markNotInterested'])->name('admin.hotels.marketing.discard');
 
         // Habitaciones (rooms) por hotel
         Route::get('/hoteles/{hotel}/habitaciones', [RoomController::class, 'index'])->name('admin.hotels.rooms.index');

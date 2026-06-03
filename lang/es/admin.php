@@ -65,7 +65,7 @@ return [
     'outreach_status_demo_activa' => 'Demo activa',
     'outreach_status_negociando' => 'Negociando',
     'outreach_status_cliente' => 'Cliente',
-    'outreach_status_descartado' => 'Descartado',
+    'outreach_status_descartado' => 'NO LE INTERESA',
 
     // Etapas del embudo (columna Outreach de la lista de hoteles)
     'funnel_sin_contactar' => 'Sin contactar',
@@ -74,7 +74,7 @@ return [
     'funnel_info' => 'Info de pago enviada',
     'funnel_negociando' => 'Negociando',
     'funnel_cliente' => 'Cliente',
-    'funnel_descartado' => 'No interesado',
+    'funnel_descartado' => 'NO LE INTERESA',
     'outreach_section_title' => 'Seguimiento comercial (outreach)',
     'outreach_section_hint' => 'Estado del pipeline para este hotel: cuándo lo contactaste, por qué canal, qué dijo. Solo lo ves tú.',
     'outreach_last_contact' => 'Último contacto',

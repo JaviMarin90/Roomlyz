@@ -83,6 +83,29 @@ class HotelMarketingController extends Controller
         return back()->with('flash_success', 'Datos de marketing guardados.');
     }
 
+    /**
+     * Marca el hotel como "NO LE INTERESA": outreach descartado, sin plan e inactivo,
+     * sin caducidad de demo. Se conserva en la base de datos (con su Place ID) para
+     * saber que ya lo contactamos y que no le interesó. No se borra.
+     */
+    public function markNotInterested(Hotel $hotel)
+    {
+        $hotel->update([
+            'outreach_status' => 'descartado',
+            'plan_activo' => 'none',
+            'estado' => 'inactivo',
+            // Fijado por el admin: el ciclo automático (trial:expire) no lo toca.
+            'estado_set_by_admin' => true,
+            'demo_expires_at' => null,
+            // Fecha en la que se marcó como "no le interesa".
+            'last_contact_at' => now(),
+        ]);
+
+        AuditService::log('hotel.marketing.not_interested', $hotel->id);
+
+        return back()->with('flash_success', 'Hotel marcado como «NO LE INTERESA».');
+    }
+
     /** Guarda los idiomas de entrada/salida (AJAX, al cambiar los selects). */
     public function savePrefs(Request $request, Hotel $hotel)
     {

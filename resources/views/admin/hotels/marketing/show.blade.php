@@ -159,6 +159,10 @@
             if (!window.confirm(form.getAttribute('data-confirm'))) e.preventDefault();
         });
     });
+    var discardBtn = document.querySelector('[data-discard]');
+    if (discardBtn) discardBtn.addEventListener('click', function (e) {
+        if (!window.confirm('¿Marcar este hotel como NO LE INTERESA? Pasará a SIN PLAN e INACTIVO y se ocultará el embudo. Se guarda en la base de datos.')) e.preventDefault();
+    });
 })();
 </script>
 
@@ -206,10 +210,26 @@
             <textarea id="f-comment" name="comment" maxlength="2000">{{ old('comment', $fields['comment']) }}</textarea>
         </div>
     </div>
-    <div class="mkt-save">
+    <div class="mkt-save" style="justify-content:space-between">
+        {{-- Marca el hotel como descartado: NO LE INTERESA. Usa formaction para enviar
+             este mismo formulario (con su CSRF) a otra ruta; el contenido se ignora. --}}
+        <button type="submit" class="btn btn--danger" formnovalidate
+                formaction="{{ route('admin.hotels.marketing.discard', $hotel) }}"
+                data-discard>NO LE INTERESA</button>
         <button type="submit" class="btn btn--primary">Guardar</button>
     </div>
 </form>
+
+@if($hotel->outreach_status === 'descartado')
+    {{-- Hotel marcado como NO LE INTERESA: se oculta el embudo, solo queda la fecha. --}}
+    <div class="mkt-card" style="border-color:#f0b3ad;background:#fff5f4">
+        <p style="margin:0;color:#b3261e;font-weight:800;font-size:1.05rem">NO LE INTERESA</p>
+        <p style="margin:.4rem 0 0;color:var(--ink-soft,#6b7785);font-size:.9rem">
+            Marcado el {{ $hotel->last_contact_at?->format('d/m/Y') ?? '—' }}.
+            Se guarda en la base de datos para no volver a contactarlo (y por su Place ID).
+        </p>
+    </div>
+@else
 
 {{-- ─────────── Idiomas de entrada / salida ─────────── --}}
 <div class="mkt-langs">
@@ -322,6 +342,7 @@
     </section>
     @php $prevAnswered = ($status === 'answered'); @endphp
 @endforeach
+@endif
 
 <script @nonce>
 (function () {
