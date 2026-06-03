@@ -49,12 +49,17 @@
             <a href="{{ route('admin.hotels.edit', $hotel) }}" class="topbar__back">← {{ $hotel->nombre }}</a>
             <h1>Edición de web</h1>
         </div>
-        <div class="topbar__actions" style="display:flex;gap:0.5rem;flex-wrap:wrap;flex-direction:column;align-items:flex-end">
-            <a href="{{ $webUrl }}" target="_blank" rel="noopener" class="btn btn--primary">Ver web →</a>
-            <button type="button" class="btn btn--secondary" data-mass-import>Importar en JSON</button>
-            {{-- Borrar traducciones: texto pequeño y discreto (era un botón rojo muy llamativo abajo). --}}
+        <div class="topbar__actions" style="display:flex;flex-direction:column;gap:.45rem;align-items:flex-end">
+            {{-- Botones principales en horizontal para no estirar la cabecera. --}}
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;justify-content:flex-end">
+                <a href="{{ $webUrl }}" target="_blank" rel="noopener" class="btn btn--primary">Ver web →</a>
+                <button type="button" class="btn btn--secondary" data-mass-import>Importar en JSON</button>
+                <a href="{{ route('admin.hotels.marketing', $hotel) }}" class="btn"
+                   style="background:#0e2a4a;border-color:#0e2a4a;color:#fff">Marketing</a>
+            </div>
+            {{-- Borrar traducciones: texto pequeño y discreto, debajo (era un botón rojo muy llamativo). --}}
             <button type="button" data-clear-translations
-                    style="background:none;border:0;padding:0;margin-top:.15rem;color:#c0392b;font-size:.78rem;font-weight:400;text-decoration:underline;cursor:pointer">
+                    style="background:none;border:0;padding:0;color:#c0392b;font-size:.78rem;font-weight:400;text-decoration:underline;cursor:pointer">
                 Borrar traducciones
             </button>
         </div>

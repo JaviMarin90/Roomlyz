@@ -15,11 +15,18 @@
 @endphp
 
 @section('topbar')
+    @php $hotelDomain = $hotel->dominio_custom ?: ($hotel->dominio_demo ?: $hotel->dominio_original); @endphp
     <div class="topbar__row">
         <div>
             <a href="{{ route('admin.hotels.edit', $hotel) }}" class="topbar__back">← {{ $hotel->nombre }}</a>
             <h1>Marketing</h1>
             <p class="topbar__sub">Mensajes de outreach para meter al hotel en el embudo. Vinculado al estado de contacto.</p>
+        </div>
+        <div class="topbar__actions" style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;justify-content:flex-end">
+            @if($hotelDomain)
+                <a href="https://{{ $hotelDomain }}" target="_blank" rel="noopener" class="btn btn--primary">Ver web →</a>
+            @endif
+            <a href="{{ route('admin.hotels.web.show', [$hotel, 'premium']) }}" class="btn btn--secondary">Editar Web</a>
         </div>
     </div>
 @endsection
