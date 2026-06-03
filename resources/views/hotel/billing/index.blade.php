@@ -123,7 +123,7 @@
                     <span class="biz-grid__val">
                         @if($activeInterval === 'yearly') {{ __('panel.billing_cycle_yearly') }} @else {{ __('panel.billing_cycle_monthly') }} @endif
                         @if($pp)
-                            <br><small>{{ $fmt($activeInterval === 'yearly' ? ($pp['yearly'] ?? 0) : ($pp['monthly'] ?? 0)) }}€ + IVA</small>
+                            <br><small>{{ $fmt($activeInterval === 'yearly' ? ($pp['yearly'] ?? 0) : ($pp['monthly'] ?? 0)) }}€ {{ __('panel.billing_vat_included') }}</small>
                         @endif
                     </span>
                 </div>
@@ -364,14 +364,13 @@
             @php $pp = $planPricing['premium'] ?? ['monthly' => 0, 'yearly' => 0, 'monthly_equivalent' => 0, 'savings' => 0]; @endphp
             {{-- Tarjeta única: solo precio + CTA (encima, sin scroll) + características --}}
             <div class="plan-card plan-card--featured" style="text-align:center">
-                <div class="plan-card__price" data-billing-mode="monthly" hidden style="justify-content:center">
-                    <span class="plan-card__amount">{{ $fmt($pp['monthly']) }}€</span>
-                    <span class="plan-card__period">{{ __('panel.billing_period_monthly') }}</span>
+                <div class="plan-card__price" data-billing-mode="monthly" hidden style="flex-direction:column;align-items:center;gap:.25rem">
+                    <div><span class="plan-card__amount">{{ $fmt($pp['monthly']) }}€</span><span class="plan-card__period">{{ __('panel.billing_period_monthly') }}</span></div>
                 </div>
-                <div class="plan-card__price" data-billing-mode="yearly" style="justify-content:center">
-                    <span class="plan-card__amount">{{ $fmt($pp['monthly_equivalent']) }}€</span>
-                    <span class="plan-card__period">{{ __('panel.billing_period_yearly') }}</span>
-                    <small class="plan-card__savings">{{ __('panel.billing_savings', ['yearly' => $fmt($pp['yearly']), 'savings' => $fmt($pp['savings'])]) }}</small>
+                <div class="plan-card__price" data-billing-mode="yearly" style="flex-direction:column;align-items:center;gap:.4rem">
+                    <div><span class="plan-card__amount">{{ $fmt($pp['monthly_equivalent']) }}€</span><span class="plan-card__period">{{ __('panel.billing_period_monthly') }}</span></div>
+                    <small class="plan-card__billed">{{ __('panel.billing_billed_yearly', ['yearly' => $fmt($pp['yearly'])]) }}</small>
+                    <span style="display:inline-block;background:#e7f6ec;color:#1d8a4a;font-weight:800;font-size:.8rem;padding:.22rem .75rem;border-radius:999px;letter-spacing:.02em">{{ __('panel.billing_two_months_free') }}</span>
                 </div>
 
                 <form method="POST" action="{{ route('hotel.billing.checkout') }}" data-plan-form style="margin:1.3rem 0 .5rem">

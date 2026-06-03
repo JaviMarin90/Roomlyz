@@ -100,7 +100,7 @@
                                 {{ __('panel.dash_plan_none') }}
                             @endif
                         @else
-                            {{ config('roomlyz.plans.'.$hotel->plan_activo.'.name') }} · {{ config('roomlyz.plans.'.$hotel->plan_activo.'.price') }}€/{{ __('panel.dash_per_month') }}
+                            {{ (int) config('roomlyz.plans.premium.price', 29) }}€/{{ __('panel.dash_per_month') }}
                         @endif
                     </span>
                 </li>
@@ -114,10 +114,6 @@
                         <span>{{ $subscription->current_period_end->format('d/m/Y') }}</span>
                     </li>
                 @endif
-                <li>
-                    <span class="dash-list__label">{{ __('panel.dash_active_languages') }}</span>
-                    <span>{{ is_array($hotel->languages_enabled) ? strtoupper(implode(', ', $hotel->languages_enabled)) : strtoupper($hotel->idioma_default ?? 'ES') }}</span>
-                </li>
             </ul>
         </div>
 
@@ -148,20 +144,25 @@
             <h2>{{ __('panel.dash_quick_links') }}</h2>
         </div>
         <div class="hub-grid">
-            <a href="{{ route('hotel.editor.show') }}" class="hub-card">
-                <div class="hub-card__icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 4h16v16H4z"/><path d="M4 9h16M9 4v16"/></svg></div>
-                <h3>{{ __('panel.dash_link_edit_texts') }}</h3>
-                <p>{{ __('panel.dash_link_edit_texts_desc') }}</p>
-            </a>
-            <a href="{{ route('hotel.gallery.edit') }}" class="hub-card">
-                <div class="hub-card__icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg></div>
-                <h3>{{ __('panel.dash_link_upload_photos') }}</h3>
-                <p>{{ __('panel.dash_link_upload_photos_desc') }}</p>
+            <a href="{{ route('hotel.mi-web') }}" class="hub-card">
+                <div class="hub-card__icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></div>
+                <h3>{{ __('panel.dash_link_edit_web') }}</h3>
+                <p>{{ __('panel.dash_link_edit_web_desc') }}</p>
             </a>
             <a href="{{ route('hotel.analytics.index') }}" class="hub-card">
                 <div class="hub-card__icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-5"/></svg></div>
                 <h3>{{ __('panel.dash_link_detailed_stats') }}</h3>
                 <p>{{ __('panel.dash_link_detailed_stats_desc') }}</p>
+            </a>
+            <a href="{{ route('hotel.billing.index') }}" class="hub-card">
+                <div class="hub-card__icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></div>
+                <h3>{{ __('panel.dash_link_subscription') }}</h3>
+                <p>{{ __('panel.dash_link_subscription_desc') }}</p>
+            </a>
+            <a href="{{ route('hotel.tickets.index') }}" class="hub-card">
+                <div class="hub-card__icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+                <h3>{{ __('panel.dash_link_support') }}</h3>
+                <p>{{ __('panel.dash_link_support_desc') }}</p>
             </a>
         </div>
     </div>
