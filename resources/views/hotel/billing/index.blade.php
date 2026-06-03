@@ -33,11 +33,11 @@
     @php
         // Plan activo: lo determina el hotel (lo deja el webhook) — más robusto que
         // depender SOLO de la fila de subscriptions.
+        // Plan único: solo 'premium' cuenta como suscripción activa.
         $activePlan = $hotel->plan_activo ?? 'none';
-        $hasActivePlan = in_array($activePlan, ['basic', 'premium'], true)
+        $hasActivePlan = $activePlan === 'premium'
             && in_array($hotel->estado, ['activo', 'suspendido'], true);
         $activeInterval = $subscription?->plan_interval ?? 'monthly';
-        $oppositePlan = $activePlan === 'premium' ? 'basic' : 'premium';
         $cancelPending = $subscription && $subscription->canceled_at;
 
         // Nombre, tagline y caracteristicas IDENTICOS a los de la home (roomlyz.com),
@@ -51,13 +51,8 @@
             array_map(fn ($i) => $tx("pricing.$plan.feat$i"), range(1, $max))
         ));
 
+        // Plan único: solo se usa 'premium' (su nombre/tagline ya no se muestran).
         $plans = [
-            'basic' => [
-                'name' => $tx('pricing.basic.name') ?: 'Basic',
-                'tagline' => $tx('pricing.basic.tagline'),
-                'features' => $featsFor('basic', 8),
-                'highlight' => false,
-            ],
             'premium' => [
                 'name' => $tx('pricing.premium.name') ?: 'Premium',
                 'tagline' => $tx('pricing.premium.tagline'),
@@ -74,8 +69,7 @@
         @php
             $pp = $planPricing[$activePlan] ?? null;
             $currentName = $plans[$activePlan]['name'] ?? ucfirst($activePlan);
-            $oppositeName = $plans[$oppositePlan]['name'] ?? ucfirst($oppositePlan);
-            $isPremium = $activePlan === 'premium';
+            $isPremium = true; // plan único
         @endphp
 
         <style>
@@ -171,19 +165,6 @@
                     {{ __('panel.billing_view_my_invoices') }}
                 </a>
 
-                {{-- Bajada a Basic: enlace discreto a la derecha, sin parecer un boton --}}
-                @if($isPremium && ! $cancelPending)
-                    <form method="POST" action="{{ route('hotel.billing.checkout') }}"
-                          style="display:inline;margin-left:auto"
-                          onsubmit="return confirm('¿Bajar al plan Basic? Perderás estadísticas, galería ampliada, habitaciones detalladas, El entorno, Restauración, 7 idiomas y soporte prioritario.');">
-                        @csrf
-                        <input type="hidden" name="plan" value="basic">
-                        <input type="hidden" name="interval" value="{{ $activeInterval }}">
-                        <button type="submit" style="background:none;border:0;padding:.4rem .2rem;color:var(--ink-soft,#6b7785);font-size:.82rem;text-decoration:underline;cursor:pointer;font-weight:500">
-                            {{ __('panel.billing_downgrade_to_basic') }}
-                        </button>
-                    </form>
-                @endif
             </div>
         </div>
 
@@ -367,11 +348,9 @@
         @endif
 
     @else
-        {{-- ════════════ MODO "SIN SUSCRIPCIÓN" — cards para elegir ════════════ --}}
+        {{-- ════════════ MODO "SIN SUSCRIPCIÓN" — plan único ════════════ --}}
 
-        <h2 class="section-title">{{ __('panel.billing_choose_plan') }}</h2>
-
-        <div style="display:flex;justify-content:center;margin:0 0 1.4rem">
+        <div style="display:flex;justify-content:center;margin:0 0 1.6rem">
             <div class="billing-toggle" data-billing-toggle>
                 <button type="button" class="billing-toggle__btn" data-billing-mode="monthly">{{ __('panel.billing_toggle_monthly') }}</button>
                 <button type="button" class="billing-toggle__btn is-active" data-billing-mode="yearly">
@@ -381,46 +360,38 @@
             </div>
         </div>
 
-        <div class="plan-grid">
-            @foreach($plans as $key => $plan)
-                @php $pp = $planPricing[$key] ?? ['monthly' => 0, 'yearly' => 0, 'monthly_equivalent' => 0, 'savings' => 0]; @endphp
-                <div class="plan-card {{ $plan['highlight'] ? 'plan-card--featured' : '' }}">
-                    @if($plan['highlight'])
-                        <span class="plan-card__ribbon">{{ __('panel.billing_ribbon_popular') }}</span>
-                    @endif
-
-                    <h3 class="plan-card__name">{{ $plan['name'] }}</h3>
-                    <p class="plan-card__tagline">{{ $plan['tagline'] }}</p>
-
-                    <div class="plan-card__price" data-billing-mode="monthly" hidden>
-                        <span class="plan-card__amount">{{ $fmt($pp['monthly']) }}€</span>
-                        <span class="plan-card__period">{{ __('panel.billing_period_monthly') }}</span>
-                    </div>
-                    <div class="plan-card__price" data-billing-mode="yearly">
-                        <span class="plan-card__amount">{{ $fmt($pp['monthly_equivalent']) }}€</span>
-                        <span class="plan-card__period">{{ __('panel.billing_period_yearly') }}</span>
-                        <small class="plan-card__savings">{{ __('panel.billing_savings', ['yearly' => $fmt($pp['yearly']), 'savings' => $fmt($pp['savings'])]) }}</small>
-                    </div>
-
-                    <ul class="plan-card__features">
-                        @foreach($plan['features'] as $feat)
-                            <li>
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
-                                {{ $feat }}
-                            </li>
-                        @endforeach
-                    </ul>
-
-                    <form method="POST" action="{{ route('hotel.billing.checkout') }}" data-plan-form>
-                        @csrf
-                        <input type="hidden" name="plan" value="{{ $key }}">
-                        <input type="hidden" name="interval" value="yearly" data-billing-interval>
-                        <button type="submit" class="plan-card__cta {{ $plan['highlight'] ? 'plan-card__cta--primary' : '' }}">
-                            {{ __('panel.billing_subscribe_cta', ['plan' => $plan['name']]) }} →
-                        </button>
-                    </form>
+        <div class="plan-grid" style="grid-template-columns:minmax(0,520px);justify-content:center">
+            @php $pp = $planPricing['premium'] ?? ['monthly' => 0, 'yearly' => 0, 'monthly_equivalent' => 0, 'savings' => 0]; @endphp
+            {{-- Tarjeta única: solo precio + CTA (encima, sin scroll) + características --}}
+            <div class="plan-card plan-card--featured" style="text-align:center">
+                <div class="plan-card__price" data-billing-mode="monthly" hidden style="justify-content:center">
+                    <span class="plan-card__amount">{{ $fmt($pp['monthly']) }}€</span>
+                    <span class="plan-card__period">{{ __('panel.billing_period_monthly') }}</span>
                 </div>
-            @endforeach
+                <div class="plan-card__price" data-billing-mode="yearly" style="justify-content:center">
+                    <span class="plan-card__amount">{{ $fmt($pp['monthly_equivalent']) }}€</span>
+                    <span class="plan-card__period">{{ __('panel.billing_period_yearly') }}</span>
+                    <small class="plan-card__savings">{{ __('panel.billing_savings', ['yearly' => $fmt($pp['yearly']), 'savings' => $fmt($pp['savings'])]) }}</small>
+                </div>
+
+                <form method="POST" action="{{ route('hotel.billing.checkout') }}" data-plan-form style="margin:1.3rem 0 .5rem">
+                    @csrf
+                    <input type="hidden" name="plan" value="premium">
+                    <input type="hidden" name="interval" value="yearly" data-billing-interval>
+                    <button type="submit" class="plan-card__cta plan-card__cta--primary">
+                        {{ __('panel.billing_activate_cta') }} →
+                    </button>
+                </form>
+
+                <ul class="plan-card__features" style="text-align:left">
+                    @foreach($plans['premium']['features'] as $feat)
+                        <li>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+                            {{ $feat }}
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
 
             @if($hotel->recovery_offer_enabled && ! $hotel->recovery_offer_paid_at)
                 <div class="plan-card plan-card--oneoff">

@@ -620,6 +620,7 @@ return [
     'billing_period_yearly' => '/mes · facturado anualmente',
     'billing_savings' => ':yearly€/año · ahorras :savings€',
     'billing_subscribe_cta' => 'Contratar :plan',
+    'billing_activate_cta' => 'Activar mi web',
     'billing_recovery_ribbon' => 'Oferta especial',
     'billing_recovery_name' => 'Recuperar dominio',
     'billing_recovery_tagline' => 'Llévate tu dominio en propiedad',

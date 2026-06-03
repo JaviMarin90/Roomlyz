@@ -609,6 +609,7 @@ return [
     'billing_period_yearly' => '/Monat · jährlich abgerechnet',
     'billing_savings' => ':yearly€/Jahr · du sparst :savings€',
     'billing_subscribe_cta' => ':plan abonnieren',
+    'billing_activate_cta' => 'Meine Website aktivieren',
     'billing_recovery_ribbon' => 'Sonderangebot',
     'billing_recovery_name' => 'Domain zurückholen',
     'billing_recovery_tagline' => 'Sichere dir deine Domain als Eigentum',

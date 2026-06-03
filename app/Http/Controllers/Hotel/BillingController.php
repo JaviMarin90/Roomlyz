@@ -58,18 +58,13 @@ class BillingController extends Controller
             ->limit(3)
             ->get();
 
+        // Plan único (clave interna 'premium'): 29 €/mes · 290 €/año (IVA incluido).
         $planPricing = [
-            'basic' => [
-                'monthly' => $this->pricing->amount('basic', 'monthly') ?? 29,
-                'yearly' => $this->pricing->amount('basic', 'yearly') ?? 290,
-                'monthly_equivalent' => $this->pricing->monthlyEquivalent('basic') ?? 24.17,
-                'savings' => $this->pricing->annualSavings('basic') ?? 58,
-            ],
             'premium' => [
-                'monthly' => $this->pricing->amount('premium', 'monthly') ?? 59,
-                'yearly' => $this->pricing->amount('premium', 'yearly') ?? 590,
-                'monthly_equivalent' => $this->pricing->monthlyEquivalent('premium') ?? 49.17,
-                'savings' => $this->pricing->annualSavings('premium') ?? 118,
+                'monthly' => $this->pricing->amount('premium', 'monthly') ?? 29,
+                'yearly' => $this->pricing->amount('premium', 'yearly') ?? 290,
+                'monthly_equivalent' => $this->pricing->monthlyEquivalent('premium') ?? 24.17,
+                'savings' => $this->pricing->annualSavings('premium') ?? 58,
             ],
             'recovery' => [
                 'one_time' => $this->pricing->amount('recovery', 'one_time') ?? 149,
@@ -87,7 +82,7 @@ class BillingController extends Controller
     public function checkout(Request $request)
     {
         $data = $request->validate([
-            'plan' => ['required', Rule::in(['basic', 'premium'])],
+            'plan' => ['required', Rule::in(['premium'])],
             'interval' => ['required', Rule::in(['monthly', 'yearly'])],
         ]);
 

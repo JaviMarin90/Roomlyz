@@ -609,6 +609,7 @@ return [
     'billing_period_yearly' => '/month · billed annually',
     'billing_savings' => ':yearly€/year · you save :savings€',
     'billing_subscribe_cta' => 'Subscribe to :plan',
+    'billing_activate_cta' => 'Activate my website',
     'billing_recovery_ribbon' => 'Special offer',
     'billing_recovery_name' => 'Recover domain',
     'billing_recovery_tagline' => 'Take ownership of your domain',
