@@ -21,11 +21,38 @@
     <h2 class="form-section__title">{{ __('admin.hotel_section_basic') }}</h2>
 
     <div class="form-grid">
-        <div class="field field--col-2">
+        @php
+            // El dominio de producción NUNCA debe precargarse con un subdominio roomlyz
+            // (eso es la demo, va en su propio campo). Si dominio_demo es un subdominio
+            // roomlyz lo ignoramos como fallback del campo de dominio propio.
+            $baseDomain = (string) config('roomlyz.base_domain');
+            $demoIsRoomlyzSub = $hotel->dominio_demo && \Illuminate\Support\Str::endsWith(strtolower($hotel->dominio_demo), '.'.$baseDomain);
+            // Dominio propio: el activo (dominio_custom) o, si solo está reservado, el objetivo.
+            $customValue = $hotel->dominio_custom
+                ?: ($hotel->dominio_propio_objetivo
+                ?: ((! $demoIsRoomlyzSub ? $hotel->dominio_demo : null) ?: $hotel->dominio_original));
+            // Dónde publicar: 'custom' (dominio propio) o 'subdomain' (por defecto).
+            $domainTarget = old('domain_target', $hotel->dominio_custom ? 'custom' : 'subdomain');
+            // Etiqueta del subdominio (lo que va antes de .roomlyz.com).
+            $subdomainValue = $demoIsRoomlyzSub
+                ? substr($hotel->dominio_demo, 0, -strlen('.'.$baseDomain))
+                : '';
+        @endphp
+
+        <div class="field">
             <label for="nombre">{{ __('admin.hotel_f_nombre') }} <span class="req">*</span></label>
             <input id="nombre" name="nombre" type="text" required maxlength="150"
                    value="{{ old('nombre', $hotel->nombre) }}">
             @error('nombre')<span class="field__error">{{ $message }}</span>@enderror
+        </div>
+
+        <div class="field">
+            <label for="domain_target">¿Dónde se publica la web?</label>
+            <select id="domain_target" name="domain_target">
+                <option value="subdomain" @selected($domainTarget === 'subdomain')>Subdominio Roomlyz</option>
+                <option value="custom" @selected($domainTarget === 'custom')>Dominio propio</option>
+            </select>
+            @error('domain_target')<span class="field__error">{{ $message }}</span>@enderror
         </div>
 
         <div class="field">
@@ -41,24 +68,6 @@
                    value="{{ old('telefono', $hotel->telefono) }}">
             @error('telefono')<span class="field__error">{{ $message }}</span>@enderror
         </div>
-
-        @php
-            // El dominio de producción NUNCA debe precargarse con un subdominio roomlyz
-            // (eso es la demo, va en su propio campo). Si dominio_demo es un subdominio
-            // roomlyz lo ignoramos como fallback del campo de dominio propio.
-            $baseDomain = (string) config('roomlyz.base_domain');
-            $demoIsRoomlyzSub = $hotel->dominio_demo && \Illuminate\Support\Str::endsWith(strtolower($hotel->dominio_demo), '.'.$baseDomain);
-            // Dominio propio: el activo (dominio_custom) o, si solo está reservado, el objetivo.
-            $customValue = $hotel->dominio_custom
-                ?: ($hotel->dominio_propio_objetivo
-                ?: ((! $demoIsRoomlyzSub ? $hotel->dominio_demo : null) ?: $hotel->dominio_original));
-            // Dónde publicar: 'custom' (dominio propio en producción) o 'subdomain'.
-            $domainTarget = old('domain_target', $hotel->dominio_custom ? 'custom' : ($hotel->dominio_propio_objetivo ? 'subdomain' : 'custom'));
-            // Etiqueta del subdominio (lo que va antes de .roomlyz.com).
-            $subdomainValue = $demoIsRoomlyzSub
-                ? substr($hotel->dominio_demo, 0, -strlen('.'.$baseDomain))
-                : '';
-        @endphp
 
         <div class="field">
             <label for="numero_licencia">Nº de licencia</label>
@@ -112,28 +121,6 @@
             </span>
             @error('subdomain')<span class="field__error">{{ $message }}</span>@enderror
             @error('dominio_demo')<span class="field__error">{{ $message }}</span>@enderror
-        </div>
-
-        {{-- ¿Dónde se publica la web? Si hay dominio propio Y subdominio, se elige cuál usar.
-             - "Dominio propio": la web sale en el dominio del cliente (dominio_custom).
-             - "Subdominio": la web sale en el subdominio; el dominio propio se guarda como
-               objetivo (para Marketing y la oferta de recuperar dominio) pero no se publica aún. --}}
-        <div class="field field--col-2">
-            <label>¿Dónde se publica la web?</label>
-            <div style="display:flex;gap:1.4rem;flex-wrap:wrap;margin-top:.3rem">
-                <label style="display:flex;align-items:center;gap:.4rem;font-weight:500;cursor:pointer">
-                    <input type="radio" name="domain_target" value="custom" @checked($domainTarget === 'custom')>
-                    Dominio propio
-                </label>
-                <label style="display:flex;align-items:center;gap:.4rem;font-weight:500;cursor:pointer">
-                    <input type="radio" name="domain_target" value="subdomain" @checked($domainTarget === 'subdomain')>
-                    Subdominio Roomlyz
-                </label>
-            </div>
-            <span class="field__hint">
-                Si eliges <strong>Subdominio</strong>, la web se publica en el subdominio y el dominio propio
-                queda guardado (aparece en Marketing y activa la oferta de recuperar dominio) sin configurarse aún.
-            </span>
         </div>
 
         <div class="field field--col-2">
