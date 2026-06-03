@@ -6,12 +6,13 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Obtiene la primera imagen de Google Images para una búsqueda, usando un proxy
- * aleatorio de los configurados en Ajustes (image_scraper_proxies). Es una ayuda
- * interna del admin para rellenar rápido las imágenes del entorno/restauración.
+ * Obtiene la primera imagen para una búsqueda usando BING Images (scraping, sin
+ * API). Bing devuelve la URL original de cada imagen en el atributo "murl" del
+ * HTML, fácil de extraer y con muy pocos bloqueos (no necesita proxy en general).
  *
- * Best-effort: depende de los proxies y del HTML de Google (puede cambiar). Si no
- * encuentra nada, devuelve null y el admin sube la imagen a mano.
+ * Ayuda interna del admin para rellenar rápido las imágenes del entorno/restauración.
+ * Best-effort: si no encuentra nada, devuelve null y el admin sube la imagen a mano.
+ * Si se configuran proxies en Ajustes, se usa uno al azar (opcional).
  */
 class GoogleImageScraperService
 {
@@ -32,76 +33,22 @@ class GoogleImageScraperService
     public function firstImage(string $query): ?string
     {
         $this->lastError = null;
-
         $query = trim($query);
         if ($query === '') {
             return null;
         }
 
-        // 1) API oficial de Google (Custom Search), si está configurada: lo más fiable.
-        if ($url = $this->apiImage($query)) {
-            return $url;
-        }
-
-        // 2) Respaldo: scraping de Google Images con proxy.
-        return $this->scrapeImage($query);
-    }
-
-    /**
-     * Google Custom Search JSON API con searchType=image. Devuelve la primera
-     * imagen o null si no está configurada / falla. Necesita key + cx (Ajustes).
-     */
-    private function apiImage(string $query): ?string
-    {
-        $key = trim((string) $this->settings->get('google_cse_key', ''));
-        $cx = trim((string) $this->settings->get('google_cse_cx', ''));
-        if ($key === '' || $cx === '') {
-            return null; // API no configurada → se intenta el scraping.
-        }
-
-        try {
-            $res = Http::timeout(15)->get('https://www.googleapis.com/customsearch/v1', [
-                'key' => $key,
-                'cx' => $cx,
-                'q' => $query,
-                'searchType' => 'image',
-                'num' => 5,
-                'safe' => 'active',
-            ]);
-        } catch (\Throwable $e) {
-            Log::warning('GoogleImageScraper API: fallo de red', ['q' => $query, 'err' => $e->getMessage()]);
-            $this->lastError = 'Error de red al llamar a la API de Google.';
-            return null;
-        }
-
-        if (! $res->ok()) {
-            $apiMsg = (string) ($res->json('error.message') ?? '');
-            Log::warning('GoogleImageScraper API: respuesta no OK', ['status' => $res->status(), 'error' => $apiMsg]);
-            $this->lastError = 'API de Google ('.$res->status().'): '.($apiMsg !== '' ? $apiMsg : 'comprueba la API Key, que la "Custom Search API" esté habilitada y el CX.');
-            return null;
-        }
-
-        foreach ((array) $res->json('items', []) as $item) {
-            $link = $item['link'] ?? null;
-            if (is_string($link) && preg_match('#^https?://#i', $link)) {
-                return $link;
-            }
-        }
-
-        $this->lastError = 'La API no devolvió imágenes para esa búsqueda. Prueba otra o añade más dominios al buscador (CX).';
-        return null;
-    }
-
-    /** Scraping de Google Images con proxy (respaldo si no hay API configurada). */
-    private function scrapeImage(string $query): ?string
-    {
-        $url = 'https://www.google.com/search?tbm=isch&q='.urlencode($query);
+        $url = 'https://www.bing.com/images/search?'.http_build_query([
+            'q' => $query,
+            'first' => '1',
+            'safeSearch' => 'moderate',
+        ]);
 
         $request = Http::withHeaders([
-            // UA moderno: Google bloquea más los antiguos.
             'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
             'Accept' => 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
             'Accept-Language' => 'es-ES,es;q=0.9',
+            'Referer' => 'https://www.bing.com/',
         ])->timeout(20)->withoutVerifying();
 
         if ($proxy = $this->randomProxy()) {
@@ -111,61 +58,57 @@ class GoogleImageScraperService
         try {
             $res = $request->get($url);
         } catch (\Throwable $e) {
-            Log::warning('GoogleImageScraper: fallo de red', ['q' => $query, 'err' => $e->getMessage()]);
+            Log::warning('ImageScraper Bing: fallo de red', ['q' => $query, 'err' => $e->getMessage()]);
+            $this->lastError = 'Error de red al consultar Bing Images.';
             return null;
         }
 
         if (! $res->ok()) {
+            Log::warning('ImageScraper Bing: respuesta no OK', ['status' => $res->status()]);
+            $this->lastError = 'Bing respondió '.$res->status().'. Reintenta o configura un proxy en Ajustes.';
             return null;
         }
 
-        return $this->extractFirstImage($res->body());
+        return $this->extractBingImage($res->body());
     }
 
-    /** Extrae la primera URL de imagen "real" (descarta miniaturas/logos de Google). */
-    private function extractFirstImage(string $html): ?string
+    /**
+     * Extrae la primera URL de imagen real del HTML de Bing. Bing guarda la URL
+     * original en "murl" dentro de los datos JSON (HTML-entity-encoded) de cada
+     * resultado. Se descartan las miniaturas de Bing (dominios tse... y bing).
+     */
+    private function extractBingImage(string $html): ?string
     {
-        // 1) Estructura ACTUAL de Google: la URL original está en el parámetro
-        //    imgurl= de los enlaces /imgres?...&imgurl=https://... (URL-encoded).
-        if (preg_match_all('/\/imgres\?[^"]*imgurl=(https?[^&"]+)/i', $html, $m)) {
-            foreach ($m[1] as $enc) {
-                $url = urldecode(html_entity_decode($enc, ENT_QUOTES));
-                if ($this->isUsableImage($url)) {
-                    return $url;
-                }
-            }
+        // Formato habitual: ...&quot;murl&quot;:&quot;https://.../foto.jpg&quot;...
+        preg_match_all('/&quot;murl&quot;:&quot;(https?:[^&]+)&quot;/', $html, $m);
+        $candidates = $m[1] ?? [];
+
+        // Por si el HTML viene sin codificar entidades: "murl":"https://..."
+        if (empty($candidates) && preg_match_all('/"murl":"(https?:[^"]+)"/', $html, $m2)) {
+            $candidates = $m2[1];
         }
 
-        // 2) Fallback: cualquier URL de imagen directa embebida en el HTML.
-        if (preg_match_all('/https?:\/\/[^"\\\\\s]+?\.(?:jpg|jpeg|png|webp)/i', $html, $m2)) {
-            foreach ($m2[0] as $candidate) {
-                $url = html_entity_decode($candidate, ENT_QUOTES);
-                if ($this->isUsableImage($url)) {
-                    return $url;
-                }
-            }
+        if (empty($candidates)) {
+            $this->lastError = 'No se encontró ninguna imagen en Bing. Prueba con otra búsqueda.';
+            return null;
         }
 
+        foreach ($candidates as $raw) {
+            $url = html_entity_decode($raw, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            $url = str_replace('\\/', '/', $url);
+            if (! preg_match('#^https?://#i', $url)) {
+                continue;
+            }
+            $host = strtolower((string) parse_url($url, PHP_URL_HOST));
+            // Descartar miniaturas/CDN de Bing.
+            if ($host === '' || str_starts_with($host, 'tse') || str_contains($host, 'bing.net') || str_contains($host, 'bing.com')) {
+                continue;
+            }
+            return $url;
+        }
+
+        $this->lastError = 'No se encontró ninguna imagen utilizable. Prueba con otra búsqueda.';
         return null;
-    }
-
-    /** True si es una URL http(s) y no es de un dominio de Google (miniaturas/logos). */
-    private function isUsableImage(string $url): bool
-    {
-        if (! preg_match('#^https?://#i', $url)) {
-            return false;
-        }
-        $host = strtolower((string) parse_url($url, PHP_URL_HOST));
-        if ($host === '') {
-            return false;
-        }
-        foreach (['google', 'gstatic', 'ggpht', 'googleusercontent'] as $bad) {
-            if (str_contains($host, $bad)) {
-                return false;
-            }
-        }
-
-        return true;
     }
 
     /** Proxy aleatorio en formato Guzzle (http://user:pass@ip:port) o null. */
