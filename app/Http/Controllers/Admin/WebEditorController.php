@@ -670,7 +670,8 @@ class WebEditorController extends Controller
         $url = $scraper->firstImage($data['query']);
         if (! $url) {
             return response()->json([
-                'error' => 'No se pudo obtener una imagen. Prueba con otra búsqueda o revisa los proxies en Ajustes.',
+                'error' => $scraper->lastError()
+                    ?: 'No se pudo obtener una imagen. Prueba con otra búsqueda o revisa la API/proxies en Ajustes.',
             ], 422);
         }
 

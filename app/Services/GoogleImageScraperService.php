@@ -15,13 +15,24 @@ use Illuminate\Support\Facades\Log;
  */
 class GoogleImageScraperService
 {
+    /** Último motivo de fallo (para mostrarlo al admin). */
+    private ?string $lastError = null;
+
     public function __construct(private SettingsService $settings)
     {
+    }
+
+    /** Motivo del último fallo (o null). */
+    public function lastError(): ?string
+    {
+        return $this->lastError;
     }
 
     /** Primera URL de imagen para la búsqueda, o null si no se encuentra. */
     public function firstImage(string $query): ?string
     {
+        $this->lastError = null;
+
         $query = trim($query);
         if ($query === '') {
             return null;
@@ -45,7 +56,7 @@ class GoogleImageScraperService
         $key = trim((string) $this->settings->get('google_cse_key', ''));
         $cx = trim((string) $this->settings->get('google_cse_cx', ''));
         if ($key === '' || $cx === '') {
-            return null;
+            return null; // API no configurada → se intenta el scraping.
         }
 
         try {
@@ -59,14 +70,14 @@ class GoogleImageScraperService
             ]);
         } catch (\Throwable $e) {
             Log::warning('GoogleImageScraper API: fallo de red', ['q' => $query, 'err' => $e->getMessage()]);
+            $this->lastError = 'Error de red al llamar a la API de Google.';
             return null;
         }
 
         if (! $res->ok()) {
-            Log::warning('GoogleImageScraper API: respuesta no OK', [
-                'status' => $res->status(),
-                'error' => $res->json('error.message'),
-            ]);
+            $apiMsg = (string) ($res->json('error.message') ?? '');
+            Log::warning('GoogleImageScraper API: respuesta no OK', ['status' => $res->status(), 'error' => $apiMsg]);
+            $this->lastError = 'API de Google ('.$res->status().'): '.($apiMsg !== '' ? $apiMsg : 'comprueba la API Key, que la "Custom Search API" esté habilitada y el CX.');
             return null;
         }
 
@@ -77,6 +88,7 @@ class GoogleImageScraperService
             }
         }
 
+        $this->lastError = 'La API no devolvió imágenes para esa búsqueda. Prueba otra o añade más dominios al buscador (CX).';
         return null;
     }
 
