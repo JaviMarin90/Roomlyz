@@ -34,13 +34,6 @@
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
                         @lang('panel.web_chip_demo')
                     </span>
-                @elseif($isPremium)
-                    <span class="web-chip web-chip--premium">
-                        <svg width="13" height="13" viewBox="0 0 24 24"><path d="M3 18l1.5-8.5 4.5 4.2L12 6l3 7.7 4.5-4.2L21 18z" fill="#1e5230"/></svg>
-                        @lang('panel.web_chip_premium')
-                    </span>
-                @else
-                    <span class="web-chip web-chip--basic">@lang('panel.web_chip_basic')</span>
                 @endif
 
                 <span class="web-chip">
@@ -190,9 +183,11 @@
 
                 @php
                     $defaultLang = old('idioma_default', $hotel->idioma_default ?? 'es');
+                    // En demo, si el cliente aún no ha elegido idiomas, salen TODOS marcados
+                    // (principal + el resto) para que pueda desmarcar los que no quiera.
                     $enabledLangs = is_array($hotel->languages_enabled) && ! empty($hotel->languages_enabled)
                         ? $hotel->languages_enabled
-                        : [$defaultLang];
+                        : ($isDemo ? array_keys(config('roomlyz.locales')) : [$defaultLang]);
                     // Para basic: el segundo idioma actualmente activo (si lo hay)
                     $currentSecond = collect($enabledLangs)->first(fn($l) => $l !== $defaultLang);
                 @endphp
@@ -807,16 +802,15 @@
         <div class="we-panel" data-panel="reserva">
             <div class="we-section">
                 <h3>@lang('panel.web_booking_title')</h3>
-                <p class="we-section__sub">
-                    @if($isBasic)
-                        @lang('panel.web_booking_sub_basic')
-                    @else
-                        @lang('panel.web_booking_sub_premium')
-                    @endif
-                </p>
+                <p class="we-section__sub">@lang('panel.web_booking_sub_premium')</p>
 
-                @if($isPremium)
-                    {{-- Diagrama visual del flujo premium --}}
+                @php
+                    $resMode = old('reservation_mode', $hotel->reservation_mode ?: 'modal');
+                    $resLabel = old('reservation_label', $hotel->reservation_label ?: 'disponibilidad');
+                @endphp
+
+                @if($resMode === 'modal')
+                    {{-- Diagrama visual del flujo con formulario de disponibilidad --}}
                     <div style="margin-bottom:1.4rem;padding:1.1rem 1.2rem;background:linear-gradient(135deg,rgba(14,58,95,.04) 0%,rgba(201,168,76,.06) 100%);border:1px solid rgba(14,58,95,.12);border-radius:10px">
                         <div style="display:flex;align-items:center;gap:.6rem;font-size:.92rem;color:var(--ink,#0e3a5f);font-weight:600;margin-bottom:.5rem">
                             <span style="background:#c9a84c;color:#0e3a5f;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.78rem">✨</span>
@@ -836,6 +830,24 @@
                 @endif
 
                 <div class="form-grid">
+                    <div class="field">
+                        <label for="reservation_mode">@lang('panel.web_booking_behavior')</label>
+                        <select id="reservation_mode" name="reservation_mode">
+                            <option value="modal" @selected($resMode === 'modal')>@lang('panel.web_booking_behavior_modal')</option>
+                            <option value="booking" @selected($resMode === 'booking')>@lang('panel.web_booking_behavior_platform')</option>
+                            <option value="whatsapp" @selected($resMode === 'whatsapp')>@lang('panel.web_booking_behavior_whatsapp')</option>
+                        </select>
+                        <span class="field__hint">@lang('panel.web_booking_behavior_hint')</span>
+                    </div>
+                    <div class="field">
+                        <label for="reservation_label">@lang('panel.web_booking_label')</label>
+                        <select id="reservation_label" name="reservation_label">
+                            <option value="disponibilidad" @selected($resLabel === 'disponibilidad')>@lang('panel.web_booking_label_availability')</option>
+                            <option value="reservar" @selected($resLabel === 'reservar')>@lang('panel.web_booking_label_book')</option>
+                            <option value="custom" @selected($resLabel === 'custom')>@lang('panel.web_booking_label_custom')</option>
+                        </select>
+                        <span class="field__hint">@lang('panel.web_booking_label_hint')</span>
+                    </div>
                     <div class="field">
                         <label for="reservation_platform">@lang('panel.web_booking_platform')</label>
                         <select id="reservation_platform" name="reservation_platform">
@@ -858,15 +870,10 @@
                     </div>
                 </div>
 
-                @if($isBasic)
-                    <div style="margin-top:1.2rem;padding:.9rem 1.1rem;background:rgba(245,180,0,0.08);border-left:3px solid #f5b400;border-radius:6px;font-size:.88rem;color:#5b4815">
-                        👑 @lang('panel.web_booking_premium_upsell')
-                    </div>
-                @endif
             </div>
         </div>
 
-        {{-- ── PANELES PREMIUM (locked si Basic) ── --}}
+        {{-- ── Secciones de contenido ── --}}
 
         @php
             // Items existentes para los repeaters. Misma estructura que guarda el admin

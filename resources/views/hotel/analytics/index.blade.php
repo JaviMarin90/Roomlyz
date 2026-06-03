@@ -23,10 +23,8 @@
 
 @section('content')
     @php
-        $isPremium = ($hotel->plan_activo ?? null) === 'premium';
-        $isTrial = ($hotel->estado ?? null) === 'demo';
-        // Bloqueamos solo cuando NO es premium Y NO está en demo (trial puede mirar todo).
-        $isLocked = ! $isPremium && ! $isTrial;
+        // Plan único: las estadísticas están siempre disponibles (sin candado ni coronas).
+        $isLocked = false;
     @endphp
 
     @if($isLocked)
@@ -70,33 +68,6 @@
             <a href="{{ route('hotel.billing.index') }}" class="btn btn--primary">{{ __('panel.an_upgrade_arrow') }}</a>
         </div>
     @else
-        @if($isTrial)
-            {{-- ── BANNER DEMO/TRIAL: ve todo, pero con aviso ── --}}
-            <div style="margin: 0 0 1.5rem; padding: 1rem 1.4rem; background: linear-gradient(135deg, rgba(245,180,0,.10) 0%, rgba(245,180,0,.03) 100%); border: 1px solid rgba(245,180,0,.35); border-radius: 12px; display: flex; gap: .9rem; align-items: center; flex-wrap: wrap; justify-content: space-between">
-                <div style="display:flex;align-items:center;gap:.7rem;min-width:0;flex:1">
-                    <svg width="30" height="30" viewBox="0 0 24 24" style="flex:none">
-                        <defs>
-                            <linearGradient id="crwn-mid" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="0%" stop-color="#ffd766"/>
-                                <stop offset="100%" stop-color="#d99404"/>
-                            </linearGradient>
-                        </defs>
-                        <path d="M3 18l1.5-8.5 4.5 4.2L12 6l3 7.7 4.5-4.2L21 18z" fill="url(#crwn-mid)" stroke="#a06c00" stroke-width=".7" stroke-linejoin="round"/>
-                        <rect x="3" y="18" width="18" height="2.5" rx=".4" fill="#a06c00"/>
-                        <circle cx="4.5" cy="9.5" r="1.1" fill="#fff8dc" stroke="#a06c00" stroke-width=".4"/>
-                        <circle cx="12" cy="6" r="1.3" fill="#fff8dc" stroke="#a06c00" stroke-width=".4"/>
-                        <circle cx="19.5" cy="9.5" r="1.1" fill="#fff8dc" stroke="#a06c00" stroke-width=".4"/>
-                        <circle cx="12" cy="19.3" r=".7" fill="#c83d3d"/>
-                    </svg>
-                    <div style="min-width:0">
-                        <strong style="color:var(--ink,#0e3a5f);display:block">{{ __('panel.an_demo_title') }}</strong>
-                        <span style="color:var(--ink-soft,#6b7785);font-size:.9rem">{{ __('panel.an_demo_desc') }}</span>
-                    </div>
-                </div>
-                <a href="{{ route('hotel.billing.index') }}" class="btn btn--primary" style="white-space:nowrap">{{ __('panel.an_upgrade') }}</a>
-            </div>
-        @endif
-
         <div id="analytics-body" data-base-url="{{ route('hotel.analytics.index') }}">
             @include('admin.analytics.partials.detail-body')
 

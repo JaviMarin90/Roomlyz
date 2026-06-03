@@ -11,10 +11,8 @@
 
     $unread = $user ? \App\Models\UserNotification::where('user_id', $user->id)->whereNull('read_at')->count() : 0;
 
-    // Estadísticas: solo en plan premium (en demo se ven con banner; en básico bloqueado).
-    $isPremium = ($hotel?->plan_activo === 'premium');
-    $isTrial = ($hotel?->estado === 'demo');
-    $statsRestricted = ! $isPremium;  // muestra la corona en el sidebar
+    // Plan único: las estadísticas están siempre disponibles, sin corona en el sidebar.
+    $statsRestricted = false;
 
     // Dominio del hotel (custom > demo > original) para mostrarlo en el footer del sidebar.
     $sidebarDomain = $hotel?->dominio_custom ?: ($hotel?->dominio_demo ?: ($hotel?->dominio_original ?: null));

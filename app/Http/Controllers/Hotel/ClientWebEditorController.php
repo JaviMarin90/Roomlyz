@@ -271,6 +271,8 @@ class ClientWebEditorController extends Controller
             'reservation_platform' => ['nullable', Rule::in(['booking', 'airbnb', 'hotelescom', 'expedia', 'vrbo', 'direct', 'other'])],
             'reservation_url' => ['nullable', 'url', 'max:500'],
             'reservation_button_text' => ['nullable', 'string', 'max:80'],
+            'reservation_mode' => ['nullable', Rule::in(['modal', 'booking', 'whatsapp'])],
+            'reservation_label' => ['nullable', Rule::in(['disponibilidad', 'reservar', 'custom'])],
 
             // ── Editables solo en Premium ──
             // El entorno: array de items con image + title + description.
@@ -464,6 +466,8 @@ class ClientWebEditorController extends Controller
             'reservation_platform' => $data['reservation_platform'] ?? null,
             'reservation_url' => $data['reservation_url'] ?? null,
             'reservation_button_text' => $data['reservation_button_text'] ?? null,
+            'reservation_mode' => $data['reservation_mode'] ?? null,
+            'reservation_label' => $data['reservation_label'] ?? null,
         ], fn ($v) => $v !== null && $v !== '');
 
         if (! empty($hotelPayload)) {
@@ -501,9 +505,7 @@ class ClientWebEditorController extends Controller
      */
     private function planForHotel(Hotel $hotel): string
     {
-        if (in_array($hotel->plan_activo, ['basic', 'premium'], true)) {
-            return $hotel->plan_activo;
-        }
+        // Plan único: el cliente siempre edita la web completa (la antigua premium).
         return 'premium';
     }
 }

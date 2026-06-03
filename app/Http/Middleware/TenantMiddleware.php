@@ -59,12 +59,23 @@ class TenantMiddleware
         // vida o casos especiales — el admin manda.
         // El plan 'booking' (Solo Booking, gratis) es permanente: nunca caduca por
         // demo. Solo se corta si el admin lo pone en suspendido/inactivo.
+        // Hotel INACTIVO (p. ej. marcado como "NO LE INTERESA"): la web no se sirve.
+        // El dominio/subdominio redirige a la web de Roomlyz (o a la URL de redirección
+        // si se configuró una). Se aplica SIEMPRE, aunque el estado lo fijara el admin,
+        // para que un subdominio inactivo no muestre nada aunque la web siga guardada.
+        if ($hotel->estado === 'inactivo') {
+            $target = ! empty($hotel->expired_redirect_url)
+                ? $hotel->expired_redirect_url
+                : 'https://'.$baseDomain;
+            return redirect()->away($target, 301);
+        }
+
         $demoExpired = $hotel->plan_activo !== 'booking'
             && $hotel->isDemo() && $hotel->demoIsExpired();
 
         $isExpired = ! $hotel->estado_set_by_admin && (
             $demoExpired
-            || in_array($hotel->estado, ['suspendido', 'inactivo'], true)
+            || $hotel->estado === 'suspendido'
         );
 
         if ($isExpired) {
@@ -74,16 +85,9 @@ class TenantMiddleware
             abort(410);
         }
 
-        // Plan por defecto en la raíz: el contratado, o 'premium' como ancla en trial.
-        // 'booking' (Solo Booking) se sirve con la plantilla básica.
-        $plan = match (true) {
-            $hotel->plan_activo === 'booking' => 'basic',
-            in_array($hotel->plan_activo, ['basic', 'premium'], true) => $hotel->plan_activo,
-            default => 'premium',
-        };
-
+        // Plan único: la raíz siempre sirve la web completa.
         $request->attributes->set('hotel', $hotel);
-        $request->attributes->set('plan', $plan);
+        $request->attributes->set('plan', 'premium');
 
         return $next($request);
     }
