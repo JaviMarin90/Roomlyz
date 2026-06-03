@@ -209,7 +209,7 @@ return [
                 'h' => '1. Identification and acceptance',
                 'body' => [
                     '<p>These terms and conditions (the "Terms") govern the contracting and use of the services that :company ("Roomlyz") provides through the website :domain. We recommend reading them carefully before subscribing.</p>',
-                    '<p>Subscribing to any of our plans, as well as using the client panel, implies full and unreserved acceptance of these Terms. If you do not agree with any of them, please do not contract the service.</p>',
+                    '<p>Subscribing to our service, as well as using the client panel, implies full and unreserved acceptance of these Terms. If you do not agree with any of them, please do not contract the service.</p>',
                     '<ul>'
                         .'<li><strong>Provider:</strong> :company</li>'
                         .'<li><strong>Tax ID:</strong> :legal_id</li>'
@@ -223,10 +223,9 @@ return [
                 'h' => '2. Description of the service',
                 'body' => [
                     '<p>Roomlyz is a software-as-a-service (SaaS) that creates, publishes and maintains professional websites for tourist accommodations —hotels, villas, apartments, country houses and similar. The client manages the content of their website from a simple panel, with no technical knowledge required.</p>',
-                    '<p>The service is offered in different plans, whose specific features are described on :domain at the time of contracting. In general terms:</p>',
+                    '<p>The service is offered in a single plan, whose specific features are described on :domain at the time of contracting. In general terms:</p>',
                     '<ul>'
-                        .'<li><strong>Basic plan:</strong> a professional single-page website, hosting included.</li>'
-                        .'<li><strong>Premium plan:</strong> a multi-page, multi-language website with extended gallery, detailed rooms, statistics and other advanced features.</li>'
+                        .'<li><strong>Roomlyz plan:</strong> a professional, multi-page and multi-language website on the client\'s domain, with an extended gallery, detailed rooms, statistics, advanced SEO and hosting included.</li>'
                         .'<li><strong>Demo or free trial:</strong> temporary access to the service so the client can evaluate it before subscribing.</li>'
                         .'</ul>',
                     '<p>The service is provided on a subscription basis. The client does not acquire the software or the templates, but the right to use them for as long as the subscription remains active.</p>',
@@ -235,7 +234,7 @@ return [
             [
                 'h' => '3. Contracting process',
                 'body' => [
-                    '<p>Contracting takes place through :domain or the client panel. The client selects the plan and billing cycle (monthly or annual) and completes payment through the secure payment gateway.</p>',
+                    '<p>Contracting takes place through :domain or the client panel. The client selects the billing cycle (monthly or annual) and completes payment through the secure payment gateway.</p>',
                     '<p>Once the contract is confirmed, an account is enabled in the client panel and the client receives their access credentials. The client is responsible for safeguarding those credentials and for all activity carried out with them, and must notify us immediately of any unauthorised use.</p>',
                 ],
             ],
@@ -251,7 +250,7 @@ return [
                 'body' => [
                     '<p>The applicable prices are those published on :domain at the time of contracting. Unless otherwise stated, prices are shown excluding VAT; applicable taxes are calculated and added based on the client\'s country.</p>',
                     '<p>The client may choose monthly or annual billing. Under the annual option, the amount corresponding to the twelve months is paid in advance. Invoices are issued electronically and are available in the client panel.</p>',
-                    '<p>Roomlyz may modify the prices of its plans. Any change will be communicated with reasonable notice and will apply from the next renewal, never within a period already billed.</p>',
+                    '<p>Roomlyz may modify the price of the service. Any change will be communicated with reasonable notice and will apply from the next renewal, never within a period already billed.</p>',
                 ],
             ],
             [
@@ -303,13 +302,13 @@ return [
                 'h' => '12. Service availability and support',
                 'body' => [
                     '<p>Roomlyz uses reasonable means to keep the service continuously available, although it does not guarantee uninterrupted availability. Temporary interruptions may occur due to maintenance, updates or causes beyond our control.</p>',
-                    '<p>Support is provided by email. Premium plans include priority support with preferential response times.</p>',
+                    '<p>Support is provided by email, with reasonable response times.</p>',
                 ],
             ],
             [
                 'h' => '13. Warranties and limitation of liability',
                 'body' => [
-                    '<p>The service is provided "as is", according to the features described in each plan. To the extent permitted by law, Roomlyz will not be liable for indirect damages, loss of profit, lost bookings or lost revenue arising from the use of, or inability to use, the service.</p>',
+                    '<p>The service is provided "as is", according to the features described in the plan. To the extent permitted by law, Roomlyz will not be liable for indirect damages, loss of profit, lost bookings or lost revenue arising from the use of, or inability to use, the service.</p>',
                     '<p>Roomlyz\'s total liability towards the client, on any grounds, will be limited to the amount actually paid by the client during the twelve months prior to the event giving rise to the claim. Nothing in these Terms excludes or limits liability that cannot be excluded or limited by law, nor the rights to which the client is entitled as a consumer.</p>',
                 ],
             ],

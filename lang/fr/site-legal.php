@@ -209,7 +209,7 @@ return [
                 'h' => '1. Identification et acceptation',
                 'body' => [
                     '<p>Les présentes conditions générales (ci-après, les « Conditions ») régissent la souscription et l\'utilisation des services que :company (« Roomlyz ») fournit via le site web :domain. Nous vous recommandons de les lire attentivement avant de souscrire.</p>',
-                    '<p>La souscription à l\'un de nos forfaits, ainsi que l\'utilisation de l\'espace client, impliquent l\'acceptation pleine et sans réserve des présentes Conditions. Si vous n\'êtes pas d\'accord avec l\'une d\'elles, nous vous prions de ne pas souscrire au service.</p>',
+                    '<p>La souscription à notre service, ainsi que l\'utilisation de l\'espace client, impliquent l\'acceptation pleine et sans réserve des présentes Conditions. Si vous n\'êtes pas d\'accord avec l\'une d\'elles, nous vous prions de ne pas souscrire au service.</p>',
                     '<ul>'
                         .'<li><strong>Prestataire :</strong> :company</li>'
                         .'<li><strong>Numéro fiscal :</strong> :legal_id</li>'
@@ -223,10 +223,9 @@ return [
                 'h' => '2. Description du service',
                 'body' => [
                     '<p>Roomlyz est un service de logiciel en tant que service (SaaS) qui crée, publie et maintient des sites web professionnels pour les hébergements touristiques —hôtels, villas, appartements, gîtes ruraux et similaires. Le client gère le contenu de son site depuis un espace simple, sans connaissances techniques requises.</p>',
-                    '<p>Le service est proposé sous différents forfaits, dont les prestations concrètes sont décrites sur :domain au moment de la souscription. De manière générale :</p>',
+                    '<p>Le service est proposé sous un forfait unique, dont les prestations concrètes sont décrites sur :domain au moment de la souscription. De manière générale :</p>',
                     '<ul>'
-                        .'<li><strong>Forfait Basic :</strong> site web professionnel d\'une seule page, hébergement inclus.</li>'
-                        .'<li><strong>Forfait Premium :</strong> site multipage, multilingue, avec galerie étendue, chambres détaillées, statistiques et autres fonctionnalités avancées.</li>'
+                        .'<li><strong>Forfait Roomlyz :</strong> site web professionnel sur le domaine du client, multipage et multilingue, avec galerie étendue, chambres détaillées, statistiques, SEO avancé et hébergement inclus.</li>'
                         .'<li><strong>Démo ou essai gratuit :</strong> accès temporaire au service afin que le client puisse l\'évaluer avant de souscrire.</li>'
                         .'</ul>',
                     '<p>Le service est fourni sous forme d\'abonnement. Le client n\'acquiert ni le logiciel ni les modèles, mais le droit de les utiliser tant que l\'abonnement reste actif.</p>',
@@ -235,7 +234,7 @@ return [
             [
                 'h' => '3. Processus de souscription',
                 'body' => [
-                    '<p>La souscription s\'effectue via :domain ou l\'espace client. Le client sélectionne le forfait et le cycle de facturation (mensuel ou annuel) et finalise le paiement via la passerelle de paiement sécurisée.</p>',
+                    '<p>La souscription s\'effectue via :domain ou l\'espace client. Le client sélectionne le cycle de facturation (mensuel ou annuel) et finalise le paiement via la passerelle de paiement sécurisée.</p>',
                     '<p>Une fois la souscription confirmée, un compte est activé dans l\'espace client et le client reçoit ses identifiants d\'accès. Le client est responsable de la conservation de ces identifiants et de toute activité réalisée avec eux, et doit nous signaler immédiatement toute utilisation non autorisée.</p>',
                 ],
             ],
@@ -251,7 +250,7 @@ return [
                 'body' => [
                     '<p>Les prix applicables sont ceux publiés sur :domain au moment de la souscription. Sauf indication contraire, les prix sont affichés hors TVA ; les taxes applicables sont calculées et ajoutées en fonction du pays du client.</p>',
                     '<p>Le client peut choisir une facturation mensuelle ou annuelle. Dans la formule annuelle, le montant correspondant aux douze mois est payé d\'avance. Les factures sont émises au format électronique et sont disponibles dans l\'espace client.</p>',
-                    '<p>Roomlyz pourra modifier les prix de ses forfaits. Tout changement sera communiqué avec un préavis raisonnable et s\'appliquera à partir du renouvellement suivant, jamais au sein d\'une période déjà facturée.</p>',
+                    '<p>Roomlyz pourra modifier le prix du service. Tout changement sera communiqué avec un préavis raisonnable et s\'appliquera à partir du renouvellement suivant, jamais au sein d\'une période déjà facturée.</p>',
                 ],
             ],
             [
@@ -303,13 +302,13 @@ return [
                 'h' => '12. Disponibilité du service et assistance',
                 'body' => [
                     '<p>Roomlyz met en œuvre les moyens raisonnables pour maintenir le service disponible en continu, sans toutefois garantir une disponibilité ininterrompue. Des interruptions temporaires peuvent survenir en raison d\'opérations de maintenance, de mises à jour ou de causes indépendantes de notre volonté.</p>',
-                    '<p>L\'assistance est fournie par e-mail. Les forfaits Premium bénéficient d\'une assistance prioritaire, avec des délais de réponse préférentiels.</p>',
+                    '<p>L\'assistance est fournie par e-mail, avec des délais de réponse raisonnables.</p>',
                 ],
             ],
             [
                 'h' => '13. Garanties et limitation de responsabilité',
                 'body' => [
-                    '<p>Le service est fourni « tel quel », selon les prestations décrites dans chaque forfait. Dans la mesure permise par la loi, Roomlyz ne sera pas responsable des dommages indirects, du manque à gagner, de la perte de réservations ou de revenus découlant de l\'utilisation ou de l\'impossibilité d\'utiliser le service.</p>',
+                    '<p>Le service est fourni « tel quel », selon les prestations décrites dans le forfait. Dans la mesure permise par la loi, Roomlyz ne sera pas responsable des dommages indirects, du manque à gagner, de la perte de réservations ou de revenus découlant de l\'utilisation ou de l\'impossibilité d\'utiliser le service.</p>',
                     '<p>La responsabilité totale de Roomlyz envers le client, à quelque titre que ce soit, sera limitée au montant effectivement payé par le client au cours des douze mois précédant le fait à l\'origine de la réclamation. Rien dans les présentes Conditions n\'exclut ni ne limite la responsabilité qui ne peut être exclue ou limitée par la loi, ni les droits dont bénéficie le client en tant que consommateur.</p>',
                 ],
             ],

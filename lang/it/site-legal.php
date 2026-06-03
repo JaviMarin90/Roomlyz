@@ -209,7 +209,7 @@ return [
                 'h' => '1. Identificazione e accettazione',
                 'body' => [
                     '<p>I presenti termini e condizioni (di seguito, i "Termini") disciplinano la sottoscrizione e l\'uso dei servizi che :company ("Roomlyz") fornisce tramite il sito web :domain. Ti consigliamo di leggerli con attenzione prima di sottoscrivere.</p>',
-                    '<p>La sottoscrizione di uno qualsiasi dei nostri piani, così come l\'uso del pannello cliente, comportano l\'accettazione piena e senza riserve dei presenti Termini. Se non sei d\'accordo con qualcuno di essi, ti preghiamo di non sottoscrivere il servizio.</p>',
+                    '<p>La sottoscrizione del nostro servizio, così come l\'uso del pannello cliente, comportano l\'accettazione piena e senza riserve dei presenti Termini. Se non sei d\'accordo con qualcuno di essi, ti preghiamo di non sottoscrivere il servizio.</p>',
                     '<ul>'
                         .'<li><strong>Fornitore:</strong> :company</li>'
                         .'<li><strong>Partita IVA / Codice fiscale:</strong> :legal_id</li>'
@@ -223,10 +223,9 @@ return [
                 'h' => '2. Descrizione del servizio',
                 'body' => [
                     '<p>Roomlyz è un servizio software-as-a-service (SaaS) che crea, pubblica e mantiene siti web professionali per strutture ricettive —hotel, ville, appartamenti, agriturismi e simili. Il cliente gestisce i contenuti del proprio sito da un pannello semplice, senza necessità di conoscenze tecniche.</p>',
-                    '<p>Il servizio è offerto in diversi piani, le cui prestazioni specifiche sono descritte su :domain al momento della sottoscrizione. In linea generale:</p>',
+                    '<p>Il servizio è offerto in un unico piano, le cui prestazioni specifiche sono descritte su :domain al momento della sottoscrizione. In linea generale:</p>',
                     '<ul>'
-                        .'<li><strong>Piano Basic:</strong> sito web professionale di una sola pagina, hosting incluso.</li>'
-                        .'<li><strong>Piano Premium:</strong> sito multipagina, multilingua, con galleria ampliata, camere dettagliate, statistiche e altre funzionalità avanzate.</li>'
+                        .'<li><strong>Piano Roomlyz:</strong> sito web professionale sul dominio del cliente, multipagina e multilingua, con galleria ampliata, camere dettagliate, statistiche, SEO avanzata e hosting incluso.</li>'
                         .'<li><strong>Demo o prova gratuita:</strong> accesso temporaneo al servizio affinché il cliente possa valutarlo prima di sottoscrivere.</li>'
                         .'</ul>',
                     '<p>Il servizio è fornito in modalità di abbonamento. Il cliente non acquista il software né i modelli, bensì il diritto di utilizzarli finché l\'abbonamento rimane attivo.</p>',
@@ -235,7 +234,7 @@ return [
             [
                 'h' => '3. Processo di sottoscrizione',
                 'body' => [
-                    '<p>La sottoscrizione avviene tramite :domain o il pannello cliente. Il cliente seleziona il piano e il ciclo di fatturazione (mensile o annuale) e completa il pagamento tramite il gateway di pagamento sicuro.</p>',
+                    '<p>La sottoscrizione avviene tramite :domain o il pannello cliente. Il cliente seleziona il ciclo di fatturazione (mensile o annuale) e completa il pagamento tramite il gateway di pagamento sicuro.</p>',
                     '<p>Una volta confermata la sottoscrizione, viene abilitato un account nel pannello cliente e il cliente riceve le proprie credenziali di accesso. Il cliente è responsabile della custodia di tali credenziali e di ogni attività svolta con esse, ed è tenuto a comunicarci immediatamente qualsiasi uso non autorizzato.</p>',
                 ],
             ],
@@ -251,7 +250,7 @@ return [
                 'body' => [
                     '<p>I prezzi applicabili sono quelli pubblicati su :domain al momento della sottoscrizione. Salvo diversa indicazione, i prezzi sono mostrati IVA esclusa; le imposte applicabili vengono calcolate e aggiunte in base al paese del cliente.</p>',
                     '<p>Il cliente può scegliere la fatturazione mensile o annuale. Nella modalità annuale, l\'importo corrispondente ai dodici mesi viene pagato in anticipo. Le fatture vengono emesse in formato elettronico e sono disponibili nel pannello cliente.</p>',
-                    '<p>Roomlyz potrà modificare i prezzi dei propri piani. Qualsiasi modifica sarà comunicata con un preavviso ragionevole e si applicherà a partire dal rinnovo successivo, mai entro un periodo già fatturato.</p>',
+                    '<p>Roomlyz potrà modificare il prezzo del servizio. Qualsiasi modifica sarà comunicata con un preavviso ragionevole e si applicherà a partire dal rinnovo successivo, mai entro un periodo già fatturato.</p>',
                 ],
             ],
             [
@@ -303,13 +302,13 @@ return [
                 'h' => '12. Disponibilità del servizio e assistenza',
                 'body' => [
                     '<p>Roomlyz adotta i mezzi ragionevoli per mantenere il servizio disponibile in modo continuo, pur non garantendo una disponibilità ininterrotta. Possono verificarsi interruzioni temporanee per attività di manutenzione, aggiornamenti o cause non dipendenti dalla nostra volontà.</p>',
-                    '<p>L\'assistenza è fornita via email. I piani Premium dispongono di assistenza prioritaria, con tempi di risposta preferenziali.</p>',
+                    '<p>L\'assistenza è fornita via email, con tempi di risposta ragionevoli.</p>',
                 ],
             ],
             [
                 'h' => '13. Garanzie e limitazione di responsabilità',
                 'body' => [
-                    '<p>Il servizio è fornito "così com\'è", in base alle prestazioni descritte in ciascun piano. Nei limiti consentiti dalla legge, Roomlyz non sarà responsabile per danni indiretti, lucro cessante, perdita di prenotazioni o di ricavi derivanti dall\'uso o dall\'impossibilità di uso del servizio.</p>',
+                    '<p>Il servizio è fornito "così com\'è", in base alle prestazioni descritte nel piano. Nei limiti consentiti dalla legge, Roomlyz non sarà responsabile per danni indiretti, lucro cessante, perdita di prenotazioni o di ricavi derivanti dall\'uso o dall\'impossibilità di uso del servizio.</p>',
                     '<p>La responsabilità complessiva di Roomlyz nei confronti del cliente, a qualsiasi titolo, sarà limitata all\'importo effettivamente pagato dal cliente nei dodici mesi precedenti l\'evento che dà origine alla richiesta. Nulla nei presenti Termini esclude o limita la responsabilità che non possa essere esclusa o limitata per legge, né i diritti spettanti al cliente in qualità di consumatore.</p>',
                 ],
             ],

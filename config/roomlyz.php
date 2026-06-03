@@ -44,7 +44,7 @@ return [
         ],
         'premium' => [
             'name' => 'Premium',
-            'price' => (int) env('ROOMLYZ_PLAN_PREMIUM_PRICE', 59),
+            'price' => (int) env('ROOMLYZ_PLAN_PREMIUM_PRICE', 29),
             'currency' => 'EUR',
             'features' => [
                 'custom_domain',

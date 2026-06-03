@@ -209,7 +209,7 @@ return [
                 'h' => '1. Identificatie en aanvaarding',
                 'body' => [
                     '<p>Deze algemene voorwaarden (hierna de "Voorwaarden") regelen het afsluiten en het gebruik van de diensten die :company ("Roomlyz") aanbiedt via de website :domain. Wij raden u aan ze aandachtig te lezen voordat u afsluit.</p>',
-                    '<p>Het afsluiten van een van onze abonnementen, evenals het gebruik van het klantenpaneel, houdt de volledige en onvoorwaardelijke aanvaarding van deze Voorwaarden in. Als u het met een ervan niet eens bent, verzoeken wij u de dienst niet af te sluiten.</p>',
+                    '<p>Het afsluiten van onze dienst, evenals het gebruik van het klantenpaneel, houdt de volledige en onvoorwaardelijke aanvaarding van deze Voorwaarden in. Als u het met een ervan niet eens bent, verzoeken wij u de dienst niet af te sluiten.</p>',
                     '<ul>'
                         .'<li><strong>Aanbieder:</strong> :company</li>'
                         .'<li><strong>Fiscaal nummer:</strong> :legal_id</li>'
@@ -223,10 +223,9 @@ return [
                 'h' => '2. Beschrijving van de dienst',
                 'body' => [
                     '<p>Roomlyz is een software-as-a-service (SaaS) die professionele websites voor toeristische accommodaties —hotels, villa\'s, appartementen, landhuizen en dergelijke— maakt, publiceert en onderhoudt. De klant beheert de inhoud van zijn website vanuit een eenvoudig paneel, zonder technische kennis.</p>',
-                    '<p>De dienst wordt aangeboden in verschillende abonnementen, waarvan de concrete prestaties op het moment van afsluiten op :domain worden beschreven. In het algemeen:</p>',
+                    '<p>De dienst wordt aangeboden in één enkel abonnement, waarvan de concrete prestaties op het moment van afsluiten op :domain worden beschreven. In het algemeen:</p>',
                     '<ul>'
-                        .'<li><strong>Basic-abonnement:</strong> professionele website van één pagina, hosting inbegrepen.</li>'
-                        .'<li><strong>Premium-abonnement:</strong> meerdere pagina\'s, meertalig, met uitgebreide galerij, gedetailleerde kamers, statistieken en andere geavanceerde functies.</li>'
+                        .'<li><strong>Roomlyz-abonnement:</strong> professionele, meertalige website met meerdere pagina\'s op het domein van de klant, met uitgebreide galerij, gedetailleerde kamers, statistieken, geavanceerde SEO en hosting inbegrepen.</li>'
                         .'<li><strong>Demo of gratis proefperiode:</strong> tijdelijke toegang tot de dienst zodat de klant deze kan beoordelen voordat hij afsluit.</li>'
                         .'</ul>',
                     '<p>De dienst wordt aangeboden op abonnementsbasis. De klant verwerft niet de software of de sjablonen, maar het recht om deze te gebruiken zolang het abonnement actief blijft.</p>',
@@ -235,7 +234,7 @@ return [
             [
                 'h' => '3. Afsluitproces',
                 'body' => [
-                    '<p>Het afsluiten gebeurt via :domain of het klantenpaneel. De klant kiest het abonnement en de facturatiecyclus (maandelijks of jaarlijks) en voltooit de betaling via de beveiligde betaalgateway.</p>',
+                    '<p>Het afsluiten gebeurt via :domain of het klantenpaneel. De klant kiest de facturatiecyclus (maandelijks of jaarlijks) en voltooit de betaling via de beveiligde betaalgateway.</p>',
                     '<p>Zodra het afsluiten is bevestigd, wordt een account in het klantenpaneel geactiveerd en ontvangt de klant zijn toegangsgegevens. De klant is verantwoordelijk voor het bewaren van deze gegevens en voor alle activiteit die ermee wordt verricht, en dient ons onmiddellijk op de hoogte te stellen van elk ongeoorloofd gebruik.</p>',
                 ],
             ],
@@ -251,7 +250,7 @@ return [
                 'body' => [
                     '<p>De van toepassing zijnde prijzen zijn die welke op het moment van afsluiten op :domain zijn gepubliceerd. Tenzij anders aangegeven, worden de prijzen exclusief btw weergegeven; de van toepassing zijnde belastingen worden berekend en toegevoegd op basis van het land van de klant.</p>',
                     '<p>De klant kan kiezen voor maandelijkse of jaarlijkse facturatie. Bij de jaarlijkse optie wordt het bedrag voor de twaalf maanden vooraf betaald. Facturen worden elektronisch uitgereikt en zijn beschikbaar in het klantenpaneel.</p>',
-                    '<p>Roomlyz kan de prijzen van haar abonnementen wijzigen. Elke wijziging wordt met een redelijke termijn meegedeeld en is van toepassing vanaf de volgende verlenging, nooit binnen een reeds gefactureerde periode.</p>',
+                    '<p>Roomlyz kan de prijs van de dienst wijzigen. Elke wijziging wordt met een redelijke termijn meegedeeld en is van toepassing vanaf de volgende verlenging, nooit binnen een reeds gefactureerde periode.</p>',
                 ],
             ],
             [
@@ -303,13 +302,13 @@ return [
                 'h' => '12. Beschikbaarheid van de dienst en ondersteuning',
                 'body' => [
                     '<p>Roomlyz zet redelijke middelen in om de dienst continu beschikbaar te houden, maar garandeert geen ononderbroken beschikbaarheid. Er kunnen zich tijdelijke onderbrekingen voordoen door onderhoud, updates of oorzaken buiten onze wil.</p>',
-                    '<p>De ondersteuning wordt per e-mail geleverd. Premium-abonnementen beschikken over prioritaire ondersteuning met voorkeursresponstijden.</p>',
+                    '<p>De ondersteuning wordt per e-mail geleverd, met redelijke responstijden.</p>',
                 ],
             ],
             [
                 'h' => '13. Garanties en beperking van aansprakelijkheid',
                 'body' => [
-                    '<p>De dienst wordt geleverd "zoals deze is", volgens de prestaties die in elk abonnement worden beschreven. Voor zover wettelijk toegestaan, is Roomlyz niet aansprakelijk voor indirecte schade, winstderving, gemiste boekingen of inkomsten die voortvloeien uit het gebruik of de onmogelijkheid van gebruik van de dienst.</p>',
+                    '<p>De dienst wordt geleverd "zoals deze is", volgens de prestaties die in het abonnement worden beschreven. Voor zover wettelijk toegestaan, is Roomlyz niet aansprakelijk voor indirecte schade, winstderving, gemiste boekingen of inkomsten die voortvloeien uit het gebruik of de onmogelijkheid van gebruik van de dienst.</p>',
                     '<p>De totale aansprakelijkheid van Roomlyz jegens de klant is, op welke grond dan ook, beperkt tot het bedrag dat de klant daadwerkelijk heeft betaald gedurende de twaalf maanden voorafgaand aan het feit dat aanleiding geeft tot de vordering. Niets in deze Voorwaarden sluit aansprakelijkheid uit of beperkt deze die wettelijk niet kan worden uitgesloten of beperkt, noch de rechten die de klant als consument toekomen.</p>',
                 ],
             ],

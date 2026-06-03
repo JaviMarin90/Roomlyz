@@ -3,16 +3,27 @@
 @php
     $money = fn ($n) => rtrim(rtrim(number_format((float) $n, 2, ',', '.'), '0'), ',');
     $check = '<svg class="ic-check" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
-    $saveBadge = str_replace(':pct', $savingsPct, $t('pricing.yearly_save'));
-    // Las características de los planes son FIJAS: salen de los textos por defecto
+    // Las características del plan son FIJAS: salen de los textos por defecto
     // (config/site-defaults.php), bien traducidos, y NO se editan desde el panel
     // (así no las pisa nada que se hubiera guardado antes en la base de datos).
     $featLocale = (array) config("site-defaults.texts.$locale", []);
     $featEs = (array) config('site-defaults.texts.es', []);
     $featDefault = fn ($key) => $featLocale[$key] ?? ($featEs[$key] ?? '');
-    $basicFeats = array_values(array_filter(array_map(fn ($i) => $featDefault("pricing.basic.feat$i"), range(1, 8))));
-    $premiumFeats = array_values(array_filter(array_map(fn ($i) => $featDefault("pricing.premium.feat$i"), range(1, 12))));
+    $planFeats = array_values(array_filter(array_map(fn ($i) => $featDefault("pricing.premium.feat$i"), range(1, 12))));
     $trustLogos = (array) $c('hero.trust_logos', []);
+
+    // Ejemplos: hasta 6 (título, subtítulo, URL). Solo se muestran los rellenos.
+    $examples = [];
+    foreach (range(1, 6) as $i) {
+        $exTitle = trim((string) $t("examples.e{$i}.title"));
+        $exUrl = trim((string) $c("examples.e{$i}.url", ''));
+        if ($exTitle === '' && ($exUrl === '' || $exUrl === '#')) { continue; }
+        $examples[] = [
+            'title' => $exTitle,
+            'subtitle' => $t("examples.e{$i}.subtitle"),
+            'url' => $exUrl !== '' ? $exUrl : '#',
+        ];
+    }
 @endphp
 
 @section('content')
@@ -43,7 +54,7 @@
             <p class="hero__sub" style="font-size:{{ (int) $c('hero.subtitle_size', 19) }}px">{{ $t('hero.subtitle') }}</p>
             <div class="hero__cta">
                 <a href="#probar" class="btn-gold btn-lg">{{ $t('hero.btn_try') }}</a>
-                <a href="#planes" class="btn-line btn-lg">{{ $t('hero.btn_plans') }}</a>
+                <a href="#caracteristicas" class="btn-line btn-lg">{{ $t('hero.btn_plans') }}</a>
             </div>
             <ul class="hero__perks">
                 @foreach(['hero.perk1','hero.perk2','hero.perk3'] as $p)
@@ -151,40 +162,20 @@
         <div class="pricing__toggle">
             <span class="pricing__toglabel" data-tog="monthly">{{ $t('pricing.monthly') }}</span>
             <button type="button" class="switch" id="price-switch" role="switch" aria-checked="true" aria-label="{{ $t('pricing.yearly') }}"><span class="switch__dot"></span></button>
-            <span class="pricing__toglabel is-on" data-tog="yearly">{{ $t('pricing.yearly') }} <em class="pricing__save">{{ $saveBadge }}</em></span>
+            <span class="pricing__toglabel is-on" data-tog="yearly">{{ $t('pricing.yearly') }} <em class="pricing__save">{{ $t('pricing.yearly_save') }}</em></span>
         </div>
 
-        <div class="pricing__cards">
-            {{-- Basic --}}
-            <article class="plan">
-                <h3 class="plan__name">{{ $t('pricing.basic.name') }}</h3>
-                <p class="plan__tag">{{ $t('pricing.basic.tagline') }}</p>
+        <div class="pricing__cards pricing__cards--solo">
+            <article class="plan plan--solo">
                 <div class="plan__price">
-                    <span class="plan__amt price--monthly">{{ $money($planPricing['basic']['monthly']) }}<i>€</i><small>{{ $t('pricing.per_month') }}</small></span>
-                    <span class="plan__amt price--yearly">{{ $money($planPricing['basic']['monthly_equivalent']) }}<i>€</i><small>{{ $t('pricing.per_month') }}</small></span>
+                    <span class="plan__amt price--monthly">{{ $money($plan['monthly']) }}<i>€</i><small>{{ $t('pricing.per_month') }}</small></span>
+                    <span class="plan__amt price--yearly">{{ $money($plan['monthly_equivalent']) }}<i>€</i><small>{{ $t('pricing.per_month') }}</small></span>
                 </div>
-                <p class="plan__note price--yearly">{{ $t('pricing.billed_yearly') }} · {{ $money($planPricing['basic']['yearly']) }}€</p>
-                <p class="plan__note price--monthly">&nbsp;</p>
-                <a href="#probar" class="btn-line plan__btn">{{ $t('pricing.btn') }}</a>
-                <ul class="plan__feats">
-                    @foreach($basicFeats as $feat)<li>{!! $check !!} {{ $feat }}</li>@endforeach
-                </ul>
-            </article>
-
-            {{-- Premium --}}
-            <article class="plan plan--pop">
-                <span class="plan__badge">{{ $t('pricing.popular') }}</span>
-                <h3 class="plan__name">{{ $t('pricing.premium.name') }}</h3>
-                <p class="plan__tag">{{ $t('pricing.premium.tagline') }}</p>
-                <div class="plan__price">
-                    <span class="plan__amt price--monthly">{{ $money($planPricing['premium']['monthly']) }}<i>€</i><small>{{ $t('pricing.per_month') }}</small></span>
-                    <span class="plan__amt price--yearly">{{ $money($planPricing['premium']['monthly_equivalent']) }}<i>€</i><small>{{ $t('pricing.per_month') }}</small></span>
-                </div>
-                <p class="plan__note price--yearly">{{ $t('pricing.billed_yearly') }} · {{ $money($planPricing['premium']['yearly']) }}€</p>
+                <p class="plan__note price--yearly">{{ $t('pricing.billed_yearly') }} · {{ $money($plan['yearly']) }}€</p>
                 <p class="plan__note price--monthly">&nbsp;</p>
                 <a href="#probar" class="btn-gold plan__btn">{{ $t('pricing.btn') }}</a>
                 <ul class="plan__feats">
-                    @foreach($premiumFeats as $feat)<li>{!! $check !!} {{ $feat }}</li>@endforeach
+                    @foreach($planFeats as $feat)<li>{!! $check !!} {{ $feat }}</li>@endforeach
                 </ul>
             </article>
         </div>
@@ -220,26 +211,27 @@
 </section>
 
 {{-- ═══════════ EJEMPLOS ═══════════ --}}
+@if(count($examples))
 <section class="sec" id="ejemplos">
     <div class="wrap">
         <div class="sec__head">
             <h2 class="sec__title">{{ $t('examples.title') }}</h2>
             <p class="sec__sub">{{ $t('examples.subtitle') }}</p>
         </div>
-        <div class="examples">
-            @foreach(['basic' => 'btn-line', 'premium' => 'btn-gold'] as $k => $btn)
-                <article class="example {{ $k === 'premium' ? 'example--pop' : '' }}">
-                    @if($k === 'premium')<span class="example__tag">{{ $t('pricing.popular') }}</span>@endif
+        <div class="examples examples--3">
+            @foreach($examples as $ex)
+                <article class="example">
                     <div class="example__body">
-                        <h3>{{ $t("examples.{$k}.title") }}</h3>
-                        <p>{{ $t("examples.{$k}.text") }}</p>
-                        <a href="{{ $c("examples.{$k}.url", '#') }}" target="_blank" rel="noopener" class="{{ $btn }} example__btn">{{ $t("examples.{$k}.btn") }}</a>
+                        <h3>{{ $ex['title'] }}</h3>
+                        @if(trim((string) $ex['subtitle']) !== '')<p>{{ $ex['subtitle'] }}</p>@endif
+                        <a href="{{ $ex['url'] }}" target="_blank" rel="noopener" class="btn-gold example__btn">{{ $t('examples.btn') }}</a>
                     </div>
                 </article>
             @endforeach
         </div>
     </div>
 </section>
+@endif
 
 {{-- ═══════════ OPINIONES ═══════════ --}}
 <section class="sec sec--alt" id="opiniones">

@@ -347,13 +347,13 @@
         <input type="hidden" name="tab" value="examples">
         @include($f, ['name' => 'text[examples.title]', 'label' => 'Título', 'value' => $t('examples.title')])
         @include($f, ['name' => 'text[examples.subtitle]', 'label' => 'Subtítulo', 'value' => $t('examples.subtitle'), 'rows' => 2])
-        @foreach(['basic' => 'Ejemplo Basic', 'premium' => 'Ejemplo Premium'] as $k => $lbl)
+        <p class="site-hint">Hasta 6 ejemplos. Deja el título y la URL vacíos para que un ejemplo no se muestre. El botón siempre dice «Ver sitio web».</p>
+        @foreach(range(1, 6) as $i)
             <div class="site-block">
-                <span class="site-block__n">{{ $lbl }}</span>
-                @include($f, ['name' => "text[examples.{$k}.title]", 'label' => 'Título', 'value' => $t("examples.{$k}.title")])
-                @include($f, ['name' => "text[examples.{$k}.text]", 'label' => 'Descripción', 'value' => $t("examples.{$k}.text"), 'rows' => 3])
-                @include($f, ['name' => "text[examples.{$k}.btn]", 'label' => 'Texto del botón', 'value' => $t("examples.{$k}.btn")])
-                @include($f, ['name' => "config[examples.{$k}.url]", 'label' => 'URL de la demo', 'value' => $c("examples.{$k}.url", '#')])
+                <span class="site-block__n">Ejemplo {{ $i }}</span>
+                @include($f, ['name' => "text[examples.e{$i}.title]", 'label' => 'Título', 'value' => $t("examples.e{$i}.title")])
+                @include($f, ['name' => "text[examples.e{$i}.subtitle]", 'label' => 'Subtítulo', 'value' => $t("examples.e{$i}.subtitle"), 'rows' => 2])
+                @include($f, ['name' => "config[examples.e{$i}.url]", 'label' => 'URL del sitio web', 'value' => $c("examples.e{$i}.url", '')])
             </div>
         @endforeach
         @include('admin.site.partials.foot')

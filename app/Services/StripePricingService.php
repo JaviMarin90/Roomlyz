@@ -156,7 +156,7 @@ class StripePricingService
     {
         $monthly = match ($plan) {
             'basic' => (int) config('roomlyz.plans.basic.price', 29),
-            'premium' => (int) config('roomlyz.plans.premium.price', 59),
+            'premium' => (int) config('roomlyz.plans.premium.price', 29),
             'recovery' => (int) config('roomlyz.recovery_plan.price', 149),
             default => null,
         };

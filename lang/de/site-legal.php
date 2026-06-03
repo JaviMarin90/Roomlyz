@@ -209,7 +209,7 @@ return [
                 'h' => '1. Identifikation und Annahme',
                 'body' => [
                     '<p>Diese Allgemeinen Geschäftsbedingungen (nachfolgend die „Bedingungen“) regeln den Abschluss und die Nutzung der Dienste, die :company („Roomlyz“) über die Website :domain anbietet. Wir empfehlen Ihnen, sie vor dem Abschluss aufmerksam zu lesen.</p>',
-                    '<p>Der Abschluss eines unserer Tarife sowie die Nutzung des Kundenbereichs setzen die vollständige und vorbehaltlose Annahme dieser Bedingungen voraus. Wenn Sie mit einer von ihnen nicht einverstanden sind, bitten wir Sie, den Dienst nicht zu beauftragen.</p>',
+                    '<p>Der Abschluss unseres Dienstes sowie die Nutzung des Kundenbereichs setzen die vollständige und vorbehaltlose Annahme dieser Bedingungen voraus. Wenn Sie mit einer von ihnen nicht einverstanden sind, bitten wir Sie, den Dienst nicht zu beauftragen.</p>',
                     '<ul>'
                         .'<li><strong>Anbieter:</strong> :company</li>'
                         .'<li><strong>Steuernummer:</strong> :legal_id</li>'
@@ -223,10 +223,9 @@ return [
                 'h' => '2. Beschreibung des Dienstes',
                 'body' => [
                     '<p>Roomlyz ist ein Software-as-a-Service (SaaS), der professionelle Websites für Beherbergungsbetriebe —Hotels, Villen, Apartments, Landhäuser und Ähnliches— erstellt, veröffentlicht und pflegt. Der Kunde verwaltet die Inhalte seiner Website über einen einfachen Bereich, ohne technische Kenntnisse zu benötigen.</p>',
-                    '<p>Der Dienst wird in verschiedenen Tarifen angeboten, deren konkrete Leistungen zum Zeitpunkt des Abschlusses auf :domain beschrieben sind. Allgemein gilt:</p>',
+                    '<p>Der Dienst wird in einem einzigen Tarif angeboten, dessen konkrete Leistungen zum Zeitpunkt des Abschlusses auf :domain beschrieben sind. Allgemein gilt:</p>',
                     '<ul>'
-                        .'<li><strong>Tarif Basic:</strong> professionelle Website mit einer einzigen Seite, Hosting inklusive.</li>'
-                        .'<li><strong>Tarif Premium:</strong> mehrseitige, mehrsprachige Website mit erweiterter Galerie, detaillierten Zimmern, Statistiken und weiteren erweiterten Funktionen.</li>'
+                        .'<li><strong>Roomlyz-Tarif:</strong> professionelle, mehrseitige und mehrsprachige Website auf der Domain des Kunden, mit erweiterter Galerie, detaillierten Zimmern, Statistiken, fortschrittlichem SEO und inklusive Hosting.</li>'
                         .'<li><strong>Demo oder kostenlose Testphase:</strong> vorübergehender Zugang zum Dienst, damit der Kunde ihn vor dem Abschluss bewerten kann.</li>'
                         .'</ul>',
                     '<p>Der Dienst wird im Abonnement bereitgestellt. Der Kunde erwirbt weder die Software noch die Vorlagen, sondern das Recht, sie zu nutzen, solange das Abonnement aktiv bleibt.</p>',
@@ -235,7 +234,7 @@ return [
             [
                 'h' => '3. Abschlussprozess',
                 'body' => [
-                    '<p>Der Abschluss erfolgt über :domain oder den Kundenbereich. Der Kunde wählt den Tarif und den Abrechnungszeitraum (monatlich oder jährlich) und schließt die Zahlung über das sichere Zahlungsgateway ab.</p>',
+                    '<p>Der Abschluss erfolgt über :domain oder den Kundenbereich. Der Kunde wählt den Abrechnungszeitraum (monatlich oder jährlich) und schließt die Zahlung über das sichere Zahlungsgateway ab.</p>',
                     '<p>Sobald der Abschluss bestätigt ist, wird ein Konto im Kundenbereich freigeschaltet und der Kunde erhält seine Zugangsdaten. Der Kunde ist für die Verwahrung dieser Zugangsdaten und für jede damit durchgeführte Aktivität verantwortlich und muss uns jede unbefugte Nutzung unverzüglich melden.</p>',
                 ],
             ],
@@ -251,7 +250,7 @@ return [
                 'body' => [
                     '<p>Es gelten die zum Zeitpunkt des Abschlusses auf :domain veröffentlichten Preise. Sofern nicht anders angegeben, werden die Preise ohne Mehrwertsteuer angezeigt; die anwendbaren Steuern werden je nach Land des Kunden berechnet und hinzugefügt.</p>',
                     '<p>Der Kunde kann zwischen monatlicher und jährlicher Abrechnung wählen. Bei der jährlichen Variante wird der den zwölf Monaten entsprechende Betrag im Voraus bezahlt. Die Rechnungen werden elektronisch ausgestellt und stehen im Kundenbereich zur Verfügung.</p>',
-                    '<p>Roomlyz kann die Preise seiner Tarife ändern. Jede Änderung wird mit angemessener Vorankündigung mitgeteilt und gilt ab der nächsten Verlängerung, niemals innerhalb eines bereits abgerechneten Zeitraums.</p>',
+                    '<p>Roomlyz kann den Preis des Dienstes ändern. Jede Änderung wird mit angemessener Vorankündigung mitgeteilt und gilt ab der nächsten Verlängerung, niemals innerhalb eines bereits abgerechneten Zeitraums.</p>',
                 ],
             ],
             [
@@ -303,13 +302,13 @@ return [
                 'h' => '12. Verfügbarkeit des Dienstes und Support',
                 'body' => [
                     '<p>Roomlyz setzt angemessene Mittel ein, um den Dienst dauerhaft verfügbar zu halten, garantiert jedoch keine unterbrechungsfreie Verfügbarkeit. Aufgrund von Wartungsarbeiten, Aktualisierungen oder Ursachen außerhalb unseres Einflussbereichs kann es zu vorübergehenden Unterbrechungen kommen.</p>',
-                    '<p>Der Support wird per E-Mail geleistet. Premium-Tarife verfügen über vorrangigen Support mit bevorzugten Reaktionszeiten.</p>',
+                    '<p>Der Support wird per E-Mail geleistet, mit angemessenen Reaktionszeiten.</p>',
                 ],
             ],
             [
                 'h' => '13. Gewährleistung und Haftungsbeschränkung',
                 'body' => [
-                    '<p>Der Dienst wird „wie besehen“ entsprechend den in jedem Tarif beschriebenen Leistungen bereitgestellt. Soweit gesetzlich zulässig, haftet Roomlyz nicht für mittelbare Schäden, entgangenen Gewinn, entgangene Buchungen oder Einnahmen, die aus der Nutzung oder der Unmöglichkeit der Nutzung des Dienstes entstehen.</p>',
+                    '<p>Der Dienst wird „wie besehen“ entsprechend den im Tarif beschriebenen Leistungen bereitgestellt. Soweit gesetzlich zulässig, haftet Roomlyz nicht für mittelbare Schäden, entgangenen Gewinn, entgangene Buchungen oder Einnahmen, die aus der Nutzung oder der Unmöglichkeit der Nutzung des Dienstes entstehen.</p>',
                     '<p>Die Gesamthaftung von Roomlyz gegenüber dem Kunden ist aus welchem Rechtsgrund auch immer auf den Betrag begrenzt, den der Kunde in den zwölf Monaten vor dem haftungsauslösenden Ereignis tatsächlich gezahlt hat. Nichts in diesen Bedingungen schließt die Haftung aus oder beschränkt sie, die gesetzlich nicht ausgeschlossen oder beschränkt werden kann, noch die Rechte, die dem Kunden als Verbraucher zustehen.</p>',
                 ],
             ],

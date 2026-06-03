@@ -161,6 +161,11 @@ body.nav-open .hdr__burger span:nth-child(3){transform:translateY(-7px) rotate(-
 .pricing:not(.is-yearly) .pricing__toglabel[data-tog="monthly"]{color:var(--navy)}
 
 .pricing__cards{display:grid;grid-template-columns:repeat(2,minmax(0,400px));gap:28px;justify-content:center;align-items:start}
+/* Plan unico: una sola tarjeta, mas ancha y centrada */
+.pricing__cards--solo{grid-template-columns:minmax(0,560px)}
+.plan--solo{text-align:center;border:2px solid var(--gold);box-shadow:var(--shadow-lg);padding:40px 44px}
+.plan--solo .plan__price{justify-content:center}
+.plan--solo .plan__feats{max-width:420px;margin:0 auto;text-align:left}
 .plan{background:#fff;border:1px solid var(--line);border-radius:20px;padding:34px 32px;box-shadow:var(--shadow);position:relative}
 .plan--pop{border:2px solid var(--gold);box-shadow:var(--shadow-lg);transform:translateY(-6px)}
 .plan__badge{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:var(--gold);color:var(--navy-deep);font-size:.72rem;font-weight:800;letter-spacing:.06em;padding:.35rem .9rem;border-radius:999px}
@@ -190,6 +195,7 @@ body.nav-open .hdr__burger span:nth-child(3){transform:translateY(-7px) rotate(-
 
 /* ───────── Ejemplos ───────── */
 .examples{display:grid;grid-template-columns:repeat(2,1fr);gap:30px}
+.examples--3{grid-template-columns:repeat(3,1fr)}
 .example{position:relative;background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);display:flex;flex-direction:column;transition:transform .15s ease,box-shadow .15s ease}
 .example:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg)}
 .example--pop{border:2px solid var(--gold)}
@@ -282,6 +288,7 @@ body.nav-open .hdr__burger span:nth-child(3){transform:translateY(-7px) rotate(-
     .hero__grid{grid-template-columns:1fr;gap:36px}
     .hero__media{order:-1}
     .seo__grid,.feat,.feat--rev .feat__media{grid-template-columns:1fr}
+    .examples--3{grid-template-columns:repeat(2,1fr)}
     .feat{gap:28px}
     .feat--rev .feat__media{order:0}
     .ft__inner{grid-template-columns:1fr 1fr}
