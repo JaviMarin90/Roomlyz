@@ -111,13 +111,28 @@
         </div>
 
         <div class="form-section">
-            <h2 class="form-section__title">🖼️ Generar imagen (proxies)</h2>
-            <p class="field__hint" style="margin-bottom:1rem">Proxies para el botón «Generar imagen» del editor de webs (busca en Google Images). Uno por línea, formato <code>ip:puerto:usuario:contraseña</code> (usuario y contraseña opcionales). Se usa uno al azar en cada búsqueda.</p>
+            <h2 class="form-section__title">🖼️ Generar imagen</h2>
+            <p class="field__hint" style="margin-bottom:1rem">Para el botón «Generar imagen» del editor de webs. <strong>Recomendado:</strong> la API oficial de Google (Custom Search). Si no la rellenas, se usan los proxies como respaldo (menos fiable).</p>
             <div class="form-grid">
+                <div class="field">
+                    <label for="google_cse_key">Google API Key (Custom Search)</label>
+                    <input id="google_cse_key" name="google_cse_key" type="text" maxlength="120"
+                           placeholder="AIza..." value="{{ old('google_cse_key', $values['google_cse_key']) }}">
+                    <span class="field__hint">De Google Cloud Console → Custom Search API.</span>
+                    @error('google_cse_key')<span class="field__error">{{ $message }}</span>@enderror
+                </div>
+                <div class="field">
+                    <label for="google_cse_cx">Search Engine ID (CX)</label>
+                    <input id="google_cse_cx" name="google_cse_cx" type="text" maxlength="120"
+                           placeholder="a1b2c3d4e5f6..." value="{{ old('google_cse_cx', $values['google_cse_cx']) }}">
+                    <span class="field__hint">De programmablesearchengine.google.com (con «Buscar imágenes» activado).</span>
+                    @error('google_cse_cx')<span class="field__error">{{ $message }}</span>@enderror
+                </div>
                 <div class="field field--col-2">
-                    <label for="image_scraper_proxies">Proxies (uno por línea)</label>
-                    <textarea id="image_scraper_proxies" name="image_scraper_proxies" rows="5"
+                    <label for="image_scraper_proxies">Proxies (respaldo, uno por línea)</label>
+                    <textarea id="image_scraper_proxies" name="image_scraper_proxies" rows="4"
                               placeholder="123.45.67.89:8080:usuario:contraseña">{{ old('image_scraper_proxies', $values['image_scraper_proxies']) }}</textarea>
+                    <span class="field__hint">Formato <code>ip:puerto:usuario:contraseña</code> (usuario y contraseña opcionales). Solo se usan si no hay API configurada.</span>
                     @error('image_scraper_proxies')<span class="field__error">{{ $message }}</span>@enderror
                 </div>
             </div>

@@ -22,7 +22,9 @@ class SettingsController extends Controller
             'values' => [
                 'booking_affiliate_id' => $this->settings->get('booking_affiliate_id'),
 
-                // Proxies para "Generar imagen" (Google Images). Uno por línea: ip:puerto:usuario:contraseña
+                // "Generar imagen": API oficial de Google (preferente) y proxies (respaldo).
+                'google_cse_key' => $this->settings->get('google_cse_key'),
+                'google_cse_cx' => $this->settings->get('google_cse_cx'),
                 'image_scraper_proxies' => $this->settings->get('image_scraper_proxies'),
 
                 // Homepage demo hotel
@@ -60,6 +62,8 @@ class SettingsController extends Controller
     {
         $data = $request->validate([
             'booking_affiliate_id' => ['nullable', 'string', 'max:32'],
+            'google_cse_key' => ['nullable', 'string', 'max:120'],
+            'google_cse_cx' => ['nullable', 'string', 'max:120'],
             'image_scraper_proxies' => ['nullable', 'string', 'max:20000'],
             'home_demo_hotel_name' => ['nullable', 'string', 'max:120'],
             'home_demo_hotel_url' => ['nullable', 'url', 'max:255'],
@@ -85,6 +89,8 @@ class SettingsController extends Controller
 
         $this->settings->setMany([
             'booking_affiliate_id' => $data['booking_affiliate_id'] ?? null,
+            'google_cse_key' => $data['google_cse_key'] ?? null,
+            'google_cse_cx' => $data['google_cse_cx'] ?? null,
             'image_scraper_proxies' => $data['image_scraper_proxies'] ?? null,
         ]);
 

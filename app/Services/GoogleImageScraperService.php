@@ -27,6 +27,62 @@ class GoogleImageScraperService
             return null;
         }
 
+        // 1) API oficial de Google (Custom Search), si está configurada: lo más fiable.
+        if ($url = $this->apiImage($query)) {
+            return $url;
+        }
+
+        // 2) Respaldo: scraping de Google Images con proxy.
+        return $this->scrapeImage($query);
+    }
+
+    /**
+     * Google Custom Search JSON API con searchType=image. Devuelve la primera
+     * imagen o null si no está configurada / falla. Necesita key + cx (Ajustes).
+     */
+    private function apiImage(string $query): ?string
+    {
+        $key = trim((string) $this->settings->get('google_cse_key', ''));
+        $cx = trim((string) $this->settings->get('google_cse_cx', ''));
+        if ($key === '' || $cx === '') {
+            return null;
+        }
+
+        try {
+            $res = Http::timeout(15)->get('https://www.googleapis.com/customsearch/v1', [
+                'key' => $key,
+                'cx' => $cx,
+                'q' => $query,
+                'searchType' => 'image',
+                'num' => 5,
+                'safe' => 'active',
+            ]);
+        } catch (\Throwable $e) {
+            Log::warning('GoogleImageScraper API: fallo de red', ['q' => $query, 'err' => $e->getMessage()]);
+            return null;
+        }
+
+        if (! $res->ok()) {
+            Log::warning('GoogleImageScraper API: respuesta no OK', [
+                'status' => $res->status(),
+                'error' => $res->json('error.message'),
+            ]);
+            return null;
+        }
+
+        foreach ((array) $res->json('items', []) as $item) {
+            $link = $item['link'] ?? null;
+            if (is_string($link) && preg_match('#^https?://#i', $link)) {
+                return $link;
+            }
+        }
+
+        return null;
+    }
+
+    /** Scraping de Google Images con proxy (respaldo si no hay API configurada). */
+    private function scrapeImage(string $query): ?string
+    {
         $url = 'https://www.google.com/search?tbm=isch&q='.urlencode($query);
 
         $request = Http::withHeaders([
