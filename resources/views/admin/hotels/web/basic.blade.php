@@ -373,10 +373,21 @@
                 <div style="padding: 0 1.3rem" data-translate-block>
                     <div class="ai-card ai-card--translate" style="margin:1rem 0">
                         <div>
-                            <strong>Traducir a TODOS los idiomas con IA</strong>
-                            <p>Coge el contenido de <strong>{{ $localeMeta[$defaultLocale]['native'] ?? $defaultLocale }}</strong> (hero, destacados, características, descripción y SEO) y lo traduce a los otros {{ count($enabled) - 1 }} idiomas.</p>
+                            <strong>Traducir con IA</strong>
+                            <p>Coge el contenido de <strong>{{ $localeMeta[$defaultLocale]['native'] ?? $defaultLocale }}</strong> (hero, destacados, características, descripción y SEO) y lo traduce a los idiomas que marques.</p>
+                            <div data-translate-langs style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.6rem">
+                                @foreach($orderedLocales as $loc)
+                                    @if($loc !== $defaultLocale)
+                                        <label style="display:inline-flex;align-items:center;gap:.35rem;font-size:.85rem;font-weight:600;cursor:pointer;background:#fff;border:1px solid var(--line,#e6e9ef);border-radius:8px;padding:.28rem .6rem">
+                                            <input type="checkbox" data-translate-lang value="{{ $loc }}" checked>
+                                            <img src="/img/flags/{{ $loc }}.svg" alt="" width="20" height="13">
+                                            {{ $localeMeta[$loc]['native'] ?? strtoupper($loc) }}
+                                        </label>
+                                    @endif
+                                @endforeach
+                            </div>
                         </div>
-                        <button type="button" class="btn btn--primary" data-translate-all>🌐 Traducir a todos los idiomas</button>
+                        <button type="button" class="btn btn--primary" data-translate-all>🌐 TRADUCIR TODO</button>
                     </div>
                     <div class="ai-progress" data-translate-progress hidden>
                         <div class="ai-progress__head">
@@ -1343,7 +1354,11 @@
 
                 if (!srcFlat.hero_titulo && !srcDesc) { alert('Rellena al menos el título o la descripción en ' + SRC.toUpperCase() + '.'); return; }
 
-                const targets = LOCALES.filter((l) => l !== SRC);
+                // Solo los idiomas marcados (nunca el idioma por defecto).
+                const targets = Array.from(document.querySelectorAll('[data-translate-lang]:checked'))
+                    .map((c) => c.value)
+                    .filter((l) => l !== SRC);
+                if (! targets.length) { alert('Marca al menos un idioma al que traducir.'); return; }
 
                 // Alinea estructura (nº de filas, iconos, fotos y campos compartidos) en los
                 // idiomas destino SIN borrar el texto ya traducido (lo conserva por posición).
