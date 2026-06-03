@@ -134,9 +134,8 @@ Route::domain('app.'.config('roomlyz.base_domain'))->group(function () {
         Route::put('/hoteles/{hotel}/habitaciones/{room}', [RoomController::class, 'update'])->name('admin.hotels.rooms.update');
         Route::delete('/hoteles/{hotel}/habitaciones/{room}', [RoomController::class, 'destroy'])->name('admin.hotels.rooms.destroy');
 
-        // Propietario del hotel (regenerar contraseña + impersonar)
+        // Propietario del hotel: crear/regenerar usuario y contraseña (desde Marketing)
         Route::post('/hoteles/{hotel}/propietario/regenerar', [HotelOwnerController::class, 'regeneratePassword'])->name('admin.hotels.owner.regenerate');
-        Route::post('/hoteles/{hotel}/propietario/acceder', [HotelOwnerController::class, 'impersonate'])->name('admin.hotels.owner.impersonate');
 
         // Amenities por hotel
         Route::get('/hoteles/{hotel}/amenities', [HotelAmenityController::class, 'edit'])->name('admin.hotels.amenities.edit');

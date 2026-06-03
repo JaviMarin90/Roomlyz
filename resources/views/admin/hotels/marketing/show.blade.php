@@ -89,6 +89,79 @@
     <div class="flash flash--success">{{ session('flash_success') }}</div>
 @endif
 
+{{-- ─────────── Acceso del propietario (se genera al enviar al cliente) ─────────── --}}
+<div class="mkt-card">
+    <h2 class="mkt-card__title">Acceso del propietario</h2>
+
+    @if($flashCred)
+        <div style="background:#fff8e6;border:1px solid #f0d98a;border-radius:10px;padding:1rem 1.1rem;margin-bottom:1rem">
+            <p style="margin:0 0 .7rem;color:#92400e;font-size:.88rem">⚠ Esta contraseña <strong>solo se muestra ahora</strong>. Cópiala y envíasela al propietario.</p>
+            <div style="display:flex;align-items:center;gap:.6rem;margin-bottom:.45rem;flex-wrap:wrap">
+                <span style="font-size:.8rem;color:var(--ink-soft,#6b7785);min-width:120px">Usuario (dominio):</span>
+                <code id="credUser">{{ $flashCred['username'] ?? $flashCred['email'] }}</code>
+                <button type="button" class="btn btn--ghost btn--sm" data-mkt-copy="credUser">Copiar</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:.6rem;flex-wrap:wrap">
+                <span style="font-size:.8rem;color:var(--ink-soft,#6b7785);min-width:120px">Contraseña:</span>
+                <code id="credPwd">{{ $flashCred['password'] }}</code>
+                <button type="button" class="btn btn--ghost btn--sm" data-mkt-copy="credPwd">Copiar</button>
+            </div>
+            <p style="margin:.7rem 0 0;color:var(--ink-soft,#6b7785);font-size:.82rem">Email de contacto: <code>{{ $flashCred['email'] }}</code></p>
+        </div>
+    @endif
+
+    @if($owner)
+        <div class="mkt-field__row" style="align-items:flex-start">
+            <div>
+                <div style="font-size:.8rem;color:var(--ink-soft,#6b7785)">Usuario del propietario (dominio)</div>
+                <strong>{{ $owner->username ?: '—' }}</strong>
+                <span style="display:block;color:var(--ink-soft,#6b7785);font-size:.82rem;margin-top:4px">Email de contacto: {{ $owner->email }}</span>
+                @if($owner->ultimo_login)
+                    <span style="display:block;color:var(--ink-soft,#6b7785);font-size:.82rem;margin-top:2px">Último acceso: {{ $owner->ultimo_login->diffForHumans() }}</span>
+                @else
+                    <span style="display:block;color:var(--ink-soft,#6b7785);font-size:.82rem;margin-top:2px">Aún no ha accedido al panel</span>
+                @endif
+            </div>
+            <form method="POST" action="{{ route('admin.hotels.owner.regenerate', $hotel) }}"
+                  data-confirm="¿Regenerar usuario y contraseña del propietario? Los actuales quedarán inválidos.">
+                @csrf
+                <button type="submit" class="btn btn--secondary btn--sm">🔄 Regenerar usuario y contraseña</button>
+            </form>
+        </div>
+    @else
+        <div class="mkt-field__row" style="align-items:center">
+            <span style="color:var(--ink-soft,#6b7785);font-size:.9rem">Aún no hay acceso. Genéralo cuando vayas a enviar la web y el acceso al cliente.</span>
+            <form method="POST" action="{{ route('admin.hotels.owner.regenerate', $hotel) }}">
+                @csrf
+                <button type="submit" class="btn btn--primary btn--sm">+ Generar acceso del propietario</button>
+            </form>
+        </div>
+    @endif
+</div>
+
+<script @nonce>
+(function () {
+    document.querySelectorAll('[data-mkt-copy]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var el = document.getElementById(btn.getAttribute('data-mkt-copy'));
+            if (!el) return;
+            var text = el.textContent.trim();
+            var done = function () { var o = btn.textContent; btn.textContent = '✓ Copiado'; setTimeout(function () { btn.textContent = o; }, 1200); };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(done).catch(function () { window.prompt('Copia manualmente:', text); });
+            } else {
+                window.prompt('Copia manualmente:', text);
+            }
+        });
+    });
+    document.querySelectorAll('form[data-confirm]').forEach(function (form) {
+        form.addEventListener('submit', function (e) {
+            if (!window.confirm(form.getAttribute('data-confirm'))) e.preventDefault();
+        });
+    });
+})();
+</script>
+
 {{-- ─────────── Campos editables (Guardar) ─────────── --}}
 <form method="POST" action="{{ route('admin.hotels.marketing.fields', $hotel) }}" class="mkt-card">
     @csrf

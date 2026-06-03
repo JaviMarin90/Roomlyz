@@ -32,8 +32,13 @@ class HotelMarketingController extends Controller
         $fields = array_merge($this->defaultFields($hotel), (array) ($marketing->fields ?? []));
         $steps = (array) ($marketing->steps ?? []);
 
+        // Acceso del propietario: se crea/regenera aquí, al preparar el envío al cliente.
+        $owner = \App\Models\User::where('hotel_id', $hotel->id)->where('rol', 'hotel_owner')->first();
+
         return view('admin.hotels.marketing.show', [
             'hotel' => $hotel,
+            'owner' => $owner,
+            'flashCred' => session('flash_credentials'),
             'fields' => $fields,
             'inputLang' => $marketing->input_lang ?: 'es',
             'outputLang' => $marketing->output_lang,

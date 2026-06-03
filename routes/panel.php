@@ -48,11 +48,6 @@ Route::domain('panel.'.config('roomlyz.base_domain'))->group(function () {
     Route::post('/login', [LoginController::class, 'login'])->name('hotel.login.attempt');
     Route::post('/logout', [LoginController::class, 'logout'])->name('hotel.logout');
 
-    // Salir de impersonación → vuelve al admin (no requiere middleware hotel.auth porque
-    // el banner está en la zona ya autenticada del panel cliente)
-    Route::post('/impersonate/stop', [\App\Http\Controllers\Admin\HotelOwnerController::class, 'stopImpersonating'])
-        ->name('hotel.impersonate.stop');
-
     // Zona protegida
     Route::middleware(['hotel.auth', 'hotel.locale'])->group(function () {
         Route::get('/', [DashboardController::class, 'index'])->name('hotel.dashboard');

@@ -47,12 +47,16 @@
     <div class="topbar__row">
         <div>
             <a href="{{ route('admin.hotels.edit', $hotel) }}" class="topbar__back">← {{ $hotel->nombre }}</a>
-            <h1>Web {{ $planLabel }}</h1>
-            <p class="topbar__sub">Toda la web {{ $planLabel }} en una página. Rellena un idioma y pulsa «Traducir» para los demás.</p>
+            <h1>Edición de web</h1>
         </div>
         <div class="topbar__actions" style="display:flex;gap:0.5rem;flex-wrap:wrap;flex-direction:column;align-items:flex-end">
-            <a href="{{ $webUrl }}" target="_blank" rel="noopener" class="btn btn--ghost">Ver web {{ $planLabel }} →</a>
+            <a href="{{ $webUrl }}" target="_blank" rel="noopener" class="btn btn--primary">Ver web →</a>
             <button type="button" class="btn btn--secondary" data-mass-import>Importar en JSON</button>
+            {{-- Borrar traducciones: texto pequeño y discreto (era un botón rojo muy llamativo abajo). --}}
+            <button type="button" data-clear-translations
+                    style="background:none;border:0;padding:0;margin-top:.15rem;color:#c0392b;font-size:.78rem;font-weight:400;text-decoration:underline;cursor:pointer">
+                Borrar traducciones
+            </button>
         </div>
     </div>
 @endsection
@@ -760,19 +764,9 @@
 
         </div>
 
-        <div class="form-footer" id="web-footer">
-            <a href="{{ route('admin.hotels.edit', $hotel) }}" class="btn btn--ghost">Cancelar</a>
-            <button type="submit" class="btn btn--primary">Guardar web {{ $planLabel }}</button>
-        </div>
     </form>
 
-    {{-- Borrar todas las traducciones (todos los idiomas menos el principal) --}}
-    <div style="margin-top:2.2rem;padding-top:1.2rem;border-top:1px dashed var(--line,#e6e3da);display:flex;align-items:center;gap:1rem;flex-wrap:wrap">
-        <button type="button" class="btn btn--danger" data-clear-translations>Borrar traducciones</button>
-        <span class="field__hint" style="margin:0">Vacía el contenido de todos los idiomas excepto el principal ({{ strtoupper($hotel->idioma_default ?? 'es') }}).</span>
-    </div>
-
-    {{-- Modal: confirmar borrado de traducciones --}}
+    {{-- Modal: confirmar borrado de traducciones (se abre desde el enlace de la cabecera) --}}
     <div class="faq-modal" data-clear-modal hidden>
         <div class="faq-modal__box">
             <div class="faq-modal__head">

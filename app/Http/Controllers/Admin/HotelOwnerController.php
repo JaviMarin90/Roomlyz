@@ -7,14 +7,11 @@ use App\Models\Hotel;
 use App\Models\User;
 use App\Services\AuditService;
 use App\Services\HotelOnboardingService;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 
 /**
  * Operaciones admin sobre el usuario propietario de un hotel:
- *  - Regenerar contraseña (genera nueva, opcionalmente envía email Brevo)
- *  - Acceder como propietario (impersonate — entra al panel cliente como el dueño)
- *  - Volver al admin tras impersonar
+ *  - Crear/regenerar usuario y contraseña (se gestiona desde la sección Marketing,
+ *    cuando se va a enviar al cliente el acceso al panel).
  */
 class HotelOwnerController extends Controller
 {
@@ -37,7 +34,7 @@ class HotelOwnerController extends Controller
             if (! empty($result['plain_password'])) {
                 $msg .= ' Contraseña: '.$result['plain_password'].' — guárdala AHORA, no se vuelve a mostrar.';
             }
-            return redirect()->route('admin.hotels.edit', $hotel)
+            return redirect()->route('admin.hotels.marketing', $hotel)
                 ->with('flash_success', $msg)
                 ->with('flash_credentials', [
                     'username' => $result['user']->username ?? null,
@@ -69,7 +66,7 @@ class HotelOwnerController extends Controller
         $owner->update(['username' => $newUsername, 'password' => $pwd]);
         AuditService::log('hotel.owner.credentials.regenerated', $hotel->id);
 
-        return redirect()->route('admin.hotels.edit', $hotel)
+        return redirect()->route('admin.hotels.marketing', $hotel)
             ->with('flash_success', 'Usuario y contraseña regenerados — cópialos antes de salir.')
             ->with('flash_credentials', [
                 'username' => $newUsername,
@@ -77,52 +74,5 @@ class HotelOwnerController extends Controller
                 'password' => $pwd,
                 'email_sent' => false,
             ]);
-    }
-
-    /**
-     * Iniciar sesión como propietario (impersonate).
-     * Guardamos el admin_id original en sesión para poder volver.
-     */
-    public function impersonate(Request $request, Hotel $hotel)
-    {
-        $owner = User::where('hotel_id', $hotel->id)->where('rol', 'hotel_owner')->first();
-        if (! $owner) {
-            return back()->withErrors(['impersonate' => 'No hay usuario propietario para este hotel.']);
-        }
-
-        $admin = $request->user('admin');
-        // Guardamos en sesión del admin que estamos impersonando
-        $request->session()->put('impersonated_from_admin_id', $admin->id);
-        $request->session()->put('impersonated_admin_name', $admin->nombre ?? $admin->email);
-
-        Auth::guard('hotel')->login($owner, false);
-
-        AuditService::log('admin.impersonate', $hotel->id, datosNuevos: ['user_id' => $owner->id]);
-
-        $panelUrl = 'https://panel.'.config('roomlyz.base_domain').'/';
-        return redirect()->away($panelUrl);
-    }
-
-    /**
-     * Salir de la impersonación: cierra la sesión hotel y devuelve al admin.
-     */
-    public function stopImpersonating(Request $request)
-    {
-        $adminId = $request->session()->pull('impersonated_from_admin_id');
-        $request->session()->forget('impersonated_admin_name');
-
-        Auth::guard('hotel')->logout();
-
-        if ($adminId) {
-            // Aseguramos que el admin sigue activo y lo logueamos de nuevo
-            $admin = \App\Models\Admin::find($adminId);
-            if ($admin) {
-                Auth::guard('admin')->login($admin, false);
-                AuditService::log('admin.impersonate.stop', null);
-            }
-        }
-
-        $adminUrl = 'https://app.'.config('roomlyz.base_domain').'/';
-        return redirect()->away($adminUrl);
     }
 }

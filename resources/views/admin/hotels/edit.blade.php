@@ -42,14 +42,18 @@
                 <span class="badge badge--{{ $hotel->estado }}">{{ __('admin.hotel_status_'.$hotel->estado) }}</span>
             </div>
         </div>
-        @if($hotelDomain)
-            <div class="hotel-head__cta">
+        <div class="hotel-head__cta" style="display:flex;flex-direction:column;gap:.5rem;align-items:stretch">
+            @if($hotelDomain)
                 <a href="https://{{ $hotelDomain }}" target="_blank" rel="noopener" class="btn btn--primary">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
                     Ver web
                 </a>
-            </div>
-        @endif
+            @endif
+            <a href="{{ route('admin.hotels.web.show', [$hotel, 'premium']) }}" class="btn btn--secondary">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+                Editar Web
+            </a>
+        </div>
     </div>
 @endsection
 
@@ -58,110 +62,8 @@
         <div class="flash flash--success">{{ session('flash_success') }}</div>
     @endif
 
-    {{-- ── Edición de contenido + Acceso del propietario (misma fila) ── --}}
-    @php
-        $owner = \App\Models\User::where('hotel_id', $hotel->id)->where('rol', 'hotel_owner')->first();
-        $flashCred = session('flash_credentials');
-    @endphp
-
-    <style>
-        /* 3 columnas iguales en tamaño y altura. Las tarjetas se estiran al alto mayor. */
-        .edit-hub{display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:1rem;align-items:stretch;margin-bottom:1.5rem}
-        .edit-hub > .hub-card, .edit-hub > .owner-card{margin:0;display:flex;flex-direction:column;height:100%}
-        @media (max-width:1100px){.edit-hub{grid-template-columns:1fr 1fr}.edit-hub > .owner-card{grid-column:1 / -1}}
-        @media (max-width:640px){.edit-hub{grid-template-columns:1fr}.edit-hub > .owner-card{grid-column:auto}}
-        .hub-card--primary{border-color:var(--accent,#c9a25a);box-shadow:0 6px 18px rgba(0,0,0,.07)}
-        .hub-card__flag{display:inline-block;font-size:.7rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--accent,#c9a25a);margin-bottom:.4rem}
-    </style>
-
-    <h2 style="margin:0 0 1rem">Edición de contenido</h2>
-    <div class="edit-hub">
-        {{-- Premium primero: la básica hereda sus datos --}}
-        <a href="{{ route('admin.hotels.web.show', [$hotel, 'premium']) }}" class="hub-card hub-card--primary">
-            <span class="hub-card__flag">Empieza por aquí</span>
-            <div class="hub-card__icon">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-                    <path d="m12 3 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.2l1-5.8L3.5 9.2l5.9-.9z"/>
-                </svg>
-            </div>
-            <h3>Web premium</h3>
-            <p>Web completa: hereda los datos de la básica y añade galería ampliada, habitaciones, el entorno, opiniones y más.</p>
-        </a>
-
-        {{-- Básica: comparte la información con la premium --}}
-        <a href="{{ route('admin.hotels.web.show', [$hotel, 'basic']) }}" class="hub-card">
-            <div class="hub-card__icon">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-                    <rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><path d="M7 6.5h.01M10 6.5h.01"/>
-                </svg>
-            </div>
-            <h3>Web básica</h3>
-            <p>Landing de una página. Comparte la información con la premium, así que al guardar la premium queda casi lista.</p>
-        </a>
-
-        {{-- Acceso del propietario (sin cabecera, solo el bloque con los datos y acciones) --}}
-        <div class="owner-card">
-        @if($flashCred)
-            <div class="owner-cred owner-cred--new">
-                <p class="owner-cred__warn">⚠ Esta contraseña <strong>SOLO se muestra ahora</strong>. Cópiala y envíasela al propietario.</p>
-                <div class="owner-cred__row">
-                    <span class="owner-cred__label">Usuario (dominio):</span>
-                    <code id="credUser">{{ $flashCred['username'] ?? $flashCred['email'] }}</code>
-                    <button type="button" class="owner-cred__copy" data-copy-target="credUser">Copiar</button>
-                </div>
-                <div class="owner-cred__row">
-                    <span class="owner-cred__label">Contraseña:</span>
-                    <code id="credPwd">{{ $flashCred['password'] }}</code>
-                    <button type="button" class="owner-cred__copy" data-copy-target="credPwd">Copiar</button>
-                </div>
-                <p style="margin-top:0.6rem;color:var(--ink-mute);font-size:0.85rem">
-                    Email de contacto del propietario: <code>{{ $flashCred['email'] }}</code>
-                </p>
-            </div>
-        @endif
-
-        @if($owner)
-            <div class="owner-card__row">
-                <div>
-                    <div class="owner-card__label">Usuario del propietario (dominio)</div>
-                    <strong>{{ $owner->username ?: '—' }}</strong>
-                    <span style="display:block;color:var(--ink-mute);font-size:0.82rem;margin-top:4px">Email de contacto: {{ $owner->email }}</span>
-                    @if($owner->ultimo_login)
-                        <span style="display:block;color:var(--ink-mute);font-size:0.82rem;margin-top:4px">Último acceso: {{ $owner->ultimo_login->diffForHumans() }}</span>
-                    @else
-                        <span style="display:block;color:var(--ink-mute);font-size:0.82rem;margin-top:4px">Aún no ha accedido al panel</span>
-                    @endif
-                </div>
-                <div class="owner-card__actions">
-                    <form method="POST" action="{{ route('admin.hotels.owner.regenerate', $hotel) }}" style="display:inline"
-                          data-confirm="¿Regenerar usuario y contraseña del propietario? Los actuales quedarán inválidos.">
-                        @csrf
-                        <button type="submit" class="btn btn--secondary" style="padding:0.5rem 0.9rem;font-size:0.85rem">
-                            🔄 Regenerar usuario y contraseña
-                        </button>
-                    </form>
-                    <form method="POST" action="{{ route('admin.hotels.owner.impersonate', $hotel) }}" style="display:inline">
-                        @csrf
-                        <button type="submit" class="btn btn--primary" style="padding:0.5rem 0.9rem;font-size:0.85rem">
-                            👤 Acceder como propietario →
-                        </button>
-                    </form>
-                </div>
-            </div>
-        @else
-            <div class="owner-card__row">
-                <div>
-                    <div class="owner-card__label">No hay usuario propietario</div>
-                    <span style="color:var(--ink-mute);font-size:0.9rem">Crea el usuario propietario para que pueda acceder a panel.roomlyz.com</span>
-                </div>
-                <form method="POST" action="{{ route('admin.hotels.owner.regenerate', $hotel) }}">
-                    @csrf
-                    <button type="submit" class="btn btn--primary" style="padding:0.5rem 1rem">+ Crear propietario</button>
-                </form>
-            </div>
-        @endif
-        </div>{{-- /owner-card --}}
-    </div>{{-- /edit-hub --}}
+    {{-- El contenido de la web se edita con el botón «Editar Web» (arriba).
+         El acceso del propietario y sus credenciales se gestionan en Marketing. --}}
 
     {{-- ── Estadísticas de este hotel ── --}}
     <div class="topbar__row" style="margin:2.5rem 0 1rem;align-items:center;gap:1rem;flex-wrap:wrap">

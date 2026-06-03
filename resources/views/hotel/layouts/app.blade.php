@@ -209,21 +209,6 @@
         </aside>
 
         <main class="content">
-            @if(session('impersonated_from_admin_id'))
-                <div class="impersonate-banner">
-                    <span>
-                        {!! __('panel.nav_impersonating', ['name' => '<strong>'.e($user?->nombre).'</strong>', 'hotel' => e($hotel?->nombre)]) !!}
-                        @if(session('impersonated_admin_name'))
-                            · {{ session('impersonated_admin_name') }}
-                        @endif
-                    </span>
-                    <form method="POST" action="{{ route('hotel.impersonate.stop') }}">
-                        @csrf
-                        <button type="submit" class="impersonate-banner__btn">← {{ __('panel.nav_back_to_admin') }}</button>
-                    </form>
-                </div>
-            @endif
-
             @hasSection('topbar')
                 <header class="topbar">
                     @yield('topbar')

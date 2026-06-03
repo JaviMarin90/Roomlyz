@@ -8,7 +8,6 @@ use App\Http\Requests\Admin\UpdateHotelRequest;
 use App\Models\Hotel;
 use App\Services\Analytics\AnalyticsReportService;
 use App\Services\AuditService;
-use App\Services\HotelOnboardingService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -94,7 +93,7 @@ class HotelController extends Controller
         ]);
     }
 
-    public function store(StoreHotelRequest $request, HotelOnboardingService $onboarding)
+    public function store(StoreHotelRequest $request)
     {
         $data = $request->validated();
 
@@ -110,7 +109,10 @@ class HotelController extends Controller
             ]);
         }
 
-        $result = DB::transaction(function () use ($data, $onboarding) {
+        // El usuario propietario y sus credenciales NO se crean al dar de alta el
+        // hotel: se generan desde la seccion Marketing cuando se va a enviar la web
+        // y el acceso al cliente.
+        $hotel = DB::transaction(function () use ($data) {
             $hotel = Hotel::create($data);
 
             AuditService::log(
@@ -119,30 +121,11 @@ class HotelController extends Controller
                 datosNuevos: $this->loggable($hotel),
             );
 
-            // Plan 'booking' (Solo Booking, gratis): lo gestiona el admin, sin acceso
-            // al panel. No creamos usuario propietario ni enviamos credenciales.
-            $ob = $hotel->plan_activo === 'booking'
-                ? null
-                : $onboarding->createOwner($hotel);
-
-            return ['hotel' => $hotel, 'onboarding' => $ob];
+            return $hotel;
         });
 
-        $msg = 'Hotel creado correctamente.';
-        $redirect = redirect()->route('admin.hotels.edit', $result['hotel'])
-            ->with('flash_success', $msg);
-
-        // Mostrar credenciales (tarjeta destacada)
-        if (! empty($result['onboarding']) && ! empty($result['onboarding']['plain_password'])) {
-            $redirect->with('flash_credentials', [
-                'username' => $result['onboarding']['user']->username,
-                'email' => $result['onboarding']['user']->email,
-                'password' => $result['onboarding']['plain_password'],
-                'email_sent' => $result['onboarding']['email_sent'],
-            ]);
-        }
-
-        return $redirect;
+        return redirect()->route('admin.hotels.edit', $hotel)
+            ->with('flash_success', 'Hotel creado correctamente.');
     }
 
     public function edit(Hotel $hotel, AnalyticsReportService $reports)
