@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
@@ -24,5 +25,9 @@ class AppServiceProvider extends ServiceProvider
         Blade::directive('nonce', function () {
             return '<?php echo "nonce=\"".app(\'csp_nonce\')."\""; ?>';
         });
+
+        // Paginación con nuestra vista limpia (sin Tailwind ni SVGs sin tamaño).
+        Paginator::defaultView('vendor.pagination.admin');
+        Paginator::defaultSimpleView('vendor.pagination.admin');
     }
 }
