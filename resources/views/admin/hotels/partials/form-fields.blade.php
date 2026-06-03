@@ -205,11 +205,11 @@
             </select>
         </div>
         <div class="field">
-            <label for="google_place_id">Google Place ID</label>
+            <label for="google_place_id">Google Place ID @unless($hotel->exists)<span class="req">*</span>@endunless</label>
             <input id="google_place_id" name="google_place_id" type="text" maxlength="191"
                    value="{{ old('google_place_id', $hotel->google_place_id) }}"
-                   placeholder="ChIJN1t_tDeuEmsRUsoyG83frY4">
-            <span class="field__hint">Para reseñas Google.</span>
+                   placeholder="ChIJN1t_tDeuEmsRUsoyG83frY4" @unless($hotel->exists)required @endunless>
+            <span class="field__hint">Para reseñas Google.@unless($hotel->exists) Obligatorio para crear el hotel.@endunless</span>
             @error('google_place_id')<span class="field__error">{{ $message }}</span>@enderror
             {{-- Marca de confirmacion cuando el Place ID ya esta en otro hotel (modal abajo). --}}
             <input type="hidden" name="force_place_id" value="0" data-force-place-id>

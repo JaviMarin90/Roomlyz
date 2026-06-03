@@ -70,8 +70,8 @@ class StoreHotelRequest extends FormRequest
             'reservation_url' => ['nullable', 'url', 'max:500'],
             'reservation_button_text' => ['nullable', 'string', 'max:80'],
 
-            // Google Places
-            'google_place_id' => ['nullable', 'string', 'max:191', 'regex:/^[A-Za-z0-9_\-]+$/'],
+            // Google Places (obligatorio al crear el hotel)
+            'google_place_id' => ['required', 'string', 'max:191', 'regex:/^[A-Za-z0-9_\-]+$/'],
         ];
     }
 
@@ -83,6 +83,7 @@ class StoreHotelRequest extends FormRequest
             'subdomain.regex' => 'El subdominio solo puede tener letras minúsculas, números y guiones (sin guion al inicio o final).',
             'subdomain.not_in' => 'Ese subdominio está reservado por el sistema.',
             'dominio_demo.unique' => 'Ese subdominio ya está en uso por otro hotel.',
+            'google_place_id.required' => 'El Google Place ID es obligatorio para crear el hotel.',
         ];
     }
 
