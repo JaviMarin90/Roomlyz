@@ -45,17 +45,12 @@ class SiteController extends Controller
             $localeTexts[$loc] = SiteContent::effective($loc);
         }
 
-        // Precios de Stripe (solo lectura, para mostrar en la pestana Precios).
+        // Precio del plan único desde Stripe (solo lectura, para la pestaña Precios).
         $planPricing = [
-            'basic' => [
-                'monthly' => $this->pricing->amount('basic', 'monthly') ?? 29,
-                'yearly' => $this->pricing->amount('basic', 'yearly') ?? 290,
-                'monthly_equivalent' => $this->pricing->monthlyEquivalent('basic') ?? 24.17,
-            ],
             'premium' => [
-                'monthly' => $this->pricing->amount('premium', 'monthly') ?? 59,
-                'yearly' => $this->pricing->amount('premium', 'yearly') ?? 590,
-                'monthly_equivalent' => $this->pricing->monthlyEquivalent('premium') ?? 49.17,
+                'monthly' => $this->pricing->amount('premium', 'monthly') ?? 29,
+                'yearly' => $this->pricing->amount('premium', 'yearly') ?? 290,
+                'monthly_equivalent' => $this->pricing->monthlyEquivalent('premium') ?? 24.17,
             ],
         ];
 
@@ -240,9 +235,14 @@ class SiteController extends Controller
         // Se excluyen las características de planes (fijas) y las claves con master
         // vacío (no hay nada que traducir).
         $source = SiteContent::effective(SiteContent::MASTER);
+        // Se excluyen: claves vacías, características fijas del plan y los restos del
+        // modelo de dos planes (basic.*, nombre/lema y "más popular"), ya sin uso.
         $source = array_filter(
             $source,
-            fn ($v, $k) => $v !== '' && ! preg_match('/^pricing\.(basic|premium)\.feat\d+$/', $k),
+            fn ($v, $k) => $v !== ''
+                && ! str_starts_with($k, 'pricing.basic.')
+                && ! preg_match('/^pricing\.premium\.(feat\d+|name|tagline)$/', $k)
+                && $k !== 'pricing.popular',
             ARRAY_FILTER_USE_BOTH
         );
 

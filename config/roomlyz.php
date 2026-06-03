@@ -23,26 +23,7 @@ return [
     // Fuente de verdad: Stripe Prices (ver config/services.php).
     // Estos valores son FALLBACK numérico si la API de Stripe no responde.
     'plans' => [
-        'basic' => [
-            'name' => 'Basic',
-            'price' => (int) env('ROOMLYZ_PLAN_BASIC_PRICE', 29),
-            'currency' => 'EUR',
-            'features' => [
-                'custom_domain',
-                'one_page',
-                'two_languages',
-                'gallery_5',
-                'booking_button_simple',
-                'contact_info',
-                'seo_basic',
-                'mobile_responsive',
-                'roomlyz_banner',
-            ],
-            'limits' => [
-                'images' => 5,
-                'languages' => 2,
-            ],
-        ],
+        // Plan único de Roomlyz (la clave interna sigue siendo 'premium').
         'premium' => [
             'name' => 'Premium',
             'price' => (int) env('ROOMLYZ_PLAN_PREMIUM_PRICE', 29),

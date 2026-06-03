@@ -10,10 +10,7 @@ return [
             'tolerance' => 300,
         ],
         'prices' => [
-            'basic' => [
-                'monthly' => env('STRIPE_PRICE_BASIC_MONTHLY'),
-                'yearly' => env('STRIPE_PRICE_BASIC_YEARLY'),
-            ],
+            // Plan único (clave interna 'premium'): 29 €/mes · 290 €/año.
             'premium' => [
                 'monthly' => env('STRIPE_PRICE_PREMIUM_MONTHLY'),
                 'yearly' => env('STRIPE_PRICE_PREMIUM_YEARLY'),

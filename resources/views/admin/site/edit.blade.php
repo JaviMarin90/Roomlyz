@@ -3,11 +3,15 @@
 @php
     $t = fn ($k) => $texts[$k] ?? '';
     $c = fn ($k, $d = null) => $config[$k] ?? $d;
-    // Las características de los planes (pricing.*.feat*) son fijas: no se editan
-    // ni se traducen desde el panel, así que se excluyen de la pestaña Textos.
+    // Claves de precio que NO se editan en la pestaña Textos: las características
+    // del plan (fijas, ya traducidas) y los restos del modelo de dos planes
+    // (basic.*, nombre/lema del plan y "más popular"), que ya no se muestran.
+    $hiddenPricing = fn ($k) => str_starts_with($k, 'pricing.basic.')
+        || preg_match('/^pricing\.premium\.(feat\d+|name|tagline)$/', $k)
+        || $k === 'pricing.popular';
     $textKeys = array_values(array_filter(
         array_keys((array) config('site-defaults.texts.es', [])),
-        fn ($k) => ! preg_match('/^pricing\.(basic|premium)\.feat\d+$/', $k)
+        fn ($k) => ! $hiddenPricing($k)
     ));
     $f = 'admin.site.partials.field';
 @endphp
@@ -291,11 +295,10 @@
     <form class="editor-panel site-panel" data-tab-form data-tab="pricing">
         <input type="hidden" name="tab" value="pricing">
         <div class="panel site-note">
-            <strong>Precios actuales (desde Stripe)</strong>
-            <p class="field__hint">Los importes se gestionan en Stripe; aquí solo editas los textos y las características.</p>
+            <strong>Precio actual (desde Stripe)</strong>
+            <p class="field__hint">El importe se gestiona en Stripe; aquí solo editas los textos. Las características del plan son fijas y ya están traducidas a los 7 idiomas.</p>
             <ul class="site-note__list">
-                <li>Basic: {{ rtrim(rtrim(number_format($planPricing['basic']['monthly'],2),'0'),'.') }} €/mes · {{ rtrim(rtrim(number_format($planPricing['basic']['yearly'],2),'0'),'.') }} €/año</li>
-                <li>Premium: {{ rtrim(rtrim(number_format($planPricing['premium']['monthly'],2),'0'),'.') }} €/mes · {{ rtrim(rtrim(number_format($planPricing['premium']['yearly'],2),'0'),'.') }} €/año</li>
+                <li>Plan único: {{ rtrim(rtrim(number_format($planPricing['premium']['monthly'],2),'0'),'.') }} €/mes · {{ rtrim(rtrim(number_format($planPricing['premium']['yearly'],2),'0'),'.') }} €/año</li>
             </ul>
         </div>
         @include($f, ['name' => 'text[pricing.title]', 'label' => 'Título', 'value' => $t('pricing.title')])
@@ -303,25 +306,11 @@
         <div class="site-grid site-grid--3">
             @include($f, ['name' => 'text[pricing.monthly]', 'label' => 'Etiqueta Mensual', 'value' => $t('pricing.monthly')])
             @include($f, ['name' => 'text[pricing.yearly]', 'label' => 'Etiqueta Anual', 'value' => $t('pricing.yearly')])
-            @include($f, ['name' => 'text[pricing.yearly_save]', 'label' => 'Badge ahorro (:pct = %)', 'value' => $t('pricing.yearly_save')])
-            @include($f, ['name' => 'text[pricing.popular]', 'label' => 'Etiqueta destacado', 'value' => $t('pricing.popular')])
+            @include($f, ['name' => 'text[pricing.yearly_save]', 'label' => 'Badge anual (ej: 2 meses gratis)', 'value' => $t('pricing.yearly_save')])
             @include($f, ['name' => 'text[pricing.vat_note]', 'label' => 'Nota IVA', 'value' => $t('pricing.vat_note')])
             @include($f, ['name' => 'text[pricing.btn]', 'label' => 'Texto del botón', 'value' => $t('pricing.btn')])
             @include($f, ['name' => 'text[pricing.per_month]', 'label' => 'Sufijo /mes', 'value' => $t('pricing.per_month')])
             @include($f, ['name' => 'text[pricing.billed_yearly]', 'label' => 'Texto facturación anual', 'value' => $t('pricing.billed_yearly')])
-        </div>
-
-        <div class="site-block">
-            <span class="site-block__n">Plan Basic</span>
-            @include($f, ['name' => 'text[pricing.basic.name]', 'label' => 'Nombre', 'value' => $t('pricing.basic.name')])
-            @include($f, ['name' => 'text[pricing.basic.tagline]', 'label' => 'Lema', 'value' => $t('pricing.basic.tagline')])
-            <p class="field__hint">Las características del plan son fijas y ya están traducidas a los 7 idiomas; no se editan desde aquí.</p>
-        </div>
-        <div class="site-block">
-            <span class="site-block__n">Plan Premium</span>
-            @include($f, ['name' => 'text[pricing.premium.name]', 'label' => 'Nombre', 'value' => $t('pricing.premium.name')])
-            @include($f, ['name' => 'text[pricing.premium.tagline]', 'label' => 'Lema', 'value' => $t('pricing.premium.tagline')])
-            <p class="field__hint">Las características del plan son fijas y ya están traducidas a los 7 idiomas; no se editan desde aquí.</p>
         </div>
         @include('admin.site.partials.foot')
     </form>

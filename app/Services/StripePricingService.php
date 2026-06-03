@@ -101,7 +101,6 @@ class StripePricingService
     private function fetchFromStripe(): array
     {
         $structure = [
-            'basic' => ['monthly' => null, 'yearly' => null],
             'premium' => ['monthly' => null, 'yearly' => null],
             'recovery' => ['one_time' => null],
         ];
@@ -109,8 +108,6 @@ class StripePricingService
         $configured = config('services.stripe.prices', []);
 
         $map = [
-            ['basic', 'monthly', $configured['basic']['monthly'] ?? null],
-            ['basic', 'yearly', $configured['basic']['yearly'] ?? null],
             ['premium', 'monthly', $configured['premium']['monthly'] ?? null],
             ['premium', 'yearly', $configured['premium']['yearly'] ?? null],
             ['recovery', 'one_time', $configured['recovery'] ?? null],
@@ -155,7 +152,6 @@ class StripePricingService
     private function fallbackAmount(string $plan, string $interval): ?float
     {
         $monthly = match ($plan) {
-            'basic' => (int) config('roomlyz.plans.basic.price', 29),
             'premium' => (int) config('roomlyz.plans.premium.price', 29),
             'recovery' => (int) config('roomlyz.recovery_plan.price', 149),
             default => null,
