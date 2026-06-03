@@ -125,7 +125,7 @@
                     {{ __('admin.nav_settings') }}
                 </a>
                 @php
-                    $unreadNotifications = \App\Models\AdminNotification::whereNull('read_at')->count();
+                    $unreadNotifications = \App\Models\AdminNotification::unread()->active()->count();
                 @endphp
                 <a href="{{ route('admin.notifications.index') }}"
                    class="sidebar__link {{ ($currentRoute ?? '') === 'notifications' ? 'is-active' : '' }}">

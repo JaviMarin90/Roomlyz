@@ -2696,6 +2696,22 @@ strong { font-weight: 700; }
   background: var(--bg-card, #fff); border: 1px dashed var(--line, #e6e9ef); border-radius: 14px;
 }
 .notif-empty__icon { font-size: 2rem; display: block; margin-bottom: 0.5rem; opacity: 0.6; }
+
+/* Pestañas: Sin leer · Leídas · Programadas */
+.notif-tabs { display: flex; gap: 0.4rem; border-bottom: 1px solid var(--line, #e6e9ef); margin-bottom: 1.4rem; }
+.notif-tab {
+  border: 0; background: none; cursor: pointer; padding: 0.7rem 1rem; margin-bottom: -1px;
+  font-size: 0.9rem; font-weight: 700; color: var(--ink-soft, #8a8f98);
+  border-bottom: 3px solid transparent; display: inline-flex; align-items: center; gap: 0.5rem;
+  transition: color 150ms ease, border-color 150ms ease;
+}
+.notif-tab:hover { color: var(--ink, #0e3a5f); }
+.notif-tab.is-active { color: var(--ink, #0e3a5f); border-bottom-color: var(--terracotta, #bf6a3a); }
+
+/* Recordatorio programado (aún no ha saltado) */
+.notif--scheduled { border-left: 4px solid var(--info, #3b6ed6); background: #f8fbff; }
+a.notif__btn { display: inline-flex; align-items: center; text-decoration: none; }
+
 @media (max-width: 600px) {
   .notif { flex-wrap: wrap; }
   .notif__actions { flex-direction: row; width: 100%; justify-content: flex-end; }

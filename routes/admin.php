@@ -198,6 +198,10 @@ Route::domain('app.'.config('roomlyz.base_domain'))->group(function () {
 
         // Notificaciones del admin
         Route::get('/notificaciones', [NotificationController::class, 'index'])->name('admin.notifications.index');
+        Route::get('/notificaciones/crear', [NotificationController::class, 'create'])->name('admin.notifications.create');
+        Route::post('/notificaciones', [NotificationController::class, 'store'])->name('admin.notifications.store');
+        Route::get('/notificaciones/{notification}/editar', [NotificationController::class, 'edit'])->name('admin.notifications.edit');
+        Route::put('/notificaciones/{notification}', [NotificationController::class, 'update'])->name('admin.notifications.update');
         Route::post('/notificaciones/leidas', [NotificationController::class, 'markAllRead'])->name('admin.notifications.read_all');
         Route::post('/notificaciones/{notification}/leida', [NotificationController::class, 'markRead'])->name('admin.notifications.read');
         Route::delete('/notificaciones/{notification}', [NotificationController::class, 'destroy'])->name('admin.notifications.destroy');
