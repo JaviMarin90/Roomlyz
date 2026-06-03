@@ -81,6 +81,9 @@
     ];
     $fT = $T_FOOTER[$locale] ?? $T_FOOTER['es'];
 
+    // Etiqueta "Número de licencia" por idioma (solo se muestra si el hotel lo tiene).
+    $licenseLabel = ['es' => 'Número de licencia', 'en' => 'Licence number', 'it' => 'Numero di licenza', 'fr' => 'Numéro de licence', 'de' => 'Lizenznummer', 'nl' => 'Vergunningsnummer', 'pt' => 'Número de licença'][$locale] ?? 'Número de licencia';
+
     // SVG de redes (compactos, neutros, sobre fondo navy).
     $fSocialSvg = [
         'facebook' => '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M22 12a10 10 0 1 0-11.6 9.9v-7H8v-2.9h2.4V9.8c0-2.4 1.4-3.7 3.6-3.7 1 0 2.1.2 2.1.2v2.3h-1.2c-1.2 0-1.5.7-1.5 1.5V12H16l-.4 2.9h-2.2v7A10 10 0 0 0 22 12z"/></svg>',
@@ -107,6 +110,9 @@
                             </a>
                         @endforeach
                     </div>
+                @endif
+                @if(trim($hotel->numero_licencia ?? '') !== '')
+                    <p class="b-footer__license">{{ $licenseLabel }}: {{ $hotel->numero_licencia }}</p>
                 @endif
             </div>
 

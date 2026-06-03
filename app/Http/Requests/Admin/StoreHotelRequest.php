@@ -33,6 +33,7 @@ class StoreHotelRequest extends FormRequest
             // Solo gestionamos un dominio. Los campos legacy dominio_original / dominio_demo
             // se mantienen en BD por compatibilidad, pero no se editan desde el formulario.
             'dominio_custom' => ['nullable', 'string', 'max:255', 'regex:/^[a-z0-9.-]+\.[a-z]{2,}$/i', 'unique:hotels,dominio_custom'],
+            'numero_licencia' => ['nullable', 'string', 'max:60'],
             // Subdominio Roomlyz (nombrehotel.roomlyz.com): solo la etiqueta, sin puntos.
             'subdomain' => [
                 'nullable', 'string', 'max:63',

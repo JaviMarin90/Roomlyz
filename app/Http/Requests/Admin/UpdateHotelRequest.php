@@ -36,6 +36,7 @@ class UpdateHotelRequest extends FormRequest
                 'nullable', 'string', 'max:255', 'regex:/^[a-z0-9.-]+\.[a-z]{2,}$/i',
                 Rule::unique('hotels', 'dominio_custom')->ignore($hotelId),
             ],
+            'numero_licencia' => ['nullable', 'string', 'max:60'],
             // Subdominio Roomlyz (nombrehotel.roomlyz.com): solo la etiqueta, sin puntos.
             // No puede ser un subdominio reservado del SaaS.
             'subdomain' => [

@@ -632,6 +632,11 @@
   color: rgba(255, 255, 255, 0.72);
   max-width: 320px;
 }
+.b-footer__license {
+  margin: 0.9rem 0 0;
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.6);
+}
 .b-footer__title {
   margin: 0 0 0.3rem;
   font-size: 0.78rem;

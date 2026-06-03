@@ -15,6 +15,8 @@
     $lglb = $legalLabels[$locale ?? 'es'] ?? $legalLabels['en'];
     // Doc legal "activo" — el partial activa la clase si llamamos desde una página legal
     $activeLegal = $activeLegal ?? null;
+    // Etiqueta "Número de licencia" por idioma (solo si el hotel lo tiene).
+    $licenseLabel = ['es' => 'Número de licencia', 'en' => 'Licence number', 'it' => 'Numero di licenza', 'fr' => 'Numéro de licence', 'de' => 'Lizenznummer', 'nl' => 'Vergunningsnummer', 'pt' => 'Número de licença'][$locale ?? 'es'] ?? 'Número de licencia';
 @endphp
 
 <footer class="b-footer">
@@ -26,6 +28,9 @@
                 <a href="https://roomlyz.com" target="_blank" rel="noopener"><strong>Roomlyz</strong></a>
             </span>
         </div>
+        @if(trim($hotel->numero_licencia ?? '') !== '')
+            <p class="b-footer__license">{{ $licenseLabel }}: {{ $hotel->numero_licencia }}</p>
+        @endif
         <nav class="b-footer__legal">
             <a href="{{ \App\Support\TenantUrl::legal($hotel, $locale ?? 'es', 'aviso-legal') }}" @if($activeLegal === 'aviso-legal') class="is-active" aria-current="page" @endif>{{ $lglb['aviso-legal'] }}</a>
             <a href="{{ \App\Support\TenantUrl::legal($hotel, $locale ?? 'es', 'privacidad') }}" @if($activeLegal === 'privacidad') class="is-active" aria-current="page" @endif>{{ $lglb['privacidad'] }}</a>

@@ -481,9 +481,11 @@
 .b-footer__row {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;            /* "Sitio creado con Roomlyz" centrado verticalmente */
   justify-content: space-between;
   gap: 0.6rem;
 }
+.b-footer__license { margin: 0; color: var(--b-mute); font-size: 0.82rem; }
 .b-footer__powered a { color: var(--b-mute); }
 .b-footer__powered a:hover { color: var(--b-green); text-decoration: underline; }
 .b-footer__legal { display: flex; flex-wrap: wrap; gap: 1.2rem; }

@@ -56,7 +56,16 @@
                 : '';
         @endphp
 
-        <div class="field field--col-2">
+        <div class="field">
+            <label for="numero_licencia">Nº de licencia</label>
+            <input id="numero_licencia" name="numero_licencia" type="text" maxlength="60"
+                   placeholder="VT-1234-AB"
+                   value="{{ old('numero_licencia', $hotel->numero_licencia ?? '') }}">
+            <span class="field__hint">Opcional. Si se rellena, aparece en el footer de la web del hotel.</span>
+            @error('numero_licencia')<span class="field__error">{{ $message }}</span>@enderror
+        </div>
+
+        <div class="field">
             <label for="dominio_custom">Dominio propio</label>
             <input id="dominio_custom" name="dominio_custom" type="text" maxlength="255"
                    placeholder="hotelvistamar.com"
