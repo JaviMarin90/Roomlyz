@@ -104,8 +104,11 @@
         </div>
     </form>
 
-    {{-- ── Publicación (solo se muestra si NO está ya en producción) ── --}}
-    @if($hotel->estado !== 'activo')
+    {{-- ── Publicación ──
+         Se muestra si el hotel aún no está en producción, o si tiene dominio propio
+         (para poder (re)configurar Nginx + SSL al añadir o cambiar el dominio, aunque
+         el hotel ya esté activo: el script archiva el vhost antiguo del mismo dominio). --}}
+    @if($hotel->estado !== 'activo' || $hotel->dominio_custom)
     @php
         $publishDomain = $hotel->dominio_custom ?: $hotel->dominio_demo;
     @endphp
