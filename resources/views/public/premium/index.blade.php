@@ -462,12 +462,20 @@
         var cards = track.querySelectorAll('.b-review');
         var timer = null;
         var down = false, startX = 0, startScroll = 0, moved = false;
+        // Paso = ancho real de una tarjeta + el gap, para que el avance quede
+        // siempre alineado con el snap (1 tarjeta en móvil, 3 en escritorio).
+        function step() {
+            if (!cards.length) return track.clientWidth;
+            var cs = getComputedStyle(track);
+            var gap = parseFloat(cs.columnGap || cs.gap) || 0;
+            return cards[0].getBoundingClientRect().width + gap;
+        }
         function advance() {
             // Si todas caben a la vista, no hay nada que rotar.
             if (track.scrollWidth <= track.clientWidth + 8) return;
             var max = track.scrollWidth - track.clientWidth - 8;
-            if (track.scrollLeft >= max) track.scrollTo({ left: 0, behavior: 'smooth' });
-            else track.scrollBy({ left: track.clientWidth, behavior: 'smooth' });
+            if (track.scrollLeft >= max - 2) track.scrollTo({ left: 0, behavior: 'smooth' });
+            else track.scrollBy({ left: step(), behavior: 'smooth' });
         }
         function start() { stop(); if (cards.length > 1) timer = setInterval(advance, 5000); }
         function stop() { if (timer) { clearInterval(timer); timer = null; } }

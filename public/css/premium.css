@@ -556,7 +556,11 @@
 .b-review__more:hover { text-decoration: underline; }
 .b-review .b-stars svg { width: 1.05em; height: 1.05em; }
 @media (max-width: 880px) { .b-review { flex-basis: calc((100% - 1.4rem) / 2); } }
-@media (max-width: 560px) { .b-review { flex-basis: 86%; } }
+@media (max-width: 560px) {
+  /* Una opinión por pantalla, deslizando de 1 en 1 con snap limpio */
+  .b-reviews__track { gap: 1rem; scroll-padding-left: 0; }
+  .b-review { flex: 0 0 100%; scroll-snap-align: start; }
+}
 
 /* ===================== PREGUNTAS FRECUENTES ===================== */
 .b-faq { padding: clamp(2.8rem, 6vw, 5rem) 0; background: #fff; }
