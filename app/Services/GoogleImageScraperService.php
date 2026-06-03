@@ -30,8 +30,9 @@ class GoogleImageScraperService
         $url = 'https://www.google.com/search?tbm=isch&q='.urlencode($query);
 
         $request = Http::withHeaders([
-            // UA móvil antiguo: el HTML trae URLs de imagen embebidas, más fácil de parsear.
-            'User-Agent' => 'Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/41.0.2272.96 Mobile Safari/537.36',
+            // UA moderno: Google bloquea más los antiguos.
+            'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+            'Accept' => 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
             'Accept-Language' => 'es-ES,es;q=0.9',
         ])->timeout(20)->withoutVerifying();
 
@@ -53,26 +54,50 @@ class GoogleImageScraperService
         return $this->extractFirstImage($res->body());
     }
 
-    /** Extrae la primera URL de imagen "real" (descarta miniaturas de Google). */
+    /** Extrae la primera URL de imagen "real" (descarta miniaturas/logos de Google). */
     private function extractFirstImage(string $html): ?string
     {
-        if (! preg_match_all('/https?:\/\/[^"\\\\\s]+?\.(?:jpg|jpeg|png|webp)/i', $html, $m)) {
-            return null;
+        // 1) Estructura ACTUAL de Google: la URL original está en el parámetro
+        //    imgurl= de los enlaces /imgres?...&imgurl=https://... (URL-encoded).
+        if (preg_match_all('/\/imgres\?[^"]*imgurl=(https?[^&"]+)/i', $html, $m)) {
+            foreach ($m[1] as $enc) {
+                $url = urldecode(html_entity_decode($enc, ENT_QUOTES));
+                if ($this->isUsableImage($url)) {
+                    return $url;
+                }
+            }
         }
 
-        foreach ($m[0] as $candidate) {
-            $candidate = html_entity_decode($candidate, ENT_QUOTES);
-            $host = strtolower((string) parse_url($candidate, PHP_URL_HOST));
-            if ($host === ''
-                || str_contains($host, 'google')
-                || str_contains($host, 'gstatic')
-                || str_contains($host, 'ggpht')) {
-                continue;
+        // 2) Fallback: cualquier URL de imagen directa embebida en el HTML.
+        if (preg_match_all('/https?:\/\/[^"\\\\\s]+?\.(?:jpg|jpeg|png|webp)/i', $html, $m2)) {
+            foreach ($m2[0] as $candidate) {
+                $url = html_entity_decode($candidate, ENT_QUOTES);
+                if ($this->isUsableImage($url)) {
+                    return $url;
+                }
             }
-            return $candidate;
         }
 
         return null;
+    }
+
+    /** True si es una URL http(s) y no es de un dominio de Google (miniaturas/logos). */
+    private function isUsableImage(string $url): bool
+    {
+        if (! preg_match('#^https?://#i', $url)) {
+            return false;
+        }
+        $host = strtolower((string) parse_url($url, PHP_URL_HOST));
+        if ($host === '') {
+            return false;
+        }
+        foreach (['google', 'gstatic', 'ggpht', 'googleusercontent'] as $bad) {
+            if (str_contains($host, $bad)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /** Proxy aleatorio en formato Guzzle (http://user:pass@ip:port) o null. */
