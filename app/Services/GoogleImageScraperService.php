@@ -23,6 +23,18 @@ class GoogleImageScraperService
     {
     }
 
+    /**
+     * User-Agents ANTIGUOS a propósito. Con un UA moderno Bing sirve la página
+     * nueva (cargada por JS) cuyo HTML trae sobre todo tiles de tendencias y
+     * promociones (de ahí salían imágenes random como un calendario). Con un UA
+     * legacy Bing devuelve el HTML simple con los resultados reales en "murl".
+     */
+    private const USER_AGENTS = [
+        'Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/41.0.2272.96',
+        'Mozilla/5.0 (iPhone; CPU iPhone OS 10_3_3 like Mac OS X) AppleWebKit/603.3.8 (KHTML, like Gecko) Version/10.0 Mobile/14G60 Safari/602.1',
+        'Mozilla/5.0 (Windows NT 6.1; Trident/7.0; rv:11.0) like Gecko',
+    ];
+
     /** Motivo del último fallo (o null). */
     public function lastError(): ?string
     {
@@ -44,32 +56,42 @@ class GoogleImageScraperService
             'safeSearch' => 'moderate',
         ]);
 
-        $request = Http::withHeaders([
-            'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
-            'Accept' => 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-            'Accept-Language' => 'es-ES,es;q=0.9',
-            'Referer' => 'https://www.bing.com/',
-        ])->timeout(20)->withoutVerifying();
+        $proxy = $this->randomProxy();
 
-        if ($proxy = $this->randomProxy()) {
-            $request = $request->withOptions(['proxy' => $proxy]);
+        // Probar con varios UAs legacy: si uno no devuelve imagen utilizable, el siguiente.
+        foreach (self::USER_AGENTS as $userAgent) {
+            $request = Http::withHeaders([
+                'User-Agent' => $userAgent,
+                'Accept' => 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8',
+                'Accept-Language' => 'en-US,en;q=0.9',
+                'Upgrade-Insecure-Requests' => '1',
+                'Referer' => 'https://www.bing.com/',
+            ])->timeout(20)->withoutVerifying();
+
+            if ($proxy) {
+                $request = $request->withOptions(['proxy' => $proxy]);
+            }
+
+            try {
+                $res = $request->get($url);
+            } catch (\Throwable $e) {
+                Log::warning('ImageScraper Bing: fallo de red', ['q' => $query, 'err' => $e->getMessage()]);
+                $this->lastError = 'Error de red al consultar Bing Images.';
+                continue;
+            }
+
+            if (! $res->ok()) {
+                Log::warning('ImageScraper Bing: respuesta no OK', ['status' => $res->status()]);
+                $this->lastError = 'Bing respondió '.$res->status().'. Reintenta o configura un proxy en Ajustes.';
+                continue;
+            }
+
+            if ($image = $this->extractBingImage($res->body())) {
+                return $image;
+            }
         }
 
-        try {
-            $res = $request->get($url);
-        } catch (\Throwable $e) {
-            Log::warning('ImageScraper Bing: fallo de red', ['q' => $query, 'err' => $e->getMessage()]);
-            $this->lastError = 'Error de red al consultar Bing Images.';
-            return null;
-        }
-
-        if (! $res->ok()) {
-            Log::warning('ImageScraper Bing: respuesta no OK', ['status' => $res->status()]);
-            $this->lastError = 'Bing respondió '.$res->status().'. Reintenta o configura un proxy en Ajustes.';
-            return null;
-        }
-
-        return $this->extractBingImage($res->body());
+        return null;
     }
 
     /**
