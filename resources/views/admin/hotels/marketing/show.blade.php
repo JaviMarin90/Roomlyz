@@ -176,10 +176,6 @@
             <input id="f-hotel_name" name="hotel_name" type="text" maxlength="150" value="{{ old('hotel_name', $fields['hotel_name']) }}">
         </div>
         <div class="mkt-field">
-            <label for="f-city">Ciudad del hotel</label>
-            <input id="f-city" name="city" type="text" maxlength="120" value="{{ old('city', $fields['city']) }}">
-        </div>
-        <div class="mkt-field">
             <label for="f-phone">Teléfono</label>
             <input id="f-phone" name="phone" type="text" maxlength="40" value="{{ old('phone', $fields['phone']) }}">
         </div>
@@ -454,7 +450,6 @@
                 output_lang: outputSel.value,
                 current: leftTa.value,
                 hotel_name: fieldVal('hotel_name'),
-                city: fieldVal('city'),
                 domain: fieldVal('domain'),
                 treatment: fieldVal('treatment'),
                 recovery: recoveryVal(),

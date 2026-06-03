@@ -62,7 +62,6 @@ class HotelMarketingController extends Controller
     {
         $data = $request->validate([
             'hotel_name' => ['nullable', 'string', 'max:150'],
-            'city' => ['nullable', 'string', 'max:120'],
             'phone' => ['nullable', 'string', 'max:40'],
             'email' => ['nullable', 'string', 'max:191'],
             'domain' => ['nullable', 'string', 'max:191'],
@@ -185,7 +184,6 @@ class HotelMarketingController extends Controller
             'output_lang' => ['nullable', 'in:'.$localesCsv],
             'current' => ['nullable', 'string', 'max:5000'],
             'hotel_name' => ['nullable', 'string', 'max:150'],
-            'city' => ['nullable', 'string', 'max:120'],
             'domain' => ['nullable', 'string', 'max:191'],
             'treatment' => ['nullable', Rule::in(['tu', 'vosotros'])],
             'recovery' => ['nullable', 'boolean'],
@@ -194,7 +192,7 @@ class HotelMarketingController extends Controller
         // Contexto: valores actuales del formulario por encima de lo guardado y los defaults.
         $m = HotelMarketing::firstOrNew(['hotel_id' => $hotel->id]);
         $f = array_merge($this->defaultFields($hotel), (array) ($m->fields ?? []));
-        foreach (['hotel_name', 'city', 'domain', 'treatment'] as $k) {
+        foreach (['hotel_name', 'domain', 'treatment'] as $k) {
             if ($request->filled($k)) {
                 $f[$k] = $request->input($k);
             }
@@ -309,21 +307,17 @@ class HotelMarketingController extends Controller
     /** Valores por defecto de los campos, tomados de lo que ya sabemos del hotel. */
     private function defaultFields(Hotel $hotel): array
     {
-        $content = $hotel->content('premium', $hotel->idioma_default ?? 'es')
-            ?? $hotel->content('basic', $hotel->idioma_default ?? 'es')
-            ?? $hotel->contents()->first();
-
         return [
             'hotel_name' => $hotel->nombre ?? '',
-            'city' => $content->ciudad ?? '',
             'phone' => $hotel->telefono ?? '',
             'email' => $hotel->email_contacto ?? '',
-            'domain' => $hotel->dominio_custom ?? '',
+            // Dominio propio: el de producción o, si solo está reservado, el objetivo.
+            'domain' => $hotel->dominio_custom ?: ($hotel->dominio_propio_objetivo ?? ''),
             // Trato por defecto: vosotros (informal plural, España).
             'treatment' => 'vosotros',
             'comment' => '',
-            // El hotel tenia un dominio que se le caduco y se lo recuperamos.
-            'recovery' => false,
+            // Recuperación marcada por defecto si el hotel tiene dominio propio.
+            'recovery' => (bool) $hotel->recovery_offer_enabled,
         ];
     }
 
