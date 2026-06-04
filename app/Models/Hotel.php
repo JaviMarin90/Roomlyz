@@ -197,41 +197,43 @@ class Hotel extends Model
 
     /**
      * Etapa del embudo de outreach para la columna de la lista admin.
-     * Se deriva del progreso de los mensajes de marketing (hotel_marketing.steps)
-     * y del estado comercial. Devuelve la clave, el índice alcanzado (0..5), el
-     * total de hitos y si está descartado.
+     * Se deriva del progreso de los mensajes de marketing (hotel_marketing.steps,
+     * con clave "paso:mensaje") según los pasos configurados en Ajustes. Cada
+     * mensaje enviado/contestado llena un punto (máx 5). Devuelve la clave de
+     * color, el índice alcanzado (0..5), el total, si está perdido y la etiqueta
+     * dinámica (nombre del paso del último mensaje activo).
      */
     public function funnelStage(): array
     {
-        $steps = (array) ($this->marketing->steps ?? []);
-        $status = fn (string $k): string => $steps[$k]['status'] ?? 'none';
-        $total = 5; // Saludo · Web · Info de pago · Negociando · Cliente
+        $total = 5;
 
         // Cliente: ha contratado el plan o se ha marcado como tal.
         if ($this->plan_activo === 'premium' || $this->outreach_status === 'cliente') {
-            return ['key' => 'cliente', 'index' => 5, 'total' => $total, 'lost' => false];
+            return ['key' => 'cliente', 'index' => 5, 'total' => $total, 'lost' => false, 'label' => null];
         }
-        // No interesado: rama perdida. Calculamos hasta dónde llegó para los puntos.
+
+        // Progreso: nº de mensajes enviados/contestados y nombre del último paso activo.
+        $saved = (array) ($this->marketing->steps ?? []);
+        $svc = app(\App\Services\MarketingTemplateService::class);
+        $reached = 0;
+        $label = null;
+        foreach ($svc->flatMessages($svc->steps()) as $item) {
+            $status = $saved[$item['key']]['status'] ?? 'none';
+            if ($status === 'sent' || $status === 'answered') {
+                $reached++;
+                $label = $item['step_name'];
+            }
+        }
+        $reached = min($reached, $total);
+
         if ($this->outreach_status === 'descartado') {
-            $reached = $status('presentacion') !== 'none' ? 3
-                : ($status('gancho') !== 'none' ? 2 : ($status('saludo') !== 'none' ? 1 : 0));
-
-            return ['key' => 'descartado', 'index' => $reached, 'total' => $total, 'lost' => true];
+            return ['key' => 'descartado', 'index' => $reached, 'total' => $total, 'lost' => true, 'label' => null];
         }
-        if ($status('presentacion') === 'answered') {
-            return ['key' => 'negociando', 'index' => 4, 'total' => $total, 'lost' => false];
-        }
-        if ($status('presentacion') !== 'none') {
-            return ['key' => 'info', 'index' => 3, 'total' => $total, 'lost' => false];
-        }
-        if ($status('gancho') !== 'none') {
-            return ['key' => 'web', 'index' => 2, 'total' => $total, 'lost' => false];
-        }
-        if ($status('saludo') !== 'none') {
-            return ['key' => 'saludo', 'index' => 1, 'total' => $total, 'lost' => false];
+        if ($reached === 0) {
+            return ['key' => 'sin_contactar', 'index' => 0, 'total' => $total, 'lost' => false, 'label' => null];
         }
 
-        return ['key' => 'sin_contactar', 'index' => 0, 'total' => $total, 'lost' => false];
+        return ['key' => 'progress', 'index' => $reached, 'total' => $total, 'lost' => false, 'label' => $label];
     }
 
     public function content(string $plan, string $idioma): ?HotelContent

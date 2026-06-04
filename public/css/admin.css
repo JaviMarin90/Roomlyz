@@ -2633,7 +2633,8 @@ strong { font-weight: 700; }
 }
 .funnel-tag--saludo,
 .funnel-tag--web,
-.funnel-tag--info { background: #fdf3df; color: #9a6b00; }
+.funnel-tag--info,
+.funnel-tag--progress { background: #fdf3df; color: #9a6b00; }
 .funnel-tag--negociando { background: #e7eefc; color: #1f4fae; }
 .funnel-tag--cliente { background: #e7f6ec; color: #1f7a44; }
 .funnel-tag--descartado { background: #ffeae7; color: #b3261e; }

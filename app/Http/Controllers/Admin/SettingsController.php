@@ -5,15 +5,17 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
 use App\Services\AuditService;
+use App\Services\MarketingTemplateService;
 use App\Services\SettingsService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class SettingsController extends Controller
 {
-    public function __construct(private SettingsService $settings)
-    {
+    public function __construct(
+        private SettingsService $settings,
+        private MarketingTemplateService $marketing,
+    ) {
     }
 
     public function edit(Request $request)
@@ -24,6 +26,9 @@ class SettingsController extends Controller
 
                 // "Generar imagen" (Bing): proxies opcionales (uno por línea).
                 'image_scraper_proxies' => $this->settings->get('image_scraper_proxies'),
+
+                // Textos de marketing (pasos + mensajes spintax editables).
+                'marketing_steps' => $this->marketing->steps(),
 
                 // Homepage demo hotel
                 'home_demo_hotel_name' => Setting::get('home.demo_hotel_name', 'Acquazzurra Holidays'),
@@ -61,6 +66,7 @@ class SettingsController extends Controller
         $data = $request->validate([
             'booking_affiliate_id' => ['nullable', 'string', 'max:32'],
             'image_scraper_proxies' => ['nullable', 'string', 'max:20000'],
+            'marketing_steps' => ['nullable', 'string', 'max:60000'],
             'home_demo_hotel_name' => ['nullable', 'string', 'max:120'],
             'home_demo_hotel_url' => ['nullable', 'url', 'max:255'],
             'home_demo_hotel_rating' => ['nullable', 'string', 'max:8'],
@@ -87,6 +93,17 @@ class SettingsController extends Controller
             'booking_affiliate_id' => $data['booking_affiliate_id'] ?? null,
             'image_scraper_proxies' => $data['image_scraper_proxies'] ?? null,
         ]);
+
+        // Textos de marketing: validar estructura y límite de 5 mensajes antes de guardar.
+        if (array_key_exists('marketing_steps', $data)) {
+            $clean = $this->cleanMarketingSteps($data['marketing_steps'] ?? '');
+            if ($clean === null) {
+                return back()->withInput()->withErrors([
+                    'marketing_steps' => 'Los textos de marketing no son válidos o superan los 5 mensajes en total.',
+                ]);
+            }
+            $this->settings->setMany(['marketing_steps' => json_encode($clean, JSON_UNESCAPED_UNICODE)]);
+        }
 
         // Homepage settings (key separada)
         Setting::set('home.demo_hotel_name', $data['home_demo_hotel_name'] ?? null);
@@ -126,5 +143,67 @@ class SettingsController extends Controller
         return redirect()
             ->route('admin.settings.edit')
             ->with('flash_success', __('admin.settings_saved'));
+    }
+
+    /**
+     * Valida y normaliza los textos de marketing recibidos como JSON.
+     * Devuelve la estructura limpia, o null si es inválida o supera 5 mensajes.
+     */
+    private function cleanMarketingSteps(string $json): ?array
+    {
+        $json = trim($json);
+        if ($json === '') {
+            return [];
+        }
+
+        $decoded = json_decode($json, true);
+        if (! is_array($decoded)) {
+            return null;
+        }
+
+        $variantKeys = ['ficha|vosotros', 'ficha|tu', 'expirado|vosotros', 'expirado|tu'];
+        $clean = [];
+        $total = 0;
+
+        foreach ($decoded as $i => $step) {
+            if (! is_array($step)) {
+                return null;
+            }
+            $name = trim((string) ($step['name'] ?? ''));
+            if ($name === '') {
+                $name = 'Paso '.($i + 1);
+            }
+            if (mb_strlen($name) > 120) {
+                $name = mb_substr($name, 0, 120);
+            }
+
+            $messages = [];
+            foreach (($step['messages'] ?? []) as $message) {
+                if (! is_array($message)) {
+                    return null;
+                }
+                $variants = [];
+                foreach ($variantKeys as $k) {
+                    $v = (string) ($message['variants'][$k] ?? '');
+                    if (mb_strlen($v) > 5000) {
+                        return null;
+                    }
+                    $variants[$k] = $v;
+                }
+                $messages[] = [
+                    'price_image' => ! empty($message['price_image']),
+                    'variants' => $variants,
+                ];
+                $total++;
+            }
+
+            $clean[] = ['name' => $name, 'messages' => $messages];
+        }
+
+        if ($total > MarketingTemplateService::MAX_MESSAGES) {
+            return null;
+        }
+
+        return $clean;
     }
 }

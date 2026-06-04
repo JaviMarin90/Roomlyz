@@ -120,7 +120,7 @@
                             </td>
                             <td class="col-outreach">
                                 @php $fs = $hotel->funnelStage(); @endphp
-                                <span class="funnel-tag funnel-tag--{{ $fs['key'] }}">{{ __('admin.funnel_'.$fs['key']) }}</span>
+                                <span class="funnel-tag funnel-tag--{{ $fs['key'] }}">{{ $fs['label'] ?? __('admin.funnel_'.$fs['key']) }}</span>
                                 <div class="funnel-dots" title="{{ $fs['index'] }}/{{ $fs['total'] }}" aria-hidden="true">
                                     @for($i = 1; $i <= $fs['total']; $i++)
                                         @php $done = $i <= $fs['index']; @endphp

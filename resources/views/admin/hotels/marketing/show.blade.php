@@ -11,7 +11,6 @@
         return '<img src="/img/flags/'.$code.'.svg" width="22" height="14" alt=""> '.e($name);
     };
     $nativeMap = collect($locales)->map(fn ($l) => $l['native'] ?? '')->toArray();
-    $stepKeys = array_keys($stepsMeta);
 @endphp
 
 @section('topbar')
@@ -35,16 +34,14 @@
 <style>
     .mkt-card{background:#fff;border:1px solid var(--line,#e6e9ef);border-radius:14px;padding:1.4rem 1.6rem;margin-bottom:1.4rem}
     .mkt-card__title{margin:0 0 1rem;font-size:1.05rem;color:var(--ink,#0e3a5f)}
-    .mkt-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+    .mkt-grid{display:grid;grid-template-columns:1.4fr 1.4fr 1fr;gap:1rem;align-items:end}
     .mkt-field{display:flex;flex-direction:column;gap:.35rem}
-    .mkt-field--full{grid-column:1 / -1}
     .mkt-field label{font-size:.8rem;font-weight:600;color:var(--ink-soft,#6b7785)}
     .mkt-field__row{display:flex;align-items:center;justify-content:space-between;gap:.6rem}
     .mkt-recovery{display:inline-flex;align-items:center;gap:.35rem;font-size:.75rem;font-weight:700;color:var(--accent,#c9a25a);cursor:pointer;text-transform:uppercase;letter-spacing:.03em}
     .mkt-recovery input{width:15px;height:15px;cursor:pointer}
     .mkt-field input,.mkt-field textarea,.mkt-field select{font:inherit;padding:.6rem .7rem;border:1px solid #dcd8cf;border-radius:9px;width:100%;background:#fff}
-    .mkt-field textarea{resize:vertical;min-height:64px}
-    .mkt-save{margin-top:1.1rem;display:flex;justify-content:flex-end}
+    .mkt-save{margin-top:1.1rem;display:flex;justify-content:space-between}
 
     .mkt-langs{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;margin-bottom:1.6rem}
     .mkt-lang label{display:block;font-size:.8rem;font-weight:700;color:var(--ink-soft,#6b7785);margin-bottom:.4rem}
@@ -53,13 +50,16 @@
     .lang-pick select{font:inherit;border:0;background:transparent;padding:.6rem .2rem;width:100%;cursor:pointer}
     .lang-pick select:focus{outline:none}
 
-    .mkt-step{background:#fff;border:1px solid var(--line,#e6e9ef);border-radius:14px;padding:1.5rem 1.6rem;margin-bottom:1.2rem;position:relative}
+    .mkt-step{background:#fff;border:1px solid var(--line,#e6e9ef);border-radius:14px;padding:1.5rem 1.6rem;margin-bottom:1.2rem}
     .mkt-step__head{display:flex;align-items:center;gap:.6rem;margin:0 0 1.1rem}
-    .mkt-step__num{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--accent,#c9a25a);color:#fff;font-weight:800;font-size:.85rem;flex:none}
     .mkt-step__title{margin:0;font-size:1.05rem;letter-spacing:.04em;text-transform:uppercase;color:var(--ink,#0e3a5f)}
-    .mkt-step__lock{margin-left:auto;font-size:.8rem;color:var(--ink-soft,#8a8f98);display:none}
-    .mkt-step.is-locked{opacity:.55}
-    .mkt-step.is-locked .mkt-step__lock{display:inline}
+
+    .mkt-msg{padding-top:1.1rem;margin-top:1.1rem;border-top:1px dashed #ece9e1;position:relative}
+    .mkt-msg:first-of-type{padding-top:0;margin-top:0;border-top:0}
+    .mkt-msg__num{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--accent,#c9a25a);color:#fff;font-weight:800;font-size:.8rem;flex:none;margin-bottom:.7rem}
+    .mkt-msg__lock{margin-left:.5rem;font-size:.78rem;color:var(--ink-soft,#8a8f98);display:none}
+    .mkt-msg.is-locked{opacity:.5}
+    .mkt-msg.is-locked .mkt-msg__lock{display:inline}
 
     .mkt-tas{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
     .mkt-ta__label{display:flex;align-items:center;gap:.45rem;font-size:.82rem;font-weight:700;color:var(--ink,#0e3a5f);margin-bottom:.4rem}
@@ -71,13 +71,13 @@
     .mkt-copy.is-copied{color:#2d6a3f;border-color:#2d6a3f}
 
     .mkt-actions{margin-top:1rem;display:flex;gap:.6rem;flex-wrap:wrap}
-    .mkt-regen{display:inline-flex;align-items:center;gap:.5rem;background:var(--accent,#c9a25a);color:#fff;border:0;border-radius:9px;padding:.65rem 1.2rem;font-weight:700;cursor:pointer;letter-spacing:.03em;text-transform:uppercase;font-size:.82rem}
+    .mkt-regen{display:inline-flex;align-items:center;gap:.5rem;background:var(--accent,#c9a25a);color:#fff;border:0;border-radius:9px;padding:.6rem 1.1rem;font-weight:700;cursor:pointer;letter-spacing:.03em;text-transform:uppercase;font-size:.8rem}
     .mkt-regen:hover{filter:brightness(.96)}
     .mkt-regen:disabled{opacity:.6;cursor:default}
     .mkt-regen--alt{background:#0e3a5f}
 
-    .mkt-checks{display:flex;flex-wrap:wrap;gap:1.2rem;margin-top:1.1rem;padding-top:1rem;border-top:1px solid #f0eee8}
-    .mkt-check{display:inline-flex;align-items:center;gap:.5rem;font-size:.9rem;font-weight:600;cursor:pointer}
+    .mkt-checks{display:flex;flex-wrap:wrap;gap:1.2rem;margin-top:1rem}
+    .mkt-check{display:inline-flex;align-items:center;gap:.5rem;font-size:.88rem;font-weight:600;cursor:pointer}
     .mkt-check input{width:18px;height:18px;cursor:pointer}
     .mkt-check--sent{color:#6b7785}
     .mkt-check--answered{color:#2d6a3f}
@@ -183,14 +183,6 @@
             <input id="f-hotel_name" name="hotel_name" type="text" maxlength="150" value="{{ old('hotel_name', $fields['hotel_name']) }}">
         </div>
         <div class="mkt-field">
-            <label for="f-phone">Teléfono</label>
-            <input id="f-phone" name="phone" type="text" maxlength="40" value="{{ old('phone', $fields['phone']) }}">
-        </div>
-        <div class="mkt-field">
-            <label for="f-email">Email de contacto</label>
-            <input id="f-email" name="email" type="text" maxlength="191" value="{{ old('email', $fields['email']) }}">
-        </div>
-        <div class="mkt-field">
             <div class="mkt-field__row">
                 <label for="f-domain">Dominio propio</label>
                 <label class="mkt-recovery" title="El hotel tenía un dominio caducado y se lo recuperamos">
@@ -208,12 +200,8 @@
                 <option value="tu" @selected($tr === 'tu')>De tú</option>
             </select>
         </div>
-        <div class="mkt-field mkt-field--full">
-            <label for="f-comment">Comentario adicional</label>
-            <textarea id="f-comment" name="comment" maxlength="2000">{{ old('comment', $fields['comment']) }}</textarea>
-        </div>
     </div>
-    <div class="mkt-save" style="justify-content:space-between">
+    <div class="mkt-save">
         {{-- Marca el hotel como descartado: NO LE INTERESA. Usa formaction para enviar
              este mismo formulario (con su CSRF) a otra ruta; el contenido se ignora. --}}
         <button type="submit" class="btn btn--danger" formnovalidate
@@ -231,6 +219,11 @@
             Marcado el {{ $hotel->last_contact_at?->format('d/m/Y') ?? '—' }}.
             Se guarda en la base de datos para no volver a contactarlo (y por su Place ID).
         </p>
+    </div>
+@elseif(empty($steps))
+    <div class="mkt-card">
+        <p style="margin:0;color:var(--ink-soft,#6b7785)">No hay textos de marketing configurados. Créalos en
+            <a href="{{ route('admin.settings.edit') }}">Ajustes → Textos de marketing</a>.</p>
     </div>
 @else
 
@@ -261,89 +254,59 @@
     </div>
 </div>
 
-{{-- ─────────── Secciones del embudo ─────────── --}}
-@php $prevAnswered = true; @endphp
-@foreach($stepsMeta as $key => $meta)
-    @php
-        $st = $steps[$key] ?? [];
-        $status = $st['status'] ?? 'none';
-        // "Enviar web" y "Presentación" se componen de DOS partes (dos WhatsApp seguidos).
-        $two = in_array($key, ['gancho', 'presentacion'], true);
-        if ($two) {
-            $base = is_array($baseTemplates[$key] ?? null) ? $baseTemplates[$key] : ['part1' => '', 'part2' => ''];
-            $leftVal = ($st['left'] ?? '') !== '' ? $st['left'] : ($base['part1'] ?? '');
-            $left2Val = ($st['left2'] ?? '') !== '' ? $st['left2'] : ($base['part2'] ?? '');
-            $right2Val = $st['right2'] ?? '';
-        } else {
-            $leftVal = ($st['left'] ?? '') !== '' ? $st['left'] : ($baseTemplates[$key] ?? '');
-        }
-        $rightVal = $st['right'] ?? '';
-        $locked = ! $prevAnswered;
-        $num = $loop->iteration;
-    @endphp
-    <section class="mkt-step {{ $locked ? 'is-locked' : '' }}" data-step="{{ $key }}" data-status="{{ $status }}">
+{{-- ─────────── Pasos del embudo (config de Ajustes) ─────────── --}}
+@php $msgNum = 0; @endphp
+@foreach($steps as $s => $step)
+    <section class="mkt-step">
         <div class="mkt-step__head">
-            <span class="mkt-step__num">{{ $num }}</span>
-            <h2 class="mkt-step__title">{{ $meta['title'] }}</h2>
-            <span class="mkt-step__lock">🔒 Disponible al marcar el paso anterior como contestado</span>
+            <h2 class="mkt-step__title">{{ $step['name'] }}</h2>
         </div>
 
-        <div class="mkt-tas">
-            <div class="mkt-ta" data-side="left">
-                <div class="mkt-ta__label" data-role="left-label" @if($two) data-suffix=" · 1" @endif>{!! $flagLabel($inputLang) !!}{{ $two ? ' · 1' : '' }}</div>
-                <div class="mkt-ta__wrap">
-                    <textarea data-left>{{ $leftVal }}</textarea>
-                    <button type="button" class="mkt-copy" data-copy aria-label="Copiar" title="Copiar">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
-                    </button>
+        @foreach($step['messages'] as $message)
+            @php $msgNum++; @endphp
+            <div class="mkt-msg" data-key="{{ $message['key'] }}" data-status="{{ $message['status'] }}" @if($message['price_image']) data-price-image @endif>
+                <span class="mkt-msg__num">{{ $msgNum }}</span>
+                <span class="mkt-msg__lock">🔒 Disponible al marcar el mensaje anterior como contestado</span>
+
+                <div class="mkt-tas">
+                    <div class="mkt-ta" data-side="left">
+                        <div class="mkt-ta__label" data-role="left-label">{!! $flagLabel($inputLang) !!}</div>
+                        <div class="mkt-ta__wrap">
+                            <textarea data-left>{{ $message['left'] }}</textarea>
+                            <button type="button" class="mkt-copy" data-copy aria-label="Copiar" title="Copiar">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="mkt-ta" data-side="right" @if(! $outputLang) hidden @endif>
+                        <div class="mkt-ta__label" data-role="right-label">{!! $flagLabel($outputLang) !!}</div>
+                        <div class="mkt-ta__wrap">
+                            <textarea data-right>{{ $message['right'] }}</textarea>
+                            <button type="button" class="mkt-copy" data-copy aria-label="Copiar" title="Copiar">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+                            </button>
+                        </div>
+                    </div>
                 </div>
-                @if($two)
-                <div class="mkt-ta__label" data-role="left-label" data-suffix=" · 2" style="margin-top:.9rem">{!! $flagLabel($inputLang) !!} · 2</div>
-                <div class="mkt-ta__wrap">
-                    <textarea data-left2>{{ $left2Val }}</textarea>
-                    <button type="button" class="mkt-copy" data-copy aria-label="Copiar" title="Copiar">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
-                    </button>
+
+                <div class="mkt-actions">
+                    <button type="button" class="mkt-regen" data-regen>Regenerar</button>
+                    <button type="button" class="mkt-regen mkt-regen--alt" data-adapt @if(! $outputLang) hidden @endif>Adaptar</button>
                 </div>
-                @endif
+
+                <div class="mkt-checks">
+                    <label class="mkt-check mkt-check--sent">
+                        <input type="checkbox" data-chk-sent @checked(in_array($message['status'], ['sent', 'answered'], true))>
+                        Mensaje enviado, sin contestar
+                    </label>
+                    <label class="mkt-check mkt-check--answered">
+                        <input type="checkbox" data-chk-answered @checked($message['status'] === 'answered')>
+                        Mensaje enviado y contestado
+                    </label>
+                </div>
             </div>
-            <div class="mkt-ta" data-side="right" @if(! $outputLang) hidden @endif>
-                <div class="mkt-ta__label" data-role="right-label" @if($two) data-suffix=" · 1" @endif>{!! $flagLabel($outputLang) !!}{{ $two ? ' · 1' : '' }}</div>
-                <div class="mkt-ta__wrap">
-                    <textarea data-right>{{ $rightVal }}</textarea>
-                    <button type="button" class="mkt-copy" data-copy aria-label="Copiar" title="Copiar">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
-                    </button>
-                </div>
-                @if($two)
-                <div class="mkt-ta__label" data-role="right-label" data-suffix=" · 2" style="margin-top:.9rem">{!! $flagLabel($outputLang) !!} · 2</div>
-                <div class="mkt-ta__wrap">
-                    <textarea data-right2>{{ $right2Val }}</textarea>
-                    <button type="button" class="mkt-copy" data-copy aria-label="Copiar" title="Copiar">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
-                    </button>
-                </div>
-                @endif
-            </div>
-        </div>
-
-        <div class="mkt-actions">
-            <button type="button" class="mkt-regen" data-regen>{{ $meta['btn'] }}</button>
-            <button type="button" class="mkt-regen mkt-regen--alt" data-adapt @if(! $outputLang) hidden @endif>{{ $meta['adapt'] }}</button>
-        </div>
-
-        <div class="mkt-checks">
-            <label class="mkt-check mkt-check--sent">
-                <input type="checkbox" data-chk-sent @checked(in_array($status, ['sent', 'answered'], true))>
-                Mensaje enviado, sin contestar
-            </label>
-            <label class="mkt-check mkt-check--answered">
-                <input type="checkbox" data-chk-answered @checked($status === 'answered')>
-                Mensaje enviado y contestado
-            </label>
-        </div>
+        @endforeach
     </section>
-    @php $prevAnswered = ($status === 'answered'); @endphp
 @endforeach
 @endif
 
@@ -358,7 +321,7 @@
         template: '{{ route('admin.hotels.marketing.template', $hotel) }}',
     };
     const NATIVE = {!! json_encode($nativeMap, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT) !!};
-    const STEP_ORDER = {!! json_encode($stepKeys) !!};
+    const ORDER = {!! json_encode($orderedKeys) !!};
     const FLAG = '/img/flags/';
 
     function post(url, data) {
@@ -371,15 +334,16 @@
         });
     }
 
-    function labelHtml(code, suffix) {
+    function labelHtml(code) {
         if (!code) return '';
-        return '<img src="' + FLAG + code + '.svg" width="22" height="14" alt=""> ' + (NATIVE[code] || code.toUpperCase()) + (suffix || '');
+        return '<img src="' + FLAG + code + '.svg" width="22" height="14" alt=""> ' + (NATIVE[code] || code.toUpperCase());
     }
 
     const inputSel = document.getElementById('mkt-input-lang');
     const outputSel = document.getElementById('mkt-output-lang');
     const inputFlag = document.getElementById('mkt-input-flag');
     const outputFlag = document.getElementById('mkt-output-flag');
+    if (!inputSel) return; // hotel descartado o sin textos
 
     function refreshLangs() {
         inputFlag.src = FLAG + inputSel.value + '.svg';
@@ -387,10 +351,9 @@
         if (out) { outputFlag.src = FLAG + out + '.svg'; outputFlag.hidden = false; }
         else { outputFlag.hidden = true; }
 
-        document.querySelectorAll('[data-role="left-label"]').forEach(function (el) { el.innerHTML = labelHtml(inputSel.value, el.dataset.suffix); });
+        document.querySelectorAll('[data-role="left-label"]').forEach(function (el) { el.innerHTML = labelHtml(inputSel.value); });
         document.querySelectorAll('.mkt-ta[data-side="right"]').forEach(function (el) { el.hidden = !out; });
-        if (out) document.querySelectorAll('[data-role="right-label"]').forEach(function (el) { el.innerHTML = labelHtml(out, el.dataset.suffix); });
-        // Los botones de "Adaptar" solo tienen sentido si hay idioma de salida.
+        if (out) document.querySelectorAll('[data-role="right-label"]').forEach(function (el) { el.innerHTML = labelHtml(out); });
         document.querySelectorAll('[data-adapt]').forEach(function (el) { el.hidden = !out; });
     }
 
@@ -401,18 +364,15 @@
     inputSel.addEventListener('change', function () { refreshLangs(); savePrefs(); });
     outputSel.addEventListener('change', function () { refreshLangs(); savePrefs(); });
 
-    // Copiar al portapapeles
+    // Copiar al portapapeles (+ aviso de imagen de precio si el mensaje lo lleva)
     document.querySelectorAll('[data-copy]').forEach(function (btn) {
         btn.addEventListener('click', function () {
             const ta = btn.closest('.mkt-ta__wrap').querySelector('textarea');
             navigator.clipboard.writeText(ta.value).then(function () {
                 btn.classList.add('is-copied');
                 setTimeout(function () { btn.classList.remove('is-copied'); }, 1200);
-                // Aviso al copiar el mensaje 2 (es o traducido) de la presentación:
-                // ese mensaje hace referencia a la imagen del precio.
-                const sec = btn.closest('.mkt-step');
-                const isPart2 = ta.hasAttribute('data-left2') || ta.hasAttribute('data-right2');
-                if (sec && sec.dataset.step === 'presentacion' && isPart2) {
+                const msg = btn.closest('.mkt-msg');
+                if (msg && msg.hasAttribute('data-price-image')) {
                     alert('Recuerda adjuntar la imagen del precio en su idioma');
                 }
             });
@@ -423,40 +383,33 @@
         const el = document.querySelector('[name="' + name + '"]');
         return el ? el.value : '';
     }
-
     const recoveryChk = document.querySelector('[data-recovery]');
     function recoveryVal() { return recoveryChk && recoveryChk.checked ? 1 : 0; }
+    function msgByKey(key) { return document.querySelector('.mkt-msg[data-key="' + key + '"]'); }
 
-    function sectionByStep(step) { return document.querySelector('.mkt-step[data-step="' + step + '"]'); }
-
-    // Bloqueo en cascada: cada paso se habilita solo si el anterior está "contestado".
+    // Bloqueo en cascada: cada mensaje se habilita solo si el anterior está "contestado".
     function applyLock() {
         let prevAnswered = true;
-        STEP_ORDER.forEach(function (step) {
-            const sec = sectionByStep(step);
-            if (!sec) return;
+        ORDER.forEach(function (key) {
+            const msg = msgByKey(key);
+            if (!msg) return;
             const locked = !prevAnswered;
-            sec.classList.toggle('is-locked', locked);
-            sec.querySelectorAll('textarea, button, input').forEach(function (el) { el.disabled = locked; });
-            prevAnswered = (sec.dataset.status === 'answered');
+            msg.classList.toggle('is-locked', locked);
+            msg.querySelectorAll('textarea, button, input').forEach(function (el) { el.disabled = locked; });
+            prevAnswered = (msg.dataset.status === 'answered');
         });
     }
 
-    // Regenerar con IA
+    // Regenerar (re-spin) el texto base del mensaje
     document.querySelectorAll('[data-regen]').forEach(function (btn) {
         btn.addEventListener('click', function () {
-            const sec = btn.closest('.mkt-step');
-            if (sec.classList.contains('is-locked')) return;
-            const step = sec.dataset.step;
-            const leftTa = sec.querySelector('[data-left]');
-            const rightTa = sec.querySelector('[data-right]');
+            const msg = btn.closest('.mkt-msg');
+            if (msg.classList.contains('is-locked')) return;
+            const leftTa = msg.querySelector('[data-left]');
             const original = btn.textContent;
             btn.disabled = true; btn.textContent = 'Generando…';
             post(ROUTES.regen, {
-                step: step,
-                input_lang: inputSel.value,
-                output_lang: outputSel.value,
-                current: leftTa.value,
+                key: msg.dataset.key,
                 hotel_name: fieldVal('hotel_name'),
                 domain: fieldVal('domain'),
                 treatment: fieldVal('treatment'),
@@ -465,13 +418,6 @@
                 btn.disabled = false; btn.textContent = original;
                 if (!res.ok) { alert((res.j && res.j.error) || 'No se pudo generar el mensaje.'); return; }
                 if (res.j.left !== undefined) leftTa.value = res.j.left;
-                const leftTa2 = sec.querySelector('[data-left2]');
-                if (leftTa2 && res.j.left2 !== undefined) leftTa2.value = res.j.left2;
-                if (outputSel.value) {
-                    if (rightTa && res.j.right !== undefined) rightTa.value = res.j.right || '';
-                    const rightTa2 = sec.querySelector('[data-right2]');
-                    if (rightTa2 && res.j.right2 !== undefined) rightTa2.value = res.j.right2 || '';
-                }
             }).catch(function () {
                 btn.disabled = false; btn.textContent = original;
                 alert('Error de red al generar el mensaje.');
@@ -479,30 +425,22 @@
         });
     });
 
-    // Adaptar: coge el texto de la izquierda (manual o generado) y lo adapta al
-    // idioma de salida en el textarea derecho. No traduce literal. En "Enviar web"
-    // hay dos partes, así que se adaptan ambas.
+    // Adaptar: coge el texto de la izquierda y lo adapta al idioma de salida (IA).
     document.querySelectorAll('[data-adapt]').forEach(function (btn) {
         btn.addEventListener('click', function () {
-            const sec = btn.closest('.mkt-step');
-            if (sec.classList.contains('is-locked')) return;
+            const msg = btn.closest('.mkt-msg');
+            if (msg.classList.contains('is-locked')) return;
             const out = outputSel.value;
             if (!out) return;
-            const pairs = [[sec.querySelector('[data-left]'), sec.querySelector('[data-right]')]];
-            const l2 = sec.querySelector('[data-left2]'), r2 = sec.querySelector('[data-right2]');
-            if (l2 && r2) pairs.push([l2, r2]);
-            const jobs = pairs.filter(function (p) { return p[0] && p[1] && p[0].value.trim(); });
-            if (!jobs.length) { alert('Escribe primero el mensaje en el idioma de entrada.'); return; }
+            const leftTa = msg.querySelector('[data-left]');
+            const rightTa = msg.querySelector('[data-right]');
+            if (!leftTa.value.trim()) { alert('Escribe primero el mensaje en el idioma de entrada.'); return; }
             const original = btn.textContent;
             btn.disabled = true; btn.textContent = 'Adaptando…';
-            Promise.all(jobs.map(function (p) {
-                return post(ROUTES.adapt, { text: p[0].value.trim(), output_lang: out }).then(function (res) {
-                    if (res.ok && p[1]) p[1].value = res.j.right || '';
-                    return res.ok;
-                });
-            })).then(function (oks) {
+            post(ROUTES.adapt, { text: leftTa.value.trim(), output_lang: out }).then(function (res) {
                 btn.disabled = false; btn.textContent = original;
-                if (oks.indexOf(false) !== -1) alert('No se pudo adaptar alguna parte del mensaje.');
+                if (!res.ok) { alert((res.j && res.j.error) || 'No se pudo adaptar el mensaje.'); return; }
+                if (rightTa) rightTa.value = res.j.right || '';
             }).catch(function () {
                 btn.disabled = false; btn.textContent = original;
                 alert('Error de red al adaptar el mensaje.');
@@ -510,15 +448,12 @@
         });
     });
 
-    // Checkboxes de cada paso
-    document.querySelectorAll('.mkt-step').forEach(function (sec) {
-        const step = sec.dataset.step;
-        const sent = sec.querySelector('[data-chk-sent]');
-        const answered = sec.querySelector('[data-chk-answered]');
-        const leftTa = sec.querySelector('[data-left]');
-        const rightTa = sec.querySelector('[data-right]');
-        const leftTa2 = sec.querySelector('[data-left2]');
-        const rightTa2 = sec.querySelector('[data-right2]');
+    // Checkboxes de cada mensaje
+    document.querySelectorAll('.mkt-msg').forEach(function (msg) {
+        const sent = msg.querySelector('[data-chk-sent]');
+        const answered = msg.querySelector('[data-chk-answered]');
+        const leftTa = msg.querySelector('[data-left]');
+        const rightTa = msg.querySelector('[data-right]');
 
         function compute() {
             if (answered.checked) return 'answered';
@@ -526,15 +461,13 @@
             return 'none';
         }
         function persist(status) {
-            sec.dataset.status = status;
+            msg.dataset.status = status;
             applyLock();
             post(ROUTES.step, {
-                step: step,
+                key: msg.dataset.key,
                 status: status,
-                left: leftTa.value,
+                text: leftTa.value,
                 right: rightTa ? rightTa.value : '',
-                left2: leftTa2 ? leftTa2.value : '',
-                right2: rightTa2 ? rightTa2.value : '',
             }).then(function (res) {
                 if (!res.ok) alert((res.j && res.j.error) || 'No se pudo guardar el estado.');
             });
@@ -550,34 +483,26 @@
         });
     });
 
-    // Refresca un paso de dos partes a la variante que toque (trato +
-    // recuperación), solo si ese paso aún no se ha enviado.
-    function refreshStep(step) {
-        const sec = sectionByStep(step);
-        if (!sec || sec.dataset.status !== 'none') return;
+    // Al cambiar trato o recuperación, re-renderiza los mensajes aún no enviados.
+    function refreshTexts() {
         post(ROUTES.template, {
-            step: step,
             recovery: recoveryVal(),
             domain: fieldVal('domain'),
             treatment: fieldVal('treatment'),
         }).then(function (res) {
-            if (!res.ok) return;
-            const lt = sec.querySelector('[data-left]');
-            const lt2 = sec.querySelector('[data-left2]');
-            if (lt && res.j.text !== undefined) lt.value = res.j.text;
-            if (lt2 && res.j.text2 !== undefined) lt2.value = res.j.text2;
+            if (!res.ok || !res.j.texts) return;
+            Object.keys(res.j.texts).forEach(function (key) {
+                const msg = msgByKey(key);
+                if (!msg || msg.dataset.status !== 'none') return;
+                const lt = msg.querySelector('[data-left]');
+                if (lt) lt.value = res.j.texts[key];
+            });
         });
     }
 
-    if (recoveryChk) {
-        // La recuperación solo afecta al gancho ("Enviar web").
-        recoveryChk.addEventListener('change', function () { refreshStep('gancho'); });
-    }
+    if (recoveryChk) recoveryChk.addEventListener('change', refreshTexts);
     const treatmentSel = document.querySelector('[data-treatment]');
-    if (treatmentSel) {
-        // El trato afecta a "Enviar web" y a "Presentación".
-        treatmentSel.addEventListener('change', function () { refreshStep('gancho'); refreshStep('presentacion'); });
-    }
+    if (treatmentSel) treatmentSel.addEventListener('change', refreshTexts);
 
     refreshLangs();
     applyLock();

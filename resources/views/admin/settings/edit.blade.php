@@ -223,8 +223,183 @@
             </div>
         </div>
 
+        {{-- ─────── Textos de marketing (pasos + mensajes spintax) ─────── --}}
+        <div class="form-section">
+            <h2 class="form-section__title">📣 Textos de marketing</h2>
+            <p class="field__hint" style="margin-bottom:1rem">
+                Crea los pasos del embudo de outreach y, dentro de cada uno, los mensajes (spintax en español).
+                Cada mensaje tiene 4 variantes según <strong>TIPO</strong> y <strong>TRATO</strong>: cambia los selectores
+                de abajo para editar cada combinación. Máximo <strong>5 mensajes en total</strong> (uno por punto del embudo).
+            </p>
+
+            <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-end;margin-bottom:1rem">
+                <div class="field" style="margin:0">
+                    <label for="mks-tipo">TIPO</label>
+                    <select id="mks-tipo">
+                        <option value="ficha">Ficha sin dominio</option>
+                        <option value="expirado">Dominio expirado</option>
+                    </select>
+                </div>
+                <div class="field" style="margin:0">
+                    <label for="mks-trato">TRATO</label>
+                    <select id="mks-trato">
+                        <option value="vosotros">De vosotros</option>
+                        <option value="tu">De tú</option>
+                    </select>
+                </div>
+                <div style="margin-left:auto;font-weight:700;color:var(--ink-soft,#6b7785)">
+                    <span id="mks-count">0</span>/5 mensajes
+                </div>
+            </div>
+
+            <p class="field__hint" style="margin-bottom:1rem">
+                Placeholders: <code>[HOTEL]</code> <code>[DOMINIO]</code> <code>[URL]</code> <code>[N]</code> <code>[N1]</code>
+                <code>[SALUDO]</code> (Buenos días/tardes). Spintax: <code>{texto a|texto b|texto c}</code> elige uno al azar.
+                Negritas de WhatsApp con <code>*asteriscos*</code>.
+            </p>
+
+            <div id="mks-steps"></div>
+
+            <div style="display:flex;gap:.6rem;margin-top:1rem">
+                <button type="button" class="btn btn--secondary" id="mks-add-step">+ Añadir paso</button>
+            </div>
+
+            @error('marketing_steps')<span class="field__error" style="display:block;margin-top:.6rem">{{ $message }}</span>@enderror
+            <input type="hidden" name="marketing_steps" id="mks-data">
+        </div>
+
         <div class="form-footer">
             <button type="submit" class="btn btn--primary">{{ __('admin.settings_save') }}</button>
         </div>
     </form>
+
+    <style>
+        .mks-step{border:1px solid var(--line,#e6e9ef);border-radius:12px;padding:1rem 1.1rem;margin-bottom:1rem;background:#fcfbf8}
+        .mks-step__head{display:flex;gap:.6rem;align-items:center;margin-bottom:.8rem}
+        .mks-step__name{font:inherit;font-weight:700;padding:.5rem .7rem;border:1px solid #dcd8cf;border-radius:8px;flex:1}
+        .mks-msg{border:1px solid #ece9e1;border-radius:10px;padding:.7rem .8rem;margin-bottom:.7rem;background:#fff}
+        .mks-msg__bar{display:flex;align-items:center;gap:1rem;margin-bottom:.5rem;flex-wrap:wrap}
+        .mks-msg__num{font-weight:800;color:var(--accent,#c9a25a)}
+        .mks-msg__price{display:inline-flex;align-items:center;gap:.4rem;font-size:.82rem;color:#6b7785;cursor:pointer}
+        .mks-msg textarea{font:inherit;width:100%;min-height:120px;resize:vertical;padding:.7rem .8rem;border:1px solid #dcd8cf;border-radius:8px;line-height:1.5}
+        .mks-x{margin-left:auto;border:1px solid #f0b3ad;background:#fff;color:#b3261e;border-radius:7px;padding:.3rem .6rem;cursor:pointer;font-weight:700;font-size:.8rem}
+        .mks-addmsg{border:1px dashed #cdd2da;background:#fff;border-radius:8px;padding:.5rem .9rem;cursor:pointer;font-weight:600;font-size:.85rem;color:var(--ink,#0e3a5f)}
+        .mks-addmsg:disabled{opacity:.45;cursor:default}
+    </style>
+
+    <script @nonce>
+    (function () {
+        const VKEYS = ['ficha|vosotros', 'ficha|tu', 'expirado|vosotros', 'expirado|tu'];
+        const MAX = 5;
+        let model = @json($values['marketing_steps']);
+        if (!Array.isArray(model)) model = [];
+
+        const stepsEl = document.getElementById('mks-steps');
+        const tipoSel = document.getElementById('mks-tipo');
+        const tratoSel = document.getElementById('mks-trato');
+        const countEl = document.getElementById('mks-count');
+        const addStepBtn = document.getElementById('mks-add-step');
+        const dataInput = document.getElementById('mks-data');
+        const form = dataInput.closest('form');
+
+        function curKey() { return tipoSel.value + '|' + tratoSel.value; }
+        function totalMsgs() { return model.reduce((n, s) => n + (s.messages ? s.messages.length : 0), 0); }
+        function emptyVariants() { const v = {}; VKEYS.forEach(k => v[k] = ''); return v; }
+
+        function render() {
+            const key = curKey();
+            stepsEl.innerHTML = '';
+            let globalNum = 0;
+            model.forEach(function (step, si) {
+                const card = document.createElement('div');
+                card.className = 'mks-step';
+
+                const head = document.createElement('div');
+                head.className = 'mks-step__head';
+                const name = document.createElement('input');
+                name.className = 'mks-step__name';
+                name.type = 'text';
+                name.maxLength = 120;
+                name.placeholder = 'Nombre del paso (ej. SALUDO INICIAL)';
+                name.value = step.name || '';
+                name.addEventListener('input', function () { model[si].name = name.value; });
+                const delStep = document.createElement('button');
+                delStep.type = 'button';
+                delStep.className = 'mks-x';
+                delStep.textContent = '🗑 Paso';
+                delStep.addEventListener('click', function () { model.splice(si, 1); render(); });
+                head.appendChild(name);
+                head.appendChild(delStep);
+                card.appendChild(head);
+
+                (step.messages || []).forEach(function (msg, mi) {
+                    globalNum++;
+                    const block = document.createElement('div');
+                    block.className = 'mks-msg';
+
+                    const bar = document.createElement('div');
+                    bar.className = 'mks-msg__bar';
+                    const num = document.createElement('span');
+                    num.className = 'mks-msg__num';
+                    num.textContent = 'Mensaje ' + globalNum;
+                    const priceLbl = document.createElement('label');
+                    priceLbl.className = 'mks-msg__price';
+                    const priceChk = document.createElement('input');
+                    priceChk.type = 'checkbox';
+                    priceChk.checked = !!msg.price_image;
+                    priceChk.addEventListener('change', function () { model[si].messages[mi].price_image = priceChk.checked; });
+                    priceLbl.appendChild(priceChk);
+                    priceLbl.appendChild(document.createTextNode(' Avisar imagen de precio'));
+                    const delMsg = document.createElement('button');
+                    delMsg.type = 'button';
+                    delMsg.className = 'mks-x';
+                    delMsg.textContent = '✕';
+                    delMsg.addEventListener('click', function () { model[si].messages.splice(mi, 1); render(); });
+                    bar.appendChild(num);
+                    bar.appendChild(priceLbl);
+                    bar.appendChild(delMsg);
+                    block.appendChild(bar);
+
+                    const ta = document.createElement('textarea');
+                    if (!msg.variants) msg.variants = emptyVariants();
+                    ta.value = msg.variants[key] || '';
+                    ta.addEventListener('input', function () { model[si].messages[mi].variants[key] = ta.value; });
+                    block.appendChild(ta);
+
+                    card.appendChild(block);
+                });
+
+                const addMsg = document.createElement('button');
+                addMsg.type = 'button';
+                addMsg.className = 'mks-addmsg';
+                addMsg.textContent = '+ Mensaje';
+                addMsg.disabled = totalMsgs() >= MAX;
+                addMsg.addEventListener('click', function () {
+                    if (totalMsgs() >= MAX) return;
+                    if (!model[si].messages) model[si].messages = [];
+                    model[si].messages.push({ price_image: false, variants: emptyVariants() });
+                    render();
+                });
+                card.appendChild(addMsg);
+
+                stepsEl.appendChild(card);
+            });
+
+            countEl.textContent = totalMsgs();
+            addStepBtn.disabled = totalMsgs() >= MAX;
+        }
+
+        tipoSel.addEventListener('change', render);
+        tratoSel.addEventListener('change', render);
+        addStepBtn.addEventListener('click', function () {
+            model.push({ name: '', messages: [] });
+            render();
+        });
+        form.addEventListener('submit', function () {
+            dataInput.value = JSON.stringify(model);
+        });
+
+        render();
+    })();
+    </script>
 @endsection
