@@ -25,8 +25,8 @@ server {
 
 # www → apex (HTTPS)
 server {
-    listen 443 ssl http2;
-    listen [::]:443 ssl http2;
+    listen 443 ssl;
+    listen [::]:443 ssl;
     server_name www.{{ $domain }};
 
     ssl_certificate     /etc/letsencrypt/live/{{ $domain }}/fullchain.pem;
@@ -37,8 +37,8 @@ server {
 
 # Apex (dominio principal del hotel)
 server {
-    listen 443 ssl http2;
-    listen [::]:443 ssl http2;
+    listen 443 ssl;
+    listen [::]:443 ssl;
     server_name {{ $domain }};
 
     ssl_certificate     /etc/letsencrypt/live/{{ $domain }}/fullchain.pem;
