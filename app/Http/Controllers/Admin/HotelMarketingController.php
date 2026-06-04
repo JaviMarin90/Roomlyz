@@ -358,8 +358,9 @@ class HotelMarketingController extends Controller
             'domain' => $hotel->dominio_custom ?: ($hotel->dominio_propio_objetivo ?? ''),
             // Trato por defecto: vosotros (informal plural, España).
             'treatment' => 'vosotros',
-            // Recuperación marcada por defecto si el hotel tiene dominio propio.
-            'recovery' => (bool) $hotel->recovery_offer_enabled,
+            // Recuperación nunca marcada por defecto, aunque el hotel tenga dominio
+            // propio. Javi la activa a mano cuando aplique (y se recuerda al guardar).
+            'recovery' => false,
         ];
     }
 
