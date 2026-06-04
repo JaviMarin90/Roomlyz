@@ -57,6 +57,19 @@
                 <a href="{{ route('admin.hotels.marketing', $hotel) }}" class="btn"
                    style="background:#0e2a4a;border-color:#0e2a4a;color:#fff">Marketing</a>
             </div>
+            {{-- Enlaces a las fichas externas del hotel (Google por Place ID, Booking si está configurado). --}}
+            @php $bookingFicha = \App\Support\BookingUrl::resolve($hotel)['url']; @endphp
+            <div style="display:flex;gap:1rem;flex-wrap:wrap;justify-content:flex-end">
+                @if($hotel->google_place_id)
+                    <a href="https://www.google.com/maps/place/?q=place_id:{{ $hotel->google_place_id }}"
+                       target="_blank" rel="noopener"
+                       style="color:#7b241c;font-size:.82rem;font-weight:600;text-decoration:underline">Ver ficha de Google</a>
+                @endif
+                @if($bookingFicha)
+                    <a href="{{ $bookingFicha }}" target="_blank" rel="noopener"
+                       style="color:#1a5fb4;font-size:.82rem;font-weight:600;text-decoration:underline">Ver ficha de Booking</a>
+                @endif
+            </div>
             {{-- Borrar traducciones: texto pequeño y discreto, debajo (era un botón rojo muy llamativo). --}}
             <button type="button" data-clear-translations
                     style="background:none;border:0;padding:0;color:#c0392b;font-size:.78rem;font-weight:400;text-decoration:underline;cursor:pointer">
