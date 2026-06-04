@@ -314,6 +314,33 @@ strong { font-weight: 700; }
 }
 .content-body { padding: clamp(1.5rem, 3vw, 2.5rem); }
 
+/* Admin bar superior: acceso rapido pegajoso, estilo WordPress */
+.adminbar {
+  position: sticky; top: 0; z-index: 50;
+  display: flex; align-items: center; gap: 0.75rem;
+  background: var(--bg-darker);
+  padding: 0.4rem clamp(1rem, 3vw, 2.5rem);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  animation: adminbar-slide 0.35s ease;
+}
+@keyframes adminbar-slide {
+  from { transform: translateY(-100%); opacity: 0; }
+  to   { transform: translateY(0); opacity: 1; }
+}
+.adminbar__new {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  background: #c9a25a; color: #1a1206;
+  padding: 0.4rem 0.85rem; border-radius: 8px;
+  font-weight: 700; font-size: 0.85rem; text-decoration: none;
+  transition: filter 0.15s ease, transform 0.15s ease;
+}
+.adminbar__new:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.adminbar__new svg { width: 16px; height: 16px; }
+@media (max-width: 900px) {
+  /* En movil no es pegajosa para no chocar con el menu hamburguesa */
+  .adminbar { position: static; }
+}
+
 /* KPI cards */
 .kpis {
   display: grid;
