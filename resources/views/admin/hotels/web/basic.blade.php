@@ -48,18 +48,9 @@
         <div>
             <a href="{{ route('admin.hotels.edit', $hotel) }}" class="topbar__back">← {{ $hotel->nombre }}</a>
             <h1>Edición de web</h1>
-        </div>
-        <div class="topbar__actions" style="display:flex;flex-direction:column;gap:.45rem;align-items:flex-end">
-            {{-- Botones principales en horizontal para no estirar la cabecera. --}}
-            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;justify-content:flex-end">
-                <a href="{{ $webUrl }}" target="_blank" rel="noopener" class="btn btn--primary">Ver web →</a>
-                <button type="button" class="btn btn--secondary" data-mass-import>Importar en JSON</button>
-                <a href="{{ route('admin.hotels.marketing', $hotel) }}" class="btn"
-                   style="background:#0e2a4a;border-color:#0e2a4a;color:#fff">Marketing</a>
-            </div>
             {{-- Enlaces a las fichas externas del hotel (Google por Place ID, Booking si está configurado). --}}
             @php $bookingFicha = \App\Support\BookingUrl::resolve($hotel)['url']; @endphp
-            <div style="display:flex;gap:1rem;flex-wrap:wrap;justify-content:flex-end">
+            <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-top:.45rem">
                 @if($hotel->google_place_id)
                     <a href="https://www.google.com/maps/place/?q=place_id:{{ $hotel->google_place_id }}"
                        target="_blank" rel="noopener"
@@ -69,6 +60,15 @@
                     <a href="{{ $bookingFicha }}" target="_blank" rel="noopener"
                        style="color:#1a5fb4;font-size:.82rem;font-weight:600;text-decoration:underline">Ver ficha de Booking</a>
                 @endif
+            </div>
+        </div>
+        <div class="topbar__actions" style="display:flex;flex-direction:column;gap:.45rem;align-items:flex-end">
+            {{-- Botones principales en horizontal para no estirar la cabecera. --}}
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;justify-content:flex-end">
+                <a href="{{ $webUrl }}" target="_blank" rel="noopener" class="btn btn--primary">Ver web →</a>
+                <button type="button" class="btn btn--secondary" data-mass-import>Importar en JSON</button>
+                <a href="{{ route('admin.hotels.marketing', $hotel) }}" class="btn"
+                   style="background:#0e2a4a;border-color:#0e2a4a;color:#fff">Marketing</a>
             </div>
             {{-- Borrar traducciones: texto pequeño y discreto, debajo (era un botón rojo muy llamativo). --}}
             <button type="button" data-clear-translations
