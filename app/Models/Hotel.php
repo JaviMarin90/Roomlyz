@@ -205,19 +205,21 @@ class Hotel extends Model
      */
     public function funnelStage(): array
     {
-        $total = 5;
+        // Total de puntos = nº de mensajes configurados en Ajustes (mín. 1).
+        $svc = app(\App\Services\MarketingTemplateService::class);
+        $steps = $svc->steps();
+        $total = max(1, $svc->countMessages($steps));
 
         // Cliente: ha contratado el plan o se ha marcado como tal.
         if ($this->plan_activo === 'premium' || $this->outreach_status === 'cliente') {
-            return ['key' => 'cliente', 'index' => 5, 'total' => $total, 'lost' => false, 'label' => null];
+            return ['key' => 'cliente', 'index' => $total, 'total' => $total, 'lost' => false, 'label' => null];
         }
 
         // Progreso: nº de mensajes enviados/contestados y nombre del último paso activo.
         $saved = (array) ($this->marketing->steps ?? []);
-        $svc = app(\App\Services\MarketingTemplateService::class);
         $reached = 0;
         $label = null;
-        foreach ($svc->flatMessages($svc->steps()) as $item) {
+        foreach ($svc->flatMessages($steps) as $item) {
             $status = $saved[$item['key']]['status'] ?? 'none';
             if ($status === 'sent' || $status === 'answered') {
                 $reached++;

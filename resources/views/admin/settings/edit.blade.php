@@ -229,7 +229,7 @@
             <p class="field__hint" style="margin-bottom:1rem">
                 Crea los pasos del embudo de outreach y, dentro de cada uno, los mensajes (spintax en español).
                 Cada mensaje tiene 4 variantes según <strong>TIPO</strong> y <strong>TRATO</strong>: cambia los selectores
-                de abajo para editar cada combinación. Máximo <strong>5 mensajes en total</strong> (uno por punto del embudo).
+                de abajo para editar cada combinación. Máximo <strong>6 mensajes en total</strong> (uno por punto del embudo).
             </p>
 
             <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-end;margin-bottom:1rem">
@@ -248,7 +248,7 @@
                     </select>
                 </div>
                 <div style="margin-left:auto;font-weight:700;color:var(--ink-soft,#6b7785)">
-                    <span id="mks-count">0</span>/5 mensajes
+                    <span id="mks-count">0</span>/6 mensajes
                 </div>
             </div>
 
@@ -290,7 +290,7 @@
     <script @nonce>
     (function () {
         const VKEYS = ['ficha|vosotros', 'ficha|tu', 'expirado|vosotros', 'expirado|tu'];
-        const MAX = 5;
+        const MAX = 6;
         let model = @json($values['marketing_steps']);
         if (!Array.isArray(model)) model = [];
 

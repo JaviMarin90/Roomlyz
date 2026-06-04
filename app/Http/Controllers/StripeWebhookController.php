@@ -138,10 +138,12 @@ class StripeWebhookController extends Controller
         );
 
         // Si la subscripción está activa, marcamos el hotel como 'activo' con su plan
+        // y lo damos por CONTRATADO en el CRM de outreach (se pinta en verde).
         if (in_array($sub->status, ['active', 'trialing'], true) && $plan) {
             $hotel->update([
                 'estado' => 'activo',
                 'plan_activo' => $plan,
+                'outreach_status' => 'cliente',
             ]);
         }
 

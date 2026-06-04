@@ -10,14 +10,14 @@ namespace App\Services;
  *   - tipo:  ficha (sin dominio) | expirado (dominio caducado, recuperación)
  *   - trato: vosotros | tu
  *
- * Límite: 5 mensajes en total (uno por punto del embudo de outreach).
+ * Límite: 6 mensajes en total (uno por punto del embudo de outreach).
  * Placeholders: [HOTEL] [DOMINIO] [URL] [N] [N1] [SALUDO] [saludo].
  * Spintax {a|b|c}: cada grupo se sustituye por una alternativa al azar.
  */
 class MarketingTemplateService
 {
     /** Máximo de mensajes en total (= puntos del embudo). */
-    public const MAX_MESSAGES = 5;
+    public const MAX_MESSAGES = 6;
 
     public function __construct(private SettingsService $settings)
     {

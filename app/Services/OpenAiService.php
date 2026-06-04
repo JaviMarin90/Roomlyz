@@ -24,6 +24,7 @@ class OpenAiService
 {
     private string $apiKey;
     private string $model;
+    private string $translateModel;
     private string $outreachModel;
     private string $endpoint = 'https://api.openai.com/v1/chat/completions';
     private string $responsesEndpoint = 'https://api.openai.com/v1/responses';
@@ -32,6 +33,7 @@ class OpenAiService
     {
         $this->apiKey = (string) config('services.openai.key', env('OPENAI_API_KEY', ''));
         $this->model = (string) config('services.openai.model', env('OPENAI_MODEL', 'gpt-4o-mini'));
+        $this->translateModel = (string) config('services.openai.translate_model', 'gpt-4o');
         $this->outreachModel = (string) config('services.openai.outreach_model', 'gpt-5.5');
     }
 
@@ -116,7 +118,12 @@ SYS;
     }
 
     /**
-     * Traduce un texto (preservando HTML simple) de un idioma a otro.
+     * Adapta un texto (preservando HTML simple) de un idioma a otro.
+     *
+     * No es una traducción literal: localiza el texto para que suene como si lo
+     * hubiera escrito un hotelero nativo del idioma destino, usando el vocabulario
+     * propio del sector del alojamiento y el registro de cortesía adecuado. Nunca
+     * inventa ni omite datos. Usa el modelo de traducción dedicado (gpt-4o).
      */
     public function translate(string $text, string $sourceLocale, string $targetLocale): string
     {
@@ -126,25 +133,62 @@ SYS;
         ];
         $from = $names[$sourceLocale] ?? 'spanish';
         $to = $names[$targetLocale] ?? 'english';
+        $register = $this->hospitalityRegister($targetLocale);
+        $glossary = $this->hospitalityGlossary($targetLocale);
 
         $system = <<<SYS
-You are a professional translator specialised in tourism and hotel/accommodation websites. Translate the text from {$from} to {$to} faithfully and idiomatically.
+You are a NATIVE {$to} copywriter who localises websites for hotels, villas, apartments and rural houses. Your job is ADAPTATION, not literal translation: rewrite the {$from} text so it reads as if it had been written from scratch by a {$to}-speaking hotelier, using the exact words the hospitality industry uses in {$to}.
 Rules:
-- Translate ONLY what is written. Do NOT add, expand, explain, summarise, paraphrase or invent anything. Keep the SAME meaning and roughly the same length as the source.
-- A short title stays a short title; a heading stays a heading; a label stays a label. NEVER turn a title or heading into a sentence, a description or marketing copy.
-- Use natural, fluent {$to} with the correct hospitality vocabulary; avoid literal false friends. For example a hotel "camera" (IT) is a guest room: ES "habitación", EN "room", DE "Zimmer", FR "chambre", PT "quarto", NL "kamer" — NEVER "cámara".
-- Preserve all HTML tags exactly (e.g. <p>, <br>, <strong>).
-- Preserve numbers, measurements, proper nouns, brand names and addresses verbatim.
-- Keep the right register for {$to} (tu/usted, formal/informal as appropriate for the culture).
-- Output ONLY the translated text, with no comments, quotes or added context.
+- Keep the SAME meaning and the SAME facts. NEVER add, remove, invent or omit information (capacity, services, distances, prices, locations, dates).
+- Do NOT translate word by word. Reformulate so it never sounds like a translation: natural flow, native idioms, no calques, no literal false friends. (e.g. IT "camera" = a guest room → "room/Zimmer/chambre/habitación", NEVER "camera/cámara".)
+- Respect the FORMAT: a short title stays a short, punchy title; a heading stays a heading; a label stays a short label. NEVER turn a title or heading into a full sentence, a description or extra marketing copy.
+- Register & courtesy for {$to}: {$register}
+- Use the industry's own vocabulary in {$to}: {$glossary}
+- Preserve all HTML tags exactly (<p>, <br>, <strong>...). Preserve numbers, measurements, proper nouns, brand names and addresses verbatim.
+- Output ONLY the adapted text, with no comments, quotes or notes.
 SYS;
 
         $response = $this->chat([
             ['role' => 'system', 'content' => $system],
             ['role' => 'user', 'content' => $text],
-        ], temperature: 0.3);
+        ], temperature: 0.4, model: $this->translateModel);
 
         return trim($response);
+    }
+
+    /**
+     * Registro y forma de cortesía que un hotelero usaría al dirigirse al huésped
+     * en cada idioma. Evita que el texto suene demasiado coloquial o demasiado frío.
+     */
+    private function hospitalityRegister(string $locale): string
+    {
+        return [
+            'es' => 'Trato de "usted" cercano y hospitalario, sin sonar acartonado.',
+            'en' => 'Warm, polished international tourism English; address the guest as "you".',
+            'it' => 'Dai del "Lei" o usa forme impersonali; tono accogliente e curato, mai colloquiale.',
+            'fr' => 'Vouvoiement systématique ("vous"); ton chaleureux, élégant et soigné.',
+            'de' => 'Höfliche Anrede mit "Sie"; einladender, gepflegter, sachlicher Ton.',
+            'nl' => 'Beleefde aanspreekvorm "u" voor gasten; gastvrij maar toegankelijk.',
+            'pt' => 'Português de Portugal (não brasileiro); trato cortês e acolhedor.',
+        ][$locale] ?? 'Polite, warm and welcoming register suitable for hospitality.';
+    }
+
+    /**
+     * Mini-glosario con la terminología nativa del sector del alojamiento en cada
+     * idioma destino. No es exhaustivo: orienta al modelo hacia las palabras que de
+     * verdad usan los hoteleros y portales de reservas de ese idioma.
+     */
+    private function hospitalityGlossary(string $locale): string
+    {
+        return [
+            'es' => 'habitación (no "cuarto"), baño privado, desayuno incluido, media pensión / pensión completa, vistas al mar, estancia, huéspedes, alojamiento, acogedor, en pleno centro de, a pocos pasos de, anfitrión, entrada/salida (check-in/check-out).',
+            'en' => 'room / double room / twin room, en-suite bathroom, breakfast included, half board / full board, sea view, stay, guests, accommodation, cosy, in the heart of, a short walk from, host, self check-in.',
+            'it' => 'camera (matrimoniale/doppia), bagno privato, colazione inclusa, mezza pensione / pensione completa, vista mare, soggiorno, ospiti, struttura/alloggio, accogliente, nel cuore di, a due passi da, immersa nel verde, check-in/check-out.',
+            'fr' => 'chambre (double), salle de bain privative, petit-déjeuner inclus, demi-pension / pension complète, vue sur mer, séjour, hôtes/voyageurs, hébergement, chaleureux, au cœur de, à deux pas de, arrivée/départ (check-in/check-out).',
+            'de' => 'Zimmer / Doppelzimmer, eigenes Bad, Frühstück inklusive, Halbpension / Vollpension, Meerblick, Aufenthalt, Gäste, Unterkunft, gemütlich, im Herzen von, nur wenige Gehminuten von, Anreise/Abreise (Check-in/Check-out).',
+            'nl' => 'kamer / tweepersoonskamer, eigen badkamer, ontbijt inbegrepen, halfpension / volpension, zeezicht, verblijf, gasten, accommodatie, gezellig, in het hart van, op loopafstand van, in-/uitchecken.',
+            'pt' => 'quarto (duplo), casa de banho privativa, pequeno-almoço incluído, meia pensão / pensão completa, vista (para o) mar, estadia, hóspedes, alojamento, acolhedor, no coração de, a dois passos de, check-in/check-out.',
+        ][$locale] ?? 'Use the standard hospitality vocabulary of the target language for rooms, board, services and location.';
     }
 
     /**
@@ -171,15 +215,18 @@ SYS;
         $translatable = array_filter($map, fn ($v) => is_string($v) && trim($v) !== '');
         $out = $map;
 
+        $register = $this->hospitalityRegister($targetLocale);
+
         $system = <<<SYS
-You translate marketing/website copy for a SaaS that builds websites for accommodations, from {$from} to {$to}.
-You receive a JSON object mapping keys to source strings. Translate ONLY the string VALUES.
+You are a NATIVE {$to} marketing copywriter localising the website copy of Roomlyz, a SaaS that builds professional websites for accommodations (hotels, villas, apartments, rural houses). Source language: {$from}.
+You receive a JSON object mapping keys to source strings. Adapt ONLY the string VALUES so the copy sounds like it was written by a native {$to} marketer for accommodation owners — never like a literal translation.
 Rules:
 - Return a JSON object with the EXACT same keys. Never add, remove or rename keys.
-- Preserve any HTML tags exactly.
-- Preserve placeholders verbatim: tokens like :year, :pct, :hotel, :domain, :email, {name}, %s.
+- Keep the SAME meaning and facts; do not invent features. Match the length and the format (a button label stays a short label, a headline stays a headline).
+- Reformulate naturally: native idioms, no calques, no literal false friends. Use the hospitality industry's own words in {$to}.
+- Register & tone for {$to}: {$register}
+- Preserve any HTML tags exactly. Preserve placeholders verbatim: tokens like :year, :pct, :hotel, :domain, :email, {name}, %s.
 - Keep proper nouns, brand names (Roomlyz), people names and numbers as they are.
-- Use natural, fluent {$to}. Adapt tone (tu/usted, formal/informal) to the culture.
 - Do not translate to any language other than {$to}.
 SYS;
 
@@ -188,7 +235,7 @@ SYS;
                 $response = $this->chat([
                     ['role' => 'system', 'content' => $system],
                     ['role' => 'user', 'content' => json_encode($chunk, JSON_UNESCAPED_UNICODE)],
-                ], temperature: 0.3, jsonMode: true);
+                ], temperature: 0.4, jsonMode: true, model: $this->translateModel);
 
                 $decoded = json_decode($response, true);
                 if (! is_array($decoded)) {
@@ -306,15 +353,18 @@ SYS;
 
     /**
      * Llamada base a Chat Completions.
+     *
+     * @param string|null $model  Si se pasa, sobreescribe el modelo por defecto
+     *                            (lo usan las traducciones para subir a gpt-4o).
      */
-    private function chat(array $messages, float $temperature = 0.7, bool $jsonMode = false): string
+    private function chat(array $messages, float $temperature = 0.7, bool $jsonMode = false, ?string $model = null): string
     {
         if (! $this->isConfigured()) {
             throw new RuntimeException('OpenAI API key no configurada. Define OPENAI_API_KEY en el .env.');
         }
 
         $payload = [
-            'model' => $this->model,
+            'model' => $model ?? $this->model,
             'messages' => $messages,
             'temperature' => $temperature,
         ];

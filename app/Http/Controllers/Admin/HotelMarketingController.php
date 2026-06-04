@@ -114,6 +114,23 @@ class HotelMarketingController extends Controller
         return back()->with('flash_success', 'Hotel marcado como «NO LE INTERESA».');
     }
 
+    /**
+     * Marca el hotel como "CONTRATADO" en el CRM: outreach pasa a 'cliente' (se
+     * pinta en verde). NO toca plan_activo ni estado: del cobro y la activación
+     * se encarga Stripe (fuente de verdad). Solo refleja que ya es cliente.
+     */
+    public function markHired(Hotel $hotel)
+    {
+        $hotel->update([
+            'outreach_status' => 'cliente',
+            'last_contact_at' => now(),
+        ]);
+
+        AuditService::log('hotel.marketing.hired', $hotel->id);
+
+        return back()->with('flash_success', 'Hotel marcado como «CONTRATADO».');
+    }
+
     /** Guarda los idiomas de entrada/salida (AJAX, al cambiar los selects). */
     public function savePrefs(Request $request, Hotel $hotel)
     {

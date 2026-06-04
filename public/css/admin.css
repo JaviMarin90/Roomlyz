@@ -500,6 +500,10 @@ strong { font-weight: 700; }
   background: var(--danger); color: var(--bg); border-color: var(--danger);
 }
 .btn--danger:hover { background: #8e1e18; border-color: #8e1e18; }
+.btn--success {
+  background: #1f7a44; color: var(--bg); border-color: #1f7a44;
+}
+.btn--success:hover { background: #186236; border-color: #186236; }
 
 /* ============ FLASH ============ */
 .flash {

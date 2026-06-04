@@ -170,6 +170,10 @@
     if (discardBtn) discardBtn.addEventListener('click', function (e) {
         if (!window.confirm('¿Marcar este hotel como NO LE INTERESA? Pasará a SIN PLAN e INACTIVO y se ocultará el embudo. Se guarda en la base de datos.')) e.preventDefault();
     });
+    var hiredBtn = document.querySelector('[data-hired]');
+    if (hiredBtn) hiredBtn.addEventListener('click', function (e) {
+        if (!window.confirm('¿Marcar este hotel como CONTRATADO? El embudo se mostrará como cliente (en verde). El plan y el cobro los gestiona Stripe.')) e.preventDefault();
+    });
 })();
 </script>
 
@@ -202,14 +206,29 @@
         </div>
     </div>
     <div class="mkt-save">
-        {{-- Marca el hotel como descartado: NO LE INTERESA. Usa formaction para enviar
-             este mismo formulario (con su CSRF) a otra ruta; el contenido se ignora. --}}
-        <button type="submit" class="btn btn--danger" formnovalidate
-                formaction="{{ route('admin.hotels.marketing.discard', $hotel) }}"
-                data-discard>NO LE INTERESA</button>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+            {{-- Estados del CRM (NO LE INTERESA / CONTRATADO). Usan formaction para enviar
+                 este mismo formulario (con su CSRF) a otra ruta; el contenido se ignora. --}}
+            <button type="submit" class="btn btn--danger" formnovalidate
+                    formaction="{{ route('admin.hotels.marketing.discard', $hotel) }}"
+                    data-discard>NO LE INTERESA</button>
+            <button type="submit" class="btn btn--success" formnovalidate
+                    formaction="{{ route('admin.hotels.marketing.hired', $hotel) }}"
+                    data-hired>CONTRATADO</button>
+        </div>
         <button type="submit" class="btn btn--primary">Guardar</button>
     </div>
 </form>
+
+@if($hotel->outreach_status === 'cliente')
+    {{-- Hotel CONTRATADO: cartel verde. El embudo sigue visible debajo (histórico). --}}
+    <div class="mkt-card" style="border-color:#a8d8bb;background:#eefaf2">
+        <p style="margin:0;color:#1f7a44;font-weight:800;font-size:1.05rem">✓ CONTRATADO</p>
+        <p style="margin:.4rem 0 0;color:var(--ink-soft,#6b7785);font-size:.9rem">
+            Este hotel es cliente. El plan y el cobro los gestiona Stripe.
+        </p>
+    </div>
+@endif
 
 @if($hotel->outreach_status === 'descartado')
     {{-- Hotel marcado como NO LE INTERESA: se oculta el embudo, solo queda la fecha. --}}

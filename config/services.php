@@ -22,6 +22,10 @@ return [
     'openai' => [
         'key' => env('OPENAI_API_KEY'),
         'model' => env('OPENAI_MODEL', 'gpt-4o-mini'),
+        // Modelo dedicado a las traducciones de las webs de los hoteles.
+        // gpt-4o adapta mucho mejor el vocabulario de hospitality por idioma
+        // que el mini; los textos son cortos, asi que el coste por hotel es minimo.
+        'translate_model' => env('OPENAI_TRANSLATE_MODEL', 'gpt-4o'),
         // Modelo de razonamiento (Responses API) para los mensajes de outreach.
         // Si el slug cambia en tu cuenta, ajustalo aqui sin tocar codigo.
         'outreach_model' => env('OPENAI_OUTREACH_MODEL', 'gpt-5.5'),
