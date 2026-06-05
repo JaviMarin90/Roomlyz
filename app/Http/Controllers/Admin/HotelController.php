@@ -8,6 +8,7 @@ use App\Http\Requests\Admin\UpdateHotelRequest;
 use App\Models\Hotel;
 use App\Services\Analytics\AnalyticsReportService;
 use App\Services\AuditService;
+use App\Services\HotelOnboardingService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -93,7 +94,7 @@ class HotelController extends Controller
         ]);
     }
 
-    public function store(StoreHotelRequest $request)
+    public function store(StoreHotelRequest $request, HotelOnboardingService $onboarding)
     {
         $data = $request->validated();
 
@@ -109,10 +110,10 @@ class HotelController extends Controller
             ]);
         }
 
-        // El usuario propietario y sus credenciales NO se crean al dar de alta el
-        // hotel: se generan desde la seccion Marketing cuando se va a enviar la web
-        // y el acceso al cliente.
-        $hotel = DB::transaction(function () use ($data) {
+        // Al dar de alta el hotel se genera ya el usuario propietario y su
+        // contraseña (sin enviar email: es outreach frío). Las credenciales quedan
+        // disponibles para los mensajes de marketing vía [USER] y [PASSWORD].
+        $hotel = DB::transaction(function () use ($data, $onboarding) {
             $hotel = Hotel::create($data);
 
             AuditService::log(
@@ -120,6 +121,8 @@ class HotelController extends Controller
                 hotelId: $hotel->id,
                 datosNuevos: $this->loggable($hotel),
             );
+
+            $onboarding->createOwner($hotel, sendEmail: false);
 
             return $hotel;
         });

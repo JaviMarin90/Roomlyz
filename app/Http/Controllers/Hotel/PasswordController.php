@@ -34,7 +34,9 @@ class PasswordController extends Controller
             return back()->withErrors(['current_password' => 'La contraseña actual no es correcta.']);
         }
 
-        $user->update(['password' => $data['password']]);
+        // Al cambiar el cliente su contraseña se borra la copia cifrada inicial:
+        // deja de mostrarse en marketing ([PASSWORD]).
+        $user->update(['password' => $data['password'], 'initial_password' => null]);
 
         AuditService::log('user.password.changed', $user->hotel_id);
 

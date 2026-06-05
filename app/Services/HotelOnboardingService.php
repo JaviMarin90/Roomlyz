@@ -26,11 +26,14 @@ class HotelOnboardingService
     }
 
     /**
-     * Crea el usuario propietario del hotel y envía email con credenciales.
+     * Crea el usuario propietario del hotel y (opcionalmente) envía email con
+     * credenciales. La contraseña se guarda además cifrada en initial_password
+     * para poder mostrarla en marketing con [PASSWORD].
      *
+     * @param  bool  $sendEmail  Enviar email de credenciales (false en outreach frío).
      * @return array{user: User, plain_password: string, email_sent: bool}
      */
-    public function createOwner(Hotel $hotel): array
+    public function createOwner(Hotel $hotel, bool $sendEmail = true): array
     {
         $email = (string) ($hotel->email_contacto ?? $hotel->contact_email ?? '');
         $domainBased = $hotel->dominio_custom ?: $hotel->dominio_demo ?: $hotel->slug;
@@ -52,14 +55,15 @@ class HotelOnboardingService
             'username' => $username,
             'email' => $email ?: 'owner@'.$domainBased,
             'password' => $plainPassword, // se hashea automáticamente por el cast 'hashed'
+            'initial_password' => $plainPassword, // cifrada (cast 'encrypted') para [PASSWORD]
             'rol' => 'hotel_owner',
             'idioma_panel' => $hotel->idioma_default ?? 'es',
             'activo' => true,
         ]);
 
-        // Email con credenciales
+        // Email con credenciales (solo si se pide: en outreach frío no se envía)
         $emailSent = false;
-        if ($email && filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        if ($sendEmail && $email && filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $emailSent = $this->sendCredentialsEmail($hotel, $email, $username, $plainPassword);
         }
 

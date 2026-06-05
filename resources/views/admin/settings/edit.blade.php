@@ -253,7 +253,7 @@
             </div>
 
             <p class="field__hint" style="margin-bottom:1rem">
-                Placeholders: <code>[HOTEL]</code> <code>[DOMINIO]</code> <code>[URL]</code> <code>[N]</code> <code>[N1]</code>
+                Placeholders: <code>[HOTEL]</code> <code>[DOMINIO]</code> <code>[URL]</code> <code>[USER]</code> <code>[PASSWORD]</code>
                 <code>[SALUDO]</code> (Buenos días/tardes). Spintax: <code>{texto a|texto b|texto c}</code> elige uno al azar.
                 Negritas de WhatsApp con <code>*asteriscos*</code>.
             </p>

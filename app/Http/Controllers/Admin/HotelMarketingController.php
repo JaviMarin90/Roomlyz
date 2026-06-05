@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Hotel;
 use App\Models\HotelMarketing;
+use App\Models\User;
 use App\Services\AuditService;
+use App\Services\HotelOnboardingService;
 use App\Services\MarketingTemplateService;
 use App\Services\OpenAiService;
 use Illuminate\Http\Request;
@@ -22,11 +24,20 @@ class HotelMarketingController extends Controller
     public function __construct(
         private OpenAiService $openai,
         private MarketingTemplateService $tpl,
+        private HotelOnboardingService $onboarding,
     ) {
     }
 
     public function show(Hotel $hotel)
     {
+        // Acceso del propietario: se genera al vuelo si aún no existe (hoteles
+        // creados antes de la autogeneración), sin enviar email. Así [USER] y
+        // [PASSWORD] funcionan en los mensajes de outreach.
+        $owner = User::where('hotel_id', $hotel->id)->where('rol', 'hotel_owner')->first();
+        if (! $owner) {
+            $owner = $this->onboarding->createOwner($hotel, sendEmail: false)['user'];
+        }
+
         $marketing = HotelMarketing::firstOrNew(['hotel_id' => $hotel->id]);
 
         $fields = array_merge($this->defaultFields($hotel), (array) ($marketing->fields ?? []));
@@ -55,9 +66,6 @@ class HotelMarketingController extends Controller
             }
             $steps[] = ['name' => $step['name'] ?? ('Paso '.($s + 1)), 'messages' => $messages];
         }
-
-        // Acceso del propietario: se crea/regenera aquí, al preparar el envío al cliente.
-        $owner = \App\Models\User::where('hotel_id', $hotel->id)->where('rol', 'hotel_owner')->first();
 
         return view('admin.hotels.marketing.show', [
             'hotel' => $hotel,
@@ -314,14 +322,16 @@ class HotelMarketingController extends Controller
     private function context(Hotel $hotel, array $f): array
     {
         $greet = $this->tpl->greetWord();
-        $n = random_int(140, 190);
+        // Credenciales del propietario para [USER] y [PASSWORD]. La contraseña
+        // sale de initial_password (cifrada); vacía si el cliente ya la cambió.
+        $owner = User::where('hotel_id', $hotel->id)->where('rol', 'hotel_owner')->first();
 
         return [
             'hotel' => trim($f['hotel_name'] ?? '') !== '' ? $f['hotel_name'] : '[NOMBRE DEL ALOJAMIENTO]',
             'domain' => trim($f['domain'] ?? '') !== '' ? $f['domain'] : '[DOMINIO PROPIO]',
             'url' => $this->webUrl($hotel) ?: 'tu-web.roomlyz.com',
-            'n' => $n,
-            'n1' => $n + 1,
+            'user' => $owner->username ?? '',
+            'password' => $owner->initial_password ?? '',
             'saludo' => $greet,
             'saludo_lower' => mb_strtolower($greet, 'UTF-8'),
         ];

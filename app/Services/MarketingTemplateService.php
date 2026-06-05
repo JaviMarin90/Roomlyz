@@ -11,7 +11,7 @@ namespace App\Services;
  *   - trato: vosotros | tu
  *
  * Límite: 6 mensajes en total (uno por punto del embudo de outreach).
- * Placeholders: [HOTEL] [DOMINIO] [URL] [N] [N1] [SALUDO] [saludo].
+ * Placeholders: [HOTEL] [DOMINIO] [URL] [USER] [PASSWORD] [SALUDO] [saludo].
  * Spintax {a|b|c}: cada grupo se sustituye por una alternativa al azar.
  */
 class MarketingTemplateService
@@ -82,8 +82,8 @@ class MarketingTemplateService
             '[HOTEL]' => $ctx['hotel'] ?? '[NOMBRE DEL ALOJAMIENTO]',
             '[DOMINIO]' => $ctx['domain'] ?? '[DOMINIO PROPIO]',
             '[URL]' => $ctx['url'] ?? 'tu-web.roomlyz.com',
-            '[N]' => (string) ($ctx['n'] ?? ''),
-            '[N1]' => (string) ($ctx['n1'] ?? ''),
+            '[USER]' => $ctx['user'] ?? '',
+            '[PASSWORD]' => $ctx['password'] ?? '',
             '[SALUDO]' => $ctx['saludo'] ?? '',
             '[saludo]' => $ctx['saludo_lower'] ?? '',
         ];
@@ -177,8 +177,8 @@ class MarketingTemplateService
         $web2_exp_tu = '{Es una pena|Da rabia|Es una lástima} que con esa {valoración|puntuación|nota} tan alta que tienes en {Booking y Google}, no tengas una {buena web|buena página web|web en condiciones|página web decente}. La web que {yo he creado|he preparado|he montado} ha quedado {muy|súper} completa, con {toda la|la} información del alojamiento, {con sus fotos|las mejores fotos|una gran galería de imágenes}, con {opiniones reales|reseñas reales|comentarios reales} de los huéspedes y disponible en 7 idiomas, entre {muchas otras cosas|otras muchas funciones}.'."\n\n".'Si te {gusta|ha gustado}, me lo {dices|comentas} y te {comento|explico|cuento} más sobre {cómo funciona|el funcionamiento de} mi plataforma (Roomlyz). Si por el contrario no te {gusta|encaja} o no te hace falta, me lo {dices|comentas} igualmente y la {elimino|borro|quito del sistema}. Sin{ ningún| ningún tipo de} compromiso. {😉|😊|👍|🙂}';
 
         // ── Presentación · mensaje 1 (mismo texto para ficha y expirado) ──
-        $pre1_vos = '{Me voy a presentar que todavía no me he presentado|Me presento, que todavía no lo he hecho}, soy Javi, CEO de Roomlyz.com, en el que ya contamos con [N] alojamientos ([N1] si os animáis con el vuestro 😜) en {menos de|apenas} 1 mes desde que lancé {el|este} servicio.'."\n\n".'La {página web|web|nueva web} como {habréis podido ver|habréis visto|habéis visto} es muy completa, os incluye: vuestro propio dominio, alojamiento, adaptación a 7 idiomas (Italiano, Inglés, Español, Francés, Alemán, Neerlandés y Portugués), {reseñas|opiniones|valoraciones} reales de vuestros huéspedes, {email|correo} personalizado nombre@vuestrodominio.com, estadísticas y Optimización SEO avanzada, entre {otras|muchas otras} {funciones|cosas}.';
-        $pre1_tu = '{Me voy a presentar que todavía no me he presentado|Me presento, que todavía no lo he hecho}, soy Javi, CEO de Roomlyz.com, en el que ya contamos con [N] alojamientos ([N1] si te animas con el tuyo 😜) en {menos de|apenas} 1 mes desde que lancé {el|este} servicio.'."\n\n".'La {página web|web|nueva web} como {habrás podido ver|habrás visto|has visto} es muy completa, te incluye: tu propio dominio, alojamiento, adaptación a 7 idiomas (Italiano, Inglés, Español, Francés, Alemán, Neerlandés y Portugués), {reseñas|opiniones|valoraciones} reales de tus huéspedes, {email|correo} personalizado nombre@tudominio.com, estadísticas y Optimización SEO avanzada, entre {otras|muchas otras} {funciones|cosas}.';
+        $pre1_vos = '{Me voy a presentar que todavía no me he presentado|Me presento, que todavía no lo he hecho}, soy Javi, CEO de Roomlyz.com.'."\n\n".'La {página web|web|nueva web} como {habréis podido ver|habréis visto|habéis visto} es muy completa, os incluye: vuestro propio dominio, alojamiento, adaptación a 7 idiomas (Italiano, Inglés, Español, Francés, Alemán, Neerlandés y Portugués), {reseñas|opiniones|valoraciones} reales de vuestros huéspedes, {email|correo} personalizado nombre@vuestrodominio.com, estadísticas y Optimización SEO avanzada, entre {otras|muchas otras} {funciones|cosas}.';
+        $pre1_tu = '{Me voy a presentar que todavía no me he presentado|Me presento, que todavía no lo he hecho}, soy Javi, CEO de Roomlyz.com.'."\n\n".'La {página web|web|nueva web} como {habrás podido ver|habrás visto|has visto} es muy completa, te incluye: tu propio dominio, alojamiento, adaptación a 7 idiomas (Italiano, Inglés, Español, Francés, Alemán, Neerlandés y Portugués), {reseñas|opiniones|valoraciones} reales de tus huéspedes, {email|correo} personalizado nombre@tudominio.com, estadísticas y Optimización SEO avanzada, entre {otras|muchas otras} {funciones|cosas}.';
 
         // ── Presentación · mensaje 2 (lleva imagen del precio) ──
         $pre2_vos = '{Doy|Tenéis} *14 DÍAS DE PRUEBA GRATIS*, {sin necesidad de poner tarjeta|sin meter tarjeta}. Si no os interesa, {sin problema|no pasa nada|no os preocupéis}, la {borro|elimino|quito del sistema}, ya os lo {comenté|dije}, {sin ningún tipo de compromiso|sin compromiso|sin ningún compromiso}.'."\n\n".'El precio, tal y como os lo {adjunto|dejo|pongo} en la imagen, {son|serían} *29€ al mes* {con el IVA ya incluido|(IVA incluido)}. *{NO HAY PERMANENCIA|SIN PERMANENCIA}*. {Cancelad|Podéis cancelar|Podréis cancelar} cuando {os apetezca|queráis} sin problema ni ataduras. Además, {también tenemos|tenemos también} {opción|la opción} de pago anual que {son|serían|tiene un coste de} *290€ al año* {con el IVA ya incluido|(IVA incluido)}, es decir, que {tenéis|tendríais|conseguiríais|conseguís} *DOS MESES GRATIS*. 🥰';

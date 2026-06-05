@@ -1,7 +1,7 @@
 {{--
     Roomlyz Stats — tracking de clics RGPD-friendly (sin cookies).
     Detecta clics en:
-        a[data-track]                → event = data-track value
+        [data-track]                 → event = data-track value (a o button)
         a[href^="tel:"]              → phone_click
         a[href^="mailto:"]           → email_click
         a[href*="wa.me"], a[href*="whatsapp"]  → whatsapp_click
@@ -38,9 +38,11 @@
     }
 
     document.addEventListener('click', function (e) {
-        var a = e.target.closest && e.target.closest('a');
-        if (!a) return;
-        var name = detectEvent(a);
+        // Captura enlaces <a> y también <button> u otros con data-track (botón de
+        // reservar en modo modal, que no es un enlace).
+        var el = e.target.closest && e.target.closest('a, [data-track]');
+        if (!el) return;
+        var name = detectEvent(el);
         if (name) send(name);
     }, { capture: true, passive: true });
 })();

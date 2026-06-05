@@ -63,7 +63,8 @@ class HotelOwnerController extends Controller
             $newUsername = $owner->username;
         }
 
-        $owner->update(['username' => $newUsername, 'password' => $pwd]);
+        // initial_password se guarda cifrada (cast 'encrypted') para [PASSWORD].
+        $owner->update(['username' => $newUsername, 'password' => $pwd, 'initial_password' => $pwd]);
         AuditService::log('hotel.owner.credentials.regenerated', $hotel->id);
 
         return redirect()->route('admin.hotels.marketing', $hotel)

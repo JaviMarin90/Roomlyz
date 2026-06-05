@@ -24,6 +24,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'email_change_token',
         'email_change_sent_at',
         'password',
+        'initial_password',
         'rol',
         'idioma_panel',
         'two_factor_enabled',
@@ -36,6 +37,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
     protected $hidden = [
         'password',
+        'initial_password',
         'remember_token',
         'two_factor_secret',
         'two_factor_recovery_codes',
@@ -46,6 +48,7 @@ class User extends Authenticatable implements MustVerifyEmail
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'initial_password' => 'encrypted',
             'two_factor_secret' => 'encrypted',
             'two_factor_recovery_codes' => 'encrypted:array',
             'two_factor_enabled' => 'boolean',
