@@ -30,13 +30,9 @@ class HotelMarketingController extends Controller
 
     public function show(Hotel $hotel)
     {
-        // Acceso del propietario: se genera al vuelo si aún no existe (hoteles
-        // creados antes de la autogeneración), sin enviar email. Así [USER] y
-        // [PASSWORD] funcionan en los mensajes de outreach.
-        $owner = User::where('hotel_id', $hotel->id)->where('rol', 'hotel_owner')->first();
-        if (! $owner) {
-            $owner = $this->onboarding->createOwner($hotel, sendEmail: false)['user'];
-        }
+        // Acceso del propietario: se genera/completa al vuelo (hoteles antiguos sin
+        // owner o sin copia de contraseña), sin email. Así [USER]/[PASSWORD] funcionan.
+        $owner = $this->onboarding->ensureCredentials($hotel);
 
         $marketing = HotelMarketing::firstOrNew(['hotel_id' => $hotel->id]);
 

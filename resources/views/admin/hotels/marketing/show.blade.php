@@ -51,15 +51,17 @@
     .lang-pick select:focus{outline:none}
 
     .mkt-step{background:#fff;border:1px solid var(--line,#e6e9ef);border-radius:14px;padding:1.5rem 1.6rem;margin-bottom:1.2rem}
-    .mkt-step__head{display:flex;align-items:center;gap:.6rem;margin:0 0 1.1rem}
+    .mkt-step__head{display:flex;align-items:center;gap:.7rem;margin:0 0 1.1rem}
     .mkt-step__title{margin:0;font-size:1.05rem;letter-spacing:.04em;text-transform:uppercase;color:var(--ink,#0e3a5f)}
 
-    .mkt-msg{padding-top:1.1rem;margin-top:1.1rem;border-top:1px dashed #ece9e1;position:relative}
+    .mkt-msg{display:flex;align-items:flex-start;gap:.7rem;padding-top:1.1rem;margin-top:1.1rem;border-top:1px dashed #ece9e1}
     .mkt-msg:first-of-type{padding-top:0;margin-top:0;border-top:0}
-    .mkt-msg__num{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--accent,#c9a25a);color:#fff;font-weight:800;font-size:.8rem;flex:none;margin-bottom:.7rem}
-    .mkt-msg__lock{margin-left:.5rem;font-size:.78rem;color:var(--ink-soft,#8a8f98);display:none}
+    .mkt-msg__body{flex:1;min-width:0}
+    .mkt-msg__num{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--accent,#c9a25a);color:#fff;font-weight:800;font-size:.8rem;flex:none}
+    .mkt-msg__num--spacer{visibility:hidden}
+    .mkt-msg__lock{font-size:.78rem;color:var(--ink-soft,#8a8f98);display:none;margin-bottom:.5rem}
     .mkt-msg.is-locked{opacity:.5}
-    .mkt-msg.is-locked .mkt-msg__lock{display:inline}
+    .mkt-msg.is-locked .mkt-msg__lock{display:inline-block}
 
     .mkt-tas{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
     .mkt-ta__label{display:flex;align-items:center;gap:.45rem;font-size:.82rem;font-weight:700;color:var(--ink,#0e3a5f);margin-bottom:.4rem}
@@ -276,52 +278,64 @@
 {{-- ─────────── Pasos del embudo (config de Ajustes) ─────────── --}}
 @php $msgNum = 0; @endphp
 @foreach($steps as $s => $step)
+    @php $stepFirstNum = $msgNum + 1; @endphp
     <section class="mkt-step">
         <div class="mkt-step__head">
+            @if(count($step['messages']))
+                <span class="mkt-msg__num">{{ $stepFirstNum }}</span>
+            @endif
             <h2 class="mkt-step__title">{{ $step['name'] }}</h2>
         </div>
 
         @foreach($step['messages'] as $message)
             @php $msgNum++; @endphp
             <div class="mkt-msg" data-key="{{ $message['key'] }}" data-status="{{ $message['status'] }}" @if($message['price_image']) data-price-image @endif>
-                <span class="mkt-msg__num">{{ $msgNum }}</span>
-                <span class="mkt-msg__lock">🔒 Disponible al marcar el mensaje anterior como contestado</span>
+                @if($loop->first)
+                    {{-- El número del primer mensaje ya va junto al título del paso. --}}
+                    <span class="mkt-msg__num mkt-msg__num--spacer" aria-hidden="true">{{ $msgNum }}</span>
+                @else
+                    <span class="mkt-msg__num">{{ $msgNum }}</span>
+                @endif
 
-                <div class="mkt-tas">
-                    <div class="mkt-ta" data-side="left">
-                        <div class="mkt-ta__label" data-role="left-label">{!! $flagLabel($inputLang) !!}</div>
-                        <div class="mkt-ta__wrap">
-                            <textarea data-left>{{ $message['left'] }}</textarea>
-                            <button type="button" class="mkt-copy" data-copy aria-label="Copiar" title="Copiar">
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
-                            </button>
+                <div class="mkt-msg__body">
+                    <span class="mkt-msg__lock">🔒 Disponible al marcar el mensaje anterior como contestado</span>
+
+                    <div class="mkt-tas">
+                        <div class="mkt-ta" data-side="left">
+                            <div class="mkt-ta__label" data-role="left-label">{!! $flagLabel($inputLang) !!}</div>
+                            <div class="mkt-ta__wrap">
+                                <textarea data-left>{{ $message['left'] }}</textarea>
+                                <button type="button" class="mkt-copy" data-copy aria-label="Copiar" title="Copiar">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="mkt-ta" data-side="right" @if(! $outputLang) hidden @endif>
+                            <div class="mkt-ta__label" data-role="right-label">{!! $flagLabel($outputLang) !!}</div>
+                            <div class="mkt-ta__wrap">
+                                <textarea data-right>{{ $message['right'] }}</textarea>
+                                <button type="button" class="mkt-copy" data-copy aria-label="Copiar" title="Copiar">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+                                </button>
+                            </div>
                         </div>
                     </div>
-                    <div class="mkt-ta" data-side="right" @if(! $outputLang) hidden @endif>
-                        <div class="mkt-ta__label" data-role="right-label">{!! $flagLabel($outputLang) !!}</div>
-                        <div class="mkt-ta__wrap">
-                            <textarea data-right>{{ $message['right'] }}</textarea>
-                            <button type="button" class="mkt-copy" data-copy aria-label="Copiar" title="Copiar">
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
-                            </button>
-                        </div>
+
+                    <div class="mkt-actions">
+                        <button type="button" class="mkt-regen" data-regen>Regenerar</button>
+                        <button type="button" class="mkt-regen mkt-regen--alt" data-adapt @if(! $outputLang) hidden @endif>Adaptar</button>
                     </div>
-                </div>
 
-                <div class="mkt-actions">
-                    <button type="button" class="mkt-regen" data-regen>Regenerar</button>
-                    <button type="button" class="mkt-regen mkt-regen--alt" data-adapt @if(! $outputLang) hidden @endif>Adaptar</button>
-                </div>
-
-                <div class="mkt-checks">
-                    <label class="mkt-check mkt-check--sent">
-                        <input type="checkbox" data-chk-sent @checked(in_array($message['status'], ['sent', 'answered'], true))>
-                        Mensaje enviado, sin contestar
-                    </label>
-                    <label class="mkt-check mkt-check--answered">
-                        <input type="checkbox" data-chk-answered @checked($message['status'] === 'answered')>
-                        Mensaje enviado y contestado
-                    </label>
+                    <div class="mkt-checks">
+                        <label class="mkt-check mkt-check--sent">
+                            <input type="checkbox" data-chk-sent @checked(in_array($message['status'], ['sent', 'answered'], true))>
+                            Mensaje enviado, sin contestar
+                        </label>
+                        <label class="mkt-check mkt-check--answered">
+                            <input type="checkbox" data-chk-answered @checked($message['status'] === 'answered')>
+                            Mensaje enviado y contestado
+                        </label>
+                    </div>
                 </div>
             </div>
         @endforeach
@@ -348,19 +362,8 @@
                 </button>
             </div>
         </div>
-        <div class="mkt-ta">
-            <div class="mkt-ta__label">
-                <div class="lang-pick" style="display:inline-flex;padding:.05rem .55rem">
-                    <img id="mkt-free-flag" src="/img/flags/{{ $outputLang ?: 'en' }}.svg" width="22" height="14" alt="">
-                    <select id="mkt-free-lang">
-                        @foreach($locales as $code => $loc)
-                            @if($code !== 'es')
-                                <option value="{{ $code }}" @selected($outputLang === $code)>{{ $loc['native'] ?? strtoupper($code) }}</option>
-                            @endif
-                        @endforeach
-                    </select>
-                </div>
-            </div>
+        <div class="mkt-ta" data-free-rightcol @if(! $outputLang) hidden @endif>
+            <div class="mkt-ta__label" data-free-rightlabel>{!! $flagLabel($outputLang) !!}</div>
             <div class="mkt-ta__wrap">
                 <textarea data-free-right placeholder="Aquí aparecerá la adaptación…"></textarea>
                 <button type="button" class="mkt-copy" data-copy aria-label="Copiar" title="Copiar">
@@ -369,6 +372,10 @@
             </div>
         </div>
     </div>
+
+    <p data-free-nolang style="margin:.4rem 0 0;color:var(--ink-soft,#6b7785);font-size:.82rem" @if($outputLang) hidden @endif>
+        Elige un «Idioma salida» arriba para adaptar el texto.
+    </p>
 
     <div class="mkt-actions">
         <button type="button" class="mkt-regen mkt-regen--alt" data-free-adapt>Adaptar al idioma →</button>
@@ -380,18 +387,32 @@
 (function () {
     const leftTa = document.querySelector('[data-free-left]');
     const rightTa = document.querySelector('[data-free-right]');
-    const langSel = document.getElementById('mkt-free-lang');
-    const flag = document.getElementById('mkt-free-flag');
+    // El idioma de la derecha es SIEMPRE el «Idioma salida» elegido arriba.
+    const outputSel = document.getElementById('mkt-output-lang');
+    const rightCol = document.querySelector('[data-free-rightcol]');
+    const rightLabel = document.querySelector('[data-free-rightlabel]');
+    const noLang = document.querySelector('[data-free-nolang]');
     const adaptBtn = document.querySelector('[data-free-adapt]');
     const backBtn = document.querySelector('[data-free-back]');
-    if (!leftTa || !langSel || !adaptBtn) return;
+    if (!leftTa || !adaptBtn) return;
 
     const CSRF = '{{ csrf_token() }}';
     const ADAPT_URL = '{{ route('admin.hotels.marketing.adapt', $hotel) }}';
 
-    langSel.addEventListener('change', function () {
-        flag.src = '/img/flags/' + langSel.value + '.svg';
-    });
+    function currentOut() { return outputSel ? outputSel.value : ''; }
+
+    // Sincroniza la etiqueta (bandera + idioma) y la visibilidad con el select de arriba.
+    function syncRight() {
+        const out = currentOut();
+        if (rightCol) rightCol.hidden = !out;
+        if (noLang) noLang.hidden = !!out;
+        if (out && rightLabel) {
+            const name = outputSel.options[outputSel.selectedIndex].text;
+            rightLabel.innerHTML = '<img src="/img/flags/' + out + '.svg" width="22" height="14" alt=""> ' + name;
+        }
+    }
+    if (outputSel) outputSel.addEventListener('change', syncRight);
+    syncRight();
 
     // Copiar al portapapeles (botones propios de esta tarjeta)
     document.querySelectorAll('.mkt-free [data-copy]').forEach(function (cbtn) {
@@ -426,9 +447,11 @@
         });
     }
 
-    // Español (izquierda) → idioma (derecha)
+    // Español (izquierda) → idioma de salida (derecha)
     adaptBtn.addEventListener('click', function () {
-        adapt(adaptBtn, leftTa.value.trim(), langSel.value, rightTa, 'Escribe primero el texto en español.');
+        const out = currentOut();
+        if (!out) { alert('Elige primero un «Idioma salida» arriba.'); return; }
+        adapt(adaptBtn, leftTa.value.trim(), out, rightTa, 'Escribe primero el texto en español.');
     });
 
     // Idioma (derecha) → español (izquierda): para entender lo que responde el cliente.

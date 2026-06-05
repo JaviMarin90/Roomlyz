@@ -33,6 +33,30 @@ class HotelOnboardingService
      * @param  bool  $sendEmail  Enviar email de credenciales (false en outreach frío).
      * @return array{user: User, plain_password: string, email_sent: bool}
      */
+    /**
+     * Garantiza que el hotel tenga propietario con credenciales mostrables en
+     * marketing ([USER]/[PASSWORD]):
+     *  - Si no hay propietario, lo crea (sin email).
+     *  - Si lo hay pero le falta la copia cifrada de la contraseña Y nunca ha
+     *    accedido al panel (outreach frío), le regenera una nueva. No se toca si
+     *    el cliente ya entró: le romperíamos el acceso.
+     */
+    public function ensureCredentials(Hotel $hotel): User
+    {
+        $owner = User::where('hotel_id', $hotel->id)->where('rol', 'hotel_owner')->first();
+
+        if (! $owner) {
+            return $this->createOwner($hotel, sendEmail: false)['user'];
+        }
+
+        if (empty($owner->initial_password) && empty($owner->ultimo_login)) {
+            $pwd = $this->generatePassword();
+            $owner->update(['password' => $pwd, 'initial_password' => $pwd]);
+        }
+
+        return $owner;
+    }
+
     public function createOwner(Hotel $hotel, bool $sendEmail = true): array
     {
         $email = (string) ($hotel->email_contacto ?? $hotel->contact_email ?? '');
