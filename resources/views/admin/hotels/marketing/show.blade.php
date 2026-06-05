@@ -329,6 +329,115 @@
 @endforeach
 @endif
 
+{{-- ─────────── Traducción libre (independiente del embudo) ─────────── --}}
+<section class="mkt-card mkt-free">
+    <h2 class="mkt-card__title">Traducción libre</h2>
+    <p style="margin:-.5rem 0 1.1rem;color:var(--ink-soft,#6b7785);font-size:.88rem">
+        Adapta cualquier texto suelto a otro idioma con IA. No tiene relación con los mensajes del embudo de arriba.
+    </p>
+
+    <div class="mkt-tas">
+        <div class="mkt-ta">
+            <div class="mkt-ta__label">
+                <img src="/img/flags/es.svg" width="22" height="14" alt=""> Español
+            </div>
+            <div class="mkt-ta__wrap">
+                <textarea data-free-left placeholder="Escribe aquí el texto en español…"></textarea>
+                <button type="button" class="mkt-copy" data-copy aria-label="Copiar" title="Copiar">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+                </button>
+            </div>
+        </div>
+        <div class="mkt-ta">
+            <div class="mkt-ta__label">
+                <div class="lang-pick" style="display:inline-flex;padding:.05rem .55rem">
+                    <img id="mkt-free-flag" src="/img/flags/{{ $outputLang ?: 'en' }}.svg" width="22" height="14" alt="">
+                    <select id="mkt-free-lang">
+                        @foreach($locales as $code => $loc)
+                            @if($code !== 'es')
+                                <option value="{{ $code }}" @selected($outputLang === $code)>{{ $loc['native'] ?? strtoupper($code) }}</option>
+                            @endif
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+            <div class="mkt-ta__wrap">
+                <textarea data-free-right placeholder="Aquí aparecerá la adaptación…"></textarea>
+                <button type="button" class="mkt-copy" data-copy aria-label="Copiar" title="Copiar">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="mkt-actions">
+        <button type="button" class="mkt-regen mkt-regen--alt" data-free-adapt>Adaptar al idioma →</button>
+        <button type="button" class="mkt-regen" data-free-back>← Traducir al español</button>
+    </div>
+</section>
+
+<script @nonce>
+(function () {
+    const leftTa = document.querySelector('[data-free-left]');
+    const rightTa = document.querySelector('[data-free-right]');
+    const langSel = document.getElementById('mkt-free-lang');
+    const flag = document.getElementById('mkt-free-flag');
+    const adaptBtn = document.querySelector('[data-free-adapt]');
+    const backBtn = document.querySelector('[data-free-back]');
+    if (!leftTa || !langSel || !adaptBtn) return;
+
+    const CSRF = '{{ csrf_token() }}';
+    const ADAPT_URL = '{{ route('admin.hotels.marketing.adapt', $hotel) }}';
+
+    langSel.addEventListener('change', function () {
+        flag.src = '/img/flags/' + langSel.value + '.svg';
+    });
+
+    // Copiar al portapapeles (botones propios de esta tarjeta)
+    document.querySelectorAll('.mkt-free [data-copy]').forEach(function (cbtn) {
+        cbtn.addEventListener('click', function () {
+            const ta = cbtn.closest('.mkt-ta__wrap').querySelector('textarea');
+            if (!ta.value.trim()) return;
+            navigator.clipboard.writeText(ta.value).then(function () {
+                cbtn.classList.add('is-copied');
+                setTimeout(function () { cbtn.classList.remove('is-copied'); }, 1200);
+            });
+        });
+    });
+
+    // Adapta `text` a `lang` y vuelca el resultado en `targetTa`.
+    function adapt(btn, text, lang, targetTa, emptyMsg) {
+        if (!text) { alert(emptyMsg); return; }
+        const original = btn.textContent;
+        btn.disabled = true; btn.textContent = 'Adaptando…';
+        fetch(ADAPT_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': CSRF, 'Accept': 'application/json' },
+            body: JSON.stringify({ text: text, output_lang: lang }),
+        }).then(function (r) {
+            return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; });
+        }).then(function (res) {
+            btn.disabled = false; btn.textContent = original;
+            if (!res.ok) { alert((res.j && res.j.error) || 'No se pudo adaptar el texto.'); return; }
+            targetTa.value = res.j.right || '';
+        }).catch(function () {
+            btn.disabled = false; btn.textContent = original;
+            alert('Error de red al adaptar el texto.');
+        });
+    }
+
+    // Español (izquierda) → idioma (derecha)
+    adaptBtn.addEventListener('click', function () {
+        adapt(adaptBtn, leftTa.value.trim(), langSel.value, rightTa, 'Escribe primero el texto en español.');
+    });
+
+    // Idioma (derecha) → español (izquierda): para entender lo que responde el cliente.
+    if (backBtn) backBtn.addEventListener('click', function () {
+        adapt(backBtn, rightTa.value.trim(), 'es', leftTa, 'Escribe primero el texto en el idioma de la derecha.');
+    });
+})();
+</script>
+
 <script @nonce>
 (function () {
     const CSRF = '{{ csrf_token() }}';
