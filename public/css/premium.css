@@ -43,7 +43,9 @@
 .b-topbar__item svg { width: 16px; height: 16px; flex-shrink: 0; }
 @media (max-width: 600px) {
   .b-topbar__inner { justify-content: center; gap: 0.6rem 1.2rem; }
-  .b-topbar__social .b-topbar__item span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  /* En móvil el email y las redes se muestran solo con icono (el teléfono mantiene el texto). */
+  .b-topbar__social .b-topbar__item span,
+  .b-topbar__item--email span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 }
 
 /* ============================ HEADER ============================ */

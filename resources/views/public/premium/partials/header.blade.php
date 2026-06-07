@@ -38,7 +38,7 @@
                     <a href="tel:{{ $subPhone }}" class="b-topbar__item" data-track="phone_click">{!! Icons::svg('phone') !!}<span>{{ $subPhone }}</span></a>
                 @endif
                 @if($subEmail)
-                    <a href="mailto:{{ $subEmail }}" class="b-topbar__item" data-track="email_click">{!! Icons::svg('mail') !!}<span>{{ $subEmail }}</span></a>
+                    <a href="mailto:{{ $subEmail }}" class="b-topbar__item b-topbar__item--email" data-track="email_click">{!! Icons::svg('mail') !!}<span>{{ $subEmail }}</span></a>
                 @endif
             </div>
             @if(count($socialNets))
