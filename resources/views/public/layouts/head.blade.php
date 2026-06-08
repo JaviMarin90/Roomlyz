@@ -50,7 +50,7 @@
     <meta name="twitter:card" content="summary_large_image">
 
     {{-- Favicons: el propio del hotel si lo tiene; si no, el de Roomlyz --}}
-    @php($faviconUrl = $hotel->faviconUrl())
+    @php $faviconUrl = $hotel->faviconUrl(); @endphp
     @if($faviconUrl)
         <link rel="icon" href="{{ $faviconUrl }}" sizes="any">
         <link rel="apple-touch-icon" href="{{ $faviconUrl }}">
