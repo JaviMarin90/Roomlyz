@@ -49,9 +49,15 @@
     <meta property="og:url" content="{{ $currentUrl }}">
     <meta name="twitter:card" content="summary_large_image">
 
-    {{-- Favicons --}}
-    <link rel="icon" href="/favicon.ico" sizes="any">
-    <link rel="apple-touch-icon" href="/img/icono.png">
+    {{-- Favicons: el propio del hotel si lo tiene; si no, el de Roomlyz --}}
+    @php($faviconUrl = $hotel->faviconUrl())
+    @if($faviconUrl)
+        <link rel="icon" href="{{ $faviconUrl }}" sizes="any">
+        <link rel="apple-touch-icon" href="{{ $faviconUrl }}">
+    @else
+        <link rel="icon" href="/favicon.ico" sizes="any">
+        <link rel="apple-touch-icon" href="/img/icono.png">
+    @endif
     <meta name="theme-color" content="{{ $colorPrimary }}">
 
     {{-- Tipografías: Montserrat (texto) + Playfair Display (títulos/logo) --}}

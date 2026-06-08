@@ -268,7 +268,19 @@
                         <div class="field">
                             <label for="logo_width">Ancho en el header (px)</label>
                             <input id="logo_width" name="logo_width" type="number" min="40" max="240" value="{{ old('logo_width', $hotel->logo_width ?: 130) }}">
-                            <span class="field__hint">Entre 40 y 240. Recomendado 120-160.</span>
+                            <span class="field__hint">Entre 40 y 240. Recomendado 120-160. La altura se ajusta sola.</span>
+                        </div>
+                        <div class="field field--col-2">
+                            @if($hotel->faviconUrl())
+                                <label>Favicon actual</label>
+                                <div style="margin-bottom:0.6rem">
+                                    <img src="{{ $hotel->faviconUrl() }}" alt="Favicon" style="width:32px;height:32px;background:#fff;border:1px solid #e6e3da;border-radius:6px;padding:4px">
+                                </div>
+                            @endif
+                            <label for="favicon">Icono del navegador (favicon)</label>
+                            <input id="favicon" name="favicon" type="file" accept="image/jpeg,image/png,image/webp">
+                            <span class="field__hint">Sube un icono cuadrado (1:1) del tamaño que sea. Se adapta y genera el favicon.ico de tu dominio (pestaña del navegador y al compartir).</span>
+                            @error('favicon')<span class="field__error">{{ $message }}</span>@enderror
                         </div>
                     </div>
                 </div>

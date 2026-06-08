@@ -20,6 +20,7 @@ class Hotel extends Model
         'logo_type',
         'logo_path',
         'logo_width',
+        'favicon_path',
         'logo_icon',
         'logo_icon_color',
         'logo_text_color',
@@ -257,6 +258,25 @@ class Hotel extends Model
         }
 
         $path = $this->logo_path;
+
+        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://') || str_starts_with($path, '/')) {
+            return $path;
+        }
+
+        return asset('storage/'.ltrim($path, '/'));
+    }
+
+    /**
+     * URL pública del favicon propio del hotel (.ico generado), o null si no tiene.
+     * Acepta ruta relativa, /hotels/... ya formada o URL absoluta.
+     */
+    public function faviconUrl(): ?string
+    {
+        if (! $this->favicon_path) {
+            return null;
+        }
+
+        $path = $this->favicon_path;
 
         if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://') || str_starts_with($path, '/')) {
             return $path;

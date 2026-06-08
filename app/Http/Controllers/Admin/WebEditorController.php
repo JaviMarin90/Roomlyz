@@ -87,6 +87,7 @@ class WebEditorController extends Controller
             // Cabecera (hotel)
             'logo_type' => ['required', Rule::in(['icon', 'image'])],
             'logo' => ['nullable', 'file', 'image', 'mimes:jpeg,png,webp', 'max:4096'],
+            'favicon' => ['nullable', 'file', 'image', 'mimes:jpeg,png,webp', 'max:4096'],
             'about_image' => ['nullable', 'file', 'image', 'mimes:jpeg,png,webp', 'max:8192'],
             'logo_width' => ['nullable', 'integer', 'min:40', 'max:240'],
             'logo_icon' => ['nullable', Rule::in(Icons::LOGO_KEYS)],
@@ -275,6 +276,16 @@ class WebEditorController extends Controller
                 $prefix = '/hotels/'.$hotel->id.'/';
                 if ($old && str_starts_with($old, $prefix)) {
                     $this->images->delete($hotel, ltrim(substr($old, strlen('/hotels/')), '/'));
+                }
+            }
+
+            // Favicon propio del hotel (se genera el .ico a partir del icono 1:1 subido).
+            if ($request->hasFile('favicon')) {
+                $oldFav = $hotel->favicon_path;
+                $hotel->favicon_path = $this->images->storeFavicon($hotel, $request->file('favicon'));
+                $prefix = '/hotels/'.$hotel->id.'/';
+                if ($oldFav && str_starts_with($oldFav, $prefix)) {
+                    $this->images->delete($hotel, ltrim(substr($oldFav, strlen('/hotels/')), '/'));
                 }
             }
 

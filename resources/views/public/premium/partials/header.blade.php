@@ -62,7 +62,7 @@
         <a href="{{ $navBase ?: '#inicio' }}" class="b-brand" aria-label="{{ $hotel->nombre }}">
             @if($logoUrl)
                 <img class="b-brand__img" src="{{ $logoUrl }}" alt="{{ $hotel->nombre }}"
-                     @if($hotel->logo_width) style="width: {{ (int) $hotel->logo_width }}px" @endif>
+                     @if($hotel->logo_width) style="width: {{ (int) $hotel->logo_width }}px; height: auto; max-height: none;" @endif>
             @else
                 <span class="b-brand__icon" @if($hotel->logo_icon_color) style="color: {{ $hotel->logo_icon_color }}" @endif>
                     {!! Icons::svg($logoIcon) !!}

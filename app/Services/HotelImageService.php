@@ -86,6 +86,72 @@ class HotelImageService
     }
 
     /**
+     * Genera un favicon.ico propio del hotel a partir de un icono subido (idealmente 1:1).
+     * Recorta al cuadrado centrado, lo escala a 16/32/48 px y los empaqueta en un .ico
+     * (payloads PNG, compatible con los navegadores actuales). Conserva transparencia.
+     * Devuelve la URL pública servible directamente (/hotels/{id}/favicon-xxx.ico).
+     */
+    public function storeFavicon(Hotel $hotel, UploadedFile $file): string
+    {
+        $img = @imagecreatefromstring(file_get_contents($file->getRealPath()));
+        if ($img === false) {
+            throw new \RuntimeException('Imagen de favicon inválida');
+        }
+
+        // Recorte cuadrado centrado: aunque no sea 1:1, no se deforma.
+        $w = imagesx($img);
+        $h = imagesy($img);
+        $side = min($w, $h);
+        $srcX = (int) (($w - $side) / 2);
+        $srcY = (int) (($h - $side) / 2);
+
+        $pngs = [];
+        foreach ([16, 32, 48] as $size) {
+            $canvas = imagecreatetruecolor($size, $size);
+            imagealphablending($canvas, false);
+            imagesavealpha($canvas, true);
+            imagefill($canvas, 0, 0, imagecolorallocatealpha($canvas, 0, 0, 0, 127));
+            imagecopyresampled($canvas, $img, 0, 0, $srcX, $srcY, $size, $size, $side, $side);
+            ob_start();
+            imagepng($canvas);
+            $pngs[$size] = ob_get_clean();
+            imagedestroy($canvas);
+        }
+        imagedestroy($img);
+
+        $relative = $hotel->id.'/favicon-'.Str::random(10).'.ico';
+        $absolute = Storage::disk(self::DISK)->path($relative);
+        if (! is_dir(dirname($absolute))) {
+            @mkdir(dirname($absolute), 0755, true);
+        }
+        file_put_contents($absolute, $this->packIco($pngs));
+
+        return '/hotels/'.$relative;
+    }
+
+    /**
+     * Empaqueta varios PNG (clave = lado en px) en el formato contenedor ICO.
+     * Cabecera (6 bytes) + un ICONDIRENTRY (16 bytes) por imagen + los PNG concatenados.
+     */
+    private function packIco(array $pngs): string
+    {
+        $count = count($pngs);
+        $header = pack('vvv', 0, 1, $count);            // reservado, tipo (1 = icono), nº imágenes
+        $entries = '';
+        $images = '';
+        $offset = 6 + $count * 16;                       // los datos empiezan tras cabecera + directorio
+        foreach ($pngs as $size => $png) {
+            $len = strlen($png);
+            $dim = $size >= 256 ? 0 : $size;             // 0 representa 256 px en ICO
+            $entries .= pack('CCCCvvVV', $dim, $dim, 0, 0, 1, 32, $len, $offset);
+            $images .= $png;
+            $offset += $len;
+        }
+
+        return $header.$entries.$images;
+    }
+
+    /**
      * Descarga una imagen desde una URL externa, la optimiza (redimensiona a un
      * máximo razonable, quita EXIF al recodificar y convierte a WebP) y la guarda
      * en el disco del hotel. Devuelve la ruta relativa ("{id}/archivo.webp") o null
