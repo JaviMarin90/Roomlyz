@@ -50,18 +50,6 @@
             <span class="kpi__hint">Suscripciones que han pedido cancelar este mes</span>
             {!! $renderChange($variations['cancelations'] ?? null) !!}
         </div>
-        <div class="kpi">
-            <span class="kpi__label">Webs en básico</span>
-            <span class="kpi__value">{{ $kpis['hotels_basic'] }}</span>
-        </div>
-        <div class="kpi">
-            <span class="kpi__label">Webs en premium</span>
-            <span class="kpi__value">{{ $kpis['hotels_premium'] }}</span>
-        </div>
-        <div class="kpi">
-            <span class="kpi__label">Dominios recuperados</span>
-            <span class="kpi__value">{{ $kpis['domains_recovered'] }}</span>
-        </div>
     </div>
 
     {{-- KPIs de hoteles --}}

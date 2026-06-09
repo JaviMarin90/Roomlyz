@@ -46,9 +46,6 @@ class DashboardController extends Controller
                 ->whereNotNull('demo_expires_at')
                 ->whereBetween('demo_expires_at', [now(), now()->addDays(7)])
                 ->count(),
-            'hotels_basic' => Hotel::where('plan_activo', 'basic')->count(),
-            'hotels_premium' => Hotel::where('plan_activo', 'premium')->count(),
-            'domains_recovered' => Hotel::whereNotNull('recovery_offer_paid_at')->count(),
             'conversions_month' => $conversionsMonth,
             'cancelations_month' => $cancelationsMonth,
             'mrr' => (int) round($mrr),
