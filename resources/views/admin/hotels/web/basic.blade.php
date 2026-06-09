@@ -678,8 +678,7 @@
                     </div>
                     <div class="ed-field" data-fgroup="restauracion">
                         <div class="ed-field__head">
-                            <label>Sitios (hasta 8)</label>
-                            <span class="ed-field__hint">Imagen, etiqueta, título y descripción; y opcionalmente horario, precio, distancia y enlace. La imagen y los datos son iguales en todos los idiomas; el título y la descripción se traducen.</span>
+                            <label>Sitios (hasta 30)</label>
                         </div>
                         @php $restRows = (array) old('t.'.$loc.'.restauracion', $c->restauracion_items ?? []); @endphp
                         <div class="rest-list" id="restauracion-{{ $loc }}" data-rest-list data-rest-name="t[{{ $loc }}][restauracion]">
