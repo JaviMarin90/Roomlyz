@@ -157,6 +157,7 @@ class WebEditorController extends Controller
             ['entorno', 'description', 8000],
             ['restauracion', 'title', 250],
             ['restauracion', 'description', 8000],
+            ['restauracion', 'tag', 30],
             ['restauracion', 'hours', 120],
             ['restauracion', 'price', 80],
             ['restauracion', 'distance', 120],

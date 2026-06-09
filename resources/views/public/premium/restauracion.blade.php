@@ -160,7 +160,7 @@
                             $rePrice = trim($re['price'] ?? '');
                             $reDist = trim($re['distance'] ?? '');
                             $reLink = trim($re['link'] ?? '');
-                            $reTagLabel = $reTag !== '' ? ($tagLabels[$reTag][$locale] ?? '') : '';
+                            $reTagLabel = $reTag !== '' ? ($tagLabels[$reTag][$locale] ?? $reTag) : '';
                             $hasMeta = $reHours !== '' || $rePrice !== '' || $reDist !== '';
                         @endphp
                         <article class="b-rest__item">

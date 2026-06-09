@@ -693,13 +693,8 @@
                                             <button type="button" class="btn btn--ghost btn--sm" data-rest-gen title="Buscar imagen en Google por el título">✨ Generar</button>
                                             <input type="url" data-rest-url class="ed-imgurl" placeholder="o pega URL de imagen…">
                                         </div>
-                                        <select data-rest-shared data-rest-field="tag" name="t[{{ $loc }}][restauracion][{{ $i }}][tag]">
-                                            <option value="" @selected(($re['tag'] ?? '') === '')>Sin etiqueta</option>
-                                            <option value="breakfast" @selected(($re['tag'] ?? '') === 'breakfast')>Desayuno</option>
-                                            <option value="lunch" @selected(($re['tag'] ?? '') === 'lunch')>Comida</option>
-                                            <option value="dinner" @selected(($re['tag'] ?? '') === 'dinner')>Cena</option>
-                                            <option value="recommended" @selected(($re['tag'] ?? '') === 'recommended')>Recomendado</option>
-                                        </select>
+                                        <input type="text" data-rest-tag name="t[{{ $loc }}][restauracion][{{ $i }}][tag]"
+                                               value="{{ $re['tag'] ?? '' }}" placeholder="Etiqueta (p. ej. Desayuno)" maxlength="30">
                                     </div>
                                     <input type="text" data-rest-title name="t[{{ $loc }}][restauracion][{{ $i }}][title]"
                                            value="{{ $re['title'] ?? '' }}" placeholder="Título (p. ej. Restaurante La Era)" maxlength="150">
@@ -1034,7 +1029,7 @@
         .rest-list { display: flex; flex-direction: column; gap: 0.8rem; margin-bottom: 0.6rem; }
         .rest__row { position: relative; padding: 0.9rem 2.8rem 0.9rem 0.9rem; border: 1px solid var(--line); border-radius: 8px; background: #fafaf7; display: flex; flex-direction: column; gap: 0.55rem; }
         .rest__top { display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap; }
-        .rest__top select { flex: 0 0 auto; max-width: 180px; }
+        .rest__top [data-rest-tag] { flex: 0 0 auto; max-width: 220px; }
         .rest__meta { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 0.5rem; }
         @media (max-width: 760px) { .rest__meta { grid-template-columns: 1fr 1fr; } }
         .rest__remove { position: absolute; top: 0.6rem; right: 0.6rem; width: 30px; height: 30px; border-radius: 8px; background: #f3f0ea; color: #9a3b3b; font-size: 1.1rem; line-height: 1; }
@@ -1401,7 +1396,7 @@
                     const enl = document.getElementById('entorno-' + t);
                     if (enl) { const c = readEntorno(enl); setEntorno(enl, srcEnt.map((e, k) => ({ image: e.image, title: (c[k] && c[k].title) || '', description: (c[k] && c[k].description) || '' }))); }
                     const rest = document.getElementById('restauracion-' + t);
-                    if (rest) { const c = readRestauracion(rest); setRestauracion(rest, srcRest.map((re, k) => Object.assign({}, re, { title: (c[k] && c[k].title) || '', description: (c[k] && c[k].description) || '' }))); }
+                    if (rest) { const c = readRestauracion(rest); setRestauracion(rest, srcRest.map((re, k) => Object.assign({}, re, { title: (c[k] && c[k].title) || '', description: (c[k] && c[k].description) || '', tag: (c[k] && c[k].tag) || '' }))); }
                     const rms = document.getElementById('rooms-' + t);
                     if (rms) { const c = readRooms(rms); setRooms(rms, srcRooms.map((rm, k) => ({ photos: rm.photos, title: (c[k] && c[k].title) || '', subtitle: (c[k] && c[k].subtitle) || '' }))); }
                 });
@@ -1429,7 +1424,7 @@
                     const tEnt = readEntorno(document.getElementById('entorno-' + t));
                     srcEnt.forEach((it, i) => { if (need(!! (it.title || it.description), !! (tEnt[i] && tEnt[i].title))) tasks.push({ kind: 'entorno', t: t, i: i, title: it.title, description: it.description }); });
                     const tRest = readRestauracion(document.getElementById('restauracion-' + t));
-                    srcRest.forEach((it, i) => { if (need(!! (it.title || it.description), !! (tRest[i] && tRest[i].title))) tasks.push({ kind: 'restauracion', t: t, i: i, title: it.title, description: it.description }); });
+                    srcRest.forEach((it, i) => { if (need(!! (it.title || it.description || it.tag), !! (tRest[i] && (tRest[i].title || tRest[i].tag)))) tasks.push({ kind: 'restauracion', t: t, i: i, title: it.title, description: it.description, tag: it.tag }); });
                     const tRoom = readRooms(document.getElementById('rooms-' + t));
                     srcRooms.forEach((it, i) => { if (need(!! (it.title || it.subtitle), !! (tRoom[i] && tRoom[i].title))) tasks.push({ kind: 'rooms', t: t, i: i, title: it.title, subtitle: it.subtitle }); });
                 });
@@ -1518,10 +1513,10 @@
                             if (row) { row.querySelector('[data-ent-title]').value = out.title || ''; row.querySelector('[data-ent-desc]').value = out.description || ''; }
                         } else if (task.kind === 'restauracion') {
                             status('Traduciendo sitio ' + (task.i + 1) + ' al ' + langName(task.t) + '…');
-                            const out = await callUnit(task.t, { title: task.title, description: task.description });
+                            const out = await callUnit(task.t, { title: task.title, description: task.description, tag: task.tag });
                             const list = document.getElementById('restauracion-' + task.t);
                             const row = list && list.querySelectorAll('.rest__row')[task.i];
-                            if (row) { row.querySelector('[data-rest-title]').value = out.title || ''; row.querySelector('[data-rest-desc]').value = out.description || ''; }
+                            if (row) { row.querySelector('[data-rest-title]').value = out.title || ''; row.querySelector('[data-rest-desc]').value = out.description || ''; const tg = row.querySelector('[data-rest-tag]'); if (tg) tg.value = out.tag || ''; }
                         } else if (task.kind === 'rooms') {
                             status('Traduciendo habitación ' + (task.i + 1) + ' al ' + langName(task.t) + '…');
                             const out = await callUnit(task.t, { title: task.title, subtitle: task.subtitle });
@@ -2071,13 +2066,12 @@
         })();
 
         // ---- Restauración (repetidor por idioma; imagen + datos compartidos, texto por idioma) ----
-        const REST_SHARED = ['tag', 'hours', 'price', 'distance', 'link'];
+        const REST_SHARED = ['hours', 'price', 'distance', 'link'];
         const buildRestRow = (name, idx, re) => {
             re = re || {};
             const row = document.createElement('div');
             row.className = 'rest__row';
             const prev = re.image ? '<img src="' + esc(re.image) + '" alt="">' : '';
-            const tagOpt = (v, l) => '<option value="' + v + '"' + ((re.tag || '') === v ? ' selected' : '') + '>' + l + '</option>';
             row.innerHTML =
                 '<div class="rest__top">' +
                     '<div class="ent__img">' +
@@ -2087,9 +2081,7 @@
                         '<button type="button" class="btn btn--ghost btn--sm" data-rest-gen title="Buscar imagen en Google por el título">✨ Generar</button>' +
                         '<input type="url" data-rest-url class="ed-imgurl" placeholder="o pega URL de imagen…">' +
                     '</div>' +
-                    '<select data-rest-shared data-rest-field="tag" name="' + name + '[' + idx + '][tag]">' +
-                        tagOpt('', 'Sin etiqueta') + tagOpt('breakfast', 'Desayuno') + tagOpt('lunch', 'Comida') + tagOpt('dinner', 'Cena') + tagOpt('recommended', 'Recomendado') +
-                    '</select>' +
+                    '<input type="text" data-rest-tag name="' + name + '[' + idx + '][tag]" value="' + esc(re.tag) + '" placeholder="Etiqueta (p. ej. Desayuno)" maxlength="30">' +
                 '</div>' +
                 '<input type="text" data-rest-title name="' + name + '[' + idx + '][title]" value="' + esc(re.title) + '" placeholder="Título" maxlength="150">' +
                 '<textarea data-rest-desc name="' + name + '[' + idx + '][description]" rows="2" placeholder="Descripción" maxlength="5000">' + esc(re.description) + '</textarea>' +
@@ -2103,10 +2095,12 @@
             return row;
         };
         const readRestauracion = (listEl) => listEl ? Array.prototype.map.call(listEl.querySelectorAll('.rest__row'), (r) => {
+            const tagEl = r.querySelector('[data-rest-tag]');
             const o = {
                 image: (r.querySelector('[data-rest-field="image"]') || {}).value || '',
                 title: r.querySelector('[data-rest-title]').value.trim(),
                 description: r.querySelector('[data-rest-desc]').value.trim(),
+                tag: tagEl ? tagEl.value.trim() : '',
             };
             REST_SHARED.forEach((f) => { const el = r.querySelector('[data-rest-field="' + f + '"]'); o[f] = el ? el.value.trim() : ''; });
             return o;
@@ -2206,7 +2200,8 @@
                 if (list === source) return;
                 const titles = Array.prototype.map.call(list.querySelectorAll('[data-rest-title]'), (t) => t.value);
                 const descs = Array.prototype.map.call(list.querySelectorAll('[data-rest-desc]'), (t) => t.value);
-                setRestauracion(list, src.map((re, i) => Object.assign({}, re, { title: titles[i] || '', description: descs[i] || '' })));
+                const tags = Array.prototype.map.call(list.querySelectorAll('[data-rest-tag]'), (t) => t.value);
+                setRestauracion(list, src.map((re, i) => Object.assign({}, re, { title: titles[i] || '', description: descs[i] || '', tag: tags[i] || '' })));
             });
         })();
 
