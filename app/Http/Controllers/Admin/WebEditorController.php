@@ -885,13 +885,12 @@ class WebEditorController extends Controller
         return $out;
     }
 
-    /** Limpia los elementos de "Restauración": descarta los vacíos (máx 8). */
+    /** Limpia los elementos de "Restauración": descarta los vacíos (máx 30). */
     private function cleanRestauracion(Hotel $hotel, mixed $list): array
     {
         if (! is_array($list)) {
             return [];
         }
-        $tags = ['', 'breakfast', 'lunch', 'dinner', 'recommended'];
         $out = [];
         foreach ($list as $item) {
             if (! is_array($item)) {
@@ -903,18 +902,17 @@ class WebEditorController extends Controller
             if ($title === '' && $desc === '' && $img === '') {
                 continue;
             }
-            $tag = (string) ($item['tag'] ?? '');
             $out[] = [
                 'image' => $this->localizeImage($hotel, $img),
                 'title' => $title,
                 'description' => $desc,
-                'tag' => in_array($tag, $tags, true) ? $tag : '',
+                'tag' => trim((string) ($item['tag'] ?? '')),
                 'hours' => isset($item['hours']) ? trim((string) $item['hours']) : '',
                 'price' => isset($item['price']) ? trim((string) $item['price']) : '',
                 'distance' => isset($item['distance']) ? trim((string) $item['distance']) : '',
                 'link' => isset($item['link']) ? trim((string) $item['link']) : '',
             ];
-            if (count($out) >= 8) {
+            if (count($out) >= 30) {
                 break;
             }
         }

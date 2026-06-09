@@ -2254,7 +2254,8 @@
                 if (!Array.isArray(data)) { alert('El JSON debe ser una lista [ … ].'); return; }
                 const url = (v) => { v = String(v || '').trim(); return /^https?:\/\//i.test(v) ? v : ''; };
                 let items = data.map((it) => ({
-                    image: '', tag: '',
+                    image: String((it && (it.imagen ?? it.image)) || '').trim(),
+                    tag: String((it && (it.etiqueta ?? it.tag)) || '').trim(),
                     title: String((it && (it.titulo ?? it.title)) || '').trim(),
                     description: String((it && (it.descripcion ?? it.description)) || '').trim(),
                     hours: String((it && (it.horario ?? it.hours)) || '').trim(),
@@ -2263,10 +2264,10 @@
                     link: url(it && (it.enlace ?? it.link)),
                 })).filter((it) => it.title !== '' || it.description !== '');
                 if (!items.length) { alert('No se encontraron sitios en el JSON.'); return; }
-                if (items.length > 8) items = items.slice(0, 8);
+                if (items.length > REST_MAX) items = items.slice(0, REST_MAX);
                 const target = document.getElementById(targetId);
                 if (target) setRestauracion(target, items);
-                restLists().forEach((list) => { if (list !== target) setRestauracion(list, items.map((it) => Object.assign({}, it, { title: '', description: '' }))); });
+                restLists().forEach((list) => { if (list !== target) setRestauracion(list, items.map((it) => Object.assign({}, it, { title: '', description: '', tag: '' }))); });
                 closeModal();
             });
         })();
@@ -2581,7 +2582,7 @@
                         distance: S(it && (it.distancia ?? it.distance)),
                         link: S(it && (it.enlace ?? it.link)),
                     }))
-                    .filter((it) => it.title !== '' || it.description !== '' || it.image !== '').slice(0, 8));
+                    .filter((it) => it.title !== '' || it.description !== '' || it.image !== '').slice(0, REST_MAX));
 
                 const roomEl = document.getElementById('rooms-' + SRC);
                 if (roomEl && Array.isArray(d.habitaciones)) setRooms(roomEl, d.habitaciones
