@@ -2119,7 +2119,7 @@
         };
         const restLists = () => document.querySelectorAll('[data-rest-list]');
         const restRowIndex = (row) => Array.prototype.indexOf.call(row.parentNode.children, row);
-        const REST_MAX = 8;
+        const REST_MAX = 30;
         const mirrorAddRest = () => restLists().forEach((list) => {
             if (list.querySelectorAll('.rest__row').length >= REST_MAX) return;
             list.appendChild(buildRestRow(list.getAttribute('data-rest-name'), list.querySelectorAll('.rest__row').length, {}));

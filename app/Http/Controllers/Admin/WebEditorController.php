@@ -220,7 +220,7 @@ class WebEditorController extends Controller
             $rules["t.$loc.entorno.*.description"] = ['nullable', 'string', 'max:8000'];
             $rules["t.$loc.restauracion_title"] = ['nullable', 'string', 'max:300'];
             $rules["t.$loc.restauracion_subtitle"] = ['nullable', 'string', 'max:500'];
-            $rules["t.$loc.restauracion"] = ['nullable', 'array', 'max:8'];
+            $rules["t.$loc.restauracion"] = ['nullable', 'array', 'max:30'];
             $rules["t.$loc.restauracion.*.image"] = ['nullable', 'string', 'max:16000000'];
             $rules["t.$loc.restauracion.*.title"] = ['nullable', 'string', 'max:250'];
             $rules["t.$loc.restauracion.*.description"] = ['nullable', 'string', 'max:8000'];
