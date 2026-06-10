@@ -131,6 +131,15 @@
     $rpPdfIcon = '<svg class="b-rprop-menu__ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v5h5"/><path d="M7 3h7l5 5v11a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M9.5 13.5h1a1.3 1.3 0 0 1 0 2.6h-1V13.5zm0 0V18M14 13.5V18m0-2.2h1.6M14 13.5h1.8"/></svg>';
     $rpHasHorario = false;
     foreach ($rpHorario as $hd) { if (is_array($hd) && (! empty($hd['closed']) || ! empty($hd['ranges']))) { $rpHasHorario = true; break; } }
+
+    // SEO específico del restaurante propio: título + meta description con gancho.
+    if ($restType === 'restaurant') {
+        $rpDescPlain = trim(html_entity_decode(strip_tags($rpDesc), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        $pageTitle = $restTitle.' · '.$hotel->nombre;
+        $pageDescription = $rpDescPlain !== ''
+            ? \Illuminate\Support\Str::limit($rpDescPlain, 155)
+            : trim($restTitle.' de '.$hotel->nombre.($content->ciudad ? ' en '.$content->ciudad : '').'. '.$rpMenuHeading.'.');
+    }
 @endphp
 @include('public.layouts.head', [
     'pageTitle' => $pageTitle,
@@ -145,18 +154,36 @@
 @php
     $ldRest = null;
     if ($restType === 'restaurant') {
-        $rImg = null;
-        foreach ($restItems as $ri) {
-            if (trim((string) ($ri['image'] ?? '')) !== '') { $u = $content->imageUrl($ri['image']); if ($u) { $rImg = $u; break; } }
+        // Imágenes: la principal + las de la galería.
+        $rImgs = array_values(array_filter(array_merge([$rpMainImg], $rpGalleryRest)));
+
+        // Horario semanal → openingHoursSpecification (nombres de día de Schema.org).
+        $schemaDays = ['mon' => 'Monday', 'tue' => 'Tuesday', 'wed' => 'Wednesday', 'thu' => 'Thursday', 'fri' => 'Friday', 'sat' => 'Saturday', 'sun' => 'Sunday'];
+        $ohs = [];
+        foreach ($schemaDays as $dk => $dn) {
+            $hd = is_array($rpHorario[$dk] ?? null) ? $rpHorario[$dk] : null;
+            if (! $hd || ! empty($hd['closed'])) { continue; }
+            foreach (($hd['ranges'] ?? []) as $rg) {
+                $from = $rg['from'] ?? ''; $to = $rg['to'] ?? '';
+                if ($from !== '' && $to !== '') {
+                    $ohs[] = ['@type' => 'OpeningHoursSpecification', 'dayOfWeek' => 'https://schema.org/'.$dn, 'opens' => $from, 'closes' => $to];
+                }
+            }
         }
+
         $ldRest = array_filter([
             '@context' => 'https://schema.org',
-            '@type' => $restType === 'restaurant' ? 'Restaurant' : 'FoodEstablishment',
+            '@type' => 'Restaurant',
             'name' => $restTitle.' · '.$hotel->nombre,
-            'description' => $restSubtitle ?: null,
-            'image' => $rImg,
+            'description' => ($rpDescPlain ?? '') !== '' ? \Illuminate\Support\Str::limit($rpDescPlain, 300) : null,
+            'image' => $rImgs ?: null,
             'url' => $pageUrl,
             'telephone' => $hotel->telefono,
+            'email' => $hotel->email_contacto,
+            'menu' => $rpPdfUrl ?: null,
+            'hasMenu' => $rpPdfUrl ?: null,
+            'acceptsReservations' => ! empty($reserve['url']) || ! empty($reserve['bookingBase']) ? 'True' : null,
+            'openingHoursSpecification' => $ohs ?: null,
             'address' => array_filter([
                 '@type' => 'PostalAddress',
                 'streetAddress' => $content->direccion,
@@ -164,6 +191,10 @@
                 'postalCode' => $content->codigo_postal,
                 'addressCountry' => $hotel->pais,
             ]),
+            'geo' => ($content->latitud && $content->longitud)
+                ? ['@type' => 'GeoCoordinates', 'latitude' => (string) $content->latitud, 'longitude' => (string) $content->longitud]
+                : null,
+            'parentOrganization' => ['@type' => 'LodgingBusiness', 'name' => $hotel->nombre],
         ], fn ($v) => $v !== null && $v !== []);
     }
 @endphp
@@ -190,11 +221,11 @@
                 <h1 class="b-rprop__title">{{ $restTitle }}</h1>
 
                 <div class="b-rprop-intro {{ $rpMainImg ? '' : 'b-rprop-intro--solo' }}">
-                    @if($rpDesc !== '')
-                        <div class="b-rprop-intro__text">{!! $rpDesc !!}</div>
-                    @endif
                     @if($rpMainImg)
                         <div class="b-rprop-intro__media"><img src="{{ $rpMainImg }}" alt="{{ $restTitle }} · {{ $hotel->nombre }}"></div>
+                    @endif
+                    @if($rpDesc !== '')
+                        <div class="b-rprop-intro__text">{!! $rpDesc !!}</div>
                     @endif
                 </div>
 

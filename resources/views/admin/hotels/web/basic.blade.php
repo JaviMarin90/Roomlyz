@@ -233,6 +233,18 @@
                                 <span class="ed-field__hint">Marca «Cerrado» o añade hasta 2 franjas por día (p. ej. 12:00–15:00 y 19:00–23:00). Igual en todos los idiomas; los días se traducen solos en la web.</span>
                             </div>
                             <div class="rest-hours">
+                                <div class="rest-hours__default">
+                                    <span class="rest-hours__name">Predeterminado</span>
+                                    <div class="rest-hours__ranges">
+                                        <span class="rest-hours__range">
+                                            <input type="time" data-hdef="0"><span>–</span><input type="time" data-hdef="1">
+                                        </span>
+                                        <span class="rest-hours__range">
+                                            <input type="time" data-hdef="2"><span>–</span><input type="time" data-hdef="3">
+                                        </span>
+                                    </div>
+                                    <button type="button" class="btn btn--ghost btn--sm" data-hdef-apply>Aplicar a todos</button>
+                                </div>
                                 @foreach($restWeek as $dayKey => $dayLabel)
                                     @php
                                         $d = is_array($restHorario[$dayKey] ?? null) ? $restHorario[$dayKey] : [];
@@ -3036,6 +3048,25 @@
             const closed = day.querySelector('[data-hclosed]');
             const ranges = day.querySelector('[data-hranges]');
             if (closed && ranges) closed.addEventListener('change', () => { ranges.hidden = closed.checked; });
+        });
+
+        // 5b) «Predeterminado» → rellena las franjas de TODOS los días y los abre.
+        const hdefApply = document.querySelector('[data-hdef-apply]');
+        if (hdefApply) hdefApply.addEventListener('click', () => {
+            const vals = [0, 1, 2, 3].map((i) => {
+                const el = document.querySelector('[data-hdef="' + i + '"]');
+                return el ? el.value : '';
+            });
+            document.querySelectorAll('[data-hday]').forEach((day) => {
+                const closed = day.querySelector('[data-hclosed]');
+                const ranges = day.querySelector('[data-hranges]');
+                if (closed) closed.checked = false;
+                if (ranges) {
+                    ranges.hidden = false;
+                    const ins = ranges.querySelectorAll('input[type="time"]');
+                    vals.forEach((v, i) => { if (ins[i]) ins[i].value = v; });
+                }
+            });
         });
     })();
     </script>

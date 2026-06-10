@@ -1143,7 +1143,17 @@
                         <div class="field">
                             <label>Horario del restaurante</label>
                             <p style="font-size:.82rem;color:var(--ink-soft);margin:.2rem 0 .6rem">Marca «Cerrado» o pon hasta 2 franjas por día (p. ej. 12:00–15:00 y 19:00–23:00).</p>
-                            <div style="display:flex;flex-direction:column;gap:.5rem">
+                            <div style="display:flex;flex-direction:column;gap:.4rem">
+                                <div style="display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;padding:.6rem .75rem;border-radius:8px;background:linear-gradient(180deg,#eef4fb,#e6eef8);border:1px solid #d4e0f0">
+                                    <span style="flex:0 0 92px;font-weight:700;color:#0e3a5f">Predeterminado</span>
+                                    <span style="display:inline-flex;align-items:center;gap:.3rem">
+                                        <input type="time" data-rpdef="0">–<input type="time" data-rpdef="1">
+                                    </span>
+                                    <span style="display:inline-flex;align-items:center;gap:.3rem">
+                                        <input type="time" data-rpdef="2">–<input type="time" data-rpdef="3">
+                                    </span>
+                                    <button type="button" class="btn btn--secondary" data-rpdef-apply style="margin-left:auto">Aplicar a todos</button>
+                                </div>
                                 @foreach($rpWeek as $dk => $dl)
                                     @php
                                         $d = is_array($rpHor[$dk] ?? null) ? $rpHor[$dk] : [];
@@ -1456,6 +1466,25 @@
                 var c = day.querySelector('[data-rprop-hclosed]');
                 var r = day.querySelector('[data-rprop-hranges]');
                 if (c && r) c.addEventListener('change', function () { r.hidden = c.checked; });
+            });
+
+            // «Predeterminado» → rellena todos los días y los abre.
+            var rpdefApply = document.querySelector('[data-rpdef-apply]');
+            if (rpdefApply) rpdefApply.addEventListener('click', function () {
+                var vals = [0, 1, 2, 3].map(function (i) {
+                    var el = document.querySelector('[data-rpdef="' + i + '"]');
+                    return el ? el.value : '';
+                });
+                document.querySelectorAll('[data-rprop-hday]').forEach(function (day) {
+                    var c = day.querySelector('[data-rprop-hclosed]');
+                    var r = day.querySelector('[data-rprop-hranges]');
+                    if (c) c.checked = false;
+                    if (r) {
+                        r.hidden = false;
+                        var ins = r.querySelectorAll('input[type="time"]');
+                        vals.forEach(function (v, i) { if (ins[i]) ins[i].value = v; });
+                    }
+                });
             });
         })();
         </script>

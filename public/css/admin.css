@@ -2749,14 +2749,19 @@ a.notif__btn { display: inline-flex; align-items: center; text-decoration: none;
 }
 
 /* ── Restaurante propio: horario semanal ── */
-.rest-hours { display: flex; flex-direction: column; gap: .5rem; }
-.rest-hours__day { display: flex; align-items: center; gap: .9rem; flex-wrap: wrap; padding: .55rem .7rem; border: 1px solid #e6e3da; border-radius: 10px; background: #fff; }
-.rest-hours__name { flex: 0 0 92px; font-weight: 600; color: #2b2f36; }
-.rest-hours__closed { display: inline-flex; align-items: center; gap: .35rem; font-size: .85rem; color: #6b7280; cursor: pointer; flex: 0 0 auto; }
-.rest-hours__closed input { margin: 0; }
+.rest-hours { display: flex; flex-direction: column; gap: .35rem; border: 1px solid #e6e3da; border-radius: 14px; padding: .5rem; background: #faf9f6; }
+.rest-hours__default { display: flex; align-items: center; gap: .9rem; flex-wrap: wrap; padding: .7rem .85rem; margin-bottom: .35rem; border-radius: 10px; background: linear-gradient(180deg, #eef4fb, #e6eef8); border: 1px solid #d4e0f0; }
+.rest-hours__day { display: flex; align-items: center; gap: .9rem; flex-wrap: wrap; padding: .6rem .85rem; border-radius: 10px; background: #fff; border: 1px solid #ece9e1; transition: border-color .15s, box-shadow .15s; }
+.rest-hours__day:hover { border-color: #d7d3c8; box-shadow: 0 4px 14px -10px rgba(0,0,0,.35); }
+.rest-hours__name { flex: 0 0 96px; font-weight: 700; color: #2b2f36; font-size: .92rem; }
+.rest-hours__default .rest-hours__name { color: #0e3a5f; }
+.rest-hours__closed { display: inline-flex; align-items: center; gap: .35rem; font-size: .82rem; color: #6b7280; cursor: pointer; flex: 0 0 auto; user-select: none; }
+.rest-hours__closed input { margin: 0; accent-color: #b91c1c; }
 .rest-hours__ranges { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
-.rest-hours__range { display: inline-flex; align-items: center; gap: .4rem; }
-.rest-hours__range input[type="time"] { padding: .3rem .45rem; border: 1px solid #d7d3c8; border-radius: 8px; }
+.rest-hours__range { display: inline-flex; align-items: center; gap: .45rem; color: #6b7280; }
+.rest-hours__range input[type="time"] { padding: .32rem .5rem; border: 1px solid #d7d3c8; border-radius: 8px; background: #fff; font-variant-numeric: tabular-nums; color: #2b2f36; }
+.rest-hours__range input[type="time"]:focus { outline: 0; border-color: #0e3a5f; box-shadow: 0 0 0 3px rgba(14,58,95,.12); }
+.rest-hours__default [data-hdef-apply] { margin-left: auto; }
 
 /* ── Restaurante propio: carta en PDF ── */
 .rest-pdf { display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; }
