@@ -24,9 +24,6 @@ class SettingsController extends Controller
             'values' => [
                 'booking_affiliate_id' => $this->settings->get('booking_affiliate_id'),
 
-                // "Generar imagen" (Bing): proxies opcionales (uno por línea).
-                'image_scraper_proxies' => $this->settings->get('image_scraper_proxies'),
-
                 // Textos de marketing (pasos + mensajes spintax editables).
                 'marketing_steps' => $this->marketing->steps(),
 
@@ -65,7 +62,6 @@ class SettingsController extends Controller
     {
         $data = $request->validate([
             'booking_affiliate_id' => ['nullable', 'string', 'max:32'],
-            'image_scraper_proxies' => ['nullable', 'string', 'max:20000'],
             'marketing_steps' => ['nullable', 'string', 'max:60000'],
             'home_demo_hotel_name' => ['nullable', 'string', 'max:120'],
             'home_demo_hotel_url' => ['nullable', 'url', 'max:255'],
@@ -91,7 +87,6 @@ class SettingsController extends Controller
 
         $this->settings->setMany([
             'booking_affiliate_id' => $data['booking_affiliate_id'] ?? null,
-            'image_scraper_proxies' => $data['image_scraper_proxies'] ?? null,
         ]);
 
         // Textos de marketing: validar estructura y límite de 5 mensajes antes de guardar.

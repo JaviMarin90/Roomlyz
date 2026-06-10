@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Hotel;
 use App\Models\HotelContent;
 use App\Services\AuditService;
-use App\Services\GoogleImageScraperService;
 use App\Services\HotelImageService;
 use App\Services\OpenAiService;
 use App\Support\Icons;
@@ -679,30 +678,6 @@ class WebEditorController extends Controller
         $stored = $this->images->store($hotel, $request->file('image'));
 
         return response()->json(['url' => asset('hotels/'.$hotel->id.'/'.basename($stored))]);
-    }
-
-    /**
-     * "Generar imagen": busca en Google Images la primera imagen para el texto
-     * (nombre del lugar/sitio) usando un proxy de Ajustes y devuelve su URL. El
-     * front la pone como imagen del item; al guardar se descarga al servidor.
-     */
-    public function generateImage(Request $request, Hotel $hotel, string $plan, GoogleImageScraperService $scraper)
-    {
-        abort_unless(in_array($plan, self::PLANS, true), 404);
-        $data = $request->validate([
-            'query' => ['required', 'string', 'max:150'],
-            'skip' => ['nullable', 'integer', 'min:0', 'max:50'],
-        ]);
-
-        $url = $scraper->firstImage($data['query'], (int) ($data['skip'] ?? 0));
-        if (! $url) {
-            return response()->json([
-                'error' => $scraper->lastError()
-                    ?: 'No se pudo obtener una imagen. Prueba con otra búsqueda o revisa la API/proxies en Ajustes.',
-            ], 422);
-        }
-
-        return response()->json(['url' => $url]);
     }
 
     // ============ Restaurante propio: galería (7 fotos) + carta PDF ============
