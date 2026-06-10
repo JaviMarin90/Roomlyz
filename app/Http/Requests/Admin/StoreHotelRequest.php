@@ -28,7 +28,7 @@ class StoreHotelRequest extends FormRequest
                 'regex:/^[a-z0-9]+(-[a-z0-9]+)*$/',
                 'unique:hotels,slug',
             ],
-            'email_contacto' => ['nullable', 'email:rfc,dns', 'max:255'],
+            'email_contacto' => ['nullable', 'email:rfc', 'max:255'],
             'telefono' => ['nullable', 'string', 'max:40'],
             // Solo gestionamos un dominio. Los campos legacy dominio_original / dominio_demo
             // se mantienen en BD por compatibilidad, pero no se editan desde el formulario.

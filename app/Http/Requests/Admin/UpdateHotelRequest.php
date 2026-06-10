@@ -27,7 +27,7 @@ class UpdateHotelRequest extends FormRequest
                 'regex:/^[a-z0-9]+(-[a-z0-9]+)*$/',
                 Rule::unique('hotels', 'slug')->ignore($hotelId),
             ],
-            'email_contacto' => ['nullable', 'email:rfc,dns', 'max:255'],
+            'email_contacto' => ['nullable', 'email:rfc', 'max:255'],
             'telefono' => ['nullable', 'string', 'max:40'],
             // Solo gestionamos un dominio (dominio_custom). Los campos dominio_original y
             // dominio_demo se mantienen en BD por compatibilidad, pero no se editan desde
