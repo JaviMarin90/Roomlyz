@@ -13,7 +13,12 @@
     /* Forzamos 3 columnas en las secciones que lo necesitan (Plan, Tipo y Reservar).
        Colapsa a 1 columna en pantallas estrechas para que siga legible. */
     .form-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
-    @media (max-width: 760px) { .form-grid--3 { grid-template-columns: 1fr !important; } }
+    /* Campo que ocupa 2 de las 3 columnas (el Place ID, para que el indicador quepa al lado). */
+    .field--span-2 { grid-column: span 2; }
+    @media (max-width: 760px) {
+        .form-grid--3 { grid-template-columns: 1fr !important; }
+        .field--span-2 { grid-column: auto; }
+    }
 </style>
 
 {{-- ── TIPO DE ALOJAMIENTO — arriba del todo: el Place ID es lo mas critico ── --}}
@@ -29,25 +34,25 @@
                 @endforeach
             </select>
         </div>
-        <div class="field">
+        <div class="field field--span-2">
             <label for="google_place_id">Google Place ID @unless($hotel->exists)<span class="req">*</span>@endunless</label>
-            <input id="google_place_id" name="google_place_id" type="text" maxlength="191"
-                   value="{{ old('google_place_id', $hotel->google_place_id) }}"
-                   placeholder="Pega la URL de Google Maps o el Place ID (ChIJ…)"
-                   autocomplete="off" spellcheck="false"
-                   data-place-id-check="{{ route('admin.hotels.place-id.check') }}"
-                   data-place-id-ignore="{{ $hotel->exists ? $hotel->id : '' }}"
-                   @unless($hotel->exists)required @endunless>
-            {{-- Indicador de disponibilidad en tiempo real: gris (vacio), verde (libre), rojo (ocupado). --}}
-            <div data-pid-status
-                 style="display:flex;align-items:center;gap:.5rem;margin-top:.5rem;font-size:.85rem;font-weight:600;color:var(--ink-soft)">
-                <span data-pid-dot
-                      style="width:13px;height:13px;border-radius:50%;background:#cbd5e1;flex:0 0 auto;transition:background .15s"></span>
-                <span data-pid-text>Introduce un Place ID para comprobar</span>
+            <div style="display:flex;align-items:center;gap:.7rem">
+                <input id="google_place_id" name="google_place_id" type="text" maxlength="191"
+                       style="flex:1;min-width:0"
+                       value="{{ old('google_place_id', $hotel->google_place_id) }}"
+                       placeholder="Pega la URL de Google Maps o el Place ID (ChIJ…)"
+                       autocomplete="off" spellcheck="false"
+                       data-place-id-check="{{ route('admin.hotels.place-id.check') }}"
+                       data-place-id-ignore="{{ $hotel->exists ? $hotel->id : '' }}"
+                       @unless($hotel->exists)required @endunless>
+                {{-- Indicador de disponibilidad en tiempo real: gris (vacio), verde (libre), rojo (ocupado). --}}
+                <div data-pid-status
+                     style="display:flex;align-items:center;gap:.45rem;font-size:.85rem;font-weight:600;color:var(--ink-soft);white-space:nowrap;flex:0 0 auto">
+                    <span data-pid-dot
+                          style="width:13px;height:13px;border-radius:50%;background:#cbd5e1;flex:0 0 auto;transition:background .15s"></span>
+                    <span data-pid-text></span>
+                </div>
             </div>
-            <span class="field__hint">
-                Pega la URL completa de Google Maps y se quedará solo el Place ID automáticamente.@unless($hotel->exists) Obligatorio para crear el hotel.@endunless
-            </span>
             @error('google_place_id')<span class="field__error">{{ $message }}</span>@enderror
             {{-- Marca de confirmacion cuando el Place ID ya esta en otro hotel (modal abajo). --}}
             <input type="hidden" name="force_place_id" value="0" data-force-place-id>
