@@ -185,21 +185,83 @@
                 </div>
 
                 {{-- Restauración: tipo (define si se muestra la página) — solo Premium --}}
+                @php
+                    $restType = old('restauracion_type', $hotel->restauracion_type ?: 'nearby');
+                    // Galería del restaurante propio (compartida entre idiomas).
+                    $restGalleryItems = [];
+                    foreach ($hotel->restauranteGaleria() as $rp) { $restGalleryItems[] = ['path' => $rp, 'url' => $hotel->fileUrl($rp)]; }
+                    // Horario semanal guardado.
+                    $restHorario = is_array($hotel->restaurante_horario) ? $hotel->restaurante_horario : [];
+                    $restWeek = ['mon' => 'Lunes', 'tue' => 'Martes', 'wed' => 'Miércoles', 'thu' => 'Jueves', 'fri' => 'Viernes', 'sat' => 'Sábado', 'sun' => 'Domingo'];
+                @endphp
                 <div class="form-section ed-sec" data-sec="restauracion_cfg">
                     <h2 class="form-section__title">Restauración</h2>
-                    <p class="field__hint" style="margin-bottom:1rem">El tipo solo decide el <strong>título por defecto</strong> de la página y de su enlace en el menú («Desayunos», «Restaurante», «Cocina», «Dónde comer cerca»), además del dato SEO. Con «Ninguna» la página de restauración <strong>no se publica</strong>. El contenido real (los sitios/platos con foto, nombre, descripción y horario) se rellena siempre abajo, por idioma, independientemente del tipo.</p>
+                    <p class="field__hint" style="margin-bottom:1rem">Con <strong>«Ninguna»</strong> la página no se publica. <strong>«Recomendaciones cercanas»</strong> usa los sitios (abajo, por idioma). <strong>«Restaurante propio»</strong> publica una ficha del restaurante del alojamiento (galería, carta en PDF y horario).</p>
                     <div class="form-grid">
                         <div class="field">
                             <label for="restauracion_type">Tipo de restauración</label>
-                            @php $restType = old('restauracion_type', $hotel->restauracion_type ?: 'nearby'); @endphp
-                            <select id="restauracion_type" name="restauracion_type">
+                            <select id="restauracion_type" name="restauracion_type" data-rest-type>
                                 <option value="none" @selected($restType === 'none')>Ninguna (ocultar página)</option>
-                                <option value="breakfast" @selected($restType === 'breakfast')>Desayunos</option>
                                 <option value="restaurant" @selected($restType === 'restaurant')>Restaurante propio</option>
-                                <option value="kitchen" @selected($restType === 'kitchen')>Cocina equipada</option>
                                 <option value="nearby" @selected($restType === 'nearby')>Recomendaciones cercanas</option>
                             </select>
                             @error('restauracion_type')<span class="field__error">{{ $message }}</span>@enderror
+                        </div>
+                    </div>
+
+                    {{-- Bloque del restaurante propio (compartido entre idiomas): galería + horario --}}
+                    <div data-rest-mode="restaurant" @if($restType !== 'restaurant') hidden @endif style="margin-top:1.3rem">
+                        <div class="ed-field">
+                            <div class="ed-field__head">
+                                <label>Galería del restaurante</label>
+                                <span class="ed-field__hint">La <strong>1ª foto</strong> es la principal (sale junto a la descripción). Las demás van a la galería. Hasta 7 fotos. Arrastra para reordenar. Se guardan al instante e iguales en todos los idiomas.</span>
+                            </div>
+                            <div class="gallery-upload">
+                                <label class="gallery-upload__drop">
+                                    <input type="file" multiple accept="image/jpeg,image/png,image/webp" data-restgal-input>
+                                    <span>📷 Subir fotos</span>
+                                </label>
+                                <span class="field__hint" data-restgal-count>{{ count($restGalleryItems) }}/7</span>
+                            </div>
+                            <div class="gallery" data-restgal></div>
+                            <p class="gallery__empty" data-restgal-empty @if(count($restGalleryItems)) hidden @endif>Aún no has subido fotos.</p>
+                        </div>
+
+                        <div class="ed-field">
+                            <div class="ed-field__head">
+                                <label>Horario del restaurante</label>
+                                <span class="ed-field__hint">Marca «Cerrado» o añade hasta 2 franjas por día (p. ej. 12:00–15:00 y 19:00–23:00). Igual en todos los idiomas; los días se traducen solos en la web.</span>
+                            </div>
+                            <div class="rest-hours">
+                                @foreach($restWeek as $dayKey => $dayLabel)
+                                    @php
+                                        $d = is_array($restHorario[$dayKey] ?? null) ? $restHorario[$dayKey] : [];
+                                        $dClosed = ! empty($d['closed']);
+                                        $dRanges = array_values(is_array($d['ranges'] ?? null) ? $d['ranges'] : []);
+                                        $r0 = $dRanges[0] ?? [];
+                                        $r1 = $dRanges[1] ?? [];
+                                    @endphp
+                                    <div class="rest-hours__day" data-hday>
+                                        <span class="rest-hours__name">{{ $dayLabel }}</span>
+                                        <label class="rest-hours__closed">
+                                            <input type="checkbox" name="restaurante_horario[{{ $dayKey }}][closed]" value="1" data-hclosed @checked($dClosed)>
+                                            <span>Cerrado</span>
+                                        </label>
+                                        <div class="rest-hours__ranges" data-hranges @if($dClosed) hidden @endif>
+                                            <span class="rest-hours__range">
+                                                <input type="time" name="restaurante_horario[{{ $dayKey }}][ranges][0][from]" value="{{ $r0['from'] ?? '' }}">
+                                                <span>–</span>
+                                                <input type="time" name="restaurante_horario[{{ $dayKey }}][ranges][0][to]" value="{{ $r0['to'] ?? '' }}">
+                                            </span>
+                                            <span class="rest-hours__range">
+                                                <input type="time" name="restaurante_horario[{{ $dayKey }}][ranges][1][from]" value="{{ $r1['from'] ?? '' }}">
+                                                <span>–</span>
+                                                <input type="time" name="restaurante_horario[{{ $dayKey }}][ranges][1][to]" value="{{ $r1['to'] ?? '' }}">
+                                            </span>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -668,6 +730,42 @@
                         <input type="text" name="t[{{ $loc }}][restauracion_title]" data-field-restauracion-title="{{ $loc }}"
                                value="{{ old('t.'.$loc.'.restauracion_title', $c->restauracion_title) }}" maxlength="150" placeholder="Restauración">
                     </div>
+
+                    {{-- ── Restaurante propio (por idioma): descripción + carta + PDF ── --}}
+                    <div data-fgroup="restauracion" data-rest-mode="restaurant" @if($restType !== 'restaurant') hidden @endif>
+                        <div class="ed-field">
+                            <div class="ed-field__head">
+                                <label>Descripción del restaurante</label>
+                                <span class="ed-field__hint">Negritas, cursivas, listas, enlaces. Sale junto a la foto principal. Se edita por idioma.</span>
+                            </div>
+                            <div class="quill-wrap" data-quill-rest-locale="{{ $loc }}"></div>
+                            <textarea name="t[{{ $loc }}][restaurante_descripcion]" data-field-rest-desc="{{ $loc }}" hidden>{{ old('t.'.$loc.'.restaurante_descripcion', $c->restaurante_descripcion) }}</textarea>
+                        </div>
+                        <div class="ed-field">
+                            <div class="ed-field__head">
+                                <label>Texto del botón de la carta</label>
+                                <span class="ed-field__hint">Por defecto «Nuestra carta» (ya traducido). Cámbialo si quieres.</span>
+                            </div>
+                            <input type="text" name="t[{{ $loc }}][restaurante_carta_label]" maxlength="120"
+                                   value="{{ old('t.'.$loc.'.restaurante_carta_label', $c->restaurante_carta_label) }}" placeholder="Nuestra carta">
+                        </div>
+                        <div class="ed-field">
+                            <div class="ed-field__head">
+                                <label>Carta en PDF</label>
+                                <span class="ed-field__hint">Sube el PDF de la carta para este idioma. Si lo dejas vacío, se usa el del idioma por defecto.</span>
+                            </div>
+                            @php $cartaPdf = old('t.'.$loc.'.restaurante_carta_pdf', $c->restaurante_carta_pdf); @endphp
+                            <div class="rest-pdf" data-rest-pdf data-loc="{{ $loc }}">
+                                <input type="hidden" name="t[{{ $loc }}][restaurante_carta_pdf]" data-rest-pdf-field value="{{ $cartaPdf }}">
+                                <label class="ent__upload"><input type="file" data-rest-pdf-input accept="application/pdf"><span>📄 Subir PDF</span></label>
+                                <a href="{{ $cartaPdf ? $hotel->fileUrl($cartaPdf) : '#' }}" target="_blank" rel="noopener" class="rest-pdf__link" data-rest-pdf-link @unless($cartaPdf) hidden @endunless>Ver PDF actual</a>
+                                <button type="button" class="rest-pdf__remove" data-rest-pdf-remove @unless($cartaPdf) hidden @endunless aria-label="quitar PDF">×</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- ── Recomendaciones cercanas (por idioma): subtítulo + sitios ── --}}
+                    <div data-fgroup="restauracion" data-rest-mode="nearby" @if($restType !== 'nearby') hidden @endif>
                     <div class="ed-field" data-fgroup="restauracion">
                         <div class="ed-field__head">
                             <label>Subtítulo de «Restauración» (opcional)</label>
@@ -715,6 +813,7 @@
                             <button type="button" class="btn btn--ghost btn--sm" data-rest-import="restauracion-{{ $loc }}">Importar JSON</button>
                         </div>
                     </div>
+                    </div>{{-- /data-rest-mode=nearby --}}
                     @endif
 
                     @if($plan === 'premium')
@@ -2790,4 +2889,155 @@
         }
     })();
     </script>
+
+    {{-- ── Restaurante propio: modo, galería, PDF, horario y descripción WYSIWYG ── --}}
+    @if($plan === 'premium')
+    <script @nonce>
+    (function () {
+        const token = () => document.querySelector('input[name="_token"]').value;
+        const esc = (s) => (s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
+        // 1) Toggle de modo: muestra/oculta bloques según el tipo de restauración.
+        const typeSel = document.querySelector('[data-rest-type]');
+        const applyMode = (type) => {
+            document.querySelectorAll('[data-rest-mode]').forEach((el) => {
+                el.hidden = (el.dataset.restMode !== type);
+            });
+        };
+        if (typeSel) {
+            applyMode(typeSel.value);
+            typeSel.addEventListener('change', () => applyMode(typeSel.value));
+        }
+
+        // 2) WYSIWYG (Quill) para la descripción del restaurante, por idioma.
+        if (window.Quill) {
+            document.querySelectorAll('[data-quill-rest-locale]').forEach((el) => {
+                const loc = el.dataset.quillRestLocale;
+                const hidden = document.querySelector('[data-field-rest-desc="' + loc + '"]');
+                const q = new Quill(el, { theme: 'snow', modules: { toolbar: [
+                    [{ 'header': [2, 3, false] }], ['bold', 'italic'],
+                    [{ 'list': 'ordered' }, { 'list': 'bullet' }], ['link'], ['clean'],
+                ] } });
+                if (hidden && hidden.value) q.root.innerHTML = hidden.value;
+                q.on('text-change', () => { if (hidden) hidden.value = q.root.innerHTML; });
+            });
+        }
+
+        // 3) Galería del restaurante (subir / borrar / reordenar) — AJAX, guarda al instante.
+        const RGAL = {
+            max: 7,
+            upload: @json(route('admin.hotels.web.restaurante.gallery.upload', [$hotel, $plan])),
+            del: @json(route('admin.hotels.web.restaurante.gallery.delete', [$hotel, $plan])),
+            order: @json(route('admin.hotels.web.restaurante.gallery.order', [$hotel, $plan])),
+        };
+        const rgWrap = document.querySelector('[data-restgal]');
+        const rgEmpty = document.querySelector('[data-restgal-empty]');
+        const rgCount = document.querySelector('[data-restgal-count]');
+        const rgInput = document.querySelector('[data-restgal-input]');
+        const jsonHeaders = () => ({ 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': token() });
+
+        const renderRgal = (items) => {
+            items = items || [];
+            if (rgCount) rgCount.textContent = items.length + '/' + RGAL.max;
+            if (rgEmpty) rgEmpty.hidden = items.length > 0;
+            if (!rgWrap) return;
+            rgWrap.innerHTML = items.map((it, idx) =>
+                '<div class="gallery__tile" draggable="true" data-path="' + esc(it.path) + '">' +
+                '<img src="' + esc(it.url) + '" alt="" loading="lazy" draggable="false">' +
+                (idx === 0 ? '<span class="gallery__cover">Principal</span>' : '') +
+                '<button type="button" class="gallery__remove" data-rg-remove aria-label="eliminar">×</button>' +
+                '</div>'
+            ).join('');
+        };
+
+        if (rgInput) {
+            const uploadFiles = (fileList) => {
+                const files = Array.prototype.slice.call(fileList)
+                    .filter((f) => /^image\//.test(f.type) || /\.(jpe?g|png|webp)$/i.test(f.name));
+                if (!files.length) return;
+                const fd = new FormData();
+                files.forEach((f) => fd.append('files[]', f));
+                rgInput.disabled = true;
+                fetch(RGAL.upload, { method: 'POST', headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': token() }, body: fd })
+                    .then((r) => r.json())
+                    .then((j) => { if (j.gallery) renderRgal(j.gallery); if (j.error) alert(j.error); })
+                    .catch((e) => alert('Error al subir: ' + e.message))
+                    .finally(() => { rgInput.disabled = false; rgInput.value = ''; });
+            };
+            rgInput.addEventListener('change', () => uploadFiles(rgInput.files));
+            const drop = rgInput.closest('.gallery-upload__drop');
+            if (drop) {
+                drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('is-drop'); });
+                drop.addEventListener('dragleave', () => drop.classList.remove('is-drop'));
+                drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('is-drop'); const f = e.dataTransfer && e.dataTransfer.files; if (f && f.length) uploadFiles(f); });
+            }
+        }
+
+        if (rgWrap) {
+            rgWrap.addEventListener('click', (e) => {
+                if (!e.target.closest('[data-rg-remove]')) return;
+                const tile = e.target.closest('.gallery__tile');
+                if (!tile || !confirm('¿Eliminar esta foto?')) return;
+                fetch(RGAL.del, { method: 'DELETE', headers: jsonHeaders(), body: JSON.stringify({ path: tile.getAttribute('data-path') }) })
+                    .then((r) => r.json()).then((j) => { if (j.gallery) renderRgal(j.gallery); })
+                    .catch((e) => alert('Error: ' + e.message));
+            });
+            let dragEl = null;
+            rgWrap.addEventListener('dragstart', (e) => { const t = e.target.closest('.gallery__tile'); if (!t) return; dragEl = t; t.classList.add('is-dragging'); e.dataTransfer.effectAllowed = 'move'; });
+            rgWrap.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                const target = e.target.closest('.gallery__tile');
+                if (!target || !dragEl || target === dragEl) return;
+                const tiles = Array.prototype.slice.call(rgWrap.querySelectorAll('.gallery__tile'));
+                if (tiles.indexOf(dragEl) < tiles.indexOf(target)) target.after(dragEl); else target.before(dragEl);
+            });
+            rgWrap.addEventListener('dragend', () => {
+                if (!dragEl) return;
+                dragEl.classList.remove('is-dragging'); dragEl = null;
+                rgWrap.querySelectorAll('.gallery__cover').forEach((b) => b.remove());
+                const first = rgWrap.querySelector('.gallery__tile');
+                if (first) first.insertAdjacentHTML('afterbegin', '<span class="gallery__cover">Principal</span>');
+                const paths = Array.prototype.map.call(rgWrap.querySelectorAll('.gallery__tile'), (t) => t.getAttribute('data-path'));
+                fetch(RGAL.order, { method: 'POST', headers: jsonHeaders(), body: JSON.stringify({ paths: paths }) })
+                    .then((r) => r.json()).then((j) => { if (j.gallery) renderRgal(j.gallery); })
+                    .catch((e) => alert('Error: ' + e.message));
+            });
+            renderRgal(@json($restGalleryItems ?? []));
+        }
+
+        // 4) Subida del PDF de la carta (por idioma).
+        const PDF_URL = @json(route('admin.hotels.web.restaurante.menu.upload', [$hotel, $plan]));
+        document.querySelectorAll('[data-rest-pdf]').forEach((box) => {
+            const input = box.querySelector('[data-rest-pdf-input]');
+            const field = box.querySelector('[data-rest-pdf-field]');
+            const link = box.querySelector('[data-rest-pdf-link]');
+            const removeBtn = box.querySelector('[data-rest-pdf-remove]');
+            if (input) input.addEventListener('change', () => {
+                if (!input.files || !input.files[0]) return;
+                const fd = new FormData();
+                fd.append('pdf', input.files[0]);
+                input.disabled = true;
+                fetch(PDF_URL, { method: 'POST', headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': token() }, body: fd })
+                    .then((r) => r.json())
+                    .then((j) => {
+                        if (j.path) { field.value = j.path; if (link) { link.href = j.url; link.hidden = false; } if (removeBtn) removeBtn.hidden = false; }
+                        else if (j.error || j.message) alert(j.error || j.message);
+                    })
+                    .catch((e) => alert('Error al subir el PDF: ' + e.message))
+                    .finally(() => { input.disabled = false; input.value = ''; });
+            });
+            if (removeBtn) removeBtn.addEventListener('click', () => {
+                field.value = ''; if (link) link.hidden = true; removeBtn.hidden = true;
+            });
+        });
+
+        // 5) Horario: al marcar «Cerrado» se ocultan las franjas de ese día.
+        document.querySelectorAll('[data-hday]').forEach((day) => {
+            const closed = day.querySelector('[data-hclosed]');
+            const ranges = day.querySelector('[data-hranges]');
+            if (closed && ranges) closed.addEventListener('change', () => { ranges.hidden = closed.checked; });
+        });
+    })();
+    </script>
+    @endif
 @endsection

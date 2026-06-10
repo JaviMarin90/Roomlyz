@@ -2747,3 +2747,23 @@ a.notif__btn { display: inline-flex; align-items: center; text-decoration: none;
   .notif { flex-wrap: wrap; }
   .notif__actions { flex-direction: row; width: 100%; justify-content: flex-end; }
 }
+
+/* ── Restaurante propio: horario semanal ── */
+.rest-hours { display: flex; flex-direction: column; gap: .5rem; }
+.rest-hours__day { display: flex; align-items: center; gap: .9rem; flex-wrap: wrap; padding: .55rem .7rem; border: 1px solid #e6e3da; border-radius: 10px; background: #fff; }
+.rest-hours__name { flex: 0 0 92px; font-weight: 600; color: #2b2f36; }
+.rest-hours__closed { display: inline-flex; align-items: center; gap: .35rem; font-size: .85rem; color: #6b7280; cursor: pointer; flex: 0 0 auto; }
+.rest-hours__closed input { margin: 0; }
+.rest-hours__ranges { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.rest-hours__range { display: inline-flex; align-items: center; gap: .4rem; }
+.rest-hours__range input[type="time"] { padding: .3rem .45rem; border: 1px solid #d7d3c8; border-radius: 8px; }
+
+/* ── Restaurante propio: carta en PDF ── */
+.rest-pdf { display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; }
+.rest-pdf__link { font-weight: 600; color: #0e3a5f; text-decoration: underline; }
+.rest-pdf__remove { border: 0; background: #fde8e8; color: #b91c1c; width: 26px; height: 26px; border-radius: 50%; cursor: pointer; font-size: 1.1rem; line-height: 1; }
+
+@media (max-width: 600px) {
+  .rest-hours__day { align-items: flex-start; }
+  .rest-hours__name { flex-basis: 100%; }
+}

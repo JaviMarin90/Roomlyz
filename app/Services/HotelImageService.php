@@ -47,6 +47,24 @@ class HotelImageService
     }
 
     /**
+     * Guarda un PDF (carta del restaurante) en storage/hotels/{id}/ con nombre
+     * aleatorio. Devuelve la ruta relativa al disco ("{id}/carta-xxxx.pdf").
+     */
+    public function storePdf(Hotel $hotel, UploadedFile $file): string
+    {
+        $filename = 'carta-'.Str::random(20).'.pdf';
+
+        Storage::disk(self::DISK)->putFileAs(
+            (string) $hotel->id,
+            $file,
+            $filename,
+            'public'
+        );
+
+        return $hotel->id.'/'.$filename;
+    }
+
+    /**
      * Procesa y guarda el logo del hotel: redimensiona a un máximo razonable y lo
      * convierte a WebP (manteniendo transparencia). Devuelve la URL pública
      * servible directamente (/hotels/{id}/logo-xxx.webp).

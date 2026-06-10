@@ -120,6 +120,15 @@ Route::domain('app.'.config('roomlyz.base_domain'))->group(function () {
             ->where('plan', 'basic|premium')->name('admin.hotels.web.entorno.upload');
         Route::post('/hoteles/{hotel}/web/{plan}/generar-imagen', [WebEditorController::class, 'generateImage'])
             ->where('plan', 'basic|premium')->name('admin.hotels.web.generateImage');
+        // Restaurante propio: galería (7 fotos) y PDF de la carta
+        Route::post('/hoteles/{hotel}/web/{plan}/restaurante/galeria', [WebEditorController::class, 'restauranteGalleryUpload'])
+            ->where('plan', 'basic|premium')->name('admin.hotels.web.restaurante.gallery.upload');
+        Route::delete('/hoteles/{hotel}/web/{plan}/restaurante/galeria', [WebEditorController::class, 'restauranteGalleryDelete'])
+            ->where('plan', 'basic|premium')->name('admin.hotels.web.restaurante.gallery.delete');
+        Route::post('/hoteles/{hotel}/web/{plan}/restaurante/galeria/orden', [WebEditorController::class, 'restauranteGalleryReorder'])
+            ->where('plan', 'basic|premium')->name('admin.hotels.web.restaurante.gallery.order');
+        Route::post('/hoteles/{hotel}/web/{plan}/restaurante/carta', [WebEditorController::class, 'restauranteMenuUpload'])
+            ->where('plan', 'basic|premium')->name('admin.hotels.web.restaurante.menu.upload');
 
         // Marketing / outreach por hotel
         Route::get('/hoteles/{hotel}/marketing', [HotelMarketingController::class, 'show'])->name('admin.hotels.marketing');

@@ -88,6 +88,9 @@ class Hotel extends Model
         'bedrooms',
         'beds',
         'bathrooms',
+        'restauracion_type',
+        'restaurante_galeria',
+        'restaurante_horario',
     ];
 
     protected $casts = [
@@ -106,6 +109,8 @@ class Hotel extends Model
         'billing_vat_checked_at' => 'datetime',
         'languages_enabled' => 'array',
         'pending_gallery' => 'array',
+        'restaurante_galeria' => 'array',
+        'restaurante_horario' => 'array',
         'estado_set_by_admin' => 'boolean',
         'last_contact_at' => 'datetime',
         'contact_email' => 'encrypted',
@@ -299,6 +304,38 @@ class Hotel extends Model
             return $path;
         }
         return asset('hotels/'.$this->id.'/'.ltrim($path, '/'));
+    }
+
+    /**
+     * URL pública de un archivo propio del hotel (foto o PDF). Acepta ruta
+     * relativa (se sirve desde /hotels/{id}/), /hotels/... ya formada o URL absoluta.
+     */
+    public function fileUrl(?string $path): ?string
+    {
+        if (! $path) {
+            return null;
+        }
+        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://') || str_starts_with($path, '/')) {
+            return $path;
+        }
+        return asset('hotels/'.$this->id.'/'.ltrim($path, '/'));
+    }
+
+    /**
+     * Galería del restaurante propio normalizada: lista de rutas (la [0] es la
+     * principal). Acepta items como string o como ['path' => ...].
+     */
+    public function restauranteGaleria(): array
+    {
+        $out = [];
+        foreach ((array) ($this->restaurante_galeria ?? []) as $item) {
+            $p = is_array($item) ? ($item['path'] ?? null) : $item;
+            $p = trim((string) $p);
+            if ($p !== '') {
+                $out[] = $p;
+            }
+        }
+        return $out;
     }
 
     /**

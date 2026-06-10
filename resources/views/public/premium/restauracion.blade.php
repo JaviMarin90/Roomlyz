@@ -55,9 +55,7 @@
     // --- Contenido de "Restauración" ---
     $restType = $hotel->restauracion_type ?: 'none';
     $restTypeTitles = [
-        'breakfast'  => ['es' => 'Desayunos', 'en' => 'Breakfast', 'it' => 'Colazione', 'fr' => 'Petits-déjeuners', 'de' => 'Frühstück', 'nl' => 'Ontbijt', 'pt' => 'Pequenos-almoços'],
         'restaurant' => ['es' => 'Restaurante', 'en' => 'Restaurant', 'it' => 'Ristorante', 'fr' => 'Restaurant', 'de' => 'Restaurant', 'nl' => 'Restaurant', 'pt' => 'Restaurante'],
-        'kitchen'    => ['es' => 'Cocina', 'en' => 'Kitchen', 'it' => 'Cucina', 'fr' => 'Cuisine', 'de' => 'Küche', 'nl' => 'Keuken', 'pt' => 'Cozinha'],
         'nearby'     => ['es' => 'Dónde comer cerca', 'en' => 'Where to eat nearby', 'it' => 'Dove mangiare nei dintorni', 'fr' => 'Où manger à proximité', 'de' => 'Essen in der Nähe', 'nl' => 'Eten in de buurt', 'pt' => 'Onde comer perto'],
     ];
     $defaultRestTitle = $restTypeTitles[$restType][$locale] ?? ($restTypeTitles['restaurant'][$locale] ?? 'Restauración');
@@ -86,6 +84,53 @@
     $clockSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
     $pinSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.2-6-10a6 6 0 0 1 12 0c0 4.8-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>';
     $coinSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.5a2.5 2.5 0 0 0-2.5-1.5c-1.4 0-2.5.9-2.5 2s1.1 2 2.5 2 2.5.9 2.5 2-1.1 2-2.5 2a2.5 2.5 0 0 1-2.5-1.5M12 6.5v11"/></svg>';
+
+    // --- Restaurante propio (ficha completa) ---
+    $rpYear = (int) date('Y');
+    $rpDesc = trim((string) ($content->restaurante_descripcion ?? ''));
+    // Galería: la 1ª foto es la principal; el resto (hasta 6) van a la galería.
+    $rpGallery = $hotel->restauranteGaleria();
+    $rpMainImg = ! empty($rpGallery) ? $hotel->fileUrl($rpGallery[0]) : null;
+    $rpGalleryRest = [];
+    foreach (array_slice($rpGallery, 1, 6) as $gp) { $rpGalleryRest[] = $hotel->fileUrl($gp); }
+    // Carta en PDF: la del idioma actual o, si no hay, la del idioma por defecto.
+    $rpPdf = trim((string) ($content->restaurante_carta_pdf ?? ''));
+    if ($rpPdf === '' && $locale !== ($defaultLocale ?? 'es')) {
+        $rpPdf = trim((string) optional($hotel->content('premium', $defaultLocale ?? 'es'))->restaurante_carta_pdf);
+    }
+    $rpPdfUrl = $rpPdf !== '' ? $hotel->fileUrl($rpPdf) : null;
+    // Texto del botón de la carta: el del idioma o «Nuestra carta» traducido.
+    $rpMenuLabelDefaults = ['es' => 'Nuestra carta', 'en' => 'Our menu', 'it' => 'Il nostro menù', 'fr' => 'Notre carte', 'de' => 'Unsere Karte', 'nl' => 'Ons menu', 'pt' => 'A nossa carta'];
+    $rpMenuLabel = trim((string) ($content->restaurante_carta_label ?? '')) ?: ($rpMenuLabelDefaults[$locale] ?? $rpMenuLabelDefaults['es']);
+    // Encabezados fijos traducidos.
+    $rpGalleryHeading = ['es' => 'Galería de imágenes', 'en' => 'Photo gallery', 'it' => 'Galleria di immagini', 'fr' => 'Galerie de photos', 'de' => 'Bildergalerie', 'nl' => 'Fotogalerij', 'pt' => 'Galeria de imagens'][$locale] ?? 'Galería de imágenes';
+    $rpMenuHeading = ['es' => 'Nuestra carta '.$rpYear, 'en' => 'Our '.$rpYear.' menu', 'it' => 'Il nostro menù '.$rpYear, 'fr' => 'Notre carte '.$rpYear, 'de' => 'Unsere Karte '.$rpYear, 'nl' => 'Ons menu '.$rpYear, 'pt' => 'A nossa carta '.$rpYear][$locale] ?? 'Nuestra carta '.$rpYear;
+    $rpMenuIntroTpl = [
+        'es' => 'A continuación puedes ver la carta '.$rpYear.' de :hotel.',
+        'en' => 'Below you can view the '.$rpYear.' menu of :hotel.',
+        'it' => 'Qui sotto puoi consultare il menù '.$rpYear.' di :hotel.',
+        'fr' => 'Vous pouvez consulter ci-dessous la carte '.$rpYear.' de :hotel.',
+        'de' => 'Nachfolgend können Sie die Karte '.$rpYear.' von :hotel ansehen.',
+        'nl' => 'Hieronder kun je het menu '.$rpYear.' van :hotel bekijken.',
+        'pt' => 'A seguir podes ver a carta '.$rpYear.' de :hotel.',
+    ][$locale] ?? 'A continuación puedes ver la carta '.$rpYear.' de :hotel.';
+    $rpMenuIntro = str_replace(':hotel', $hotel->nombre, $rpMenuIntroTpl);
+    // Horario.
+    $rpHorario = is_array($hotel->restaurante_horario) ? $hotel->restaurante_horario : [];
+    $rpHoursHeading = ['es' => 'Horario', 'en' => 'Opening hours', 'it' => 'Orari', 'fr' => 'Horaires', 'de' => 'Öffnungszeiten', 'nl' => 'Openingstijden', 'pt' => 'Horário'][$locale] ?? 'Horario';
+    $rpClosedLabel = ['es' => 'Cerrado', 'en' => 'Closed', 'it' => 'Chiuso', 'fr' => 'Fermé', 'de' => 'Geschlossen', 'nl' => 'Gesloten', 'pt' => 'Fechado'][$locale] ?? 'Cerrado';
+    $rpDayNames = [
+        'mon' => ['es' => 'Lunes', 'en' => 'Monday', 'it' => 'Lunedì', 'fr' => 'Lundi', 'de' => 'Montag', 'nl' => 'Maandag', 'pt' => 'Segunda'],
+        'tue' => ['es' => 'Martes', 'en' => 'Tuesday', 'it' => 'Martedì', 'fr' => 'Mardi', 'de' => 'Dienstag', 'nl' => 'Dinsdag', 'pt' => 'Terça'],
+        'wed' => ['es' => 'Miércoles', 'en' => 'Wednesday', 'it' => 'Mercoledì', 'fr' => 'Mercredi', 'de' => 'Mittwoch', 'nl' => 'Woensdag', 'pt' => 'Quarta'],
+        'thu' => ['es' => 'Jueves', 'en' => 'Thursday', 'it' => 'Giovedì', 'fr' => 'Jeudi', 'de' => 'Donnerstag', 'nl' => 'Donderdag', 'pt' => 'Quinta'],
+        'fri' => ['es' => 'Viernes', 'en' => 'Friday', 'it' => 'Venerdì', 'fr' => 'Vendredi', 'de' => 'Freitag', 'nl' => 'Vrijdag', 'pt' => 'Sexta'],
+        'sat' => ['es' => 'Sábado', 'en' => 'Saturday', 'it' => 'Sabato', 'fr' => 'Samedi', 'de' => 'Samstag', 'nl' => 'Zaterdag', 'pt' => 'Sábado'],
+        'sun' => ['es' => 'Domingo', 'en' => 'Sunday', 'it' => 'Domenica', 'fr' => 'Dimanche', 'de' => 'Sonntag', 'nl' => 'Zondag', 'pt' => 'Domingo'],
+    ];
+    $rpPdfIcon = '<svg class="b-rprop-menu__ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v5h5"/><path d="M7 3h7l5 5v11a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M9.5 13.5h1a1.3 1.3 0 0 1 0 2.6h-1V13.5zm0 0V18M14 13.5V18m0-2.2h1.6M14 13.5h1.8"/></svg>';
+    $rpHasHorario = false;
+    foreach ($rpHorario as $hd) { if (is_array($hd) && (! empty($hd['closed']) || ! empty($hd['ranges']))) { $rpHasHorario = true; break; } }
 @endphp
 @include('public.layouts.head', [
     'pageTitle' => $pageTitle,
@@ -99,7 +144,7 @@
 {{-- Datos estructurados del servicio de comidas (Restaurant / FoodEstablishment) --}}
 @php
     $ldRest = null;
-    if (in_array($restType, ['restaurant', 'breakfast', 'kitchen'], true)) {
+    if ($restType === 'restaurant') {
         $rImg = null;
         foreach ($restItems as $ri) {
             if (trim((string) ($ri['image'] ?? '')) !== '') { $u = $content->imageUrl($ri['image']); if ($u) { $rImg = $u; break; } }
@@ -138,6 +183,78 @@
 ])
 
 <main>
+    @if($restType === 'restaurant')
+        {{-- ===== Ficha del restaurante propio ===== --}}
+        <section class="b-rprop">
+            <div class="b-container">
+                <h1 class="b-rprop__title">{{ $restTitle }}</h1>
+
+                <div class="b-rprop-intro {{ $rpMainImg ? '' : 'b-rprop-intro--solo' }}">
+                    @if($rpDesc !== '')
+                        <div class="b-rprop-intro__text">{!! $rpDesc !!}</div>
+                    @endif
+                    @if($rpMainImg)
+                        <div class="b-rprop-intro__media"><img src="{{ $rpMainImg }}" alt="{{ $restTitle }} · {{ $hotel->nombre }}"></div>
+                    @endif
+                </div>
+
+                <span class="b-resthead__sep" aria-hidden="true"></span>
+
+                @if(count($rpGalleryRest))
+                    <h2 class="b-rprop__h2">{{ $rpGalleryHeading }}</h2>
+                    <div class="b-rprop-gallery" data-rprop-gallery>
+                        @foreach($rpGalleryRest as $idx => $gurl)
+                            <button type="button" class="b-rprop-gallery__item" data-rprop-open="{{ $idx }}" aria-label="Ampliar imagen {{ $idx + 1 }}">
+                                <img src="{{ $gurl }}" alt="{{ $restTitle }} {{ $idx + 1 }}" loading="lazy">
+                            </button>
+                        @endforeach
+                    </div>
+                @endif
+
+                @if($rpPdfUrl)
+                    <h2 class="b-rprop__h2">{{ $rpMenuHeading }}</h2>
+                    <p class="b-rprop__lead">{{ $rpMenuIntro }}</p>
+                    <div class="b-rprop-menu">
+                        <a href="{{ $rpPdfUrl }}" target="_blank" rel="noopener" class="b-rprop-menu__btn">{!! $rpPdfIcon !!}<span>{{ $rpMenuLabel }}</span></a>
+                    </div>
+                @endif
+
+                @if($rpHasHorario)
+                    <h2 class="b-rprop__h2">{{ $rpHoursHeading }}</h2>
+                    <div class="b-rprop-hours">
+                        @foreach($rpDayNames as $dk => $dn)
+                            @php $hd = is_array($rpHorario[$dk] ?? null) ? $rpHorario[$dk] : null; @endphp
+                            @if($hd && (! empty($hd['closed']) || ! empty($hd['ranges'])))
+                                <div class="b-rprop-hours__row">
+                                    <span class="b-rprop-hours__day">{{ $dn[$locale] ?? $dn['es'] }}</span>
+                                    <span class="b-rprop-hours__time">
+                                        @if(! empty($hd['closed']))
+                                            <span class="b-rprop-hours__closed">{{ $rpClosedLabel }}</span>
+                                        @else
+                                            @foreach($hd['ranges'] as $rg)
+                                                <span class="b-rprop-hours__slot">{{ $rg['from'] ?? '' }}–{{ $rg['to'] ?? '' }}</span>
+                                            @endforeach
+                                        @endif
+                                    </span>
+                                </div>
+                            @endif
+                        @endforeach
+                    </div>
+                @endif
+            </div>
+        </section>
+
+        {{-- Lightbox de la galería (flechas ← →, cerrar con X o Esc) --}}
+        @if(count($rpGalleryRest))
+            <div class="b-rprop-lb" data-rprop-lb hidden>
+                <button type="button" class="b-rprop-lb__close" data-rprop-lb-close aria-label="Cerrar">&times;</button>
+                <button type="button" class="b-rprop-lb__nav b-rprop-lb__nav--prev" data-rprop-lb-prev aria-label="Anterior">&#8249;</button>
+                <img src="" alt="" class="b-rprop-lb__img" data-rprop-lb-img>
+                <button type="button" class="b-rprop-lb__nav b-rprop-lb__nav--next" data-rprop-lb-next aria-label="Siguiente">&#8250;</button>
+            </div>
+            <script type="application/json" data-rprop-images>{!! json_encode($rpGalleryRest, JSON_UNESCAPED_SLASHES) !!}</script>
+        @endif
+    @else
     <section class="b-resthead">
         <div class="b-container">
             <h1 class="b-resthead__title">{{ $restTitle }}</h1>
@@ -188,6 +305,7 @@
             </div>
         </section>
     @endif
+    @endif
 
     {{-- Contacto y reservas (misma card que en la home) --}}
     @include('public.premium.partials.contact-card')
@@ -211,6 +329,41 @@
         document.querySelectorAll('[data-nav] a').forEach(function (a) { a.addEventListener('click', function () { header.classList.remove('is-nav-open'); burger.setAttribute('aria-expanded', 'false'); }); });
     }
     if (header) { var onScroll = function () { header.classList.toggle('is-scrolled', window.scrollY > 8); }; onScroll(); window.addEventListener('scroll', onScroll, { passive: true }); }
+})();
+</script>
+
+{{-- Lightbox de la galería del restaurante propio --}}
+<script @nonce>
+(function () {
+    var lb = document.querySelector('[data-rprop-lb]');
+    var data = document.querySelector('[data-rprop-images]');
+    if (!lb || !data) return;
+    var images = [];
+    try { images = JSON.parse(data.textContent) || []; } catch (e) { images = []; }
+    if (!images.length) return;
+
+    var imgEl = lb.querySelector('[data-rprop-lb-img]');
+    var idx = 0;
+    var show = function (i) {
+        idx = (i + images.length) % images.length;
+        imgEl.src = images[idx];
+    };
+    var open = function (i) { show(i); lb.hidden = false; document.body.style.overflow = 'hidden'; };
+    var close = function () { lb.hidden = true; imgEl.src = ''; document.body.style.overflow = ''; };
+
+    document.querySelectorAll('[data-rprop-open]').forEach(function (btn) {
+        btn.addEventListener('click', function () { open(parseInt(btn.getAttribute('data-rprop-open'), 10) || 0); });
+    });
+    lb.querySelector('[data-rprop-lb-close]').addEventListener('click', close);
+    lb.querySelector('[data-rprop-lb-prev]').addEventListener('click', function (e) { e.stopPropagation(); show(idx - 1); });
+    lb.querySelector('[data-rprop-lb-next]').addEventListener('click', function (e) { e.stopPropagation(); show(idx + 1); });
+    lb.addEventListener('click', function (e) { if (e.target === lb) close(); });
+    document.addEventListener('keydown', function (e) {
+        if (lb.hidden) return;
+        if (e.key === 'Escape') close();
+        else if (e.key === 'ArrowLeft') show(idx - 1);
+        else if (e.key === 'ArrowRight') show(idx + 1);
+    });
 })();
 </script>
 
