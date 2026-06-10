@@ -68,6 +68,8 @@ Route::domain('app.'.config('roomlyz.base_domain'))->group(function () {
         // Hoteles (CRUD)
         Route::get('/hoteles', [HotelController::class, 'index'])->name('admin.hotels.index');
         Route::get('/hoteles/nuevo', [HotelController::class, 'create'])->name('admin.hotels.create');
+        // Comprobacion AJAX de disponibilidad de Place ID (antes del binding {hotel}).
+        Route::get('/hoteles/place-id/check', [HotelController::class, 'checkPlaceId'])->name('admin.hotels.place-id.check');
         Route::post('/hoteles', [HotelController::class, 'store'])->name('admin.hotels.store');
         Route::get('/hoteles/{hotel}', [HotelController::class, 'edit'])->name('admin.hotels.edit');
         Route::put('/hoteles/{hotel}', [HotelController::class, 'update'])->name('admin.hotels.update');

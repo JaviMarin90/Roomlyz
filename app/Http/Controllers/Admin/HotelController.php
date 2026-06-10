@@ -235,6 +235,33 @@ class HotelController extends Controller
     }
 
     /**
+     * Comprobacion en tiempo real (AJAX) de disponibilidad de un Place ID.
+     * Devuelve si ese Place ID ya esta vinculado a otro hotel mientras Javi
+     * escribe/pega en el formulario de alta o edicion.
+     */
+    public function checkPlaceId(Request $request)
+    {
+        $placeId = trim((string) $request->query('place_id', ''));
+
+        if ($placeId === '') {
+            return response()->json(['status' => 'empty']);
+        }
+
+        $ignoreId = $request->integer('ignore') ?: null;
+        $owner = $this->placeIdOwner($placeId, $ignoreId);
+
+        if ($owner) {
+            return response()->json([
+                'status' => 'taken',
+                'name' => $owner->nombre,
+                'edit_url' => route('admin.hotels.edit', $owner),
+            ]);
+        }
+
+        return response()->json(['status' => 'available']);
+    }
+
+    /**
      * Devuelve el hotel (distinto de $ignoreId) que ya tiene vinculado ese
      * google_place_id, o null si no hay ninguno. Sirve para avisar de duplicados.
      */

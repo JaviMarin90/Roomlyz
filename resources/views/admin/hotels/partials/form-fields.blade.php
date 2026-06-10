@@ -16,6 +16,45 @@
     @media (max-width: 760px) { .form-grid--3 { grid-template-columns: 1fr !important; } }
 </style>
 
+{{-- ── TIPO DE ALOJAMIENTO — arriba del todo: el Place ID es lo mas critico ── --}}
+<div class="form-section">
+    <h2 class="form-section__title">Tipo de alojamiento</h2>
+
+    <div class="form-grid form-grid--3">
+        <div class="field">
+            <label for="property_type">Tipo</label>
+            <select id="property_type" name="property_type">
+                @foreach(['hotel' => 'Hotel', 'villa' => 'Villa', 'apartment' => 'Apartamento', 'rural' => 'Casa rural'] as $val => $lbl)
+                    <option value="{{ $val }}" @selected(old('property_type', $hotel->property_type ?? 'hotel') === $val)>{{ $lbl }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div class="field">
+            <label for="google_place_id">Google Place ID @unless($hotel->exists)<span class="req">*</span>@endunless</label>
+            <input id="google_place_id" name="google_place_id" type="text" maxlength="191"
+                   value="{{ old('google_place_id', $hotel->google_place_id) }}"
+                   placeholder="Pega la URL de Google Maps o el Place ID (ChIJ…)"
+                   autocomplete="off" spellcheck="false"
+                   data-place-id-check="{{ route('admin.hotels.place-id.check') }}"
+                   data-place-id-ignore="{{ $hotel->exists ? $hotel->id : '' }}"
+                   @unless($hotel->exists)required @endunless>
+            {{-- Indicador de disponibilidad en tiempo real: gris (vacio), verde (libre), rojo (ocupado). --}}
+            <div data-pid-status
+                 style="display:flex;align-items:center;gap:.5rem;margin-top:.5rem;font-size:.85rem;font-weight:600;color:var(--ink-soft)">
+                <span data-pid-dot
+                      style="width:13px;height:13px;border-radius:50%;background:#cbd5e1;flex:0 0 auto;transition:background .15s"></span>
+                <span data-pid-text>Introduce un Place ID para comprobar</span>
+            </div>
+            <span class="field__hint">
+                Pega la URL completa de Google Maps y se quedará solo el Place ID automáticamente.@unless($hotel->exists) Obligatorio para crear el hotel.@endunless
+            </span>
+            @error('google_place_id')<span class="field__error">{{ $message }}</span>@enderror
+            {{-- Marca de confirmacion cuando el Place ID ya esta en otro hotel (modal abajo). --}}
+            <input type="hidden" name="force_place_id" value="0" data-force-place-id>
+        </div>
+    </div>
+</div>
+
 {{-- ── INFORMACIÓN BÁSICA ── --}}
 <div class="form-section">
     <h2 class="form-section__title">{{ __('admin.hotel_section_basic') }}</h2>
@@ -187,32 +226,6 @@
             <input id="demo_expires_at" name="demo_expires_at" type="date"
                    value="{{ old('demo_expires_at', $hotel->demo_expires_at?->format('Y-m-d')) }}">
             @error('demo_expires_at')<span class="field__error">{{ $message }}</span>@enderror
-        </div>
-    </div>
-</div>
-
-{{-- ── TIPO DE ALOJAMIENTO — 2 filas de 3 ── --}}
-<div class="form-section">
-    <h2 class="form-section__title">Tipo de alojamiento</h2>
-
-    <div class="form-grid form-grid--3">
-        <div class="field">
-            <label for="property_type">Tipo</label>
-            <select id="property_type" name="property_type">
-                @foreach(['hotel' => 'Hotel', 'villa' => 'Villa', 'apartment' => 'Apartamento', 'rural' => 'Casa rural'] as $val => $lbl)
-                    <option value="{{ $val }}" @selected(old('property_type', $hotel->property_type ?? 'hotel') === $val)>{{ $lbl }}</option>
-                @endforeach
-            </select>
-        </div>
-        <div class="field">
-            <label for="google_place_id">Google Place ID @unless($hotel->exists)<span class="req">*</span>@endunless</label>
-            <input id="google_place_id" name="google_place_id" type="text" maxlength="191"
-                   value="{{ old('google_place_id', $hotel->google_place_id) }}"
-                   placeholder="ChIJN1t_tDeuEmsRUsoyG83frY4" @unless($hotel->exists)required @endunless>
-            <span class="field__hint">Para reseñas Google.@unless($hotel->exists) Obligatorio para crear el hotel.@endunless</span>
-            @error('google_place_id')<span class="field__error">{{ $message }}</span>@enderror
-            {{-- Marca de confirmacion cuando el Place ID ya esta en otro hotel (modal abajo). --}}
-            <input type="hidden" name="force_place_id" value="0" data-force-place-id>
         </div>
     </div>
 </div>
@@ -456,6 +469,73 @@
             resUrl.value = v;
         });
     }
+})();
+</script>
+
+{{-- Place ID: limpia la URL pegada (deja solo ChI…) y comprueba disponibilidad en vivo. --}}
+<script @nonce>
+(function () {
+    const input = document.getElementById('google_place_id');
+    if (!input) return;
+    const checkUrl = input.dataset.placeIdCheck;
+    const ignoreId = input.dataset.placeIdIgnore || '';
+    const status = document.querySelector('[data-pid-status]');
+    const dot = status ? status.querySelector('[data-pid-dot]') : null;
+    const text = status ? status.querySelector('[data-pid-text]') : null;
+    const SOFT = 'var(--ink-soft)';
+
+    // Todos los Place ID empiezan por "ChI"; extrae ese trozo de una URL o texto.
+    function extractPlaceId(raw) {
+        const m = String(raw).match(/ChI[A-Za-z0-9_-]+/);
+        return m ? m[0] : String(raw).trim();
+    }
+
+    function setStatus(color, label, textColor) {
+        if (dot) dot.style.background = color;
+        if (text) text.textContent = label;
+        if (status) status.style.color = textColor || color;
+    }
+
+    let timer = null;
+
+    function check(placeId) {
+        if (placeId === '') {
+            setStatus('#cbd5e1', 'Introduce un Place ID para comprobar', SOFT);
+            return;
+        }
+        setStatus('#cbd5e1', 'Comprobando…', SOFT);
+        const url = checkUrl + '?place_id=' + encodeURIComponent(placeId)
+            + (ignoreId ? '&ignore=' + encodeURIComponent(ignoreId) : '');
+        fetch(url, { headers: { 'Accept': 'application/json' } })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                // Descarta la respuesta si el usuario ya cambio el valor.
+                if (extractPlaceId(input.value) !== placeId) return;
+                if (data.status === 'available') {
+                    setStatus('#16a34a', 'Disponible', '#16a34a');
+                } else if (data.status === 'taken') {
+                    setStatus('#dc2626', 'No disponible · ya está en «' + data.name + '»', '#dc2626');
+                } else {
+                    setStatus('#cbd5e1', 'Introduce un Place ID para comprobar', SOFT);
+                }
+            })
+            .catch(function () {
+                setStatus('#cbd5e1', 'No se pudo comprobar', SOFT);
+            });
+    }
+
+    input.addEventListener('input', function () {
+        // 1) Si han pegado una URL, deja solo el Place ID.
+        const cleaned = extractPlaceId(input.value);
+        if (cleaned !== input.value) input.value = cleaned;
+        // 2) Debounce de la comprobacion contra la BD.
+        clearTimeout(timer);
+        const current = input.value.trim();
+        timer = setTimeout(function () { check(current); }, 350);
+    });
+
+    // Comprobacion inicial si el campo ya trae valor (edicion u old()).
+    if (input.value.trim() !== '') check(extractPlaceId(input.value));
 })();
 </script>
 
