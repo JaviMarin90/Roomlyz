@@ -70,6 +70,8 @@ Route::domain('panel.'.config('roomlyz.base_domain'))->group(function () {
         // Subida de foto generica para items (entorno, restauracion, habitaciones).
         // Devuelve {path, url}; el cliente la guarda en el item y se aplica al aprobar el draft.
         Route::post('/mi-web/foto/subir', [\App\Http\Controllers\Hotel\ClientWebEditorController::class, 'uploadItemPhoto'])->name('hotel.mi-web.photo.upload');
+        // Subida del PDF de la carta del restaurante propio (devuelve {path, url}).
+        Route::post('/mi-web/restaurante/carta', [\App\Http\Controllers\Hotel\ClientWebEditorController::class, 'restauranteMenuUpload'])->name('hotel.mi-web.restaurante.menu');
 
         // Cuenta sigue siendo un hub con tarjetas
         Route::get('/cuenta', [\App\Http\Controllers\Hotel\HubController::class, 'cuenta'])->name('hotel.cuenta');

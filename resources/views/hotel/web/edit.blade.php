@@ -1082,6 +1082,96 @@
                     <h3>@lang('panel.web_tab_dining')</h3>
                     <p class="we-section__sub">@lang('panel.webedit_dining_sub')</p>
 
+                    @php
+                        $rpType = old('restauracion_type', $hotel->restauracion_type ?: 'nearby');
+                        $rpGal = [];
+                        foreach ($hotel->restauranteGaleria() as $gp) { $rpGal[] = ['path' => $gp, 'url' => $hotel->fileUrl($gp)]; }
+                        $rpHor = is_array($hotel->restaurante_horario) ? $hotel->restaurante_horario : [];
+                        $rpWeek = ['mon' => 'Lunes', 'tue' => 'Martes', 'wed' => 'Miércoles', 'thu' => 'Jueves', 'fri' => 'Viernes', 'sat' => 'Sábado', 'sun' => 'Domingo'];
+                        $rpCartaPdf = old('restaurante_carta_pdf', $content->restaurante_carta_pdf ?? '');
+                    @endphp
+
+                    <div class="field" style="max-width:380px">
+                        <label>Tipo de restauración</label>
+                        <select name="restauracion_type" data-rest-type>
+                            <option value="none" @selected($rpType === 'none')>Ninguna (ocultar página)</option>
+                            <option value="restaurant" @selected($rpType === 'restaurant')>Restaurante propio</option>
+                            <option value="nearby" @selected($rpType === 'nearby')>Recomendaciones cercanas</option>
+                        </select>
+                    </div>
+
+                    {{-- ── Restaurante propio ── --}}
+                    <div data-rest-mode="restaurant" @if($rpType !== 'restaurant') hidden @endif style="margin-top:1rem">
+                        <div class="field">
+                            <label>Descripción del restaurante</label>
+                            <textarea name="restaurante_descripcion" rows="5" maxlength="30000" placeholder="Cuenta cómo es vuestro restaurante, la cocina, el ambiente…">{{ old('restaurante_descripcion', $content->restaurante_descripcion ?? '') }}</textarea>
+                        </div>
+
+                        <div class="field">
+                            <label>Galería del restaurante (hasta 7 fotos · la 1ª es la principal)</label>
+                            <div data-rprop-gal style="display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.4rem">
+                                @foreach($rpGal as $gi => $g)
+                                    <div data-rprop-thumb style="position:relative;width:104px;height:78px;border-radius:8px;overflow:hidden;border:1px solid #e6e3da">
+                                        <input type="hidden" name="restaurante_galeria[]" value="{{ $g['path'] }}">
+                                        <img src="{{ $g['url'] }}" alt="" style="width:100%;height:100%;object-fit:cover">
+                                        @if($gi === 0)<span data-rprop-main style="position:absolute;top:3px;left:3px;background:#0e3a5f;color:#fff;font-size:.6rem;padding:1px 5px;border-radius:6px">Principal</span>@endif
+                                        <button type="button" data-rprop-del aria-label="quitar" style="position:absolute;top:3px;right:3px;border:0;background:rgba(0,0,0,.55);color:#fff;width:20px;height:20px;border-radius:50%;cursor:pointer;line-height:1">×</button>
+                                    </div>
+                                @endforeach
+                            </div>
+                            <label class="btn btn--secondary" style="margin-top:.6rem;cursor:pointer">
+                                📷 Añadir foto<input type="file" accept="image/jpeg,image/png,image/webp" data-rprop-gal-input hidden>
+                            </label>
+                        </div>
+
+                        <div class="form-grid">
+                            <div class="field">
+                                <label>Texto del botón de la carta</label>
+                                <input type="text" name="restaurante_carta_label" maxlength="120" value="{{ old('restaurante_carta_label', $content->restaurante_carta_label ?? '') }}" placeholder="Nuestra carta">
+                            </div>
+                            <div class="field">
+                                <label>Carta en PDF</label>
+                                <div data-rprop-pdf style="display:flex;align-items:center;gap:.6rem;flex-wrap:wrap">
+                                    <input type="hidden" name="restaurante_carta_pdf" data-rprop-pdf-field value="{{ $rpCartaPdf }}">
+                                    <label class="btn btn--secondary" style="cursor:pointer;margin:0">📄 Subir PDF<input type="file" accept="application/pdf" data-rprop-pdf-input hidden></label>
+                                    <a href="{{ $rpCartaPdf ? $hotel->fileUrl($rpCartaPdf) : '#' }}" target="_blank" rel="noopener" data-rprop-pdf-link style="font-weight:600" @unless($rpCartaPdf) hidden @endunless>Ver PDF</a>
+                                    <button type="button" data-rprop-pdf-del style="border:0;background:#fde8e8;color:#b91c1c;width:24px;height:24px;border-radius:50%;cursor:pointer" @unless($rpCartaPdf) hidden @endunless>×</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="field">
+                            <label>Horario del restaurante</label>
+                            <p style="font-size:.82rem;color:var(--ink-soft);margin:.2rem 0 .6rem">Marca «Cerrado» o pon hasta 2 franjas por día (p. ej. 12:00–15:00 y 19:00–23:00).</p>
+                            <div style="display:flex;flex-direction:column;gap:.5rem">
+                                @foreach($rpWeek as $dk => $dl)
+                                    @php
+                                        $d = is_array($rpHor[$dk] ?? null) ? $rpHor[$dk] : [];
+                                        $dClosed = ! empty($d['closed']);
+                                        $dR = array_values(is_array($d['ranges'] ?? null) ? $d['ranges'] : []);
+                                        $r0 = $dR[0] ?? []; $r1 = $dR[1] ?? [];
+                                    @endphp
+                                    <div data-rprop-hday style="display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;padding:.5rem .65rem;border:1px solid #e6e3da;border-radius:8px">
+                                        <span style="flex:0 0 92px;font-weight:600">{{ $dl }}</span>
+                                        <label style="display:inline-flex;align-items:center;gap:.3rem;font-size:.85rem;color:var(--ink-soft)">
+                                            <input type="checkbox" name="restaurante_horario[{{ $dk }}][closed]" value="1" data-rprop-hclosed @checked($dClosed)> Cerrado
+                                        </label>
+                                        <div data-rprop-hranges style="display:flex;align-items:center;gap:.8rem;flex-wrap:wrap" @if($dClosed) hidden @endif>
+                                            <span style="display:inline-flex;align-items:center;gap:.3rem">
+                                                <input type="time" name="restaurante_horario[{{ $dk }}][ranges][0][from]" value="{{ $r0['from'] ?? '' }}">–<input type="time" name="restaurante_horario[{{ $dk }}][ranges][0][to]" value="{{ $r0['to'] ?? '' }}">
+                                            </span>
+                                            <span style="display:inline-flex;align-items:center;gap:.3rem">
+                                                <input type="time" name="restaurante_horario[{{ $dk }}][ranges][1][from]" value="{{ $r1['from'] ?? '' }}">–<input type="time" name="restaurante_horario[{{ $dk }}][ranges][1][to]" value="{{ $r1['to'] ?? '' }}">
+                                            </span>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- ── Recomendaciones cercanas ── --}}
+                    <div data-rest-mode="nearby" @if($rpType !== 'nearby') hidden @endif>
                     <div class="form-grid">
                         <div class="field field--col-2">
                             <label>@lang('panel.webedit_section_title_label')</label>
@@ -1177,6 +1267,7 @@
                         <button type="button" class="btn btn--secondary" data-add-rest>@lang('panel.webedit_dining_add')</button>
                         <span style="font-size:.82rem;color:var(--ink-soft)">@lang('panel.webedit_dining_add_hint')</span>
                     </div>
+                    </div>{{-- /data-rest-mode=nearby --}}
                 </div>
             @endif
         </div>
@@ -1275,6 +1366,97 @@
             makeAdder('data-add-entorno', 'entorno_items', 6);
             makeAdder('data-add-rest', 'restauracion_items', 8);
             makeAdder('data-add-room', 'rooms_items', 12);
+        })();
+        </script>
+
+        {{-- Restaurante propio: toggle de modo, galería, PDF y horario --}}
+        <script @nonce>
+        (function () {
+            var csrf = document.querySelector('meta[name="csrf-token"]')?.content
+                    || document.querySelector('input[name="_token"]')?.value;
+
+            // Toggle de modo según el tipo de restauración.
+            var typeSel = document.querySelector('[data-rest-type]');
+            function applyMode(type) {
+                document.querySelectorAll('[data-rest-mode]').forEach(function (el) { el.hidden = (el.dataset.restMode !== type); });
+            }
+            if (typeSel) { applyMode(typeSel.value); typeSel.addEventListener('change', function () { applyMode(typeSel.value); }); }
+
+            // Galería del restaurante: añadir / quitar (la 1ª es la principal).
+            var gal = document.querySelector('[data-rprop-gal]');
+            var galInput = document.querySelector('[data-rprop-gal-input]');
+            function markMain() {
+                if (!gal) return;
+                var thumbs = gal.querySelectorAll('[data-rprop-thumb]');
+                thumbs.forEach(function (t, i) {
+                    var badge = t.querySelector('[data-rprop-main]');
+                    if (i === 0 && !badge) {
+                        t.insertAdjacentHTML('afterbegin', '<span data-rprop-main style="position:absolute;top:3px;left:3px;background:#0e3a5f;color:#fff;font-size:.6rem;padding:1px 5px;border-radius:6px;z-index:1">Principal</span>');
+                    } else if (i !== 0 && badge) { badge.remove(); }
+                });
+            }
+            if (gal) {
+                gal.addEventListener('click', function (e) {
+                    if (!e.target.closest('[data-rprop-del]')) return;
+                    var t = e.target.closest('[data-rprop-thumb]');
+                    if (t) { t.remove(); markMain(); }
+                });
+            }
+            if (galInput) {
+                galInput.addEventListener('change', function () {
+                    var file = galInput.files[0];
+                    if (!file) return;
+                    if (gal.querySelectorAll('[data-rprop-thumb]').length >= 7) { alert('Máximo 7 fotos.'); galInput.value = ''; return; }
+                    var fd = new FormData(); fd.append('file', file); fd.append('_token', csrf);
+                    fetch('{{ route('hotel.mi-web.photo.upload') }}', { method: 'POST', body: fd, headers: { 'Accept': 'application/json' } })
+                        .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
+                        .then(function (res) {
+                            if (!res.ok) { alert(res.body.error || 'Error al subir la foto.'); return; }
+                            var div = document.createElement('div');
+                            div.setAttribute('data-rprop-thumb', '');
+                            div.style.cssText = 'position:relative;width:104px;height:78px;border-radius:8px;overflow:hidden;border:1px solid #e6e3da';
+                            div.innerHTML = '<input type="hidden" name="restaurante_galeria[]" value="' + res.body.path + '">'
+                                + '<img src="' + res.body.url + '" alt="" style="width:100%;height:100%;object-fit:cover">'
+                                + '<button type="button" data-rprop-del aria-label="quitar" style="position:absolute;top:3px;right:3px;border:0;background:rgba(0,0,0,.55);color:#fff;width:20px;height:20px;border-radius:50%;cursor:pointer;line-height:1">×</button>';
+                            gal.appendChild(div); markMain();
+                        })
+                        .catch(function () { alert('Error de red.'); })
+                        .finally(function () { galInput.value = ''; });
+                });
+            }
+
+            // PDF de la carta.
+            var pdfBox = document.querySelector('[data-rprop-pdf]');
+            if (pdfBox) {
+                var pdfInput = pdfBox.querySelector('[data-rprop-pdf-input]');
+                var pdfField = pdfBox.querySelector('[data-rprop-pdf-field]');
+                var pdfLink = pdfBox.querySelector('[data-rprop-pdf-link]');
+                var pdfDel = pdfBox.querySelector('[data-rprop-pdf-del]');
+                if (pdfInput) pdfInput.addEventListener('change', function () {
+                    var file = pdfInput.files[0]; if (!file) return;
+                    var fd = new FormData(); fd.append('pdf', file); fd.append('_token', csrf);
+                    fetch('{{ route('hotel.mi-web.restaurante.menu') }}', { method: 'POST', body: fd, headers: { 'Accept': 'application/json' } })
+                        .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
+                        .then(function (res) {
+                            if (!res.ok) { alert(res.body.error || res.body.message || 'Error al subir el PDF.'); return; }
+                            pdfField.value = res.body.path;
+                            if (pdfLink) { pdfLink.href = res.body.url; pdfLink.hidden = false; }
+                            if (pdfDel) pdfDel.hidden = false;
+                        })
+                        .catch(function () { alert('Error de red.'); })
+                        .finally(function () { pdfInput.value = ''; });
+                });
+                if (pdfDel) pdfDel.addEventListener('click', function () {
+                    pdfField.value = ''; if (pdfLink) pdfLink.hidden = true; pdfDel.hidden = true;
+                });
+            }
+
+            // Horario: «Cerrado» oculta las franjas del día.
+            document.querySelectorAll('[data-rprop-hday]').forEach(function (day) {
+                var c = day.querySelector('[data-rprop-hclosed]');
+                var r = day.querySelector('[data-rprop-hranges]');
+                if (c && r) c.addEventListener('change', function () { r.hidden = c.checked; });
+            });
         })();
         </script>
         @endif
