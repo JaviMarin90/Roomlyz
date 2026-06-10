@@ -802,7 +802,8 @@ class WebEditorController extends Controller
             'pdf' => ['required', 'file', 'mimes:pdf', 'max:12288'],
         ]);
 
-        $path = $this->images->storePdf($hotel, $request->file('pdf'));
+        // basename: guardamos solo el nombre; fileUrl() ya antepone /hotels/{id}/.
+        $path = basename($this->images->storePdf($hotel, $request->file('pdf')));
 
         return response()->json(['path' => $path, 'url' => $hotel->fileUrl($path)]);
     }

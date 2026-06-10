@@ -311,6 +311,15 @@ class ClientWebEditorController extends Controller
             'rooms_items.*.subtitle' => ['nullable', 'string', 'max:200'],
             'rooms_items.*.photos' => ['nullable', 'array', 'max:3'],
             'rooms_items.*.photos.*' => ['nullable', 'string', 'max:500'],
+
+            // Restaurante propio: tipo + ficha (galería/horario compartidos; descripción/carta por idioma).
+            'restauracion_type' => ['nullable', Rule::in(['none', 'restaurant', 'nearby'])],
+            'restaurante_galeria' => ['nullable', 'array', 'max:7'],
+            'restaurante_galeria.*' => ['nullable', 'string', 'max:500'],
+            'restaurante_horario' => ['nullable', 'array'],
+            'restaurante_descripcion' => ['nullable', 'string', 'max:30000'],
+            'restaurante_carta_label' => ['nullable', 'string', 'max:120'],
+            'restaurante_carta_pdf' => ['nullable', 'string', 'max:255'],
         ]);
 
         $changesCreated = 0;
@@ -397,6 +406,17 @@ class ClientWebEditorController extends Controller
                 $contentPayload['restauracion_items'] = $cleanRest;
             }
 
+            // Restaurante propio (por idioma): descripción HTML, texto del botón y PDF de la carta.
+            if (array_key_exists('restaurante_descripcion', $data)) {
+                $contentPayload['restaurante_descripcion'] = $data['restaurante_descripcion'];
+            }
+            if (array_key_exists('restaurante_carta_label', $data)) {
+                $contentPayload['restaurante_carta_label'] = isset($data['restaurante_carta_label']) ? trim((string) $data['restaurante_carta_label']) : null;
+            }
+            if (array_key_exists('restaurante_carta_pdf', $data)) {
+                $contentPayload['restaurante_carta_pdf'] = isset($data['restaurante_carta_pdf']) ? trim((string) $data['restaurante_carta_pdf']) : null;
+            }
+
             // Habitaciones (hotel_content.rooms_items): photos[] + title + subtitle.
             if (isset($data['rooms_items'])) {
                 $cleanRooms = [];
@@ -468,6 +488,9 @@ class ClientWebEditorController extends Controller
             'reservation_button_text' => $data['reservation_button_text'] ?? null,
             'reservation_mode' => $data['reservation_mode'] ?? null,
             'reservation_label' => $data['reservation_label'] ?? null,
+            'restauracion_type' => $data['restauracion_type'] ?? null,
+            'restaurante_galeria' => array_key_exists('restaurante_galeria', $data) ? $this->cleanGaleria($data['restaurante_galeria']) : null,
+            'restaurante_horario' => array_key_exists('restaurante_horario', $data) ? $this->cleanHorario($data['restaurante_horario']) : null,
         ], fn ($v) => $v !== null && $v !== '');
 
         if (! empty($hotelPayload)) {
@@ -507,5 +530,91 @@ class ClientWebEditorController extends Controller
     {
         // Plan único: el cliente siempre edita la web completa (la antigua premium).
         return 'premium';
+    }
+
+    /**
+     * Sube el PDF de la carta del restaurante. Se almacena en disco; el path
+     * viaja en el draft de hotel_content y se publica al aprobar.
+     */
+    public function restauranteMenuUpload(Request $request)
+    {
+        $user = $request->user('hotel');
+        $hotel = $user->hotel;
+
+        $request->validate([
+            'pdf' => ['required', 'file', 'mimes:pdf', 'max:12288'],
+        ]);
+
+        // basename: guardamos solo el nombre; fileUrl() ya antepone /hotels/{id}/.
+        $path = basename($this->images->storePdf($hotel, $request->file('pdf')));
+
+        return response()->json(['path' => $path, 'url' => $hotel->fileUrl($path)]);
+    }
+
+    /** Normaliza la galería del restaurante: lista de nombres de archivo (máx 7). */
+    private function cleanGaleria(mixed $list): array
+    {
+        $out = [];
+        foreach ((array) $list as $p) {
+            $p = trim((string) $p);
+            if ($p !== '') {
+                $out[] = basename($p);
+            }
+            if (count($out) >= 7) {
+                break;
+            }
+        }
+        return $out;
+    }
+
+    /**
+     * Sanea el horario semanal (mon..sun): ['closed' => bool, 'ranges' => [['from','to'], ...]].
+     * Máximo 2 franjas por día; descarta horas inválidas.
+     */
+    private function cleanHorario(mixed $week): array
+    {
+        $days = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+        if (! is_array($week)) {
+            return [];
+        }
+        $out = [];
+        foreach ($days as $day) {
+            $row = $week[$day] ?? null;
+            if (! is_array($row)) {
+                continue;
+            }
+            $closed = ! empty($row['closed']);
+            $ranges = [];
+            if (! $closed) {
+                foreach ((array) ($row['ranges'] ?? []) as $range) {
+                    $from = $this->normalizeTime($range['from'] ?? '');
+                    $to = $this->normalizeTime($range['to'] ?? '');
+                    if ($from !== '' && $to !== '') {
+                        $ranges[] = ['from' => $from, 'to' => $to];
+                    }
+                    if (count($ranges) >= 2) {
+                        break;
+                    }
+                }
+            }
+            if ($closed || ! empty($ranges)) {
+                $out[$day] = ['closed' => $closed, 'ranges' => $ranges];
+            }
+        }
+        return $out;
+    }
+
+    private function normalizeTime(mixed $value): string
+    {
+        $value = trim((string) $value);
+        if (! preg_match('/^(\d{1,2}):(\d{2})$/', $value, $m)) {
+            return '';
+        }
+        $h = (int) $m[1];
+        $min = (int) $m[2];
+        if ($h > 23 || $min > 59) {
+            return '';
+        }
+        return sprintf('%02d:%02d', $h, $min);
     }
 }

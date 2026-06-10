@@ -85,7 +85,7 @@ class ProcessTranslationJobs extends Command
             ->first();
         if (! $source) throw new \RuntimeException('HotelContent source no encontrado');
 
-        $fields = ['hero_titulo', 'hero_subtitulo', 'descripcion', 'meta_title', 'meta_description'];
+        $fields = ['hero_titulo', 'hero_subtitulo', 'descripcion', 'meta_title', 'meta_description', 'restaurante_descripcion', 'restaurante_carta_label'];
         $translated = [];
         foreach ($fields as $f) {
             $value = $source->{$f};
