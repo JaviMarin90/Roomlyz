@@ -758,7 +758,7 @@
                                 <label>Texto del botón de la carta</label>
                                 <span class="ed-field__hint">Por defecto «Nuestra carta» (ya traducido). Cámbialo si quieres.</span>
                             </div>
-                            <input type="text" name="t[{{ $loc }}][restaurante_carta_label]" maxlength="120"
+                            <input type="text" name="t[{{ $loc }}][restaurante_carta_label]" data-field-rest-cartalabel="{{ $loc }}" maxlength="120"
                                    value="{{ old('t.'.$loc.'.restaurante_carta_label', $c->restaurante_carta_label) }}" placeholder="Nuestra carta">
                         </div>
                         <div class="ed-field">
@@ -1453,6 +1453,7 @@
             { key: 'entorno_subtitle', sel: 'data-field-entorno-subtitle', label: 'subtítulo de el entorno' },
             { key: 'restauracion_title', sel: 'data-field-restauracion-title', label: 'título de restauración' },
             { key: 'restauracion_subtitle', sel: 'data-field-restauracion-subtitle', label: 'subtítulo de restauración' },
+            { key: 'restaurante_carta_label', sel: 'data-field-rest-cartalabel', label: 'botón de la carta' },
             { key: 'contact_title', sel: 'data-field-contact-title', label: 'título de contacto' },
             { key: 'contact_subtitle', sel: 'data-field-contact-subtitle', label: 'subtítulo de contacto' },
             { key: 'meta_title', sel: 'data-field-meta-title', label: 'meta título' },
@@ -1477,6 +1478,7 @@
                 const srcFlat = {};
                 FLAT_FIELDS.forEach((f) => { srcFlat[f.key] = srcVal(f.sel); });
                 const srcDesc = quills[SRC] ? quills[SRC].root.innerHTML : '';
+                const srcRestDesc = (document.querySelector('[data-field-rest-desc="' + SRC + '"]') || {}).value || '';
                 const srcHero = readFeatures(document.getElementById('hero-features-' + SRC));
                 const srcFeat = readFeatures(document.getElementById('features-' + SRC));
                 const srcFaq = readFaq(document.getElementById('faq-' + SRC));
@@ -1524,6 +1526,9 @@
                     });
                     const tDesc = quills[t] ? quills[t].getText().trim() : '';
                     if (need(srcHasDesc, tDesc !== '')) tasks.push({ kind: 'desc', t: t });
+                    const tRestDesc = (document.querySelector('[data-field-rest-desc="' + t + '"]') || {}).value || '';
+                    const srcHasRestDesc = srcRestDesc.replace(/<[^>]*>/g, '').trim() !== '';
+                    if (need(srcHasRestDesc, tRestDesc.replace(/<[^>]*>/g, '').trim() !== '')) tasks.push({ kind: 'restdesc', t: t });
                     const tHero = readFeatures(document.getElementById('hero-features-' + t));
                     srcHero.forEach((it, i) => { if (need(!! it.text, !! (tHero[i] && tHero[i].text))) tasks.push({ kind: 'feat', list: 'hero-features-', label: 'destacado', t: t, i: i, text: it.text }); });
                     const tFeat = readFeatures(document.getElementById('features-' + t));
@@ -1598,6 +1603,11 @@
                                 quills[task.t].root.innerHTML = out.v || '';
                                 const h = document.querySelector('[data-field-descripcion="' + task.t + '"]'); if (h) h.value = out.v || '';
                             }
+                        } else if (task.kind === 'restdesc') {
+                            status('Traduciendo descripción del restaurante al ' + langName(task.t) + '…');
+                            const out = await callUnit(task.t, { v: srcRestDesc }, true);
+                            const h = document.querySelector('[data-field-rest-desc="' + task.t + '"]'); if (h) h.value = out.v || '';
+                            if (window.RQ && window.RQ[task.t]) window.RQ[task.t].root.innerHTML = out.v || '';
                         } else if (task.kind === 'feat') {
                             status('Traduciendo ' + task.label + ' ' + (task.i + 1) + ' al ' + langName(task.t) + '…');
                             const out = await callUnit(task.t, { v: task.text });
@@ -2932,6 +2942,8 @@
                 ] } });
                 if (hidden && hidden.value) q.root.innerHTML = hidden.value;
                 q.on('text-change', () => { if (hidden) hidden.value = q.root.innerHTML; });
+                // Exponemos el editor para que «Traducir a todos» pueda escribir en él.
+                (window.RQ = window.RQ || {})[loc] = q;
             });
         }
 
