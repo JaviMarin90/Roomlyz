@@ -801,7 +801,11 @@
                                         <input type="text" data-rest-shared data-rest-field="distance" name="t[{{ $loc }}][restauracion][{{ $i }}][distance]" value="{{ $re['distance'] ?? '' }}" placeholder="Distancia (a 300 m)" maxlength="80">
                                         <input type="url" data-rest-shared data-rest-field="link" name="t[{{ $loc }}][restauracion][{{ $i }}][link]" value="{{ $re['link'] ?? '' }}" placeholder="Enlace (carta/reserva)" maxlength="500">
                                     </div>
-                                    <button type="button" class="rest__remove" aria-label="quitar">×</button>
+                                    <div class="rest__ctrls">
+                                        <button type="button" class="rest__move" data-rest-up aria-label="Subir">↑</button>
+                                        <button type="button" class="rest__move" data-rest-down aria-label="Bajar">↓</button>
+                                        <button type="button" class="rest__remove" aria-label="quitar">×</button>
+                                    </div>
                                 </div>
                             @endforeach
                         </div>
@@ -1128,7 +1132,11 @@
         .rest__top [data-rest-tag] { flex: 0 0 auto; max-width: 220px; }
         .rest__meta { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 0.5rem; }
         @media (max-width: 760px) { .rest__meta { grid-template-columns: 1fr 1fr; } }
-        .rest__remove { position: absolute; top: 0.6rem; right: 0.6rem; width: 30px; height: 30px; border-radius: 8px; background: #f3f0ea; color: #9a3b3b; font-size: 1.1rem; line-height: 1; }
+        .rest__ctrls { position: absolute; top: 0.6rem; right: 0.6rem; display: flex; flex-direction: column; gap: 0.25rem; }
+        .rest__move, .rest__remove { width: 30px; height: 26px; border-radius: 7px; line-height: 1; cursor: pointer; border: 0; }
+        .rest__move { background: #eceae3; color: #555; font-size: 0.95rem; }
+        .rest__move:hover { background: #ddd; }
+        .rest__remove { background: #f3f0ea; color: #9a3b3b; font-size: 1.1rem; }
         .rest__remove:hover { background: #ecdede; }
 
         /* Repetidor de Habitaciones (fotos 1-3 + título + subtítulo) */
@@ -2195,7 +2203,11 @@
                     '<input type="text" data-rest-shared data-rest-field="distance" name="' + name + '[' + idx + '][distance]" value="' + esc(re.distance) + '" placeholder="Distancia (a 300 m)" maxlength="80">' +
                     '<input type="url" data-rest-shared data-rest-field="link" name="' + name + '[' + idx + '][link]" value="' + esc(re.link) + '" placeholder="Enlace (carta/reserva)" maxlength="500">' +
                 '</div>' +
-                '<button type="button" class="rest__remove" aria-label="quitar">×</button>';
+                '<div class="rest__ctrls">' +
+                    '<button type="button" class="rest__move" data-rest-up aria-label="Subir">↑</button>' +
+                    '<button type="button" class="rest__move" data-rest-down aria-label="Bajar">↓</button>' +
+                    '<button type="button" class="rest__remove" aria-label="quitar">×</button>' +
+                '</div>';
             return row;
         };
         const readRestauracion = (listEl) => listEl ? Array.prototype.map.call(listEl.querySelectorAll('.rest__row'), (r) => {
@@ -2225,6 +2237,15 @@
             const rows = list.querySelectorAll('.rest__row');
             if (rows[index]) rows[index].remove();
             if (!list.querySelectorAll('.rest__row').length) list.appendChild(buildRestRow(list.getAttribute('data-rest-name'), 0, {}));
+        });
+        // Mueve el sitio en la posición index una posición arriba (-1) o abajo (+1)
+        // en TODOS los idiomas a la vez, reindexando los name al reconstruir la lista.
+        const mirrorMoveRest = (index, dir) => restLists().forEach((list) => {
+            const items = readRestauracion(list);
+            const j = index + dir;
+            if (j < 0 || j >= items.length) return;
+            const tmp = items[index]; items[index] = items[j]; items[j] = tmp;
+            setRestauracion(list, items);
         });
         const mirrorRestShared = (index, field, value) => restLists().forEach((list) => {
             const row = list.querySelectorAll('.rest__row')[index];
@@ -2263,7 +2284,11 @@
                     .catch((err) => alert('Error: ' + err.message))
                     .finally(() => { input.disabled = false; input.value = ''; });
             });
-            list.addEventListener('click', (e) => { if (e.target.matches('.rest__remove')) mirrorRemoveRest(restRowIndex(e.target.closest('.rest__row'))); });
+            list.addEventListener('click', (e) => {
+                if (e.target.closest('.rest__remove')) { mirrorRemoveRest(restRowIndex(e.target.closest('.rest__row'))); return; }
+                if (e.target.closest('[data-rest-up]')) { mirrorMoveRest(restRowIndex(e.target.closest('.rest__row')), -1); return; }
+                if (e.target.closest('[data-rest-down]')) { mirrorMoveRest(restRowIndex(e.target.closest('.rest__row')), 1); return; }
+            });
         });
         document.querySelectorAll('[data-rest-add]').forEach((btn) => btn.addEventListener('click', () => mirrorAddRest()));
 
