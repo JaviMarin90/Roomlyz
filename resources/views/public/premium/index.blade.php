@@ -196,7 +196,7 @@
 <main>
 
     {{-- ============================ HERO ============================ --}}
-    <section class="b-hero" id="inicio">
+    <section class="b-hero" id="{{ \App\Support\TenantUrl::anchor('inicio', $currentLocale) }}">
         <img class="b-hero__bg" src="{{ $heroImg }}" alt="{{ $hotel->nombre }}" loading="eager" fetchpriority="high">
         <div class="b-hero__veil"></div>
 
@@ -236,7 +236,7 @@
             $firstPara = preg_match('/<p\b[^>]*>.*?<\/p>/is', $descHtml, $m) ? $m[0] : $descHtml;
             $seeMore = ['es' => 'Ver alojamiento', 'en' => 'View the property', 'it' => 'Scopri la struttura', 'fr' => 'Voir le logement', 'de' => 'Unterkunft ansehen', 'nl' => 'Bekijk de accommodatie', 'pt' => 'Ver alojamento'][$locale] ?? 'Ver alojamiento';
         @endphp
-        <section class="b-about" id="la-casa">
+        <section class="b-about" id="{{ \App\Support\TenantUrl::anchor('la-casa', $currentLocale) }}">
             <div class="b-container">
                 <div class="b-about__grid {{ $aboutImg ? '' : 'b-about__grid--solo' }}">
                     <div class="b-about__text">
@@ -269,7 +269,7 @@
         $showEntorno = $plan === 'premium' && count($entornoItems) > 0;
     @endphp
     @if($showEntorno)
-        <section class="b-entorno" id="entorno">
+        <section class="b-entorno" id="{{ \App\Support\TenantUrl::anchor('entorno', $currentLocale) }}">
             <div class="b-container">
                 <h2 class="b-section-title b-section-title--center">{{ $entornoTitle }}</h2>
                 @if($entornoSubtitle !== '')
@@ -302,7 +302,7 @@
 
     {{-- ===================== RESEÑAS ===================== --}}
     @if($showReviews)
-        <section class="b-reviews" id="reviews">
+        <section class="b-reviews" id="{{ \App\Support\TenantUrl::anchor('reviews', $currentLocale) }}">
             {{-- Degradado de las estrellas (definido una sola vez) --}}
             <svg width="0" height="0" class="b-stars-defs" aria-hidden="true"><defs>
                 <linearGradient id="starGrad" x1="0" y1="0" x2="0" y2="1">
@@ -356,7 +356,7 @@
 
     {{-- ===================== PREGUNTAS FRECUENTES ===================== --}}
     @if(count($faq))
-        <section class="b-faq" id="faq">
+        <section class="b-faq" id="{{ \App\Support\TenantUrl::anchor('faq', $currentLocale) }}">
             <div class="b-container b-container--narrow">
                 <h2 class="b-section-title b-section-title--center">{{ $faqTitle }}</h2>
                 <div class="b-faq__list">

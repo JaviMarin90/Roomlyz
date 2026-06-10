@@ -10,6 +10,8 @@
     $contactUrl = $contactUrl ?? TenantUrl::contact($hotel, $locale);
     $laCasaUrl = $laCasaUrl ?? TenantUrl::laCasa($hotel, $locale);
     $restauracionUrl = $restauracionUrl ?? TenantUrl::restauracion($hotel, $locale);
+    // Ancla (#fragmento) traducida al idioma actual.
+    $anc = fn ($k) => '#'.TenantUrl::anchor($k, $locale);
 
     // Etiqueta de "La casa" según el tipo de propiedad (mismo mapa que header).
     if (! isset($houseLabel)) {
@@ -64,9 +66,9 @@
     // Enlaces de exploración (los visibles en la nav, sin duplicar Inicio).
     $fLinks = [];
     $fLinks[] = ['url' => $laCasaUrl, 'label' => $houseLabel];
-    if ($hasEntorno)      $fLinks[] = ['url' => ($navBase ?: '').'#entorno', 'label' => $entornoNav];
+    if ($hasEntorno)      $fLinks[] = ['url' => ($navBase ?: '').$anc('entorno'), 'label' => $entornoNav];
     if ($hasRestauracion) $fLinks[] = ['url' => $restauracionUrl, 'label' => $restauracionNav];
-    if ($showReviews)     $fLinks[] = ['url' => ($navBase ?: '').'#reviews', 'label' => $opinionesLabel];
+    if ($showReviews)     $fLinks[] = ['url' => ($navBase ?: '').$anc('reviews'), 'label' => $opinionesLabel];
     $fLinks[] = ['url' => $contactUrl, 'label' => $L['contacto']];
 
     // Etiquetas i18n para títulos de columnas y "Web creada con".
@@ -119,7 +121,7 @@
             <div class="b-footer__col">
                 <p class="b-footer__title">{{ $fT['explore'] }}</p>
                 <ul class="b-footer__list">
-                    <li><a href="{{ $navBase ?: '#inicio' }}">{{ $L['inicio'] }}</a></li>
+                    <li><a href="{{ $navBase ?: $anc('inicio') }}">{{ $L['inicio'] }}</a></li>
                     @foreach($fLinks as $link)
                         <li><a href="{{ $link['url'] }}">{{ $link['label'] }}</a></li>
                     @endforeach

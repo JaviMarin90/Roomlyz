@@ -61,6 +61,24 @@ class TenantUrl
         'pt' => 'restauracao',
     ];
 
+    /**
+     * Anclas (#fragmentos) de las secciones, traducidas por idioma. No afectan al
+     * SEO (Google ignora el fragmento) pero dan una URL coherente al navegar.
+     * La clave interna es estable (en español); el valor cambia por idioma.
+     */
+    public const ANCHORS = [
+        'inicio'       => ['es' => 'inicio', 'en' => 'home', 'it' => 'inizio', 'fr' => 'accueil', 'de' => 'start', 'nl' => 'start', 'pt' => 'inicio'],
+        'la-casa'      => ['es' => 'la-casa', 'en' => 'the-house', 'it' => 'la-casa', 'fr' => 'la-maison', 'de' => 'das-haus', 'nl' => 'het-huis', 'pt' => 'a-casa'],
+        'entorno'      => ['es' => 'entorno', 'en' => 'area', 'it' => 'dintorni', 'fr' => 'alentours', 'de' => 'umgebung', 'nl' => 'omgeving', 'pt' => 'arredores'],
+        'reviews'      => ['es' => 'opiniones', 'en' => 'reviews', 'it' => 'recensioni', 'fr' => 'avis', 'de' => 'bewertungen', 'nl' => 'beoordelingen', 'pt' => 'avaliacoes'],
+        'faq'          => ['es' => 'faq', 'en' => 'faq', 'it' => 'faq', 'fr' => 'faq', 'de' => 'faq', 'nl' => 'faq', 'pt' => 'faq'],
+        'alojamiento'  => ['es' => 'alojamiento', 'en' => 'property', 'it' => 'struttura', 'fr' => 'logement', 'de' => 'unterkunft', 'nl' => 'accommodatie', 'pt' => 'alojamento'],
+        'servicios'    => ['es' => 'servicios', 'en' => 'amenities', 'it' => 'servizi', 'fr' => 'services', 'de' => 'ausstattung', 'nl' => 'voorzieningen', 'pt' => 'servicos'],
+        'habitaciones' => ['es' => 'habitaciones', 'en' => 'rooms', 'it' => 'camere', 'fr' => 'chambres', 'de' => 'zimmer', 'nl' => 'kamers', 'pt' => 'quartos'],
+        'galeria'      => ['es' => 'galeria', 'en' => 'gallery', 'it' => 'galleria', 'fr' => 'galerie', 'de' => 'galerie', 'nl' => 'galerij', 'pt' => 'galeria'],
+        'contacto'     => ['es' => 'contacto', 'en' => 'contact', 'it' => 'contatti', 'fr' => 'contact', 'de' => 'kontakt', 'nl' => 'contact', 'pt' => 'contacto'],
+    ];
+
     public static function premium(Hotel $hotel, string $locale): string
     {
         $base = self::base($hotel);
@@ -196,6 +214,12 @@ class TenantUrl
     public static function restauracionSlug(string $locale): string
     {
         return self::RESTAURACION_SLUGS[$locale] ?? 'dining';
+    }
+
+    /** Ancla (#fragmento) de una sección en el idioma dado, SIN la almohadilla. */
+    public static function anchor(string $key, string $locale): string
+    {
+        return self::ANCHORS[$key][$locale] ?? self::ANCHORS[$key]['es'] ?? $key;
     }
 
     /** URL de la página "Restauración" en el idioma dado (con barra final). */

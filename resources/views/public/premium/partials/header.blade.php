@@ -6,7 +6,9 @@
     //   $activeNav → 'home' | 'contact' (marca el enlace activo)
     //   $localeUrls→ URLs por idioma para el selector (vacío = home por defecto)
     $navBase = $navBase ?? '';
-    $contactUrl = $contactUrl ?? ($navBase.'#contacto');
+    // Ancla (#fragmento) traducida al idioma actual de cada sección.
+    $anc = fn ($k) => '#'.\App\Support\TenantUrl::anchor($k, $currentLocale);
+    $contactUrl = $contactUrl ?? ($navBase.$anc('contacto'));
     $activeNav = $activeNav ?? 'home';
     $localeUrls = $localeUrls ?? [];
     // "La casa" es ahora una página propia (incluye habitaciones y galería).
@@ -23,10 +25,10 @@
     $lcAlojamientoLabel = ['es' => 'El alojamiento', 'en' => 'The property', 'it' => 'La struttura', 'fr' => 'Le logement', 'de' => 'Die Unterkunft', 'nl' => 'De accommodatie', 'pt' => 'O alojamento'][$currentLocale] ?? 'El alojamiento';
     $lcRoomsLabel = ['es' => 'Habitaciones', 'en' => 'Rooms', 'it' => 'Camere', 'fr' => 'Chambres', 'de' => 'Zimmer', 'nl' => 'Kamers', 'pt' => 'Quartos'][$currentLocale] ?? 'Habitaciones';
     $laCasaSub = [];
-    if (trim((string) ($content->descripcion ?? '')) !== '') $laCasaSub[] = ['#alojamiento', $lcAlojamientoLabel];
-    if (count($content->featureCards()) > 0) $laCasaSub[] = ['#servicios', $L['servicios']];
-    if (is_array($content->rooms_items ?? null) && count(array_filter((array) $content->rooms_items, fn ($x) => is_array($x) && (trim($x['title'] ?? '') !== '' || ! empty($x['photos'])))) > 0) $laCasaSub[] = ['#habitaciones', $lcRoomsLabel];
-    if (is_array($content->galeria_fotos ?? null) && count($content->galeria_fotos) > 0) $laCasaSub[] = ['#galeria', $L['galeria']];
+    if (trim((string) ($content->descripcion ?? '')) !== '') $laCasaSub[] = [$anc('alojamiento'), $lcAlojamientoLabel];
+    if (count($content->featureCards()) > 0) $laCasaSub[] = [$anc('servicios'), $L['servicios']];
+    if (is_array($content->rooms_items ?? null) && count(array_filter((array) $content->rooms_items, fn ($x) => is_array($x) && (trim($x['title'] ?? '') !== '' || ! empty($x['photos'])))) > 0) $laCasaSub[] = [$anc('habitaciones'), $lcRoomsLabel];
+    if (is_array($content->galeria_fotos ?? null) && count($content->galeria_fotos) > 0) $laCasaSub[] = [$anc('galeria'), $L['galeria']];
 @endphp
 
 {{-- ============================ SUB-CABECERA ============================ --}}
@@ -59,7 +61,7 @@
     <div class="b-header__inner">
 
         {{-- Marca: logo subido o icono SVG + nombre --}}
-        <a href="{{ $navBase ?: '#inicio' }}" class="b-brand" aria-label="{{ $hotel->nombre }}">
+        <a href="{{ $navBase ?: $anc('inicio') }}" class="b-brand" aria-label="{{ $hotel->nombre }}">
             @if($logoUrl)
                 <img class="b-brand__img" src="{{ $logoUrl }}" alt="{{ $hotel->nombre }}"
                      @if($hotel->logo_width) style="width: {{ (int) $hotel->logo_width }}px; height: auto; max-height: none;" @endif>
@@ -73,7 +75,7 @@
 
         {{-- Navegación (anclas a las secciones de la home; en otras páginas llevan a la home) --}}
         <nav class="b-nav" data-nav aria-label="{{ $L['menu'] }}">
-            <a href="{{ $navBase ?: '#inicio' }}" class="b-nav__link {{ $activeNav === 'home' ? 'is-active' : '' }}">{{ $L['inicio'] }}</a>
+            <a href="{{ $navBase ?: $anc('inicio') }}" class="b-nav__link {{ $activeNav === 'home' ? 'is-active' : '' }}">{{ $L['inicio'] }}</a>
             <div class="b-nav__item{{ count($laCasaSub) ? ' b-nav__item--has-sub' : '' }}">
                 <a href="{{ $laCasaUrl }}" class="b-nav__link {{ $activeNav === 'lacasa' ? 'is-active' : '' }}">{{ $houseLabel }}</a>
                 @if(count($laCasaSub))
@@ -85,13 +87,13 @@
                 @endif
             </div>
             @if($hasEntorno)
-                <a href="{{ $navBase }}#entorno" class="b-nav__link">{{ $entornoNav }}</a>
+                <a href="{{ $navBase }}{{ $anc('entorno') }}" class="b-nav__link">{{ $entornoNav }}</a>
             @endif
             @if($hasRestauracion)
                 <a href="{{ $restauracionUrl }}" class="b-nav__link {{ $activeNav === 'restauracion' ? 'is-active' : '' }}">{{ $restauracionNav }}</a>
             @endif
             @if($showReviews)
-                <a href="{{ $navBase }}#reviews" class="b-nav__link">{{ $opinionesLabel }}</a>
+                <a href="{{ $navBase }}{{ $anc('reviews') }}" class="b-nav__link">{{ $opinionesLabel }}</a>
             @endif
             <a href="{{ $contactUrl }}" class="b-nav__link {{ $activeNav === 'contact' ? 'is-active' : '' }}">{{ $L['contacto'] }}</a>
         </nav>

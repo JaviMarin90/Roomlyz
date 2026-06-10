@@ -171,16 +171,16 @@
     {{-- Tabla de contenidos (anclas a las secciones de abajo) --}}
     <nav class="b-lctoc" aria-label="{{ $aboutTitle }}">
         <div class="b-container b-lctoc__inner">
-            <a href="#alojamiento" class="b-lctoc__btn">{{ $tocAlojamiento }}</a>
-            @if(count($featureCards))<a href="#servicios" class="b-lctoc__btn">{{ $L['servicios'] }}</a>@endif
-            @if(count($roomCards))<a href="#habitaciones" class="b-lctoc__btn">{{ $roomsLabel }}</a>@endif
-            @if(count($galleryUrls))<a href="#galeria" class="b-lctoc__btn">{{ $L['galeria'] }}</a>@endif
+            <a href="#{{ \App\Support\TenantUrl::anchor('alojamiento', $currentLocale) }}" class="b-lctoc__btn">{{ $tocAlojamiento }}</a>
+            @if(count($featureCards))<a href="#{{ \App\Support\TenantUrl::anchor('servicios', $currentLocale) }}" class="b-lctoc__btn">{{ $L['servicios'] }}</a>@endif
+            @if(count($roomCards))<a href="#{{ \App\Support\TenantUrl::anchor('habitaciones', $currentLocale) }}" class="b-lctoc__btn">{{ $roomsLabel }}</a>@endif
+            @if(count($galleryUrls))<a href="#{{ \App\Support\TenantUrl::anchor('galeria', $currentLocale) }}" class="b-lctoc__btn">{{ $L['galeria'] }}</a>@endif
         </div>
     </nav>
 
     {{-- El alojamiento (descripción completa) --}}
     @if($descHtml !== '')
-        <section class="b-lcsection" id="alojamiento">
+        <section class="b-lcsection" id="{{ \App\Support\TenantUrl::anchor('alojamiento', $currentLocale) }}">
             <div class="b-container b-container--narrow">
                 <h2 class="b-section-title b-section-title--center">{{ $tocAlojamiento }}</h2>
                 <div class="b-prose">{!! \App\Support\Html::clean($descHtml) !!}</div>
@@ -190,7 +190,7 @@
 
     {{-- Servicios y zonas comunes (sin título, fondo verdoso; va justo tras la descripción) --}}
     @if(count($featureCards))
-        <section class="b-services" id="servicios">
+        <section class="b-services" id="{{ \App\Support\TenantUrl::anchor('servicios', $currentLocale) }}">
             <div class="b-container">
                 <ul class="b-amenities">
                     @foreach($featureCards as $f)
@@ -206,7 +206,7 @@
 
     {{-- Habitaciones (resumen: imagen + nombre + descripción breve) --}}
     @if(count($roomCards))
-        <section class="b-lcsection b-lcsection--alt" id="habitaciones">
+        <section class="b-lcsection b-lcsection--alt" id="{{ \App\Support\TenantUrl::anchor('habitaciones', $currentLocale) }}">
             <div class="b-container">
                 <h2 class="b-section-title b-section-title--center">{{ $roomsLabel }}</h2>
                 <div class="b-lcrooms">
@@ -242,7 +242,7 @@
 
     {{-- Galería --}}
     @if(count($galleryUrls))
-        <section class="b-gallery" id="galeria">
+        <section class="b-gallery" id="{{ \App\Support\TenantUrl::anchor('galeria', $currentLocale) }}">
             <div class="b-container">
                 <h2 class="b-section-title b-section-title--center">{{ $L['galeria'] }}</h2>
                 <div class="b-gallery__grid">
