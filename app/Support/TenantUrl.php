@@ -39,8 +39,19 @@ class TenantUrl
         'pt' => 'quartos',
     ];
 
-    /** Slug de la página "La casa" por idioma. */
+    /** Slug de la página "El alojamiento" por idioma (genérico para cualquier tipo). */
     public const LA_CASA_SLUGS = [
+        'es' => 'alojamiento',
+        'en' => 'the-property',
+        'it' => 'la-struttura',
+        'fr' => 'l-hebergement',
+        'de' => 'die-unterkunft',
+        'nl' => 'de-accommodatie',
+        'pt' => 'o-alojamento',
+    ];
+
+    /** Slugs antiguos de esa página («la-casa»…): se redirigen 301 al nuevo. */
+    public const LA_CASA_SLUGS_LEGACY = [
         'es' => 'la-casa',
         'en' => 'the-house',
         'it' => 'la-casa',

@@ -14,7 +14,6 @@
     $selIcon = old('logo_icon', $hotel->logo_icon ?: 'flower');
     $iconColor = old('logo_icon_color', $hotel->logo_icon_color ?: '#bf6a3a');
     $textColor = old('logo_text_color', $hotel->logo_text_color ?: '#20232a');
-    $navSel = old('nav_house_label', $hotel->nav_house_label ?: 'auto');
 
     // Botón de reserva
     $resPlat = old('reservation_platform', $hotel->reservation_platform);
@@ -359,18 +358,6 @@
                     </div>
                 </div>
 
-                <div class="field" style="margin-top:1rem">
-                    <label for="nav_house_label">Etiqueta del menú equivalente a «La casa»</label>
-                    <select id="nav_house_label" name="nav_house_label">
-                        <option value="auto" @selected($navSel === 'auto')>Automático según tipo ({{ ucfirst($hotel->property_type ?? 'hotel') }})</option>
-                        <option value="la_casa" @selected($navSel === 'la_casa')>La casa</option>
-                        <option value="el_apartamento" @selected($navSel === 'el_apartamento')>El apartamento</option>
-                        <option value="el_hotel" @selected($navSel === 'el_hotel')>El hotel</option>
-                        <option value="la_casa_rural" @selected($navSel === 'la_casa_rural')>La casa rural</option>
-                        <option value="el_alojamiento" @selected($navSel === 'el_alojamiento')>El alojamiento</option>
-                    </select>
-                    <span class="field__hint">Se traduce automáticamente a los 7 idiomas.</span>
-                </div>
             </div>
 
             {{-- Botón de reserva --}}

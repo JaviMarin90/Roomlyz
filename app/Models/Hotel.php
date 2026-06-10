@@ -457,16 +457,9 @@ class Hotel extends Model
      */
     public function navHouseLabelKey(): string
     {
-        if ($this->nav_house_label) {
-            return $this->nav_house_label;
-        }
-
-        return match ($this->property_type) {
-            'apartment' => 'el_apartamento',
-            'hotel' => 'el_hotel',
-            'rural' => 'la_casa_rural',
-            default => 'la_casa',
-        };
+        // Etiqueta única y genérica del menú («El alojamiento»), válida para
+        // cualquier tipo de alojamiento. Ya no se configura por hotel.
+        return 'el_alojamiento';
     }
 
     public function isDemo(): bool

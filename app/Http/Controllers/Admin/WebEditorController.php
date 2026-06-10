@@ -92,7 +92,6 @@ class WebEditorController extends Controller
             'logo_icon' => ['nullable', Rule::in(Icons::LOGO_KEYS)],
             'logo_icon_color' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'logo_text_color' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
-            'nav_house_label' => ['nullable', Rule::in(['auto', 'la_casa', 'el_apartamento', 'el_hotel', 'la_casa_rural', 'el_alojamiento'])],
             // Botón de reserva (plataforma + URL en el hotel; el texto va por idioma)
             'reservation_platform' => ['nullable', Rule::in(['booking', 'airbnb', 'hotelescom', 'expedia', 'vrbo', 'direct', 'other'])],
             'reservation_url' => ['nullable', 'url', 'max:500'],
@@ -255,7 +254,6 @@ class WebEditorController extends Controller
             $hotel->logo_icon = $data['logo_icon'] ?? null;
             $hotel->logo_icon_color = $data['logo_icon_color'] ?? null;
             $hotel->logo_text_color = $data['logo_text_color'] ?? null;
-            $hotel->nav_house_label = ($data['nav_house_label'] ?? 'auto') === 'auto' ? null : $data['nav_house_label'];
             $hotel->reservation_platform = $data['reservation_platform'] ?? null;
             $hotel->reservation_url = $data['reservation_url'] ?? null;
             $hotel->reservation_mode = $data['reservation_mode'] ?? 'modal';

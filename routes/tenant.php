@@ -78,7 +78,11 @@ Route::middleware('tenant')->group(function () use ($localesRegex) {
 
     // Página "La casa" (premium) — slug traducido por idioma. Incluye la descripción,
     // las habitaciones (resumen) y la galería. La antigua /habitaciones ya no existe.
-    $laCasaRegex = implode('|', array_unique(array_values(TenantUrl::LA_CASA_SLUGS)));
+    // Incluimos los slugs antiguos: si entra uno, el controlador hace 301 al nuevo.
+    $laCasaRegex = implode('|', array_unique(array_merge(
+        array_values(TenantUrl::LA_CASA_SLUGS),
+        array_values(TenantUrl::LA_CASA_SLUGS_LEGACY),
+    )));
 
     Route::middleware('track.pageview')->group(function () use ($localesRegex, $laCasaRegex) {
         Route::get('/{lacasa}', [PublicSiteController::class, 'laCasaPage'])
