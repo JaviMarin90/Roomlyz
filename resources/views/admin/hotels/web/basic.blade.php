@@ -794,7 +794,7 @@
                                     <input type="text" data-rest-title name="t[{{ $loc }}][restauracion][{{ $i }}][title]"
                                            value="{{ $re['title'] ?? '' }}" placeholder="Título (p. ej. Restaurante La Era)" maxlength="150">
                                     <textarea data-rest-desc name="t[{{ $loc }}][restauracion][{{ $i }}][description]" rows="2"
-                                              placeholder="Descripción" maxlength="5000">{{ $re['description'] ?? '' }}</textarea>
+                                              placeholder="Descripción (usa &lt;strong&gt;texto&lt;/strong&gt; para negrita)" maxlength="5000">{{ $re['description'] ?? '' }}</textarea>
                                     <div class="rest__meta">
                                         <input type="text" data-rest-shared data-rest-field="hours" name="t[{{ $loc }}][restauracion][{{ $i }}][hours]" value="{{ $re['hours'] ?? '' }}" placeholder="Horario (8:00–10:30)" maxlength="80">
                                         <input type="text" data-rest-shared data-rest-field="price" name="t[{{ $loc }}][restauracion][{{ $i }}][price]" value="{{ $re['price'] ?? '' }}" placeholder="Precio (€€)" maxlength="40">
@@ -2196,7 +2196,7 @@
                     '<input type="text" data-rest-tag name="' + name + '[' + idx + '][tag]" value="' + esc(re.tag) + '" placeholder="Etiqueta (p. ej. Desayuno)" maxlength="30">' +
                 '</div>' +
                 '<input type="text" data-rest-title name="' + name + '[' + idx + '][title]" value="' + esc(re.title) + '" placeholder="Título" maxlength="150">' +
-                '<textarea data-rest-desc name="' + name + '[' + idx + '][description]" rows="2" placeholder="Descripción" maxlength="5000">' + esc(re.description) + '</textarea>' +
+                '<textarea data-rest-desc name="' + name + '[' + idx + '][description]" rows="2" placeholder="Descripción (usa &lt;strong&gt;texto&lt;/strong&gt; para negrita)" maxlength="5000">' + esc(re.description) + '</textarea>' +
                 '<div class="rest__meta">' +
                     '<input type="text" data-rest-shared data-rest-field="hours" name="' + name + '[' + idx + '][hours]" value="' + esc(re.hours) + '" placeholder="Horario (8:00–10:30)" maxlength="80">' +
                     '<input type="text" data-rest-shared data-rest-field="price" name="' + name + '[' + idx + '][price]" value="' + esc(re.price) + '" placeholder="Precio (€€)" maxlength="40">' +

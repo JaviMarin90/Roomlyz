@@ -538,7 +538,8 @@ class WebEditorController extends Controller
                 $translated = $this->openai->translate($val, $data['source_locale'], $data['target_locale']);
                 $out[$key] = $keepHtml
                     ? $translated
-                    : trim(html_entity_decode(strip_tags($translated), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+                    // Mantener <strong> (negrita de descripciones); el resto de etiquetas fuera.
+                    : trim(html_entity_decode(strip_tags($translated, '<strong>'), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
             }
             return response()->json(['texts' => $out]);
         } catch (\Throwable $e) {
@@ -1061,7 +1062,8 @@ class WebEditorController extends Controller
                 continue;
             }
             $title = isset($item['title']) ? trim((string) $item['title']) : '';
-            $desc = isset($item['description']) ? trim((string) $item['description']) : '';
+            // Solo permitimos <strong> en la descripción; el resto de etiquetas fuera.
+            $desc = isset($item['description']) ? trim(strip_tags((string) $item['description'], '<strong>')) : '';
             $img = isset($item['image']) ? trim((string) $item['image']) : '';
             if ($title === '' && $desc === '' && $img === '') {
                 continue;

@@ -25,6 +25,19 @@ class Html
         'a' => ['href', 'target', 'rel'],
     ];
 
+    /**
+     * Para textos cortos donde SOLO se permite la negrita (descripciones de
+     * restaurantes recomendados): escapa todo el HTML y vuelve a habilitar
+     * únicamente <strong>/</strong>. Cualquier otra etiqueta queda como texto
+     * literal escapado, así que es seguro frente a XSS.
+     */
+    public static function onlyStrong(?string $text): string
+    {
+        $escaped = e((string) $text);
+
+        return preg_replace('/&lt;(\/?)strong&gt;/i', '<$1strong>', $escaped);
+    }
+
     public static function clean(?string $html): string
     {
         $html = (string) $html;

@@ -225,7 +225,7 @@
                         <div class="b-rprop-intro__media"><img src="{{ $rpMainImg }}" alt="{{ $restTitle }} · {{ $hotel->nombre }}"></div>
                     @endif
                     @if($rpDesc !== '')
-                        <div class="b-rprop-intro__text">{!! $rpDesc !!}</div>
+                        <div class="b-rprop-intro__text">{!! \App\Support\Html::clean($rpDesc) !!}</div>
                     @endif
                 </div>
 
@@ -327,7 +327,7 @@
                                         @if($reDist !== '')<span class="b-rest__metaitem">{!! $pinSvg !!}{{ $reDist }}</span>@endif
                                     </div>
                                 @endif
-                                @if($reDesc !== '')<p class="b-rest__text">{{ $reDesc }}</p>@endif
+                                @if($reDesc !== '')<p class="b-rest__text">{!! \App\Support\Html::onlyStrong($reDesc) !!}</p>@endif
                                 @if($reLink !== '' && \Illuminate\Support\Str::startsWith($reLink, ['http://', 'https://']))<a href="{{ $reLink }}" target="_blank" rel="nofollow noopener" class="b-rest__link">{{ $seeMoreLabel }} →</a>@endif
                             </div>
                         </article>

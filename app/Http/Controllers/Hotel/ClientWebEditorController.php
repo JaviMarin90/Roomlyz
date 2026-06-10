@@ -387,7 +387,8 @@ class ClientWebEditorController extends Controller
                 $cleanRest = [];
                 foreach ((array) $data['restauracion_items'] as $it) {
                     $title = trim((string) ($it['title'] ?? ''));
-                    $desc = trim((string) ($it['description'] ?? ''));
+                    // Solo se permite <strong> en la descripción (negrita); el resto de etiquetas fuera.
+                    $desc = trim(strip_tags((string) ($it['description'] ?? ''), '<strong>'));
                     $img = trim((string) ($it['image'] ?? ''));
                     if ($title === '' && $desc === '' && $img === '') continue;
                     $tag = (string) ($it['tag'] ?? '');
