@@ -51,6 +51,10 @@ class PublicSiteController extends Controller
     {
         $hotel = $request->attributes->get('hotel');
         $locale = $this->resolveLocale($hotel, null, 'premium');
+        // Si el slug no es el del idioma resuelto, 301 al correcto (evita duplicados).
+        if ($contact !== TenantUrl::contactSlug($locale)) {
+            return redirect(TenantUrl::contact($hotel, $locale), 301);
+        }
         return $this->renderContact($hotel, $locale);
     }
 
@@ -61,6 +65,9 @@ class PublicSiteController extends Controller
             return redirect(TenantUrl::contact($hotel, $locale), 301);
         }
         $resolved = $this->resolveLocale($hotel, $locale, 'premium');
+        if ($contact !== TenantUrl::contactSlug($resolved)) {
+            return redirect(TenantUrl::contact($hotel, $resolved), 301);
+        }
         return $this->renderContact($hotel, $resolved);
     }
 
@@ -83,6 +90,9 @@ class PublicSiteController extends Controller
     {
         $hotel = $request->attributes->get('hotel');
         $locale = $this->resolveLocale($hotel, null, 'premium');
+        if ($lacasa !== TenantUrl::laCasaSlug($locale)) {
+            return redirect(TenantUrl::laCasa($hotel, $locale), 301);
+        }
         return $this->renderLaCasa($hotel, $locale);
     }
 
@@ -93,6 +103,9 @@ class PublicSiteController extends Controller
             return redirect(TenantUrl::laCasa($hotel, $locale), 301);
         }
         $resolved = $this->resolveLocale($hotel, $locale, 'premium');
+        if ($lacasa !== TenantUrl::laCasaSlug($resolved)) {
+            return redirect(TenantUrl::laCasa($hotel, $resolved), 301);
+        }
         return $this->renderLaCasa($hotel, $resolved);
     }
 
@@ -101,6 +114,9 @@ class PublicSiteController extends Controller
     {
         $hotel = $request->attributes->get('hotel');
         $locale = $this->resolveLocale($hotel, null, 'premium');
+        if ($rest !== TenantUrl::restauracionSlug($locale)) {
+            return redirect(TenantUrl::restauracion($hotel, $locale), 301);
+        }
         return $this->renderRestauracion($hotel, $locale);
     }
 
@@ -111,6 +127,9 @@ class PublicSiteController extends Controller
             return redirect(TenantUrl::restauracion($hotel, $locale), 301);
         }
         $resolved = $this->resolveLocale($hotel, $locale, 'premium');
+        if ($rest !== TenantUrl::restauracionSlug($resolved)) {
+            return redirect(TenantUrl::restauracion($hotel, $resolved), 301);
+        }
         return $this->renderRestauracion($hotel, $resolved);
     }
 
