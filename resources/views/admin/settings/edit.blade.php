@@ -112,7 +112,7 @@
 
         <div class="form-section">
             <h2 class="form-section__title">🖼️ Generar imagen</h2>
-            <p class="field__hint" style="margin-bottom:1rem">El botón «Generar imagen» del editor busca en <strong>Bing Images</strong> (sin API). Normalmente funciona directo. Los proxies son opcionales: solo si Bing te bloquea desde el servidor, ponlos aquí y se usará uno al azar.</p>
+            <p class="field__hint" style="margin-bottom:1rem">El botón «Generar imagen» del editor busca en <strong>Bing Images</strong> (sin API). Si Bing bloquea la IP del servidor, pon aquí varios proxies (uno por línea): se barajan y, si uno falla, se reintenta con otro automáticamente.</p>
             <div class="form-grid">
                 <div class="field field--col-2">
                     <label for="image_scraper_proxies">Proxies (opcional, uno por línea)</label>

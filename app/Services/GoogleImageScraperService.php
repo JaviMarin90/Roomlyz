@@ -47,13 +47,37 @@ class GoogleImageScraperService
             return null;
         }
 
-        // Cookie jar compartido: el warm-up fija las cookies de sesión de Bing.
-        // Sin sesión (típico desde IPs de datacenter como el VPS) Bing devuelve
-        // una respuesta degradada con 1 imagen aleatoria; con sesión sirve el
-        // grid real y relevante. Por eso primero pedimos la página de búsqueda.
-        $jar = new CookieJar();
-        $proxy = $this->randomProxy();
+        // El VPS (IP de datacenter) suele estar bloqueado por Bing, así que
+        // vamos por proxies. Los barajamos y reintentamos con otro si el primero
+        // falla o no devuelve resultados (máx 3 intentos para no tardar). Si no
+        // hay proxies configurados, hacemos un único intento directo.
+        $proxies = $this->proxies();
+        shuffle($proxies);
+        $attempts = array_slice($proxies ?: [null], 0, 3);
 
+        foreach ($attempts as $proxy) {
+            $usable = $this->collectImages($query, $proxy);
+            if (! empty($usable)) {
+                // $skip permite pedir "otra imagen"; si se pasa del final, vuelve a la primera.
+                return $usable[$skip % count($usable)];
+            }
+        }
+
+        $this->lastError = $this->lastError
+            ?: 'No se encontró ninguna imagen. Revisa los proxies en Ajustes o prueba con otra búsqueda.';
+        return null;
+    }
+
+    /**
+     * Recopila las URLs de imagen para una búsqueda usando un proxy concreto
+     * (o directo si es null). Hace un warm-up a la página de búsqueda para fijar
+     * las cookies de sesión y luego pide el endpoint async; fusiona ambos.
+     *
+     * @return string[]
+     */
+    private function collectImages(string $query, ?string $proxy): array
+    {
+        $jar = new CookieJar();
         $searchUrl = 'https://www.bing.com/images/search?'.http_build_query([
             'q' => $query,
             'form' => 'HDRSC2',
@@ -61,13 +85,10 @@ class GoogleImageScraperService
         ]);
 
         $usable = [];
-
-        // 1) Warm-up: fija cookies y, de paso, ya trae el grid completo.
         if ($warm = $this->fetch($searchUrl, $jar, $proxy, null)) {
             $usable = $this->extractUsable($warm);
         }
 
-        // 2) Endpoint async con las cookies ya establecidas (más resultados).
         $asyncUrl = 'https://www.bing.com/images/async?'.http_build_query([
             'q' => $query,
             'first' => '0',
@@ -83,16 +104,7 @@ class GoogleImageScraperService
             $usable = array_merge($usable, $this->extractUsable($async));
         }
 
-        // Unificamos manteniendo el orden (warm-up primero).
-        $usable = array_values(array_unique($usable));
-
-        if (empty($usable)) {
-            $this->lastError = $this->lastError ?: 'No se encontró ninguna imagen en Bing. Prueba con otra búsqueda.';
-            return null;
-        }
-
-        // $skip permite pedir "otra imagen"; si se pasa del final, vuelve a la primera.
-        return $usable[$skip % count($usable)];
+        return array_values(array_unique($usable));
     }
 
     /**
@@ -112,7 +124,7 @@ class GoogleImageScraperService
 
         $request = Http::withHeaders($headers)
             ->withOptions(['cookies' => $jar])
-            ->timeout(20)
+            ->timeout(12)
             ->withoutVerifying();
 
         if ($proxy) {
@@ -171,25 +183,27 @@ class GoogleImageScraperService
         return $usable;
     }
 
-    /** Proxy aleatorio en formato Guzzle (http://user:pass@ip:port) o null. */
-    private function randomProxy(): ?string
+    /**
+     * Lista de proxies configurados en Ajustes, en formato Guzzle
+     * (http://user:pass@ip:port). Una línea por proxy: ip:port:usuario:contraseña
+     * (usuario:contraseña opcional).
+     *
+     * @return string[]
+     */
+    private function proxies(): array
     {
         $raw = (string) $this->settings->get('image_scraper_proxies', '');
         $lines = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', $raw))));
-        if (empty($lines)) {
-            return null;
+        $out = [];
+        foreach ($lines as $line) {
+            $parts = explode(':', $line);
+            if (count($parts) >= 4) {
+                [$ip, $port, $user, $pass] = $parts;
+                $out[] = 'http://'.rawurlencode($user).':'.rawurlencode($pass).'@'.$ip.':'.$port;
+            } elseif (count($parts) === 2) {
+                $out[] = 'http://'.$parts[0].':'.$parts[1];
+            }
         }
-
-        // Formato por línea: ip:port:usuario:contraseña  (usuario:contraseña opcional).
-        $parts = explode(':', $lines[array_rand($lines)]);
-        if (count($parts) >= 4) {
-            [$ip, $port, $user, $pass] = $parts;
-            return 'http://'.rawurlencode($user).':'.rawurlencode($pass).'@'.$ip.':'.$port;
-        }
-        if (count($parts) === 2) {
-            return 'http://'.$parts[0].':'.$parts[1];
-        }
-
-        return null;
+        return $out;
     }
 }
