@@ -199,6 +199,7 @@ Route::domain('app.'.config('roomlyz.base_domain'))->group(function () {
         // Facturas (generadas automaticamente al recibir el pago de Stripe)
         Route::get('/facturas', [InvoiceAdminController::class, 'index'])->name('admin.invoices.index');
         Route::get('/facturas/{invoice}/descargar', [InvoiceAdminController::class, 'download'])->name('admin.invoices.download');
+        Route::post('/facturas/{invoice}/regenerar', [InvoiceAdminController::class, 'regenerate'])->name('admin.invoices.regenerate');
 
         // Tickets de soporte (clientes <-> admin)
         Route::get('/tickets', [AdminTicketController::class, 'index'])->name('admin.tickets.index');

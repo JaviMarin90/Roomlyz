@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Services\AdminNotificationService;
 use App\Services\AuditService;
 use App\Services\InvoiceService;
+use App\Services\StripeBillingSyncService;
 use App\Services\StripeService;
 use App\Services\ViesService;
 use Illuminate\Http\Request;
@@ -25,6 +26,7 @@ class StripeWebhookController extends Controller
         private StripeService $stripe,
         private InvoiceService $invoices,
         private ViesService $vies,
+        private StripeBillingSyncService $billingSync,
     ) {
     }
 
@@ -70,7 +72,7 @@ class StripeWebhookController extends Controller
         $concept = $session->metadata->concept ?? null;
 
         // Antes de generar facturas, sincronizamos datos de facturación desde Stripe Customer
-        $this->syncBillingFromStripe($hotel);
+        $this->billingSync->sync($hotel);
 
         // Pago único "Recuperar dominio" / "Comprar dominio" — mismo flujo, mismo precio.
         if ($concept === 'recovery' || $concept === 'domain_purchase') {
@@ -88,6 +90,7 @@ class StripeWebhookController extends Controller
 
             $invoice = $this->invoices->createFromPayment($hotel, [
                 'amount_cents_total' => (int) ($session->amount_total ?? 0),
+                'amount_cents_tax' => (int) ($session->total_details->amount_tax ?? 0),
                 'concept' => 'recovery',
                 'plan' => null,
                 'period_label' => 'Pago único · Compra de dominio',
@@ -203,7 +206,7 @@ class StripeWebhookController extends Controller
         }
 
         // Sincronizar datos de facturación desde Stripe antes de generar la factura propia
-        $this->syncBillingFromStripe($hotel);
+        $this->billingSync->sync($hotel);
 
         // Identifica el plan + intervalo a partir del price_id de la primera línea.
         $priceId = $stripeInvoice->lines->data[0]->price->id ?? null;
@@ -215,6 +218,8 @@ class StripeWebhookController extends Controller
 
         $invoice = $this->invoices->createFromPayment($hotel, [
             'amount_cents_total' => (int) ($stripeInvoice->amount_paid ?? $stripeInvoice->total ?? 0),
+            // IVA REAL que cobró Stripe (0 si fue reverse charge / exportación).
+            'amount_cents_tax' => $this->stripe->taxCentsFromInvoice($stripeInvoice),
             'concept' => 'subscription',
             'plan' => $plan,
             'plan_interval' => $interval,
@@ -300,76 +305,6 @@ class StripeWebhookController extends Controller
         }
     }
 
-    /**
-     * Trae el Customer de Stripe y actualiza Hotel.billing_* con sus datos.
-     * Si el customer tiene un EU VAT, lo valida contra VIES.
-     */
-    private function syncBillingFromStripe(Hotel $hotel): void
-    {
-        if (! $hotel->stripe_customer_id) {
-            return;
-        }
-
-        try {
-            $customer = $this->stripe->client()->customers->retrieve(
-                $hotel->stripe_customer_id,
-                ['expand' => ['tax_ids']]
-            );
-        } catch (\Throwable $e) {
-            Log::warning('No se pudo sincronizar customer Stripe', [
-                'hotel' => $hotel->id, 'err' => $e->getMessage(),
-            ]);
-            return;
-        }
-
-        $update = [];
-
-        if (! empty($customer->name)) {
-            $update['billing_name'] = $customer->name;
-        }
-
-        $address = $customer->address ?? null;
-        if ($address) {
-            $line = trim(($address->line1 ?? '').' '.($address->line2 ?? ''));
-            if ($line !== '') {
-                $update['billing_address'] = $line;
-            }
-            if (! empty($address->city)) {
-                $update['billing_city'] = $address->city;
-            }
-            if (! empty($address->postal_code)) {
-                $update['billing_postal_code'] = $address->postal_code;
-            }
-            if (! empty($address->country)) {
-                $update['billing_country'] = strtoupper($address->country);
-            }
-        }
-
-        // Tax IDs: tomamos el primero de tipo eu_vat o similar
-        $taxIds = $customer->tax_ids->data ?? [];
-        foreach ($taxIds as $taxId) {
-            $type = $taxId->type ?? null;
-            $value = $taxId->value ?? null;
-            if (! $value) {
-                continue;
-            }
-            if (in_array($type, ['eu_vat', 'es_cif'], true)) {
-                $update['billing_vat'] = $value;
-
-                // Validamos contra VIES (solo si es eu_vat)
-                if ($type === 'eu_vat') {
-                    $vies = $this->vies->validate($value);
-                    $update['billing_vat_vies_valid'] = $vies['valid'];
-                    $update['billing_vat_checked_at'] = now();
-                }
-                break;
-            }
-        }
-
-        if (! empty($update)) {
-            $hotel->update($update);
-        }
-    }
 
     /**
      * Devuelve 'monthly' | 'yearly' según en qué slot esté configurado el price_id.

@@ -64,9 +64,15 @@
                             <td class="text-right"><strong>{{ number_format($inv->total(), 2, ',', '.') }} €</strong><br><small style="color:var(--ink-soft)">IVA {{ $inv->tax_rate_percent }}%</small></td>
                             <td>{{ $inv->issued_at?->format('d/m/Y') ?? '—' }}</td>
                             <td class="table__actions">
-                                @if($inv->pdf_path)
-                                    <a href="{{ route('admin.invoices.download', $inv) }}" class="btn btn--secondary" style="padding:.4rem .8rem;font-size:.78rem">⬇ PDF</a>
-                                @endif
+                                <div style="display:flex;gap:.4rem;justify-content:flex-end;flex-wrap:wrap">
+                                    @if($inv->pdf_path)
+                                        <a href="{{ route('admin.invoices.download', $inv) }}" class="btn btn--secondary" style="padding:.4rem .8rem;font-size:.78rem">⬇ PDF</a>
+                                    @endif
+                                    <form method="POST" action="{{ route('admin.invoices.regenerate', $inv) }}" data-regen-form data-number="{{ $inv->number }}">
+                                        @csrf
+                                        <button type="submit" class="btn btn--ghost" style="padding:.4rem .8rem;font-size:.78rem" title="Recalcula con el IVA real de Stripe">↻ Regenerar</button>
+                                    </form>
+                                </div>
                             </td>
                         </tr>
                     @endforeach
@@ -75,4 +81,18 @@
         </div>
         @if($invoices->hasPages())<div class="pagination-wrap">{{ $invoices->links() }}</div>@endif
     @endif
+
+    <script @nonce>
+    (function () {
+        // Confirmación antes de regenerar (CSP: sin onsubmit inline).
+        document.querySelectorAll('[data-regen-form]').forEach(function (form) {
+            form.addEventListener('submit', function (e) {
+                var n = form.getAttribute('data-number') || '';
+                if (! confirm('¿Regenerar la factura ' + n + ' con el mismo número y los importes correctos? Toma el IVA real cobrado en Stripe.')) {
+                    e.preventDefault();
+                }
+            });
+        });
+    })();
+    </script>
 @endsection

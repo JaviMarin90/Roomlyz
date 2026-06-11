@@ -185,6 +185,40 @@ class StripeService
         return $this->client;
     }
 
+    /** Recupera una factura de Stripe por su id, o null si falla. */
+    public function retrieveInvoice(string $invoiceId): ?\Stripe\Invoice
+    {
+        try {
+            return $this->client->invoices->retrieve($invoiceId);
+        } catch (\Throwable $e) {
+            return null;
+        }
+    }
+
+    /**
+     * IVA (en céntimos) que REALMENTE cobró Stripe en esa factura. 0 si no aplicó
+     * impuesto (reverse charge, exportación…). Probamos varios campos por
+     * robustez ante cambios de versión de la API.
+     */
+    public function taxCentsFromInvoice($stripeInvoice): int
+    {
+        if (isset($stripeInvoice->tax) && $stripeInvoice->tax !== null) {
+            return (int) $stripeInvoice->tax;
+        }
+        $total = (int) ($stripeInvoice->amount_paid ?? $stripeInvoice->total ?? 0);
+        if (isset($stripeInvoice->total_excluding_tax) && $stripeInvoice->total_excluding_tax !== null) {
+            return max(0, $total - (int) $stripeInvoice->total_excluding_tax);
+        }
+        if (! empty($stripeInvoice->total_taxes)) {
+            $sum = 0;
+            foreach ($stripeInvoice->total_taxes as $t) {
+                $sum += (int) ($t->amount ?? 0);
+            }
+            return $sum;
+        }
+        return 0;
+    }
+
     /**
      * Cancela una suscripción al final del periodo de facturación.
      * El cliente conserva el servicio hasta esa fecha.
