@@ -16,8 +16,10 @@ use Illuminate\Support\Facades\Log;
  *
  * Filtros automáticos:
  *   - Bots (por user agent)
- *   - IPs locales / privadas (no se trackean)
- *   - DNT (Do Not Track) si el navegador lo manda → respetamos
+ *
+ * Analítica de primera parte, sin cookies ni datos personales (visitante con
+ * hash que rota a diario): se cuentan todas las visitas/clics, no se descarta
+ * por DNT/Sec-GPC.
  */
 class AnalyticsService
 {
@@ -60,10 +62,9 @@ class AnalyticsService
                 return;
             }
 
-            // Respeta Do Not Track del navegador (mejor práctica RGPD)
-            if ($request->header('DNT') === '1' || $request->header('Sec-GPC') === '1') {
-                return;
-            }
+            // Nota: NO descartamos por DNT/Sec-GPC. Es analítica de primera parte,
+            // agregada, sin cookies ni datos personales (visitante con hash que rota
+            // a diario), así que contamos todas las visitas y clics.
 
             $ip = $request->ip() ?? '';
             $geo = $this->geo->lookup($ip, $this->headersToArray($request));
