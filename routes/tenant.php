@@ -125,6 +125,8 @@ Route::middleware('tenant')->group(function () use ($localesRegex) {
         return redirect(\App\Support\TenantUrl::legal($hotel, $locale, $doc), 301);
     })->where(['locale' => $localesRegex, 'doc' => $docRegex]);
 
-    // Endpoint de tracking (POST, no se cuenta como pageview)
-    Route::post('/track', TrackController::class)->name('tenant.track');
+    // Endpoint de tracking de clics (POST). Ruta neutra a propósito: los
+    // bloqueadores de anuncios filtran rutas con "track/analytics/collect", por
+    // eso usamos /rlz-c (si no, los clics no llegan y no se cuentan).
+    Route::post('/rlz-c', TrackController::class)->name('tenant.track');
 });

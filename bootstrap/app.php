@@ -82,7 +82,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Track endpoint: es una API JSON pública (sendBeacon no manda CSRF), validada por rate limit + filtro estricto.
         $middleware->validateCsrfTokens(except: [
             'webhooks/stripe',
-            'track',
+            'rlz-c',
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

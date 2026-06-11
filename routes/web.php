@@ -33,8 +33,9 @@ Route::domain($wwwDomain)->group(function () use ($locales, $i18n, $defaultLocal
     Route::get('/robots.txt', [SiteSeoController::class, 'robots'])->name('marketing.robots');
     Route::get('/sitemap.xml', [SiteSeoController::class, 'sitemap'])->name('marketing.sitemap');
 
-    // Tracking propio de roomlyz.com (sendBeacon, sin CSRF — excluido en bootstrap)
-    Route::post('/track', TrackController::class)->name('marketing.track');
+    // Tracking propio de roomlyz.com (sendBeacon, sin CSRF — excluido en bootstrap).
+    // Ruta neutra /rlz-c para que los bloqueadores de anuncios no la filtren.
+    Route::post('/rlz-c', TrackController::class)->name('marketing.track');
 
     // Envio del formulario de contacto (redirige al home del locale con ?ok=1).
     // throttle: máx 6 envíos por minuto y por IP (anti-spam además del honeypot).

@@ -103,7 +103,7 @@ return [
     'analytics_range_365' => 'Afgelopen jaar',
     'analytics_pageviews' => 'Paginaweergaven',
     'analytics_uniques' => 'Unieke bezoekers',
-    'analytics_booking_clicks' => 'Booking-klikken',
+    'analytics_booking_clicks' => 'Klikken op reserveren',
     'analytics_phone_clicks' => 'Telefoonklikken',
     'analytics_email_clicks' => 'E-mailklikken',
     'analytics_whatsapp_clicks' => 'WhatsApp-klikken',

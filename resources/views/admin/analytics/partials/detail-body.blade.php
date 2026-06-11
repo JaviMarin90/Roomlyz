@@ -4,8 +4,9 @@
             $series, $topCountries, $topReferrers, $topPages, $devices
 --}}
 
+@php $clientView = $clientView ?? false; @endphp
 <section class="analytics-block">
-    <div class="kpi-grid kpi-grid--6">
+    <div class="kpi-grid {{ $clientView ? 'kpi-grid--3' : 'kpi-grid--6' }}">
         @include('admin.analytics.partials.kpi', [
             'label' => __('admin.analytics_pageviews'),
             'value' => $totals['pageviews'],
@@ -21,21 +22,24 @@
             'value' => $totals['booking_clicks'],
             'var' => $varBooking,
         ])
-        @include('admin.analytics.partials.kpi', [
-            'label' => __('admin.analytics_phone_clicks'),
-            'value' => $totals['phone_clicks'],
-        ])
-        @include('admin.analytics.partials.kpi', [
-            'label' => __('admin.analytics_email_clicks'),
-            'value' => $totals['email_clicks'],
-        ])
-        @include('admin.analytics.partials.kpi', [
-            'label' => __('admin.analytics_whatsapp_clicks'),
-            'value' => $totals['whatsapp_clicks'],
-        ])
+        @unless($clientView)
+            @include('admin.analytics.partials.kpi', [
+                'label' => __('admin.analytics_phone_clicks'),
+                'value' => $totals['phone_clicks'],
+            ])
+            @include('admin.analytics.partials.kpi', [
+                'label' => __('admin.analytics_email_clicks'),
+                'value' => $totals['email_clicks'],
+            ])
+            @include('admin.analytics.partials.kpi', [
+                'label' => __('admin.analytics_whatsapp_clicks'),
+                'value' => $totals['whatsapp_clicks'],
+            ])
+        @endunless
     </div>
 
-    {{-- Embudo conversión --}}
+    {{-- Embudo conversión (solo en el panel admin, no en el del cliente) --}}
+    @unless($clientView)
     <div class="funnel">
         <div class="funnel__step funnel__step--1">
             <span class="funnel__label">{{ __('admin.analytics_pageviews') }}</span>
@@ -52,6 +56,7 @@
             <strong style="color:{{ $conversion > 2 ? 'var(--success)' : 'var(--ochre)' }}">{{ $conversion }}%</strong>
         </div>
     </div>
+    @endunless
 </section>
 
 @if(! empty(array_filter(array_column($series, 'pageviews'))))

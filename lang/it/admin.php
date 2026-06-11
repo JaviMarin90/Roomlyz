@@ -113,7 +113,7 @@ return [
     'analytics_range_365' => 'Ultimo anno',
     'analytics_pageviews' => 'Visite',
     'analytics_uniques' => 'Visitatori unici',
-    'analytics_booking_clicks' => 'Clic su Booking',
+    'analytics_booking_clicks' => 'Clic su prenota',
     'analytics_phone_clicks' => 'Clic su telefono',
     'analytics_email_clicks' => 'Clic su email',
     'analytics_whatsapp_clicks' => 'Clic su WhatsApp',

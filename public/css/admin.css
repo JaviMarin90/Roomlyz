@@ -1545,6 +1545,8 @@ strong { font-weight: 700; }
   gap: 0.85rem;
   margin-bottom: 1.5rem;
 }
+.kpi-grid--3 { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 600px) { .kpi-grid--3 { grid-template-columns: 1fr; } }
 .kpi-grid--6 { grid-template-columns: repeat(6, 1fr); }
 @media (max-width: 1100px) { .kpi-grid--6 { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 600px)  { .kpi-grid--6 { grid-template-columns: repeat(2, 1fr); } }

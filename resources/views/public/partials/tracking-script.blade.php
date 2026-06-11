@@ -13,7 +13,9 @@
     'use strict';
     if (typeof navigator === 'undefined' || !navigator.sendBeacon) return;
 
-    var ENDPOINT = '/track';
+    // Ruta neutra (no "track"): los bloqueadores de anuncios filtran rutas con
+    // track/analytics/collect, lo que impedía contar los clics.
+    var ENDPOINT = '/rlz-c';
 
     function detectEvent(el) {
         if (el.dataset && el.dataset.track) return el.dataset.track;
@@ -33,7 +35,11 @@
                 locale: document.documentElement.lang || null,
             });
             var blob = new Blob([payload], { type: 'application/json' });
-            navigator.sendBeacon(ENDPOINT, blob);
+            var ok = navigator.sendBeacon(ENDPOINT, blob);
+            // Fallback: si sendBeacon falla (cola llena), reintenta con fetch keepalive.
+            if (! ok && window.fetch) {
+                fetch(ENDPOINT, { method: 'POST', body: payload, headers: { 'Content-Type': 'application/json' }, keepalive: true, credentials: 'same-origin' });
+            }
         } catch (e) { /* nunca rompemos UX por analytics */ }
     }
 
