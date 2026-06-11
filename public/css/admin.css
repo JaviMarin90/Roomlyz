@@ -316,12 +316,28 @@ strong { font-weight: 700; }
 /* Admin bar superior: acceso rapido pegajoso, estilo WordPress */
 .adminbar {
   position: sticky; top: 0; z-index: 50;
-  display: flex; align-items: center; gap: 0.75rem;
+  display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;
   background: var(--bg-darker);
   padding: 0.4rem clamp(1rem, 3vw, 2.5rem);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   animation: adminbar-slide 0.35s ease;
 }
+/* Accesos rápidos del hotel, a la derecha de la adminbar. */
+.adminbar__actions { margin-left: auto; display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+.adminbar__act {
+  display: inline-flex; align-items: center; gap: 0.32rem;
+  padding: 0.3rem 0.62rem; border-radius: 7px;
+  font-size: 0.76rem; font-weight: 600; text-decoration: none;
+  background: rgba(255, 255, 255, 0.1); color: #e8eef5;
+  border: 1px solid rgba(255, 255, 255, 0.14); transition: background 0.15s ease, filter 0.15s ease;
+}
+.adminbar__act:hover { background: rgba(255, 255, 255, 0.2); }
+.adminbar__act svg { width: 13px; height: 13px; }
+.adminbar__act--web { background: #c9a25a; color: #1a1206; border-color: #c9a25a; }
+.adminbar__act--web:hover { background: #c9a25a; filter: brightness(1.08); }
+.adminbar__link { font-size: 0.74rem; font-weight: 600; text-decoration: underline; color: #bcd2ec; white-space: nowrap; }
+.adminbar__link:hover { color: #fff; }
+@media (max-width: 700px) { .adminbar__actions { margin-left: 0; width: 100%; } }
 @keyframes adminbar-slide {
   from { transform: translateY(-100%); opacity: 0; }
   to   { transform: translateY(0); opacity: 1; }

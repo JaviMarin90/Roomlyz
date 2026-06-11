@@ -219,6 +219,10 @@
                     </svg>
                     Nuevo hotel
                 </a>
+                {{-- Accesos rápidos visibles en cualquier sección de la ficha de un hotel. --}}
+                @if(isset($hotel) && $hotel instanceof \App\Models\Hotel && $hotel->exists)
+                    @include('admin.partials.hotel-quickbar')
+                @endif
             </div>
 
             @hasSection('topbar')
