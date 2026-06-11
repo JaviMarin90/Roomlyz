@@ -70,7 +70,7 @@
                                     @endif
                                     <form method="POST" action="{{ route('admin.invoices.regenerate', $inv) }}" data-regen-form data-number="{{ $inv->number }}">
                                         @csrf
-                                        <button type="submit" class="btn btn--ghost" style="padding:.4rem .8rem;font-size:.78rem" title="Recalcula con el IVA real de Stripe">↻ Regenerar</button>
+                                        <button type="submit" class="btn btn--secondary" style="padding:.4rem .8rem;font-size:.78rem" title="Recalcula con el IVA real de Stripe">↻ Regenerar</button>
                                     </form>
                                 </div>
                             </td>
