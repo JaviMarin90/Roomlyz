@@ -34,7 +34,7 @@
 <style>
     .mkt-card{background:#fff;border:1px solid var(--line,#e6e9ef);border-radius:14px;padding:1.4rem 1.6rem;margin-bottom:1.4rem}
     .mkt-card__title{margin:0 0 1rem;font-size:1.05rem;color:var(--ink,#0e3a5f)}
-    .mkt-grid{display:grid;grid-template-columns:1.4fr 1.4fr 1fr;gap:1rem;align-items:end}
+    .mkt-grid{display:grid;grid-template-columns:1.3fr 1fr 1.3fr 0.9fr;gap:1rem;align-items:end}
     .mkt-field{display:flex;flex-direction:column;gap:.35rem}
     .mkt-field label{font-size:.8rem;font-weight:600;color:var(--ink-soft,#6b7785)}
     .mkt-field__row{display:flex;align-items:center;justify-content:space-between;gap:.6rem}
@@ -187,6 +187,10 @@
         <div class="mkt-field">
             <label for="f-hotel_name">Nombre del hotel</label>
             <input id="f-hotel_name" name="hotel_name" type="text" maxlength="150" value="{{ old('hotel_name', $fields['hotel_name']) }}">
+        </div>
+        <div class="mkt-field">
+            <label for="f-phone">Teléfono</label>
+            <input id="f-phone" name="phone" type="text" maxlength="40" placeholder="+34 600 000 000" value="{{ old('phone', $hotel->telefono) }}">
         </div>
         <div class="mkt-field">
             <div class="mkt-field__row">

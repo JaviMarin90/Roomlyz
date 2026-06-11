@@ -81,10 +81,19 @@ class HotelMarketingController extends Controller
     {
         $data = $request->validate([
             'hotel_name' => ['nullable', 'string', 'max:150'],
+            'phone' => ['nullable', 'string', 'max:40'],
             'domain' => ['nullable', 'string', 'max:191'],
             'treatment' => ['nullable', Rule::in(['tu', 'vosotros'])],
             'recovery' => ['nullable', 'boolean'],
         ]);
+
+        // El teléfono edita el del propio hotel (no es un campo de marketing).
+        $phone = $data['phone'] ?? null;
+        unset($data['phone']);
+        if (($hotel->telefono ?? '') !== ($phone ?? '')) {
+            $hotel->telefono = $phone;
+            $hotel->save();
+        }
 
         $m = HotelMarketing::firstOrNew(['hotel_id' => $hotel->id]);
         $m->fields = array_merge($this->defaultFields($hotel), $data, ['recovery' => $request->boolean('recovery')]);
