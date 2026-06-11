@@ -13,9 +13,10 @@
     'use strict';
     if (typeof navigator === 'undefined' || !navigator.sendBeacon) return;
 
-    // Ruta neutra (no "track"): los bloqueadores de anuncios filtran rutas con
-    // track/analytics/collect, lo que impedía contar los clics.
-    var ENDPOINT = '/rlz-c';
+    // Con barra final A PROPÓSITO: las webs fuerzan trailing slash, y un POST a
+    // "/rlz-c" se redirige (301) a "/rlz-c/" convirtiéndose en GET (405). Apuntando
+    // directo a "/rlz-c/" no hay redirección y el POST llega bien.
+    var ENDPOINT = '/rlz-c/';
 
     function detectEvent(el) {
         if (el.dataset && el.dataset.track) return el.dataset.track;
