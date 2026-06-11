@@ -215,23 +215,16 @@
             <h2 class="form-section__title">📣 Textos de marketing</h2>
             <p class="field__hint" style="margin-bottom:1rem">
                 Crea los pasos del embudo de outreach y, dentro de cada uno, los mensajes (spintax en español).
-                Cada mensaje tiene 4 variantes según <strong>TIPO</strong> y <strong>TRATO</strong>: cambia los selectores
-                de abajo para editar cada combinación. Máximo <strong>6 mensajes en total</strong> (uno por punto del embudo).
+                Cada mensaje tiene 2 variantes según el <strong>TIPO</strong> (si el hotel está o no en Booking):
+                cambia el selector de abajo para editar cada una. Máximo <strong>6 mensajes en total</strong> (uno por punto del embudo).
             </p>
 
             <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-end;margin-bottom:1rem">
                 <div class="field" style="margin:0">
                     <label for="mks-tipo">TIPO</label>
                     <select id="mks-tipo">
-                        <option value="ficha">Ficha sin dominio</option>
-                        <option value="expirado">Dominio expirado</option>
-                    </select>
-                </div>
-                <div class="field" style="margin:0">
-                    <label for="mks-trato">TRATO</label>
-                    <select id="mks-trato">
-                        <option value="vosotros">De vosotros</option>
-                        <option value="tu">De tú</option>
+                        <option value="nobooking">Ficha sin Booking</option>
+                        <option value="booking">Ficha con Booking</option>
                     </select>
                 </div>
                 <div style="margin-left:auto;font-weight:700;color:var(--ink-soft,#6b7785)">
@@ -267,7 +260,9 @@
         .mks-msg{border:1px solid #ece9e1;border-radius:10px;padding:.7rem .8rem;margin-bottom:.7rem;background:#fff}
         .mks-msg__bar{display:flex;align-items:center;gap:1rem;margin-bottom:.5rem;flex-wrap:wrap}
         .mks-msg__num{font-weight:800;color:var(--accent,#c9a25a)}
-        .mks-msg__price{display:inline-flex;align-items:center;gap:.4rem;font-size:.82rem;color:#6b7785;cursor:pointer}
+        .mks-msg__price{display:inline-flex;align-items:center;gap:.4rem;font-size:.82rem;color:#6b7785;cursor:pointer;white-space:nowrap}
+        .mks-msg__pricetext{flex:1;min-width:160px;font:inherit;font-size:.85rem;padding:.45rem .6rem;border:1px solid #dcd8cf;border-radius:7px}
+        .mks-msg__pricetext:disabled{background:#f4f3ef;color:#9aa0a8}
         .mks-msg textarea{font:inherit;width:100%;min-height:120px;resize:vertical;padding:.7rem .8rem;border:1px solid #dcd8cf;border-radius:8px;line-height:1.5}
         .mks-x{margin-left:auto;border:1px solid #f0b3ad;background:#fff;color:#b3261e;border-radius:7px;padding:.3rem .6rem;cursor:pointer;font-weight:700;font-size:.8rem}
         .mks-addmsg{border:1px dashed #cdd2da;background:#fff;border-radius:8px;padding:.5rem .9rem;cursor:pointer;font-weight:600;font-size:.85rem;color:var(--ink,#0e3a5f)}
@@ -276,20 +271,20 @@
 
     <script @nonce>
     (function () {
-        const VKEYS = ['ficha|vosotros', 'ficha|tu', 'expirado|vosotros', 'expirado|tu'];
+        const VKEYS = ['nobooking', 'booking'];
+        const DEFAULT_PRICE_TEXT = 'Recuerda adjuntar la imagen del precio en su idioma';
         const MAX = 6;
         let model = @json($values['marketing_steps']);
         if (!Array.isArray(model)) model = [];
 
         const stepsEl = document.getElementById('mks-steps');
         const tipoSel = document.getElementById('mks-tipo');
-        const tratoSel = document.getElementById('mks-trato');
         const countEl = document.getElementById('mks-count');
         const addStepBtn = document.getElementById('mks-add-step');
         const dataInput = document.getElementById('mks-data');
         const form = dataInput.closest('form');
 
-        function curKey() { return tipoSel.value + '|' + tratoSel.value; }
+        function curKey() { return tipoSel.value; }
         function totalMsgs() { return model.reduce((n, s) => n + (s.messages ? s.messages.length : 0), 0); }
         function emptyVariants() { const v = {}; VKEYS.forEach(k => v[k] = ''); return v; }
 
@@ -334,9 +329,21 @@
                     const priceChk = document.createElement('input');
                     priceChk.type = 'checkbox';
                     priceChk.checked = !!msg.price_image;
-                    priceChk.addEventListener('change', function () { model[si].messages[mi].price_image = priceChk.checked; });
                     priceLbl.appendChild(priceChk);
-                    priceLbl.appendChild(document.createTextNode(' Avisar imagen de precio'));
+                    priceLbl.appendChild(document.createTextNode(' Avisar al copiar'));
+                    // Texto del aviso que saltará al copiar el mensaje (editable).
+                    const priceInput = document.createElement('input');
+                    priceInput.type = 'text';
+                    priceInput.className = 'mks-msg__pricetext';
+                    priceInput.maxLength = 200;
+                    priceInput.placeholder = DEFAULT_PRICE_TEXT;
+                    priceInput.value = msg.price_text || DEFAULT_PRICE_TEXT;
+                    priceInput.disabled = !priceChk.checked;
+                    priceInput.addEventListener('input', function () { model[si].messages[mi].price_text = priceInput.value; });
+                    priceChk.addEventListener('change', function () {
+                        model[si].messages[mi].price_image = priceChk.checked;
+                        priceInput.disabled = !priceChk.checked;
+                    });
                     const delMsg = document.createElement('button');
                     delMsg.type = 'button';
                     delMsg.className = 'mks-x';
@@ -344,6 +351,7 @@
                     delMsg.addEventListener('click', function () { model[si].messages.splice(mi, 1); render(); });
                     bar.appendChild(num);
                     bar.appendChild(priceLbl);
+                    bar.appendChild(priceInput);
                     bar.appendChild(delMsg);
                     block.appendChild(bar);
 
@@ -364,7 +372,7 @@
                 addMsg.addEventListener('click', function () {
                     if (totalMsgs() >= MAX) return;
                     if (!model[si].messages) model[si].messages = [];
-                    model[si].messages.push({ price_image: false, variants: emptyVariants() });
+                    model[si].messages.push({ price_image: false, price_text: DEFAULT_PRICE_TEXT, variants: emptyVariants() });
                     render();
                 });
                 card.appendChild(addMsg);
@@ -377,7 +385,6 @@
         }
 
         tipoSel.addEventListener('change', render);
-        tratoSel.addEventListener('change', render);
         addStepBtn.addEventListener('click', function () {
             model.push({ name: '', messages: [] });
             render();

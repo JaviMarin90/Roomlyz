@@ -6,9 +6,8 @@ namespace App\Services;
  * Textos de outreach (marketing) editables desde Ajustes.
  *
  * Estructura guardada en el setting "marketing_steps" (JSON):
- *   [ { name, messages: [ { price_image, variants: { "tipo|trato": spintax } } ] } ]
- *   - tipo:  ficha (sin dominio) | expirado (dominio caducado, recuperación)
- *   - trato: vosotros | tu
+ *   [ { name, messages: [ { price_image, price_text, variants: { "tipo": spintax } } ] } ]
+ *   - tipo: nobooking (ficha sin Booking) | booking (ficha con Booking)
  *
  * Límite: 6 mensajes en total (uno por punto del embudo de outreach).
  * Placeholders: [HOTEL] [DOMINIO] [URL] [USER] [PASSWORD] [SALUDO] [saludo].
@@ -18,6 +17,12 @@ class MarketingTemplateService
 {
     /** Máximo de mensajes en total (= puntos del embudo). */
     public const MAX_MESSAGES = 6;
+
+    /** Tipos de variante disponibles (según si el hotel está o no en Booking). */
+    public const TYPES = ['nobooking', 'booking'];
+
+    /** Aviso por defecto al copiar un mensaje marcado con imagen de precio. */
+    public const DEFAULT_PRICE_TEXT = 'Recuerda adjuntar la imagen del precio en su idioma';
 
     public function __construct(private SettingsService $settings)
     {
@@ -34,24 +39,21 @@ class MarketingTemplateService
             }
         }
         if (is_array($raw) && $raw !== []) {
-            return $raw;
+            return $this->normalize($raw);
         }
 
         return $this->defaultSteps();
     }
 
-    /** Clave de variante a partir del estado del hotel. */
-    public function variantKey(bool $recovery, string $treatment): string
+    /** Clave de variante según si el hotel está en Booking o no. */
+    public function variantKey(bool $hasBooking): string
     {
-        $tipo = $recovery ? 'expirado' : 'ficha';
-        $trato = $treatment === 'tu' ? 'tu' : 'vosotros';
-
-        return $tipo.'|'.$trato;
+        return $hasBooking ? 'booking' : 'nobooking';
     }
 
     /**
      * Texto de la variante pedida con fallback: si está vacía, prueba el otro
-     * tipo con el mismo trato y, por último, cualquier variante no vacía.
+     * tipo y, por último, cualquier variante no vacía.
      */
     public function resolveVariant(array $message, string $key): string
     {
@@ -60,8 +62,7 @@ class MarketingTemplateService
             return (string) $variants[$key];
         }
 
-        [, $trato] = array_pad(explode('|', $key), 2, 'vosotros');
-        foreach (['ficha|'.$trato, 'expirado|'.$trato] as $k) {
+        foreach (self::TYPES as $k) {
             if (! empty($variants[$k])) {
                 return (string) $variants[$k];
             }
@@ -73,6 +74,66 @@ class MarketingTemplateService
         }
 
         return '';
+    }
+
+    /**
+     * Normaliza la estructura guardada al formato nuevo (variantes booking/nobooking
+     * + price_text). Convierte el formato antiguo "tipo|trato" (4 variantes) tomando
+     * el texto principal (ficha|vosotros) como semilla de ambos tipos nuevos.
+     */
+    public function normalize(array $steps): array
+    {
+        foreach ($steps as &$step) {
+            $messages = [];
+            foreach (($step['messages'] ?? []) as $msg) {
+                if (! is_array($msg)) {
+                    continue;
+                }
+                $messages[] = $this->normalizeMessage($msg);
+            }
+            $step['messages'] = $messages;
+        }
+
+        return $steps;
+    }
+
+    /** Normaliza un mensaje suelto al formato nuevo. */
+    private function normalizeMessage(array $msg): array
+    {
+        $variants = (array) ($msg['variants'] ?? []);
+
+        // ¿Formato antiguo? Las claves llevaban "tipo|trato".
+        $isOld = false;
+        foreach (array_keys($variants) as $k) {
+            if (str_contains((string) $k, '|')) {
+                $isOld = true;
+                break;
+            }
+        }
+
+        if ($isOld) {
+            $seed = (string) ($variants['ficha|vosotros'] ?? '');
+            if ($seed === '') {
+                foreach ($variants as $v) {
+                    if (! empty($v)) {
+                        $seed = (string) $v;
+                        break;
+                    }
+                }
+            }
+            $variants = ['nobooking' => $seed, 'booking' => $seed];
+        } else {
+            $variants = [
+                'nobooking' => (string) ($variants['nobooking'] ?? ''),
+                'booking' => (string) ($variants['booking'] ?? ''),
+            ];
+        }
+
+        return [
+            'price_image' => ! empty($msg['price_image']),
+            'price_text' => trim((string) ($msg['price_text'] ?? '')) ?: self::DEFAULT_PRICE_TEXT,
+            'variants' => $variants,
+        ];
     }
 
     /** Sustituye placeholders y resuelve el spintax a una versión concreta. */
@@ -106,6 +167,7 @@ class MarketingTemplateService
                     'msg' => $m,
                     'step_name' => $step['name'] ?? ('Paso '.($s + 1)),
                     'price_image' => ! empty($message['price_image']),
+                    'price_text' => trim((string) ($message['price_text'] ?? '')) ?: self::DEFAULT_PRICE_TEXT,
                     'message' => $message,
                 ];
             }
@@ -153,73 +215,48 @@ class MarketingTemplateService
     }
 
     /**
-     * Seed inicial: los textos que estaban hardcodeados, pasados a placeholders y
-     * a la estructura nueva. 5 mensajes exactos (Saludo×1, Enviar web×2, Presentación×2).
-     * Javi los ve ya cargados en Ajustes y los edita a su gusto.
+     * Seed inicial: textos base en español con spintax, en el formato nuevo
+     * (variantes booking/nobooking). Solo se usa si no hay nada guardado en Ajustes.
+     * La variante "con Booking" menciona la nota de Booking; la "sin Booking" no.
      */
     public function defaultSteps(): array
     {
         $head = ":\n\n👉 https://[URL]\n\n";
 
-        // ── Saludo (no depende de tipo/trato; misma variante en las 4) ──
+        // ── Saludo (igual en ambas variantes) ──
         $saludo = '{[SALUDO]|Hola|Hola, muy buenas|Hola, [saludo]}{. 🤗|. 😇|. 😊|. 🙂|.} ¿{Hablo con|Es este el teléfono de contacto de|Este es el contacto de|Este es el WhatsApp de|Es este el WhatsApp de|Es este el contacto de} [HOTEL]?';
 
         // ── Enviar web · mensaje 1 ──
-        $web1_ficha_vos = '{¡Perfecto!|¡Genial!} {🤗|😊|🙂} Os {escribo|contacto|escribo este WhatsApp} porque *{os he creado|os he preparado|os he diseñado|os he dejado lista} una {página web nueva|nueva página web}* para [HOTEL]'.$head.'{Es una pena|Da rabia|Es una lástima} que con esa {valoración|puntuación|nota} tan alta que tenéis en {Booking y Google}, no tengáis una {buena web|buena página web|web en condiciones|página web decente}. La web que {yo os he creado|os he preparado|os he montado} ha quedado {muy|súper} completa, con {toda la|la} información del alojamiento, {con vuestras fotos|vuestras mejores fotos|vuestra galería de imágenes}, con {opiniones reales|reseñas reales|comentarios reales} de vuestros huéspedes y disponible en 7 idiomas, entre {muchas otras cosas|otras muchas funciones}.';
-        $web1_ficha_tu = '{¡Perfecto!|¡Genial!} {🤗|😊|🙂} Te {escribo|contacto|escribo este WhatsApp} porque *{he creado|he preparado|he diseñado} una {página web nueva|nueva página web}* para [HOTEL]'.$head.'{Es una pena|Da rabia|Es una lástima} que con esa {valoración|puntuación|nota} tan alta que tienes en {Booking y Google}, no tengas una {buena web|buena página web|web en condiciones|página web decente}. La web que {yo he creado|he preparado|he montado} ha quedado {muy|súper} completa, con {toda la|la} información del alojamiento, {con sus fotos|las mejores fotos|una gran galería de imágenes}, con {opiniones reales|reseñas reales|comentarios reales} de los huéspedes y disponible en 7 idiomas, entre {muchas otras cosas|otras muchas funciones}.';
-        $web1_exp_vos = '{¡Perfecto!|¡Genial!} {🤗|😊|🙂} Os {escribo|contacto|escribo este WhatsApp} {ya que|porque} {os he creado|os he preparado|os he diseñado|os he dejado lista} una {página web nueva|nueva página web} para [HOTEL]'.$head.'{Es que he visto|El motivo es|He visto|Es que he comprobado} que {vuestro|el} dominio que teníais {caducó|ha caducado|está expirado|expiró} ([DOMINIO]). Yo {podría recuperarlo|os ayudaría a recuperarlo|puedo recuperarlo|lo podría recuperar} y dejar la web nueva que he {creado|diseñado|preparado} {en|bajo} {el|vuestro} dominio de siempre. {🤗|😇|😊|🙂|😉}';
-        $web1_exp_tu = '{¡Perfecto!|¡Genial!} {🤗|😊|🙂} Te {escribo|contacto|escribo este WhatsApp} {ya que|porque} {he creado|he preparado|he diseñado} una {página web nueva|nueva página web} para [HOTEL]'.$head.'{Es que he visto|El motivo es|He visto|Es que he comprobado} que el dominio que tenías {caducó|ha caducado|está expirado|expiró} ([DOMINIO]). Yo {podría recuperarlo|te ayudaría a recuperarlo|puedo recuperarlo|lo podría recuperar} y dejar la web nueva que he {creado|diseñado|preparado} {en|bajo} {el|tu} dominio de siempre. {🤗|😇|😊|🙂|😉}';
+        $web1_booking = '{¡Perfecto!|¡Genial!} {🤗|😊|🙂} Os {escribo|contacto|escribo este WhatsApp} porque *{os he creado|os he preparado|os he diseñado|os he dejado lista} una {página web nueva|nueva página web}* para [HOTEL]'.$head.'{Es una pena|Da rabia|Es una lástima} que con esa {valoración|puntuación|nota} tan alta que tenéis en {Booking y Google}, no tengáis una {buena web|buena página web|web en condiciones|página web decente}. La web que {yo os he creado|os he preparado|os he montado} ha quedado {muy|súper} completa, con {toda la|la} información del alojamiento, {con vuestras fotos|vuestras mejores fotos|vuestra galería de imágenes}, con {opiniones reales|reseñas reales|comentarios reales} de vuestros huéspedes y disponible en 7 idiomas, entre {muchas otras cosas|otras muchas funciones}.';
+        $web1_nobooking = '{¡Perfecto!|¡Genial!} {🤗|😊|🙂} Os {escribo|contacto|escribo este WhatsApp} porque *{os he creado|os he preparado|os he diseñado|os he dejado lista} una {página web nueva|nueva página web}* para [HOTEL]'.$head.'{Es una pena|Da rabia|Es una lástima} que con esa {valoración|puntuación|nota} tan alta que tenéis en Google, no tengáis una {buena web|buena página web|web en condiciones|página web decente}. La web que {yo os he creado|os he preparado|os he montado} ha quedado {muy|súper} completa, con {toda la|la} información del alojamiento, {con vuestras fotos|vuestras mejores fotos|vuestra galería de imágenes}, con {opiniones reales|reseñas reales|comentarios reales} de vuestros huéspedes y disponible en 7 idiomas, entre {muchas otras cosas|otras muchas funciones}.';
 
-        // ── Enviar web · mensaje 2 ──
-        $web2_ficha_vos = 'Si os {gusta|ha gustado}, me lo {decís|comentáis} y os {comento|explico|cuento} más sobre {cómo funciona|el funcionamiento de} mi plataforma (Roomlyz). {Os pondría|Pondríamos|Os registraría} *un dominio propio* para el alojamiento, por ejemplo: [DOMINIO], que {no está registrado|está libre|está disponible}. ✅'."\n\n".'Si no os {gusta|encaja|interesa} o no os hace falta, me lo {decís|comentáis} igualmente y la {elimino|borro|quito del sistema}. Sin{ ningún| ningún tipo de} compromiso. {😉|😊|👍|🙂}';
-        $web2_ficha_tu = 'Si te {gusta|ha gustado}, me lo {dices|comentas} y te {comento|explico|cuento} más sobre {cómo funciona|el funcionamiento de} mi plataforma (Roomlyz). {Te pondría|Pondríamos|Te registraría} *un dominio propio* para el alojamiento, por ejemplo: [DOMINIO], que {no está registrado|está libre|está disponible}. ✅'."\n\n".'Si no te {gusta|encaja|interesa} o no te hace falta, me lo {dices|comentas} igualmente y la {elimino|borro|quito del sistema}. Sin{ ningún| ningún tipo de} compromiso. {😉|😊|👍|🙂}';
-        $web2_exp_vos = '{Es una pena|Da rabia|Es una lástima} que con esa {valoración|puntuación|nota} tan alta que tenéis en {Booking y Google}, no tengáis una {buena web|buena página web|web en condiciones|página web decente}. La web que {yo os he creado|os he preparado|os he montado} ha quedado {muy|súper} completa, con {toda la|la} información del alojamiento, {con vuestras fotos|vuestras mejores fotos|vuestra galería de imágenes}, con {opiniones reales|reseñas reales|comentarios reales} de vuestros huéspedes y disponible en 7 idiomas, entre {muchas otras cosas|otras muchas funciones}.'."\n\n".'Si os {gusta|ha gustado}, me lo {decís|comentáis} y os {comento|explico|cuento} más sobre {cómo funciona|el funcionamiento de} mi plataforma (Roomlyz). Si por el contrario no os {gusta|encaja} o no os hace falta, me lo {decís|comentáis} igualmente y la {elimino|borro|quito del sistema}. Sin{ ningún| ningún tipo de} compromiso. {😉|😊|👍|🙂}';
-        $web2_exp_tu = '{Es una pena|Da rabia|Es una lástima} que con esa {valoración|puntuación|nota} tan alta que tienes en {Booking y Google}, no tengas una {buena web|buena página web|web en condiciones|página web decente}. La web que {yo he creado|he preparado|he montado} ha quedado {muy|súper} completa, con {toda la|la} información del alojamiento, {con sus fotos|las mejores fotos|una gran galería de imágenes}, con {opiniones reales|reseñas reales|comentarios reales} de los huéspedes y disponible en 7 idiomas, entre {muchas otras cosas|otras muchas funciones}.'."\n\n".'Si te {gusta|ha gustado}, me lo {dices|comentas} y te {comento|explico|cuento} más sobre {cómo funciona|el funcionamiento de} mi plataforma (Roomlyz). Si por el contrario no te {gusta|encaja} o no te hace falta, me lo {dices|comentas} igualmente y la {elimino|borro|quito del sistema}. Sin{ ningún| ningún tipo de} compromiso. {😉|😊|👍|🙂}';
+        // ── Enviar web · mensaje 2 (igual en ambas variantes) ──
+        $web2 = 'Si os {gusta|ha gustado}, me lo {decís|comentáis} y os {comento|explico|cuento} más sobre {cómo funciona|el funcionamiento de} mi plataforma (Roomlyz). {Os pondría|Pondríamos|Os registraría} *un dominio propio* para el alojamiento, por ejemplo: [DOMINIO], que {no está registrado|está libre|está disponible}. ✅'."\n\n".'Si no os {gusta|encaja|interesa} o no os hace falta, me lo {decís|comentáis} igualmente y la {elimino|borro|quito del sistema}. Sin{ ningún| ningún tipo de} compromiso. {😉|😊|👍|🙂}';
 
-        // ── Presentación · mensaje 1 (mismo texto para ficha y expirado) ──
-        $pre1_vos = '{Me voy a presentar que todavía no me he presentado|Me presento, que todavía no lo he hecho}, soy Javi, CEO de Roomlyz.com.'."\n\n".'La {página web|web|nueva web} como {habréis podido ver|habréis visto|habéis visto} es muy completa, os incluye: vuestro propio dominio, alojamiento, adaptación a 7 idiomas (Italiano, Inglés, Español, Francés, Alemán, Neerlandés y Portugués), {reseñas|opiniones|valoraciones} reales de vuestros huéspedes, {email|correo} personalizado nombre@vuestrodominio.com, estadísticas y Optimización SEO avanzada, entre {otras|muchas otras} {funciones|cosas}.';
-        $pre1_tu = '{Me voy a presentar que todavía no me he presentado|Me presento, que todavía no lo he hecho}, soy Javi, CEO de Roomlyz.com.'."\n\n".'La {página web|web|nueva web} como {habrás podido ver|habrás visto|has visto} es muy completa, te incluye: tu propio dominio, alojamiento, adaptación a 7 idiomas (Italiano, Inglés, Español, Francés, Alemán, Neerlandés y Portugués), {reseñas|opiniones|valoraciones} reales de tus huéspedes, {email|correo} personalizado nombre@tudominio.com, estadísticas y Optimización SEO avanzada, entre {otras|muchas otras} {funciones|cosas}.';
+        // ── Presentación · mensaje 1 (igual en ambas variantes) ──
+        $pre1 = '{Me voy a presentar que todavía no me he presentado|Me presento, que todavía no lo he hecho}, soy Javi, CEO de Roomlyz.com.'."\n\n".'La {página web|web|nueva web} como {habréis podido ver|habréis visto|habéis visto} es muy completa, os incluye: vuestro propio dominio, alojamiento, adaptación a 7 idiomas (Italiano, Inglés, Español, Francés, Alemán, Neerlandés y Portugués), {reseñas|opiniones|valoraciones} reales de vuestros huéspedes, {email|correo} personalizado nombre@vuestrodominio.com, estadísticas y Optimización SEO avanzada, entre {otras|muchas otras} {funciones|cosas}.';
 
-        // ── Presentación · mensaje 2 (lleva imagen del precio) ──
-        $pre2_vos = '{Doy|Tenéis} *14 DÍAS DE PRUEBA GRATIS*, {sin necesidad de poner tarjeta|sin meter tarjeta}. Si no os interesa, {sin problema|no pasa nada|no os preocupéis}, la {borro|elimino|quito del sistema}, ya os lo {comenté|dije}, {sin ningún tipo de compromiso|sin compromiso|sin ningún compromiso}.'."\n\n".'El precio, tal y como os lo {adjunto|dejo|pongo} en la imagen, {son|serían} *29€ al mes* {con el IVA ya incluido|(IVA incluido)}. *{NO HAY PERMANENCIA|SIN PERMANENCIA}*. {Cancelad|Podéis cancelar|Podréis cancelar} cuando {os apetezca|queráis} sin problema ni ataduras. Además, {también tenemos|tenemos también} {opción|la opción} de pago anual que {son|serían|tiene un coste de} *290€ al año* {con el IVA ya incluido|(IVA incluido)}, es decir, que {tenéis|tendríais|conseguiríais|conseguís} *DOS MESES GRATIS*. 🥰';
-        $pre2_tu = '{Doy|Tienes} *14 DÍAS DE PRUEBA GRATIS*, {sin necesidad de poner tarjeta|sin meter tarjeta}. Si no te interesa, {sin problema|no pasa nada|no te preocupes}, la {borro|elimino|quito del sistema}, ya te lo {comenté|dije}, {sin ningún tipo de compromiso|sin compromiso|sin ningún compromiso}.'."\n\n".'El precio, tal y como te lo {adjunto|dejo|pongo} en la imagen, {son|serían} *29€ al mes* {con el IVA ya incluido|(IVA incluido)}. *{NO HAY PERMANENCIA|SIN PERMANENCIA}*. {Cancela|Puedes cancelar|Podrás cancelar} cuando {te apetezca|quieras} sin problema ni ataduras. Además, {también tenemos|tenemos también} {opción|la opción} de pago anual que {son|serían|tiene un coste de} *290€ al año* {con el IVA ya incluido|(IVA incluido)}, es decir, que {tienes|tendrías|conseguirías|consigues} *DOS MESES GRATIS*. 🥰';
+        // ── Presentación · mensaje 2 (lleva imagen del precio; igual en ambas) ──
+        $pre2 = '{Doy|Tenéis} *14 DÍAS DE PRUEBA GRATIS*, {sin necesidad de poner tarjeta|sin meter tarjeta}. Si no os interesa, {sin problema|no pasa nada|no os preocupéis}, la {borro|elimino|quito del sistema}, ya os lo {comenté|dije}, {sin ningún tipo de compromiso|sin compromiso|sin ningún compromiso}.'."\n\n".'El precio, tal y como os lo {adjunto|dejo|pongo} en la imagen, {son|serían} *29€ al mes* {con el IVA ya incluido|(IVA incluido)}. *{NO HAY PERMANENCIA|SIN PERMANENCIA}*. {Cancelad|Podéis cancelar|Podréis cancelar} cuando {os apetezca|queráis} sin problema ni ataduras. Además, {también tenemos|tenemos también} {opción|la opción} de pago anual que {son|serían|tiene un coste de} *290€ al año* {con el IVA ya incluido|(IVA incluido)}, es decir, que {tenéis|tendríais|conseguiríais|conseguís} *DOS MESES GRATIS*. 🥰';
+
+        $mk = fn (string $nobooking, string $booking, bool $price = false) => [
+            'price_image' => $price,
+            'price_text' => self::DEFAULT_PRICE_TEXT,
+            'variants' => ['nobooking' => $nobooking, 'booking' => $booking],
+        ];
 
         return [
-            [
-                'name' => 'SALUDO INICIAL',
-                'messages' => [
-                    ['price_image' => false, 'variants' => [
-                        'ficha|vosotros' => $saludo, 'ficha|tu' => $saludo,
-                        'expirado|vosotros' => $saludo, 'expirado|tu' => $saludo,
-                    ]],
-                ],
-            ],
-            [
-                'name' => 'ENVIAR WEB',
-                'messages' => [
-                    ['price_image' => false, 'variants' => [
-                        'ficha|vosotros' => $web1_ficha_vos, 'ficha|tu' => $web1_ficha_tu,
-                        'expirado|vosotros' => $web1_exp_vos, 'expirado|tu' => $web1_exp_tu,
-                    ]],
-                    ['price_image' => false, 'variants' => [
-                        'ficha|vosotros' => $web2_ficha_vos, 'ficha|tu' => $web2_ficha_tu,
-                        'expirado|vosotros' => $web2_exp_vos, 'expirado|tu' => $web2_exp_tu,
-                    ]],
-                ],
-            ],
-            [
-                'name' => 'PRESENTACIÓN E INFORMACIÓN',
-                'messages' => [
-                    ['price_image' => false, 'variants' => [
-                        'ficha|vosotros' => $pre1_vos, 'ficha|tu' => $pre1_tu,
-                        'expirado|vosotros' => $pre1_vos, 'expirado|tu' => $pre1_tu,
-                    ]],
-                    ['price_image' => true, 'variants' => [
-                        'ficha|vosotros' => $pre2_vos, 'ficha|tu' => $pre2_tu,
-                        'expirado|vosotros' => $pre2_vos, 'expirado|tu' => $pre2_tu,
-                    ]],
-                ],
-            ],
+            ['name' => 'SALUDO INICIAL', 'messages' => [
+                $mk($saludo, $saludo),
+            ]],
+            ['name' => 'ENVIAR WEB', 'messages' => [
+                $mk($web1_nobooking, $web1_booking),
+                $mk($web2, $web2),
+            ]],
+            ['name' => 'PRESENTACIÓN E INFORMACIÓN', 'messages' => [
+                $mk($pre1, $pre1),
+                $mk($pre2, $pre2, true),
+            ]],
         ];
     }
 }

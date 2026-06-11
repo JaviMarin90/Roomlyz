@@ -38,8 +38,6 @@
     .mkt-field{display:flex;flex-direction:column;gap:.35rem}
     .mkt-field label{font-size:.8rem;font-weight:600;color:var(--ink-soft,#6b7785)}
     .mkt-field__row{display:flex;align-items:center;justify-content:space-between;gap:.6rem}
-    .mkt-recovery{display:inline-flex;align-items:center;gap:.35rem;font-size:.75rem;font-weight:700;color:var(--accent,#c9a25a);cursor:pointer;text-transform:uppercase;letter-spacing:.03em}
-    .mkt-recovery input{width:15px;height:15px;cursor:pointer}
     .mkt-field input,.mkt-field textarea,.mkt-field select{font:inherit;padding:.6rem .7rem;border:1px solid #dcd8cf;border-radius:9px;width:100%;background:#fff}
     .mkt-save{margin-top:1.1rem;display:flex;justify-content:space-between}
 
@@ -193,21 +191,15 @@
             <input id="f-phone" name="phone" type="text" maxlength="40" placeholder="+34 600 000 000" value="{{ old('phone', $hotel->telefono) }}">
         </div>
         <div class="mkt-field">
-            <div class="mkt-field__row">
-                <label for="f-domain">Dominio propio</label>
-                <label class="mkt-recovery" title="El hotel tenía un dominio caducado y se lo recuperamos">
-                    <input type="checkbox" name="recovery" value="1" data-recovery @checked(old('recovery', ! empty($fields['recovery'])))>
-                    Recuperación
-                </label>
-            </div>
+            <label for="f-domain">Dominio propio</label>
             <input id="f-domain" name="domain" type="text" maxlength="191" placeholder="hotelvistamar.com" value="{{ old('domain', $fields['domain']) }}">
         </div>
-        @php $tr = old('treatment', $fields['treatment'] ?? 'vosotros'); @endphp
+        @php $bk = (bool) old('booking', $fields['booking'] ?? false); @endphp
         <div class="mkt-field">
-            <label for="f-treatment">Trato</label>
-            <select id="f-treatment" name="treatment" data-treatment>
-                <option value="vosotros" @selected($tr === 'vosotros')>De vosotros</option>
-                <option value="tu" @selected($tr === 'tu')>De tú</option>
+            <label for="f-booking">¿Booking?</label>
+            <select id="f-booking" name="booking" data-booking>
+                <option value="1" @selected($bk)>Ficha con booking</option>
+                <option value="0" @selected(! $bk)>Ficha sin booking</option>
             </select>
         </div>
     </div>
@@ -293,7 +285,7 @@
 
         @foreach($step['messages'] as $message)
             @php $msgNum++; @endphp
-            <div class="mkt-msg" data-key="{{ $message['key'] }}" data-status="{{ $message['status'] }}" @if($message['price_image']) data-price-image @endif>
+            <div class="mkt-msg" data-key="{{ $message['key'] }}" data-status="{{ $message['status'] }}" @if($message['price_image']) data-price-image data-price-text="{{ $message['price_text'] }}" @endif>
                 @if($loop->first)
                     {{-- El número del primer mensaje ya va junto al título del paso. --}}
                     <span class="mkt-msg__num mkt-msg__num--spacer" aria-hidden="true">{{ $msgNum }}</span>
@@ -528,7 +520,8 @@
                 setTimeout(function () { btn.classList.remove('is-copied'); }, 1200);
                 const msg = btn.closest('.mkt-msg');
                 if (msg && msg.hasAttribute('data-price-image')) {
-                    alert('Recuerda adjuntar la imagen del precio en su idioma');
+                    const aviso = msg.getAttribute('data-price-text');
+                    if (aviso) alert(aviso);
                 }
             });
         });
@@ -538,8 +531,8 @@
         const el = document.querySelector('[name="' + name + '"]');
         return el ? el.value : '';
     }
-    const recoveryChk = document.querySelector('[data-recovery]');
-    function recoveryVal() { return recoveryChk && recoveryChk.checked ? 1 : 0; }
+    const bookingSel = document.querySelector('[data-booking]');
+    function bookingVal() { return bookingSel ? bookingSel.value : '0'; }
     function msgByKey(key) { return document.querySelector('.mkt-msg[data-key="' + key + '"]'); }
 
     // Bloqueo en cascada: cada mensaje se habilita solo si el anterior está "contestado".
@@ -567,8 +560,7 @@
                 key: msg.dataset.key,
                 hotel_name: fieldVal('hotel_name'),
                 domain: fieldVal('domain'),
-                treatment: fieldVal('treatment'),
-                recovery: recoveryVal(),
+                booking: bookingVal(),
             }).then(function (res) {
                 btn.disabled = false; btn.textContent = original;
                 if (!res.ok) { alert((res.j && res.j.error) || 'No se pudo generar el mensaje.'); return; }
@@ -638,12 +630,11 @@
         });
     });
 
-    // Al cambiar trato o recuperación, re-renderiza los mensajes aún no enviados.
+    // Al cambiar el tipo (¿Booking?), re-renderiza los mensajes aún no enviados.
     function refreshTexts() {
         post(ROUTES.template, {
-            recovery: recoveryVal(),
+            booking: bookingVal(),
             domain: fieldVal('domain'),
-            treatment: fieldVal('treatment'),
         }).then(function (res) {
             if (!res.ok || !res.j.texts) return;
             Object.keys(res.j.texts).forEach(function (key) {
@@ -655,9 +646,7 @@
         });
     }
 
-    if (recoveryChk) recoveryChk.addEventListener('change', refreshTexts);
-    const treatmentSel = document.querySelector('[data-treatment]');
-    if (treatmentSel) treatmentSel.addEventListener('change', refreshTexts);
+    if (bookingSel) bookingSel.addEventListener('change', refreshTexts);
 
     refreshLangs();
     applyLock();

@@ -156,7 +156,7 @@ class SettingsController extends Controller
             return null;
         }
 
-        $variantKeys = ['ficha|vosotros', 'ficha|tu', 'expirado|vosotros', 'expirado|tu'];
+        $variantKeys = MarketingTemplateService::TYPES;
         $clean = [];
         $total = 0;
 
@@ -185,8 +185,13 @@ class SettingsController extends Controller
                     }
                     $variants[$k] = $v;
                 }
+                $priceText = trim((string) ($message['price_text'] ?? ''));
+                if (mb_strlen($priceText) > 200) {
+                    $priceText = mb_substr($priceText, 0, 200);
+                }
                 $messages[] = [
                     'price_image' => ! empty($message['price_image']),
+                    'price_text' => $priceText !== '' ? $priceText : MarketingTemplateService::DEFAULT_PRICE_TEXT,
                     'variants' => $variants,
                 ];
                 $total++;

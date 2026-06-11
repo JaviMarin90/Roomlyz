@@ -39,8 +39,11 @@ class HotelMarketingController extends Controller
         $fields = array_merge($this->defaultFields($hotel), (array) ($marketing->fields ?? []));
         $savedSteps = (array) ($marketing->steps ?? []);
 
-        $variantKey = $this->tpl->variantKey((bool) ($fields['recovery'] ?? false), $fields['treatment'] ?? 'vosotros');
+        $variantKey = $this->tpl->variantKey((bool) ($fields['booking'] ?? false));
         $ctx = $this->context($hotel, $fields);
+
+        // Primera vez (sin fila guardada): idioma de salida según el TLD del dominio propio.
+        $outputLang = $marketing->exists ? $marketing->output_lang : $this->defaultOutputLang($hotel);
 
         // Pasos con sus mensajes ya resueltos (texto guardado si lo hay, si no el base spintax).
         $steps = [];
@@ -58,6 +61,7 @@ class HotelMarketingController extends Controller
                     'right' => $st['right'] ?? '',
                     'status' => $st['status'] ?? 'none',
                     'price_image' => ! empty($message['price_image']),
+                    'price_text' => trim((string) ($message['price_text'] ?? '')) ?: MarketingTemplateService::DEFAULT_PRICE_TEXT,
                 ];
             }
             $steps[] = ['name' => $step['name'] ?? ('Paso '.($s + 1)), 'messages' => $messages];
@@ -69,7 +73,7 @@ class HotelMarketingController extends Controller
             'flashCred' => session('flash_credentials'),
             'fields' => $fields,
             'inputLang' => $marketing->input_lang ?: 'es',
-            'outputLang' => $marketing->output_lang,
+            'outputLang' => $outputLang,
             'steps' => $steps,
             'orderedKeys' => $orderedKeys,
             'locales' => config('roomlyz.locales'),
@@ -83,8 +87,7 @@ class HotelMarketingController extends Controller
             'hotel_name' => ['nullable', 'string', 'max:150'],
             'phone' => ['nullable', 'string', 'max:40'],
             'domain' => ['nullable', 'string', 'max:191'],
-            'treatment' => ['nullable', Rule::in(['tu', 'vosotros'])],
-            'recovery' => ['nullable', 'boolean'],
+            'booking' => ['nullable', 'boolean'],
         ]);
 
         // El teléfono edita el del propio hotel (no es un campo de marketing).
@@ -96,7 +99,7 @@ class HotelMarketingController extends Controller
         }
 
         $m = HotelMarketing::firstOrNew(['hotel_id' => $hotel->id]);
-        $m->fields = array_merge($this->defaultFields($hotel), $data, ['recovery' => $request->boolean('recovery')]);
+        $m->fields = array_merge($this->defaultFields($hotel), $data, ['booking' => $request->boolean('booking')]);
         if (! $m->input_lang) {
             $m->input_lang = 'es';
         }
@@ -215,8 +218,7 @@ class HotelMarketingController extends Controller
             'key' => ['required', Rule::in($this->validKeys())],
             'hotel_name' => ['nullable', 'string', 'max:150'],
             'domain' => ['nullable', 'string', 'max:191'],
-            'treatment' => ['nullable', Rule::in(['tu', 'vosotros'])],
-            'recovery' => ['nullable', 'boolean'],
+            'booking' => ['nullable', 'boolean'],
         ]);
 
         $f = $this->buildFields($request, $hotel);
@@ -225,7 +227,7 @@ class HotelMarketingController extends Controller
             return response()->json(['error' => 'Mensaje no encontrado.'], 404);
         }
 
-        $variantKey = $this->tpl->variantKey((bool) ($f['recovery'] ?? false), $f['treatment'] ?? 'vosotros');
+        $variantKey = $this->tpl->variantKey((bool) ($f['booking'] ?? false));
         $left = $this->tpl->render($this->tpl->resolveVariant($message, $variantKey), $this->context($hotel, $f));
 
         return response()->json(['ok' => true, 'left' => $left]);
@@ -239,15 +241,14 @@ class HotelMarketingController extends Controller
     public function template(Request $request, Hotel $hotel)
     {
         $request->validate([
-            'recovery' => ['nullable', 'boolean'],
+            'booking' => ['nullable', 'boolean'],
             'domain' => ['nullable', 'string', 'max:191'],
-            'treatment' => ['nullable', Rule::in(['tu', 'vosotros'])],
         ]);
 
-        // Persistir recuperación para que se recuerde al recargar.
+        // Persistir el flag de Booking para que se recuerde al recargar.
         $m = HotelMarketing::firstOrNew(['hotel_id' => $hotel->id]);
         $saved = array_merge($this->defaultFields($hotel), (array) ($m->fields ?? []));
-        $saved['recovery'] = $request->boolean('recovery');
+        $saved['booking'] = $request->boolean('booking');
         $m->fields = $saved;
         if (! $m->input_lang) {
             $m->input_lang = 'es';
@@ -255,7 +256,7 @@ class HotelMarketingController extends Controller
         $m->save();
 
         $f = $this->buildFields($request, $hotel);
-        $variantKey = $this->tpl->variantKey((bool) ($f['recovery'] ?? false), $f['treatment'] ?? 'vosotros');
+        $variantKey = $this->tpl->variantKey((bool) ($f['booking'] ?? false));
         $ctx = $this->context($hotel, $f);
 
         $texts = [];
@@ -311,13 +312,13 @@ class HotelMarketingController extends Controller
     {
         $m = HotelMarketing::firstOrNew(['hotel_id' => $hotel->id]);
         $f = array_merge($this->defaultFields($hotel), (array) ($m->fields ?? []));
-        foreach (['hotel_name', 'domain', 'treatment'] as $k) {
+        foreach (['hotel_name', 'domain'] as $k) {
             if ($request->filled($k)) {
                 $f[$k] = $request->input($k);
             }
         }
-        if ($request->has('recovery')) {
-            $f['recovery'] = $request->boolean('recovery');
+        if ($request->has('booking')) {
+            $f['booking'] = $request->boolean('booking');
         }
 
         return $f;
@@ -371,12 +372,35 @@ class HotelMarketingController extends Controller
             'hotel_name' => $hotel->nombre ?? '',
             // Dominio propio: el de producción o, si solo está reservado, el objetivo.
             'domain' => $hotel->dominio_custom ?: ($hotel->dominio_propio_objetivo ?? ''),
-            // Trato por defecto: vosotros (informal plural, España).
-            'treatment' => 'vosotros',
-            // Recuperación nunca marcada por defecto, aunque el hotel tenga dominio
-            // propio. Javi la activa a mano cuando aplique (y se recuerda al guardar).
-            'recovery' => false,
+            // Booking por defecto: marcado si el hotel tiene una URL de Booking configurada.
+            'booking' => $this->hotelHasBooking($hotel),
         ];
+    }
+
+    /** ¿El hotel tiene una URL de Booking.com configurada? */
+    private function hotelHasBooking(Hotel $hotel): bool
+    {
+        return (\App\Support\BookingUrl::resolve($hotel)['platform'] ?? null) === 'booking';
+    }
+
+    /**
+     * Idioma de salida por defecto según el TLD del dominio propio:
+     * .it→it, .fr→fr, .de→de; .es y el resto (o sin dominio) → ninguno.
+     */
+    private function defaultOutputLang(Hotel $hotel): ?string
+    {
+        $domain = $hotel->dominio_custom ?: ($hotel->dominio_propio_objetivo ?? '');
+        $domain = strtolower(trim($domain));
+        if ($domain === '') {
+            return null;
+        }
+
+        return match (true) {
+            str_ends_with($domain, '.it') => 'it',
+            str_ends_with($domain, '.fr') => 'fr',
+            str_ends_with($domain, '.de') => 'de',
+            default => null,
+        };
     }
 
     /** URL pública donde está publicada la web del hotel (subdominio demo o dominio propio). */
