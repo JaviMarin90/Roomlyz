@@ -228,7 +228,7 @@
                 Operación sujeta a IVA español al {{ $invoice->tax_rate_percent }}%. Factura emitida según Ley 37/1992 del IVA y Real Decreto 1619/2012.
                 @break
             @case('eu_reverse')
-                Operación intracomunitaria exenta de IVA por inversión del sujeto pasivo (art. 25 Ley 37/1992 / art. 196 Directiva 2006/112/CE). El cliente autoliquida el IVA en su país.
+                Operación intracomunitaria exenta de IVA (art. 25 Ley 37/1992 / art. 196 Directiva 2006/112/CE)
                 @break
             @case('eu_no_vat')
                 Operación intracomunitaria a particular sin VAT comunitario válido. IVA aplicado al tipo del país de origen.
