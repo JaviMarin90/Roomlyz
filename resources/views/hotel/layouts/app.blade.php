@@ -130,17 +130,6 @@
                     @if($unread > 0)<span class="sidebar__badge">{{ $unread }}</span>@endif
                 </a>
 
-                {{-- Oferta dominio: condicional, fuera del menú principal --}}
-                @if($hotel?->recovery_offer_enabled && ! $hotel?->recovery_offer_paid_at)
-                    <a href="{{ route('hotel.recovery.show') }}"
-                       class="sidebar__link {{ $currentRoute === 'recovery' ? 'is-active' : '' }}"
-                       style="color:#d4a017;font-weight:700">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                            <path d="M3 12a9 9 0 1 0 9-9"/><path d="M3 3v6h6"/>
-                        </svg>
-                        @lang('panel.nav_recovery_offer')
-                    </a>
-                @endif
             </nav>
 
             <div class="sidebar__foot">

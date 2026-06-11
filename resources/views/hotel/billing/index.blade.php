@@ -392,29 +392,6 @@
                 </ul>
             </div>
 
-            @if($hotel->recovery_offer_enabled && ! $hotel->recovery_offer_paid_at)
-                <div class="plan-card plan-card--oneoff">
-                    <span class="plan-card__ribbon plan-card__ribbon--gold">{{ __('panel.billing_recovery_ribbon') }}</span>
-                    <h3 class="plan-card__name">{{ __('panel.billing_recovery_name') }}</h3>
-                    <p class="plan-card__tagline">{{ __('panel.billing_recovery_tagline') }}</p>
-                    <div class="plan-card__price">
-                        <span class="plan-card__amount">{{ $fmt($planPricing['recovery']['one_time'] ?? 149) }}€</span>
-                        <span class="plan-card__period">{{ __('panel.billing_recovery_period') }}</span>
-                    </div>
-                    <ul class="plan-card__features">
-                        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg> {{ __('panel.billing_recovery_feat_transfer') }}</li>
-                        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg> {{ __('panel.billing_recovery_feat_no_sub') }}</li>
-                        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg> {{ __('panel.billing_recovery_feat_contact') }}</li>
-                        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg> {{ __('panel.billing_recovery_feat_guide') }}</li>
-                    </ul>
-                    <form method="POST" action="{{ route('hotel.recovery.checkout') }}">
-                        @csrf
-                        <button type="submit" class="plan-card__cta plan-card__cta--gold">
-                            {{ __('panel.billing_recovery_cta', ['amount' => $fmt($planPricing['recovery']['one_time'] ?? 149)]) }} →
-                        </button>
-                    </form>
-                </div>
-            @endif
         </div>
 
         <script @nonce>
