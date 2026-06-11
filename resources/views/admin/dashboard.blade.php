@@ -163,9 +163,9 @@
             new Chart(c, {
                 type: 'line',
                 data: { labels: d.labels, datasets: [
-                    { label: 'Visitas', data: d.pageviews, borderColor: '#0e3a5f', backgroundColor: 'rgba(14,58,95,0.10)', fill: true, tension: 0.3 },
-                    { label: 'Únicos', data: d.uniques, borderColor: '#c9a84c', backgroundColor: 'rgba(201,168,76,0.10)', fill: true, tension: 0.3 },
-                    { label: 'Clics Booking', data: d.bookingClicks, borderColor: '#2d6a3f', backgroundColor: 'rgba(45,106,63,0.10)', fill: false, tension: 0.3 },
+                    { label: @json(__('admin.analytics_pageviews')), data: d.pageviews, borderColor: '#0e3a5f', backgroundColor: 'rgba(14,58,95,0.10)', fill: true, tension: 0.3 },
+                    { label: @json(__('admin.analytics_uniques')), data: d.uniques, borderColor: '#c9a84c', backgroundColor: 'rgba(201,168,76,0.10)', fill: true, tension: 0.3 },
+                    { label: @json(__('admin.analytics_booking_clicks')), data: d.bookingClicks, borderColor: '#2d6a3f', backgroundColor: 'rgba(45,106,63,0.10)', fill: false, tension: 0.3 },
                 ] },
                 options: { responsive: true, interaction: { mode: 'index', intersect: false }, plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true } } }
             });

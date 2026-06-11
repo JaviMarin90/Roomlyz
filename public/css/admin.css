@@ -1629,7 +1629,7 @@ strong { font-weight: 700; }
 }
 .bars__row {
   display: grid;
-  grid-template-columns: 80px 1fr 60px;
+  grid-template-columns: minmax(140px, 0.9fr) 1.4fr 56px;
   align-items: center;
   gap: 0.7rem;
   padding: 0.4rem 0;
@@ -1640,7 +1640,10 @@ strong { font-weight: 700; }
   font-size: 0.85rem;
   font-weight: 600;
   color: var(--ink);
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  /* Texto completo: se ve entero y, si es muy largo, salta de línea. */
+  white-space: normal;
+  word-break: break-word;
+  line-height: 1.25;
 }
 .bars__bar {
   height: 8px;

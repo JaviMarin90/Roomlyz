@@ -100,7 +100,7 @@
                 @php $max = max(array_column($topReferrers, 'visits')); @endphp
                 @foreach($topReferrers as $r)
                     <div class="bars__row">
-                        <span class="bars__label" title="{{ $r['type'] }}">{{ $r['host'] }}</span>
+                        <span class="bars__label" title="{{ $r['host'] }} · {{ $r['type'] }}">{{ $r['host'] }}</span>
                         <div class="bars__bar bars__bar--{{ $r['type'] }}"><span style="width: {{ $max > 0 ? round(($r['visits'] / $max) * 100) : 0 }}%"></span></div>
                         <span class="bars__value">{{ number_format($r['visits'], 0, ',', '.') }}</span>
                     </div>

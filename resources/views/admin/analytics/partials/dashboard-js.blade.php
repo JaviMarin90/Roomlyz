@@ -29,9 +29,9 @@
                 data: {
                     labels: hData.labels,
                     datasets: [
-                        { label: 'Visitas',       data: hData.pageviews,     borderColor: '#0e3a5f', backgroundColor: 'rgba(14,58,95,0.10)',  fill: true, tension: 0.3 },
-                        { label: 'Únicos',        data: hData.uniques,       borderColor: '#c9a84c', backgroundColor: 'rgba(201,168,76,0.10)', fill: true, tension: 0.3 },
-                        { label: 'Clics Booking', data: hData.bookingClicks, borderColor: '#2d6a3f', backgroundColor: 'rgba(45,106,63,0.10)',  fill: false, tension: 0.3 },
+                        { label: @json(__('admin.analytics_pageviews')),       data: hData.pageviews,     borderColor: '#0e3a5f', backgroundColor: 'rgba(14,58,95,0.10)',  fill: true, tension: 0.3 },
+                        { label: @json(__('admin.analytics_uniques')),        data: hData.uniques,       borderColor: '#c9a84c', backgroundColor: 'rgba(201,168,76,0.10)', fill: true, tension: 0.3 },
+                        { label: @json(__('admin.analytics_booking_clicks')), data: hData.bookingClicks, borderColor: '#2d6a3f', backgroundColor: 'rgba(45,106,63,0.10)',  fill: false, tension: 0.3 },
                     ]
                 },
                 options: chartOptions()
@@ -46,8 +46,8 @@
                 data: {
                     labels: mData.labels,
                     datasets: [
-                        { label: 'Visitas', data: mData.pageviews, borderColor: '#0e3a5f', backgroundColor: 'rgba(14,58,95,0.10)',  fill: true, tension: 0.3 },
-                        { label: 'Únicos',  data: mData.uniques,   borderColor: '#c9a84c', backgroundColor: 'rgba(201,168,76,0.10)', fill: true, tension: 0.3 },
+                        { label: @json(__('admin.analytics_pageviews')), data: mData.pageviews, borderColor: '#0e3a5f', backgroundColor: 'rgba(14,58,95,0.10)',  fill: true, tension: 0.3 },
+                        { label: @json(__('admin.analytics_uniques')),  data: mData.uniques,   borderColor: '#c9a84c', backgroundColor: 'rgba(201,168,76,0.10)', fill: true, tension: 0.3 },
                     ]
                 },
                 options: chartOptions()
@@ -62,9 +62,9 @@
                 data: {
                     labels: dData.labels,
                     datasets: [
-                        { label: 'Visitas',       data: dData.pageviews,     borderColor: '#0e3a5f', backgroundColor: 'rgba(14,58,95,0.10)',  fill: true, tension: 0.3 },
-                        { label: 'Únicos',        data: dData.uniques,       borderColor: '#c9a84c', backgroundColor: 'rgba(201,168,76,0.10)', fill: true, tension: 0.3 },
-                        { label: 'Clics Booking', data: dData.bookingClicks, borderColor: '#2d6a3f', backgroundColor: 'rgba(45,106,63,0.10)',  fill: false, tension: 0.3 },
+                        { label: @json(__('admin.analytics_pageviews')),       data: dData.pageviews,     borderColor: '#0e3a5f', backgroundColor: 'rgba(14,58,95,0.10)',  fill: true, tension: 0.3 },
+                        { label: @json(__('admin.analytics_uniques')),        data: dData.uniques,       borderColor: '#c9a84c', backgroundColor: 'rgba(201,168,76,0.10)', fill: true, tension: 0.3 },
+                        { label: @json(__('admin.analytics_booking_clicks')), data: dData.bookingClicks, borderColor: '#2d6a3f', backgroundColor: 'rgba(45,106,63,0.10)',  fill: false, tension: 0.3 },
                     ]
                 },
                 options: chartOptions()
