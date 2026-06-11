@@ -72,6 +72,8 @@ class AnalyticsController extends Controller
 
         $data = [
             'hotel' => $hotel,
+            // Métricas reducidas (visitas, únicas, clics en reservar), igual que el cliente.
+            'clientView' => true,
             'range' => $range,
             'start' => $start,
             'end' => $end,

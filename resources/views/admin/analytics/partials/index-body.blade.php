@@ -24,16 +24,6 @@
             'value' => $totalsHotels['booking_clicks'],
             'var' => $varBooking,
         ])
-        @php
-            $convGlobal = $totalsHotels['pageviews'] > 0
-                ? round(($totalsHotels['booking_clicks'] / $totalsHotels['pageviews']) * 100, 2)
-                : 0;
-        @endphp
-        @include('admin.analytics.partials.kpi', [
-            'label' => __('admin.analytics_conversion'),
-            'value' => $convGlobal,
-            'suffix' => '%',
-        ])
     </div>
 
     @if(! empty(array_filter(array_column($seriesHotels, 'pageviews'))))

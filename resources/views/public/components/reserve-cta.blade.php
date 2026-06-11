@@ -35,8 +35,8 @@
         $inner = $iconSvg.$txtSpan;
     @endphp
     @if($isModal)
-        <button type="button" class="{{ $cls }}" data-availability-open data-track="booking_click">{!! $inner !!}</button>
+        <button type="button" class="{{ $cls }}" data-availability-open data-reserve>{!! $inner !!}</button>
     @else
-        <a href="{{ $href }}" target="_blank" rel="nofollow noopener" data-track="booking_click" class="{{ $cls }}">{!! $inner !!}</a>
+        <a href="{{ $href }}" target="_blank" rel="nofollow noopener" data-reserve class="{{ $cls }}">{!! $inner !!}</a>
     @endif
 @endif

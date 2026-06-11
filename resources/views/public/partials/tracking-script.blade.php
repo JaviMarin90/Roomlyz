@@ -44,12 +44,20 @@
     }
 
     document.addEventListener('click', function (e) {
-        // Captura enlaces <a> y también <button> u otros con data-track (botón de
-        // reservar en modo modal, que no es un enlace).
+        // Captura enlaces <a> y también <button> u otros con data-track.
         var el = e.target.closest && e.target.closest('a, [data-track]');
         if (!el) return;
+        // El botón de reservar tiene su propio manejador dedicado (abajo).
+        if (el.closest('[data-reserve]')) return;
         var name = detectEvent(el);
         if (name) send(name);
+    }, { capture: true, passive: true });
+
+    // Botón de reservar (modal, Booking, WhatsApp o personalizado): SIEMPRE cuenta
+    // como booking_click, sin depender del destino. Manejador dedicado y explícito
+    // para que no se escape ningún clic.
+    document.addEventListener('click', function (e) {
+        if (e.target.closest && e.target.closest('[data-reserve]')) send('booking_click');
     }, { capture: true, passive: true });
 })();
 </script>
