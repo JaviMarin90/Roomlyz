@@ -92,6 +92,9 @@ class WebEditorController extends Controller
             'logo_icon' => ['nullable', Rule::in(Icons::LOGO_KEYS)],
             'logo_icon_color' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'logo_text_color' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
+            // Código personalizado del hotel (solo admin): head + body.
+            'custom_head' => ['nullable', 'string', 'max:50000'],
+            'custom_body' => ['nullable', 'string', 'max:50000'],
             // Botón de reserva (plataforma + URL en el hotel; el texto va por idioma)
             'reservation_platform' => ['nullable', Rule::in(['booking', 'airbnb', 'hotelescom', 'expedia', 'vrbo', 'direct', 'other'])],
             'reservation_url' => ['nullable', 'url', 'max:500'],
@@ -254,6 +257,9 @@ class WebEditorController extends Controller
             $hotel->logo_icon = $data['logo_icon'] ?? null;
             $hotel->logo_icon_color = $data['logo_icon_color'] ?? null;
             $hotel->logo_text_color = $data['logo_text_color'] ?? null;
+            // Código personalizado del hotel (head/body) — aplica a toda su web.
+            $hotel->custom_head = $data['custom_head'] ?? null;
+            $hotel->custom_body = $data['custom_body'] ?? null;
             $hotel->reservation_platform = $data['reservation_platform'] ?? null;
             $hotel->reservation_url = $data['reservation_url'] ?? null;
             $hotel->reservation_mode = $data['reservation_mode'] ?? 'modal';

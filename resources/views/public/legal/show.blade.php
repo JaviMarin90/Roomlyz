@@ -258,6 +258,7 @@
 </script>
 
 @include('public.partials.tracking-script')
+@include('public.partials.custom-body')
 
 </body>
 </html>

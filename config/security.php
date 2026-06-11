@@ -15,7 +15,7 @@ return [
             ."font-src 'self' data: https://fonts.gstatic.com; "
             ."img-src 'self' data: https: blob:; "
             ."frame-src https://js.stripe.com https://hooks.stripe.com https://www.google.com https://maps.google.com; "
-            ."connect-src 'self' https://api.stripe.com; "
+            ."connect-src 'self' https: https://api.stripe.com; "
             ."base-uri 'self'; "
             ."form-action 'self' https://checkout.stripe.com https://billing.stripe.com; "
             ."object-src 'none'; "

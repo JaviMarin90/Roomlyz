@@ -91,6 +91,8 @@ class Hotel extends Model
         'restauracion_type',
         'restaurante_galeria',
         'restaurante_horario',
+        'custom_head',
+        'custom_body',
     ];
 
     protected $casts = [

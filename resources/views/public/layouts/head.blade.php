@@ -182,4 +182,9 @@
     {!! json_encode($ldFaq, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}
     </script>
     @endif
+
+    {{-- Código personalizado del hotel (configurado por el admin en «Head/Body»). --}}
+    @if(! empty($hotel->custom_head))
+        {!! \App\Support\CustomCode::prepare($hotel->custom_head) !!}
+    @endif
 </head>

@@ -89,8 +89,8 @@
     {{-- Pestañas de sección: cambian el apartado a editar sin recargar la página. --}}
     @php
         $sections = $plan === 'premium'
-            ? ['idioma' => 'Idioma', 'sub' => 'Sub-cabecera', 'cabecera' => 'Cabecera', 'reserva' => 'Botón de reserva', 'ubicacion' => 'Ubicación', 'galeria' => 'Galería', 'hero' => 'Hero', 'servicios' => 'Servicios', 'descripcion' => 'Descripción', 'faq' => 'Preguntas frecuentes', 'entorno' => 'El entorno', 'opiniones' => 'Opiniones', 'restauracion' => 'Restauración', 'contacto' => 'Contacto', 'seo' => 'SEO', 'habitaciones' => 'Habitaciones', 'textos' => 'Textos']
-            : ['idioma' => 'Idioma', 'cabecera' => 'Cabecera', 'reserva' => 'Botón de reserva', 'ubicacion' => 'Ubicación', 'galeria' => 'Galería', 'hero' => 'Hero', 'servicios' => 'Servicios', 'descripcion' => 'Descripción', 'faq' => 'Preguntas frecuentes', 'contacto' => 'Contacto', 'seo' => 'SEO', 'textos' => 'Textos'];
+            ? ['idioma' => 'Idioma', 'headbody' => 'Head/Body', 'sub' => 'Sub-cabecera', 'cabecera' => 'Cabecera', 'reserva' => 'Botón de reserva', 'ubicacion' => 'Ubicación', 'galeria' => 'Galería', 'hero' => 'Hero', 'servicios' => 'Servicios', 'descripcion' => 'Descripción', 'faq' => 'Preguntas frecuentes', 'entorno' => 'El entorno', 'opiniones' => 'Opiniones', 'restauracion' => 'Restauración', 'contacto' => 'Contacto', 'seo' => 'SEO', 'habitaciones' => 'Habitaciones', 'textos' => 'Textos']
+            : ['idioma' => 'Idioma', 'headbody' => 'Head/Body', 'cabecera' => 'Cabecera', 'reserva' => 'Botón de reserva', 'ubicacion' => 'Ubicación', 'galeria' => 'Galería', 'hero' => 'Hero', 'servicios' => 'Servicios', 'descripcion' => 'Descripción', 'faq' => 'Preguntas frecuentes', 'contacto' => 'Contacto', 'seo' => 'SEO', 'textos' => 'Textos'];
         $orderedLocales = array_values(array_unique(array_merge([$defaultLocale], $enabled)));
     @endphp
     <nav class="ed-sectabs" aria-label="Secciones de la web">
@@ -121,6 +121,26 @@
                         </select>
                     </div>
                     <span class="field__hint">Al guardar, la página se recarga para aplicar el nuevo idioma por defecto en todas las pestañas.</span>
+                </div>
+            </div>
+
+            {{-- Head/Body: código/scripts inyectados en la web del hotel. Solo admin. --}}
+            <div class="form-section ed-sec" data-sec="headbody">
+                <h2 class="form-section__title">Head / Body</h2>
+                <p class="field__hint" style="margin-bottom:1rem">Pega aquí códigos o scripts (analítica, píxeles, verificaciones…). El de arriba se inyecta antes de <code>&lt;/head&gt;</code> y el de abajo antes de <code>&lt;/body&gt;</code>. Aplica a toda la web de este hotel, en todos los idiomas. <strong>Solo lo ve y edita el administrador.</strong></p>
+                <div class="field">
+                    <label for="custom_head">Antes de <code>&lt;/head&gt;</code></label>
+                    <textarea id="custom_head" name="custom_head" rows="6" spellcheck="false"
+                              style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem"
+                              placeholder="&lt;!-- Google Analytics, verificaciones, meta tags... --&gt;">{{ old('custom_head', $hotel->custom_head) }}</textarea>
+                    @error('custom_head')<span class="field__error">{{ $message }}</span>@enderror
+                </div>
+                <div class="field" style="margin-top:1rem">
+                    <label for="custom_body">Antes de <code>&lt;/body&gt;</code></label>
+                    <textarea id="custom_body" name="custom_body" rows="6" spellcheck="false"
+                              style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem"
+                              placeholder="&lt;!-- Scripts de chat, píxeles que van al final... --&gt;">{{ old('custom_body', $hotel->custom_body) }}</textarea>
+                    @error('custom_body')<span class="field__error">{{ $message }}</span>@enderror
                 </div>
             </div>
 
@@ -2737,7 +2757,7 @@
             if (sec.querySelector('input[name="about_image"]')) sec.dataset.fgroup = 'descripcion';
         });
 
-        const ZONA_A_KEYS = ['idioma', 'sub', 'restauracion_cfg', 'cabecera', 'reserva', 'ubicacion', 'galeria'];
+        const ZONA_A_KEYS = ['idioma', 'headbody', 'sub', 'restauracion_cfg', 'cabecera', 'reserva', 'ubicacion', 'galeria'];
         const SEC_GROUP = { hero: 'hero', servicios: 'servicios', descripcion: 'descripcion', faq: 'faq', entorno: 'entorno', opiniones: 'opiniones', restauracion: 'restauracion', habitaciones: 'rooms', contacto: 'contacto', seo: 'seo', textos: 'all' };
         // Secciones que muestran config (Zona A) + contenido por idioma (Zona B) a la vez.
         const SEC_CONFIG = { restauracion: 'restauracion_cfg' };

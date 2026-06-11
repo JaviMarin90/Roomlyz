@@ -224,5 +224,6 @@
 @include('public.premium.partials.whatsapp')
 
 @include('public.partials.tracking-script')
+@include('public.partials.custom-body')
 </body>
 </html>
