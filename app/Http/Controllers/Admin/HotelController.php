@@ -146,6 +146,8 @@ class HotelController extends Controller
 
         return view('admin.hotels.edit', [
             'hotel' => $hotel,
+            // Métricas reducidas (visitas, únicas, clics en reservar), igual que en el resto.
+            'clientView' => true,
             'range' => $range,
             'start' => $start,
             'end' => $end,
