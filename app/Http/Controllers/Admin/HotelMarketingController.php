@@ -36,14 +36,22 @@ class HotelMarketingController extends Controller
 
         $marketing = HotelMarketing::firstOrNew(['hotel_id' => $hotel->id]);
 
+        // Primera vez (sin fila guardada): fija el idioma de salida según el TLD del
+        // dominio propio y lo PERSISTE, para que se recuerde aunque luego solo se
+        // marque un mensaje (que no toca el idioma de salida).
+        if (! $marketing->exists) {
+            $marketing->input_lang = $marketing->input_lang ?: 'es';
+            $marketing->output_lang = $this->defaultOutputLang($hotel);
+            $marketing->save();
+        }
+
         $fields = array_merge($this->defaultFields($hotel), (array) ($marketing->fields ?? []));
         $savedSteps = (array) ($marketing->steps ?? []);
 
         $variantKey = $this->tpl->variantKey((bool) ($fields['booking'] ?? false));
         $ctx = $this->context($hotel, $fields);
 
-        // Primera vez (sin fila guardada): idioma de salida según el TLD del dominio propio.
-        $outputLang = $marketing->exists ? $marketing->output_lang : $this->defaultOutputLang($hotel);
+        $outputLang = $marketing->output_lang;
 
         // Pasos con sus mensajes ya resueltos (texto guardado si lo hay, si no el base spintax).
         $steps = [];
