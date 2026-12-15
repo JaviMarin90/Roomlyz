@@ -182,7 +182,7 @@ php artisan db:seed --force
 
 Deberías ver:
 ```
-  Admin creado: javier@roomlyz.com  (password temporal: ChangeMeRoomlyz2026!)
+  Admin creado: javier@roomlyz.com  (password temporal: la que te indique el seeder)
   ⚠ CAMBIA LA CONTRASEÑA EN EL PRIMER LOGIN Y ACTIVA 2FA.
   Hotel demo: Acquazzurra Guest House  (acquazzurraholidays.com)
   → https://basic.acquazzurraholidays.com
